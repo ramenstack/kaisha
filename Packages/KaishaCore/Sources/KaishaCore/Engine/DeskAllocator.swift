@@ -1,0 +1,70 @@
+import Foundation
+
+/// A persisted desk assignment (PRD §11 `DeskAssignment`).
+public struct DeskRecord: Sendable, Equatable, Codable {
+    public var deskIndex: Int
+    public var assignedAt: Date
+    public var lastSeenAt: Date
+    public var pinned: Bool
+
+    public init(deskIndex: Int, assignedAt: Date, lastSeenAt: Date, pinned: Bool = false) {
+        self.deskIndex = deskIndex
+        self.assignedAt = assignedAt
+        self.lastSeenAt = lastSeenAt
+        self.pinned = pinned
+    }
+}
+
+/// Gives each session a stable desk; new sessions take the free desk nearest the front (PRD FR-5).
+public struct DeskAllocator: Sendable, Equatable {
+    public let deskCount: Int
+    public private(set) var records: [String: DeskRecord]
+    public let retention: TimeInterval
+    public let maxRecords: Int
+
+    public init(
+        deskCount: Int = 12, records: [String: DeskRecord] = [:], retention: TimeInterval = 7 * 24 * 3600,
+        maxRecords: Int = 200
+    ) {
+        self.deskCount = deskCount
+        self.records = records
+        self.retention = retention
+        self.maxRecords = maxRecords
+    }
+
+    /// Assigns desks to `sessionIds` (in arrival order). Sessions without a free desk map to `nil`.
+    public mutating func assign(_ sessionIds: [String], now: Date) -> [String: Int?] {
+        var taken = Set<Int>()
+        var result: [String: Int?] = [:]
+
+        // Keep existing desks, oldest assignment first, so conflicts resolve deterministically.
+        let keepers = sessionIds.compactMap { id in records[id].map { (id, $0) } }
+            .sorted { ($0.1.assignedAt, $0.0) < ($1.1.assignedAt, $1.0) }
+        for (id, record) in keepers where record.deskIndex < deskCount && !taken.contains(record.deskIndex) {
+            taken.insert(record.deskIndex)
+            result[id] = record.deskIndex
+            records[id]?.lastSeenAt = now
+        }
+
+        for id in sessionIds where result[id] == nil {
+            if let desk = (0..<deskCount).first(where: { !taken.contains($0) }) {
+                taken.insert(desk)
+                result[id] = desk
+                records[id] = DeskRecord(deskIndex: desk, assignedAt: now, lastSeenAt: now)
+            } else {
+                result[id] = .some(nil)
+            }
+        }
+
+        prune(now: now)
+        return result
+    }
+
+    private mutating func prune(now: Date) {
+        records = records.filter { $0.value.pinned || now.timeIntervalSince($0.value.lastSeenAt) <= retention }
+        if records.count > maxRecords {
+            let keep = records.sorted { $0.value.lastSeenAt > $1.value.lastSeenAt }.prefix(maxRecords)
+            records = Dictionary(uniqueKeysWithValues: keep.map { ($0.key, $0.value) })
+        }
+    }
+}

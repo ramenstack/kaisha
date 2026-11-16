@@ -1,0 +1,10 @@
+[
+  {"cwd": "/Users/fixture/Projects/alpha", "kind": "interactive", "name": "Alpha", "pid": 1001, "sessionId": "00000000-0000-4000-8000-0000000000a1", "startedAt": 1794850000000, "status": "waiting", "waitingFor": "permission prompt"},
+  {"cwd": "/Users/fixture/Projects/beta", "kind": "interactive", "name": "Beta", "pid": 1002, "sessionId": "00000000-0000-4000-8000-0000000000b2", "startedAt": 1794850001000, "status": "waiting", "waitingFor": "input needed"},
+  {"cwd": "/Users/fixture/Projects/gamma", "kind": "interactive", "name": "Gamma", "pid": 1003, "sessionId": "00000000-0000-4000-8000-0000000000c3", "startedAt": 1794850002000, "status": "busy"},
+  {"cwd": "/Users/fixture/Projects/delta", "kind": "background", "name": "Delta", "sessionId": "00000000-0000-4000-8000-0000000000d4", "startedAt": 1794850003000, "state": "blocked"},
+  {"cwd": "/Users/fixture/Projects/epsilon", "kind": "background", "name": "Epsilon", "sessionId": "00000000-0000-4000-8000-0000000000e5", "startedAt": 1794850004000, "state": "failed"},
+  {"cwd": "/Users/fixture/Projects/zeta", "kind": "interactive", "name": "Zeta", "pid": 1006, "sessionId": "00000000-0000-4000-8000-0000000000f6", "startedAt": 1794850005000, "status": "waiting", "waitingFor": "sandbox request", "futureField": {"nested": true}},
+  {"name": "missing session id"},
+  "not an object"
+]

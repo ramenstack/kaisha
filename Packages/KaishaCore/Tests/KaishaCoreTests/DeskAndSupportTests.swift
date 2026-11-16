@@ -1,0 +1,177 @@
+import Foundation
+import Testing
+
+@testable import KaishaCore
+
+@Suite("Desk allocator")
+struct DeskAllocatorTests {
+    @Test("new sessions fill desks front-first")
+    func frontFirst() {
+        var desks = DeskAllocator(deskCount: 3)
+        let result = desks.assign(["a", "b"], now: .t0)
+        #expect(result["a"] == 0)
+        #expect(result["b"] == 1)
+    }
+
+    @Test("desks are stable across reassignments and freed desks are reused")
+    func stable() {
+        var desks = DeskAllocator(deskCount: 3)
+        _ = desks.assign(["a", "b", "c"], now: .t0)
+        let second = desks.assign(["c", "a"], now: .t0.plus(1))
+        #expect(second["a"] == 0)
+        #expect(second["c"] == 2)
+        let third = desks.assign(["c", "a", "d"], now: .t0.plus(2))
+        #expect(third["d"] == 1)
+    }
+
+    @Test("overflow sessions get no desk")
+    func overflow() {
+        var desks = DeskAllocator(deskCount: 2)
+        let result = desks.assign(["a", "b", "c"], now: .t0)
+        #expect(result["c"] == .some(nil))
+    }
+
+    @Test("conflicting persisted records resolve by oldest assignment")
+    func conflicts() {
+        var desks = DeskAllocator(
+            deskCount: 3,
+            records: [
+                "a": DeskRecord(deskIndex: 1, assignedAt: .t0.plus(5), lastSeenAt: .t0),
+                "b": DeskRecord(deskIndex: 1, assignedAt: .t0, lastSeenAt: .t0),
+            ])
+        let result = desks.assign(["a", "b"], now: .t0.plus(10))
+        #expect(result["b"] == 1)
+        #expect(result["a"] == 0)
+    }
+
+    @Test("old records are pruned")
+    func prune() {
+        var desks = DeskAllocator(
+            deskCount: 3, records: ["old": DeskRecord(deskIndex: 0, assignedAt: .t0, lastSeenAt: .t0)])
+        _ = desks.assign(["new"], now: .t0.plus(8 * 24 * 3600))
+        #expect(desks.records["old"] == nil)
+        #expect(desks.records["new"]?.deskIndex == 0)
+    }
+
+    @Test("desk store round-trips with owner-only permissions")
+    func store() throws {
+        let temp = try TempDirectory()
+        let store = DeskStore(appSupport: temp.url.appending(path: "AppSupport"))
+        store.save(["a": DeskRecord(deskIndex: 3, assignedAt: .t0, lastSeenAt: .t0)])
+        #expect(store.load()["a"]?.deskIndex == 3)
+        let attributes = try FileManager.default.attributesOfItem(atPath: store.fileURL.path)
+        #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+    }
+}
+
+@Suite("Paths")
+struct PathsTests {
+    let home = URL(fileURLWithPath: "/Users/fixture", isDirectory: true)
+
+    @Test("defaults to ~/.claude, ~/.kaisha and Application Support")
+    func defaults() {
+        let paths = Paths.resolve(environment: [:], homeDirectory: home)
+        #expect(paths.claudeRoots.map(\.path.path) == ["/Users/fixture/.claude"])
+        #expect(paths.claudeRoots.first?.id == ClaudeRoot.defaultId)
+        #expect(paths.kaishaHome.path == "/Users/fixture/.kaisha")
+        #expect(paths.appSupport.path == "/Users/fixture/Library/Application Support/Kaisha")
+    }
+
+    @Test("CLAUDE_CONFIG_DIR adds a second root with a stable hashed id")
+    func extraRoot() {
+        let paths = Paths.resolve(environment: ["CLAUDE_CONFIG_DIR": "~/work-claude"], homeDirectory: home)
+        #expect(paths.claudeRoots.count == 2)
+        #expect(paths.claudeRoots[1].path.path == "/Users/fixture/work-claude")
+        #expect(paths.claudeRoots[1].id.hasPrefix("root-"))
+        #expect(
+            paths.claudeRoots[1].id
+                == Paths.resolve(environment: ["CLAUDE_CONFIG_DIR": "~/work-claude"], homeDirectory: home).claudeRoots[
+                    1
+                ].id)
+    }
+
+    @Test("test overrides isolate every path")
+    func overrides() {
+        let paths = Paths.resolve(
+            environment: ["KAISHA_HOME": "/tmp/kh", "KAISHA_CLAUDE_ROOT": "/tmp/cr", "CLAUDE_CONFIG_DIR": "/ignored"],
+            homeDirectory: home)
+        #expect(paths.kaishaHome.path == "/tmp/kh")
+        #expect(paths.appSupport.path == "/tmp/kh/AppSupport")
+        #expect(paths.claudeRoots.map(\.path.path) == ["/tmp/cr"])
+    }
+
+    @Test("abbreviates the home directory")
+    func abbreviate() {
+        let paths = Paths.resolve(environment: [:], homeDirectory: home)
+        #expect(paths.abbreviate("/Users/fixture/Projects/x") == "~/Projects/x")
+        #expect(paths.abbreviate("/Users/fixturex/y") == "/Users/fixturex/y")
+    }
+}
+
+@Suite("Process runner")
+struct ProcessRunnerTests {
+    @Test("captures stdout and exit code")
+    func runs() async throws {
+        let result = try await ProcessRunner().run(
+            executable: URL(fileURLWithPath: "/bin/echo"), arguments: ["hi there"], environment: nil,
+            currentDirectory: nil, timeout: .seconds(5))
+        #expect(result.exitCode == 0)
+        #expect(String(bytes: result.stdout, encoding: .utf8) == "hi there\n")
+        #expect(!result.timedOut)
+    }
+
+    @Test("arguments are passed verbatim, never through a shell")
+    func noShell() async throws {
+        let result = try await ProcessRunner().run(
+            executable: URL(fileURLWithPath: "/bin/echo"), arguments: ["$(whoami); `id`"], environment: nil,
+            currentDirectory: nil, timeout: .seconds(5))
+        #expect(String(bytes: result.stdout, encoding: .utf8) == "$(whoami); `id`\n")
+    }
+
+    @Test("times out long-running processes")
+    func timeout() async throws {
+        let result = try await ProcessRunner().run(
+            executable: URL(fileURLWithPath: "/bin/sleep"), arguments: ["5"], environment: nil,
+            currentDirectory: nil, timeout: .milliseconds(200))
+        #expect(result.timedOut)
+    }
+
+    @Test("reports launch failures")
+    func launchFailure() async {
+        await #expect(throws: ProcessRunnerError.self) {
+            _ = try await ProcessRunner().run(
+                executable: URL(fileURLWithPath: "/nonexistent/claude"), arguments: [], environment: nil,
+                currentDirectory: nil, timeout: .seconds(1))
+        }
+    }
+}
+
+@Suite("CLI locator and widget snapshot")
+struct MiscTests {
+    @Test("finds claude on PATH")
+    func locator() throws {
+        let temp = try TempDirectory()
+        let bin = temp.url.appending(path: "bin")
+        try temp.write(Data("#!/bin/sh\n".utf8), to: "bin/claude")
+        try FileManager.default.setAttributes(
+            [.posixPermissions: 0o755], ofItemAtPath: bin.appending(path: "claude").path)
+        let found = ClaudeCLILocator().locate(environment: ["PATH": bin.path], home: temp.url)
+        #expect(found?.path == bin.appending(path: "claude").path)
+    }
+
+    @Test("widget snapshot round-trips and carries no paths")
+    func widgetSnapshot() throws {
+        let snapshot = WidgetSnapshot(
+            generatedAt: .t0, needsYou: 1,
+            desks: [.init(deskIndex: 0, label: "Alpha", activityCode: "needsPermission", since: .t0)])
+        let data = try snapshot.encoded()
+        #expect(WidgetSnapshot.decode(data) == snapshot)
+        #expect(!(String(bytes: data, encoding: .utf8) ?? "/Users").contains("/Users"))
+    }
+
+    @Test("validators", arguments: ["/dev/ttys003", "/dev/ttys12"])
+    func ttyValid(value: String) { #expect(Validate.isTTYPath(value)) }
+
+    @Test("validators reject injection", arguments: ["/dev/ttys003; rm -rf ~", "/dev/tty", "ttys001", "/dev/ttys"])
+    func ttyInvalid(value: String) { #expect(!Validate.isTTYPath(value)) }
+}

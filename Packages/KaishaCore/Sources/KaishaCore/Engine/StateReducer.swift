@@ -1,0 +1,210 @@
+import Foundation
+
+/// Pure reducer that merges registry and `claude agents` signals into one `Activity`
+/// per session, applying precedence, freshness and transient states (PRD §9.4, FR-4).
+public struct StateReducer: Sendable {
+    public struct Config: Sendable, Equatable {
+        public var agentsFreshness: TimeInterval = 15
+        public var doneDuration: TimeInterval = 4
+        public var arrivingDuration: TimeInterval = 2.5
+        public var leavingDuration: TimeInterval = 2.5
+        public var napAfter: TimeInterval = 15 * 60
+
+        public init() {}
+    }
+
+    public let config: Config
+    public private(set) var sessions: [String: SessionState] = [:]
+    private var loadedRoots: Set<String> = []
+
+    public init(config: Config = Config()) {
+        self.config = config
+    }
+
+    // MARK: Inputs
+
+    /// Applies a full registry scan of every root. Returns whether anything visible changed.
+    @discardableResult
+    public mutating func applyRegistry(_ scans: [RegistryScan], now: Date) -> Bool {
+        let before = sessions
+        for scan in scans {
+            let isInitial = !loadedRoots.contains(scan.rootId)
+            let liveIds = Set(scan.entries.map(\.sessionId))
+
+            for entry in scan.entries {
+                var session =
+                    sessions[entry.sessionId]
+                    ?? newSession(
+                        SessionSeed(
+                            id: entry.sessionId, rootId: scan.rootId, name: entry.name, cwd: entry.cwd,
+                            entrypoint: entry.entrypoint),
+                        arriving: !isInitial, now: now)
+                let previousStatus = session.registryStatus
+                session.pid = entry.pid
+                session.name = entry.name ?? session.name
+                session.cwd = entry.cwd
+                session.entrypoint = entry.entrypoint
+                session.kind = entry.kind ?? session.kind
+                session.tmux = entry.tmux
+                session.startedAt = entry.startedAt ?? session.startedAt
+                session.inRegistry = true
+                session.registryStatus = entry.status
+                session.registryActivity = ActivityClassifier.activity(forRegistry: entry.status)
+
+                if let previousStatus, previousStatus != entry.status {
+                    // The registry is newer than the last agents poll; drop agents' opinion until it re-polls.
+                    session.agentsActivity = nil
+                    session.agentsAt = nil
+                    if previousStatus == .busy && entry.status == .idle {
+                        session.transient = .done
+                        session.transientUntil = now.addingTimeInterval(config.doneDuration)
+                    }
+                }
+                sessions[entry.sessionId] = session
+            }
+
+            for id in sessions.keys where sessions[id]?.rootId == scan.rootId && !liveIds.contains(id) {
+                sessions[id]?.inRegistry = false
+                sessions[id]?.registryActivity = nil
+            }
+            loadedRoots.insert(scan.rootId)
+        }
+        recomputeAll(now: now)
+        return sessions != before
+    }
+
+    /// Applies one root's `claude agents --json` snapshot.
+    @discardableResult
+    public mutating func applyAgents(_ snapshot: AgentsSnapshot, now: Date) -> Bool {
+        let before = sessions
+        let isInitial = !loadedRoots.contains(snapshot.rootId)
+        let listed = Set(snapshot.entries.map(\.sessionId))
+
+        for entry in snapshot.entries {
+            var session =
+                sessions[entry.sessionId]
+                ?? newSession(
+                    SessionSeed(
+                        id: entry.sessionId, rootId: snapshot.rootId, name: entry.name, cwd: entry.cwd ?? "",
+                        entrypoint: .other(entry.kind ?? "background")),
+                    arriving: !isInitial, now: now)
+            session.inAgents = true
+            session.agentsActivity = ActivityClassifier.activity(forAgent: entry)
+            session.agentsAt = snapshot.capturedAt
+            session.waitingFor = entry.waitingFor
+            session.kind = entry.kind ?? session.kind
+            if session.pid == nil { session.pid = entry.pid }
+            if let name = entry.name, !session.inRegistry { session.name = name }
+            if let cwd = entry.cwd, session.cwd.isEmpty { session.cwd = cwd }
+            sessions[entry.sessionId] = session
+        }
+
+        for id in sessions.keys where sessions[id]?.rootId == snapshot.rootId && !listed.contains(id) {
+            sessions[id]?.inAgents = false
+            sessions[id]?.agentsActivity = nil
+            sessions[id]?.agentsAt = nil
+            sessions[id]?.waitingFor = nil
+        }
+        loadedRoots.insert(snapshot.rootId)
+        recomputeAll(now: now)
+        return sessions != before
+    }
+
+    /// Advances time: expires transients and stale signals, starts naps, removes departed sessions.
+    @discardableResult
+    public mutating func tick(now: Date) -> Bool {
+        let before = sessions
+        for (id, session) in sessions
+        where session.activity == .leaving && (session.transientUntil.map { now >= $0 } ?? true) {
+            sessions[id] = nil
+        }
+        recomputeAll(now: now)
+        return sessions != before
+    }
+
+    // MARK: Outputs
+
+    /// Sessions ordered by start time, then id.
+    public var orderedSessions: [SessionState] {
+        sessions.values.sorted {
+            ($0.startedAt ?? .distantFuture, $0.id) < ($1.startedAt ?? .distantFuture, $1.id)
+        }
+    }
+
+    public var needsYouCount: Int {
+        sessions.values.count { $0.activity.needsYou }
+    }
+
+    // MARK: Internals
+
+    private struct SessionSeed {
+        let id: String
+        let rootId: String
+        let name: String?
+        let cwd: String
+        let entrypoint: Entrypoint
+    }
+
+    private func newSession(_ seed: SessionSeed, arriving: Bool, now: Date) -> SessionState {
+        var session = SessionState(
+            id: seed.id, rootId: seed.rootId, name: seed.name ?? "Session \(seed.id.prefix(4))", cwd: seed.cwd,
+            entrypoint: seed.entrypoint, activity: .unknown, now: now)
+        if arriving {
+            session.transient = .arriving
+            session.transientUntil = now.addingTimeInterval(config.arrivingDuration)
+        }
+        return session
+    }
+
+    private mutating func recomputeAll(now: Date) {
+        for id in sessions.keys {
+            guard var session = sessions[id] else { continue }
+            recompute(&session, now: now)
+            sessions[id] = session
+        }
+    }
+
+    private func recompute(_ session: inout SessionState, now: Date) {
+        if session.activity == .leaving { return }
+
+        if !session.inRegistry && !session.inAgents {
+            session.transient = nil
+            session.transientUntil = now.addingTimeInterval(config.leavingDuration)
+            setActivity(.leaving, on: &session, now: now)
+            return
+        }
+
+        if let at = session.agentsAt, now.timeIntervalSince(at) > config.agentsFreshness {
+            session.agentsActivity = nil
+            session.agentsAt = nil
+        }
+
+        let candidates = [session.agentsActivity, session.registryActivity].compactMap { $0 }
+        var base = candidates.max { $0.precedence < $1.precedence } ?? .unknown
+
+        if base == .idle {
+            let since = session.idleSince ?? now
+            session.idleSince = since
+            if now.timeIntervalSince(since) >= config.napAfter { base = .napping }
+        } else {
+            session.idleSince = nil
+        }
+
+        if let transient = session.transient, let until = session.transientUntil {
+            if now < until, base.precedence <= Activity.thinking.precedence || base == .unknown {
+                base = transient
+            } else if now >= until {
+                session.transient = nil
+                session.transientUntil = nil
+            }
+        }
+
+        setActivity(base, on: &session, now: now)
+    }
+
+    private func setActivity(_ activity: Activity, on session: inout SessionState, now: Date) {
+        guard session.activity != activity else { return }
+        session.activity = activity
+        session.activitySince = now
+    }
+}

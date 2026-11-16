@@ -14,20 +14,20 @@
 **Exit criteria:** A user can launch Kaisha and, within 3 seconds, see every live local Claude Code session at its own desk with a correct busy/waiting/idle state, and the menu bar shows how many need them. ✗ Not complete
 
 - [x] [MANUAL] Create GitHub repository and clone locally (`denismapa/kaisha`, private — done 2026-11-16)
-- [ ] [MANUAL] Install tooling: `brew install xcodegen swiftlint gitleaks pre-commit create-dmg` (or `brew bundle` once the Brewfile exists); open Xcode 27.2 once to accept the license
-- [ ] Add `Brewfile`, `.editorconfig`, `.gitattributes`, `.swiftlint.yml`, `.swift-format`, `.pre-commit-config.yaml` (gitleaks, swift format, SwiftLint, commitlint) and `scripts/bootstrap.sh`; run `pre-commit install`
-- [ ] Create the `Packages/KaishaCore` Swift package (Swift 6 language mode, strict concurrency) with the empty module layout from PRD §10 and one passing Swift Testing test
+- [x] ✓ completed 2026-11-16 [MANUAL] Install tooling: `brew install xcodegen swiftlint gitleaks pre-commit create-dmg` (or `brew bundle` once the Brewfile exists); open Xcode 27.2 once to accept the license
+- [x] ✓ completed 2026-11-16 Add `Brewfile`, `.editorconfig`, `.gitattributes`, `.swiftlint.yml`, `.swift-format`, `.pre-commit-config.yaml` (gitleaks, swift format, SwiftLint, commitlint) and `scripts/bootstrap.sh`; run `pre-commit install`
+- [x] ✓ completed 2026-11-16 Create the `Packages/KaishaCore` Swift package (Swift 6 language mode, strict concurrency) with the empty module layout from PRD §10 and one passing Swift Testing test
 - [ ] Write `project.yml` (XcodeGen 2.46.0) with targets: `Kaisha` (macOS 15, LSUIElement, hardened runtime), `KaishaWidget` (WidgetKit extension stub), `kaisha-bridge` (command-line tool), linked to `KaishaCore`; App Group `$(TeamIdentifierPrefix)com.ianmapa.kaisha`; add the generated `.xcodeproj` to `.gitignore`
-- [ ] Add Claude Code project tooling per PRD §18: `.claude/agents/` (security-reviewer, swift-test-writer, sprite-integrator), `.claude/commands/` (simulate, capture-fixtures, release-check), and a `PostToolUse` hook that runs `swift format --in-place` on edited `*.swift` files
+- [x] ✓ completed 2026-11-16 Add Claude Code project tooling per PRD §18: `.claude/agents/` (security-reviewer, swift-test-writer, sprite-integrator), `.claude/commands/` (simulate, capture-fixtures, release-check), and a `PostToolUse` hook that runs `swift format --in-place` on edited `*.swift` files
 - [ ] Add `.github/workflows/ci.yml` (lint on ubuntu; `core-tests` + `app-build` on macos-26 with path filters, cancel-in-progress), `.github/dependabot.yml` (swift + github-actions, weekly), `CODEOWNERS`
 - [ ] [SPIKE] S5: verify the App Group container is readable by the widget with the local dev signing identity on macOS 15+ without a prompt; record the result
-- [ ] Implement `Paths` + `ClaudeRoot` (default `~/.claude`, `CLAUDE_CONFIG_DIR`, `KAISHA_CLAUDE_ROOT` override) with tests
-- [ ] [MANUAL] Run `scripts/capture-fixtures.sh` (written in the next step) once while 3+ sessions run, including one waiting on a permission prompt
-- [ ] Write `scripts/capture-fixtures.sh`: copy `sessions/*.json` (excluding `*.key`), `claude agents --json` output and transcript slices into `Packages/KaishaCore/Tests/KaishaCoreTests/Fixtures/`, redacting paths, names, commands and content
-- [ ] Implement the `RegistryEntry` tolerant decoder + `RegistryWatcher` (FSEvents on `sessions/`, liveness via `kill(pid,0)` + `procStart`) with fixture tests (create, update, delete, dead pid, unknown fields)
-- [ ] Implement the `AgentsSnapshot` decoder + `AgentsPoller` (`ProcessRunner` with argv, 10 s interval, debounced trigger on registry change, CLI-missing fallback) with fixture tests
-- [ ] Implement the `Activity` enum, `ActivityClassifier` (agents/registry mapping per PRD §9.4) and the v0 `StateEngine` actor (precedence + freshness windows + transient expiry) with table-driven tests
-- [ ] Implement `DeskAllocator` (stable desk per session, front-first fill, 12 desks, overflow count, persisted `desks.json`) with tests
+- [x] ✓ completed 2026-11-16 Implement `Paths` + `ClaudeRoot` (default `~/.claude`, `CLAUDE_CONFIG_DIR`, `KAISHA_CLAUDE_ROOT` override) with tests
+- [x] ✓ completed 2026-11-16 [MANUAL] Run `scripts/capture-fixtures.sh` (written in the next step) once while 3+ sessions run, including one waiting on a permission prompt
+- [x] ✓ completed 2026-11-16 Write `scripts/capture-fixtures.sh`: copy `sessions/*.json` (excluding `*.key`), `claude agents --json` output and transcript slices into `Packages/KaishaCore/Tests/KaishaCoreTests/Fixtures/`, redacting paths, names, commands and content
+- [x] ✓ completed 2026-11-16 Implement the `RegistryEntry` tolerant decoder + `RegistryWatcher` (FSEvents on `sessions/`, liveness via `kill(pid,0)` + `procStart`) with fixture tests (create, update, delete, dead pid, unknown fields)
+- [x] ✓ completed 2026-11-16 Implement the `AgentsSnapshot` decoder + `AgentsPoller` (`ProcessRunner` with argv, 10 s interval, debounced trigger on registry change, CLI-missing fallback) with fixture tests
+- [x] ✓ completed 2026-11-16 Implement the `Activity` enum, `ActivityClassifier` (agents/registry mapping per PRD §9.4) and the v0 `StateEngine` actor (precedence + freshness windows + transient expiry) with table-driven tests
+- [x] ✓ completed 2026-11-16 Implement `DeskAllocator` (stable desk per session, front-first fill, 12 desks, overflow count, persisted `desks.json`) with tests
 - [ ] Implement `Store` (`@MainActor @Observable`) wiring sources → engine → store diffs
 - [ ] Build `MenuBarExtra` with a template icon, needs-you badge, and dropdown session list (state glyph, name, project, time in state) + Open Office / Settings / Quit
 - [ ] Build `OfficePanel` (non-activating `NSPanel`, always-on-top toggle, all Spaces, draggable, position persisted per display, scale 1×/2×/3×)

@@ -1,0 +1,26 @@
+{
+  "asksForConvertedSkills": false,
+  "cwd": "/Users/fixture/Projects/project-4",
+  "entrypoint": "cli",
+  "kind": "interactive",
+  "messagingSocketPath": "/tmp/fixture.sock",
+  "name": "Session 6",
+  "nameSince": 1794853308091,
+  "nameSource": "user",
+  "peerFeatures": [
+    "notify_idle",
+    "reply_across_default_dirs",
+    "artifact_yield"
+  ],
+  "peerProtocol": 1,
+  "pid": 8247,
+  "pidDomain": "darwin",
+  "procStart": "Mon Nov 16 18:21:47 2026",
+  "sessionId": "00000000-0000-4000-8000-000000000013",
+  "startedAt": 1794853308053,
+  "status": "idle",
+  "statusUpdatedAt": 1794857224895,
+  "tmux": "/private/tmp/tmux-501/default,1111,0",
+  "updatedAt": 1794857224895,
+  "version": "2.1.325"
+}
