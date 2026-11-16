@@ -641,7 +641,7 @@ Kaisha has no network API in v1. Its interfaces are a local IPC protocol, a CLI,
   }
 }
 ```
-The same entry is repeated for every event in FR-9. Per the hooks docs, `command` strings run via `sh -c` (so `~` expands), and `"async": true` hooks run in the background: Claude Code ignores their output and never waits on them. Kaisha's hooks therefore cannot block or influence a session even in principle. The live confirmation that async hooks fire for every FR-9 event is a Phase 1 step (the sandbox and probe are staged).
+The same entry is repeated for every event in FR-9. Per the hooks docs, `command` strings run via `sh -c` (so `~` expands), and `"async": true` hooks run in the background: Claude Code ignores their output and never waits on them. Kaisha's hooks therefore cannot block or influence a session even in principle. Confirmed live on 2026-11-16 (Spike S2): with `async: true`, every event Kaisha needs fired in a sandbox session, each logged within the same second as the action, and the permission prompt was unaffected.
 
 ## 13. Security Architecture
 
@@ -998,7 +998,7 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 | # | Question | Options considered | Decide by |
 |---|---|---|---|
 | 1 | ~~Can `claude://` open a specific Code-tab session?~~ **Answered 2026-11-16:** yes, via `claude://code/continue?session=<hostSessionId>` (Ian confirmed it opened the exact session) | Deep link / activate app only / Accessibility-API window match | Done |
-| 2 | Do command hooks expand `~`, support `async`, and is empty stdout a guaranteed no-op for `PermissionRequest` / `PreToolUse`? *(2026-11-16: bridge spawn measured at p95 4.6 ms; live-hook checks pending — see progress log "Needs Ian")* | Absolute paths; `async: true`; restrict to observational events if unsure | 2026-12-07 (Spike S2) |
+| 2 | ~~Do command hooks expand `~`, support `async`, and is empty stdout a guaranteed no-op for `PermissionRequest` / `PreToolUse`?~~ **Answered 2026-11-16:** yes. `~` expands; `"async": true` hooks fired for SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse, Stop and SessionEnd in a live sandbox session; the permission prompt behaved normally. Bridge spawn p95 4.6 ms. | Absolute paths; `async: true`; restrict to observational events if unsure | 2026-12-07 (Spike S2) |
 | 3 | Do IDE-extension sessions register in `~/.claude/sessions`? | Free support / separate adapter / out of scope | 2026-12-07 (Spike S4) |
 | 4 | Bundle ID and domain: `com.ianmapa.kaisha` vs. a purchased product domain | Personal reverse-DNS / product domain | 2027-01-15 (before signing) |
 | 5 | Pricing for v2 | One-time $19–29 / subscription / Setapp | v2 kickoff |

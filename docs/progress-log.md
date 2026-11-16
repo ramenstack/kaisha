@@ -86,3 +86,9 @@
   - Ian added the small and medium "Kaisha Office" widgets. Both render the App Group snapshot ("1 needs you", 1:52 PM) with **no permission prompt**.
   - **Fix shipped with these notes:** the medium widget listed desks in seat order, so the session that needed Ian (a break-room/background job) wasn't visible. The snapshot now lists needs-you sessions first, includes break-room sessions, and carries readable activity labels. Those rows get a red seal. Two tests added, and older snapshots still decode.
 - **Needs Ian (Phase 0 list):** S1 and S5 resolved; S2 and S4 moved into the Phase 1 plan.
+- **S2 (done, live, later the same evening):** Ian ran the sandbox session (`claude --permission-mode default`, "create hello.txt containing hi", approved, `/exit`).
+  - **Events:** with `"async": true` command hooks pointing at `~/.kaisha/bin/…`, the probe logged SessionStart → UserPromptSubmit → PreToolUse(Write) → PermissionRequest(Write) → PostToolUse(Write) → Stop → SessionEnd. Each was logged within the same second as the action.
+  - **Behavior:** `~` expanded, the permission prompt waited for Ian's approval (about 3 s), and `hello.txt` was written normally.
+  - **Not seen:** `Notification(permission_prompt)` fires only after about 6 s without input, and Ian approved sooner. Consistent with the docs.
+  - **Takeaway:** zero-config polling (every 10 s) can miss a short permission wait entirely, while the hook reported it instantly. This is the core argument for Enhanced Mode in Phase 1.
+- **Reopen fix:** relaunching Kaisha (`open`, Finder, Spotlight) now brings back a closed office panel (`applicationShouldHandleReopen`). Shipped in PR #3.
