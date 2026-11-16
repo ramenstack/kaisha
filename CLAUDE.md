@@ -26,6 +26,13 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Installer edits to `settings.json`: backup → merge owned entries only → atomic write → validate → auto-restore. Golden-file tests are required for any change.
 - Spawn processes with argv arrays (no shell). Pass AppleScript parameters as descriptors, never as interpolated strings.
 
+## Merge rule (non-negotiable)
+- **Every PR must pass CI before it is merged.** The gate is the `ci-ok` check on the PR's *current head commit*; it is green only when lint and, for code changes, the macOS tests + build passed.
+- Before `gh pr merge`, run `gh pr checks <n> --watch --fail-fast` and merge only if it exits 0. Pending, failing, cancelled, or missing checks = do not merge. Local tests passing is required but **not** sufficient.
+- A new push restarts CI — wait again, even for docs-only commits.
+- If CI fails: fix on the same branch and push; never merge red, never bypass, never "fix it in a follow-up".
+- GitHub can't enforce this on this private repo (Free plan); once on GitHub Pro (or public), make `ci-ok` a required status check on `main`.
+
 ## Conventions
 - Conventional Commits; branch → PR → squash-merge; never commit to `main`.
 - Swift Testing for new tests; table-driven tests for classifiers; fixtures in `Packages/KaishaCore/Tests/KaishaCoreTests/Fixtures/` must be redacted (`scripts/capture-fixtures.sh`).

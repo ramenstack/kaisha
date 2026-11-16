@@ -1,28 +1,12 @@
 name: ci
 
-# macOS minutes cost 10x on private repos: only run when code or build config changes.
+# Runs on every PR and every push to main. The cheap Linux jobs always run; the macOS job
+# (10x minutes on this private repo) runs only when code or build config changed.
+# `ci-ok` is the single required check: it is green only when every job that ran passed.
 on:
   pull_request:
-    paths:
-      - "App/**"
-      - "Widget/**"
-      - "Bridge/**"
-      - "Packages/**"
-      - "Config/**"
-      - "project.yml"
-      - ".swiftlint.yml"
-      - ".github/workflows/ci.yml"
   push:
     branches: [main]
-    paths:
-      - "App/**"
-      - "Widget/**"
-      - "Bridge/**"
-      - "Packages/**"
-      - "Config/**"
-      - "project.yml"
-      - ".swiftlint.yml"
-      - ".github/workflows/ci.yml"
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -32,6 +16,29 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Detect code changes
+        id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
+            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git diff --name-only "$BASE" HEAD | grep -qE '^(App|Widget|Bridge|Packages|Config)/|^project\.yml$|^\.swiftlint\.yml$|^\.github/workflows/'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -45,7 +52,8 @@ jobs:
         run: pipx run semgrep==1.185.0 scan --config p/default --metrics=off --error --quiet
 
   core-tests-and-build:
-    needs: lint
+    needs: [changes, lint]
+    if: needs.changes.outputs.code == 'true'
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -62,3 +70,18 @@ jobs:
         run: |
           xcodegen generate
           xcodebuild -project Kaisha.xcodeproj -scheme Kaisha -destination 'platform=macOS' -quiet build CODE_SIGNING_ALLOWED=NO
+
+  ci-ok:
+    if: always()
+    needs: [changes, lint, core-tests-and-build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All required jobs passed (skipped macOS job is fine for docs-only changes)
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "job results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success|skipped) ;; *) echo "::error::a CI job did not pass ($r)"; exit 1 ;; esac
+          done
