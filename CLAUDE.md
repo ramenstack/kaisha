@@ -1,0 +1,41 @@
+# CLAUDE.md — Kaisha
+
+Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel + WidgetKit widget that visualizes live Claude Code sessions as salarymen in an isometric Japanese office, plus plan usage. Source of truth: `PRD.md`. Build order: `docs/implementation-plan.md` (drive it with `/build`).
+
+## Key commands
+- Bootstrap: `scripts/bootstrap.sh` (brew bundle, pre-commit install, xcodegen generate)
+- Generate project: `xcodegen generate` (`project.yml` is the source of truth; `.xcodeproj` is git-ignored)
+- Core tests (fast, run often): `swift test --package-path Packages/KaishaCore`
+- App build + tests: `xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO`
+- Lint: `swiftlint --strict && swift format lint -r App Widget Bridge Packages`
+- Live data check: `claude agents --json`, `ls ~/.claude/sessions/*.json`
+
+## Architecture map
+- `Packages/KaishaCore` — ALL logic (sources, StateEngine, UsageEngine, installer, IPC, redaction). UI-free, Swift 6 strict concurrency.
+- `App/` — SwiftUI menu bar, `NSPanel` office (SpriteKit), cards, settings, diagnostics, focusers.
+- `Widget/` — sandboxed WidgetKit extension; reads App Group `snapshot.json` only.
+- `Bridge/` — `kaisha-bridge` CLI + `kaisha-statusline.sh`, installed to `~/.kaisha/bin/` by Enhanced Mode.
+- State model and signal mapping: PRD §9.4. Activity → scene/animation: PRD §9.5 + `docs/art/prompt-guide.md`.
+
+## Security boundaries (non-negotiable)
+- **Never let tests or dev runs touch the real `~/.claude`.** Use `KAISHA_CLAUDE_ROOT` and `KAISHA_HOME` pointing at temp dirs.
+- `kaisha-bridge hook` must **never write to stdout** and must **always exit 0** — Kaisha must never influence Claude Code permission decisions. A contract test enforces this; never weaken it.
+- Never persist or log transcript content, prompts, tool inputs, or commands. Use `os.Logger` with `.private` for paths, names, and targets.
+- Never read Claude credentials/Keychain items or call undocumented Anthropic endpoints (ADR-0004).
+- Never read `~/.claude/sessions/*.key`.
+- Installer edits to `settings.json`: backup → merge owned entries only → atomic write → validate → auto-restore. Golden-file tests are required for any change.
+- Spawn processes with argv arrays (no shell). Pass AppleScript parameters as descriptors, never as interpolated strings.
+
+## Conventions
+- Conventional Commits; branch → PR → squash-merge; never commit to `main`.
+- Swift Testing for new tests; table-driven tests for classifiers; fixtures in `Packages/KaishaCore/Tests/KaishaCoreTests/Fixtures/` must be redacted (`scripts/capture-fixtures.sh`).
+- Dates ISO 8601. Small files over monoliths. Pin SPM deps with `exact:`; commit `Package.resolved`.
+- Update `docs/progress-log.md` and tick `docs/implementation-plan.md` in the same commit as the code.
+
+## Gotchas
+- `~/.claude/sessions/*.json` is undocumented — decode tolerantly; `claude agents --json` is the documented fallback (~0.1 s CPU per call; don't poll faster than 10 s).
+- Claude Code snapshots hooks at session start; running sessions need a restart to pick up Enhanced Mode.
+- macOS 15+ prompts for App Group access unless the group id is team-ID-prefixed and signed correctly.
+- WidgetKit reload budgets are limited: the widget shows "as of"; the panel and menu are primary.
+- macOS CI minutes cost 10× on this private repo — keep path filters and cancel-in-progress.
+- Art: placeholder-first. Final sprites must follow `docs/art/prompt-guide.md` naming and sizes so `AnimationCatalog` picks them up with no code changes.
