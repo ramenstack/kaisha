@@ -92,3 +92,7 @@
   - **Not seen:** `Notification(permission_prompt)` fires only after about 6 s without input, and Ian approved sooner. Consistent with the docs.
   - **Takeaway:** zero-config polling (every 10 s) can miss a short permission wait entirely, while the hook reported it instantly. This is the core argument for Enhanced Mode in Phase 1.
 - **Reopen fix:** relaunching Kaisha (`open`, Finder, Spotlight) now brings back a closed office panel (`applicationShouldHandleReopen`). Shipped in PR #3.
+
+## 2026-11-16 — Merge rule: CI must pass before merge
+- **What:** CI now runs on every PR. A new `ci-ok` aggregate job is green only when every job that ran passed; the macOS job still runs only for code changes. The rule is written into CLAUDE.md ("Merge rule") and the PR template.
+- **Why:** the Phase 0 PR was merged while its first CI run was still pending, and `main` went red. GitHub's Free plan can't enforce required checks on private repos (API returns 403), so the rule is procedural until the repo is on GitHub Pro; then `ci-ok` becomes a required status check.

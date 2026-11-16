@@ -14,6 +14,7 @@
 - [ ] `swift test --package-path Packages/KaishaCore`
 - [ ] `xcodebuild -scheme Kaisha -destination 'platform=macOS' test`
 - [ ] Manually verified with the simulator or live sessions
+- [ ] CI `ci-ok` is green on the latest commit (required before merge — see CLAUDE.md "Merge rule")
 
 ## Screenshots / GIF (UI changes)
 
