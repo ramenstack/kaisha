@@ -264,7 +264,7 @@ Sprite animation strip for the SAME character as the attached base sheet. <N> fr
 | stand_copier | 4 | NE | standing, facing a machine, pressing a button then waiting, slight weight shift | running a command / tests | `salaryman_copier_ne_01..04.png` |
 | stand_filing | 4 | NE | standing, pulling a folder from a drawer, flipping pages | reading / searching | `salaryman_filing_ne_01..04.png` |
 | walk | 6 | SW and NE (two strips) | walk cycle, arms swing opposite to legs, briefcase NOT carried | moving between spots, enter/exit via elevator | `salaryman_walk_sw_01..06.png`, `salaryman_walk_ne_01..06.png` |
-| stand_hanko_request | 2 | NE | standing upright, holding a document out with both hands toward someone in front, small polite bow on frame 2 | needs permission (waiting for your hanko) | `salaryman_hankorequest_ne_01..02.png` |
+| stand_hanko_request | 2 | SW | standing upright, holding a document out with both hands toward someone in front, small polite bow on frame 2 | needs permission (waiting for your hanko); code mirrors it to face SE toward the bucho's desk at the head of the desk islands | `salaryman_hankorequest_sw_01..02.png` |
 | raise_hand | 2 | SW | seated, one hand raised high, frame 2 hand waves slightly | question for you (+ "?" bubble) | `salaryman_raisehand_sw_01..02.png` |
 | sit_wait_pr | 2 | SW | seated, glancing at wristwatch, frame 2 lowers arm and sighs | waiting on PR (tray + CI badge from UI/props) | `salaryman_waitpr_sw_01..02.png` |
 | sip_tea | 6 | SW | seated, lifts a small teacup, sips, lowers it | idle | `salaryman_siptea_sw_01..06.png` |
@@ -525,7 +525,7 @@ Frame timings are defaults at 10 fps unless noted; record any custom per-frame h
 | ☐ | stand_copier | `salaryman_copier_ne_01..04.png` | NE | 4 | running command |
 | ☐ | stand_filing | `salaryman_filing_ne_01..04.png` | NE | 4 | reading / searching |
 | ☐ | walk | `salaryman_walk_sw_01..06.png`, `salaryman_walk_ne_01..06.png` | SW, NE | 6 each | moving, enter/exit |
-| ☐ | stand_hanko_request | `salaryman_hankorequest_ne_01..02.png` | NE | 2 | needs permission |
+| ☐ | stand_hanko_request | `salaryman_hankorequest_sw_01..02.png` | SW (mirrored to SE) | 2 | needs permission |
 | ☐ | raise_hand | `salaryman_raisehand_sw_01..02.png` | SW | 2 | question |
 | ☐ | sit_wait_pr | `salaryman_waitpr_sw_01..02.png` | SW | 2 | waiting on PR |
 | ☐ | sip_tea | `salaryman_siptea_sw_01..06.png` | SW | 6 | idle |

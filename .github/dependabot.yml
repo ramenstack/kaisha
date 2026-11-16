@@ -1,0 +1,12 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: swift
+    directory: /Packages/KaishaCore
+    schedule:
+      interval: weekly
+# Note: app-level SPM pins (swift-argument-parser, later Sparkle) live in project.yml (XcodeGen),
+# which Dependabot can't read — review them at each release (/release-check).

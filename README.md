@@ -2,7 +2,7 @@
 
 > Your coding agents, at their desks. A native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office — plus your plan usage on a time card.
 
-**Status:** pre-alpha — PRD approved, Phase 0 not started. See [`docs/implementation-plan.md`](docs/implementation-plan.md).
+**Status:** pre-alpha — Phase 0 (foundation) complete: live sessions at desks in a placeholder office, menu bar badge. Phase 1 next. See [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## What it does
 
