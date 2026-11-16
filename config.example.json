@@ -1,0 +1,23 @@
+{
+  "_comment": "Example of ~/Library/Application Support/Kaisha/config.json (written by the app; contains no secrets). See PRD §11 Settings.",
+  "schema": 1,
+  "enhancedMode": false,
+  "originalStatusLine": null,
+  "roots": [
+    { "rootId": "default", "path": "~/.claude", "label": "Default", "enabled": true }
+  ],
+  "notifications": {
+    "needsYou": false,
+    "ciFailed": false,
+    "usageThresholds": [80, 95]
+  },
+  "sound": false,
+  "panel": {
+    "scale": 2,
+    "opacity": 1.0,
+    "alwaysOnTop": true,
+    "clickThrough": false
+  },
+  "napAfterMin": 15,
+  "toolTargetPrivacy": "redacted"
+}
