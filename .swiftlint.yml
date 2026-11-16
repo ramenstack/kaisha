@@ -1,0 +1,45 @@
+included:
+  - App
+  - Widget
+  - Bridge
+  - Packages/KaishaCore/Sources
+  - Packages/KaishaCore/Tests
+excluded:
+  - Packages/KaishaCore/.build
+  - DerivedData
+  - build
+
+# Formatting is owned by `swift format` (.swift-format); disable overlapping style rules.
+disabled_rules:
+  - trailing_comma
+  - opening_brace
+  - todo            # TODOs reference implementation-plan steps
+  - statement_position
+
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - empty_count
+  - first_where
+  - contains_over_first_not_nil
+  - sorted_first_last
+  - redundant_nil_coalescing
+  - fatal_error_message
+  - unowned_variable_capture
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+identifier_name:
+  min_length: 1
+  excluded: [id, x, y, i, ms]
+type_name:
+  min_length: 2
+file_length:
+  warning: 400
+function_body_length:
+  warning: 60
+cyclomatic_complexity:
+  warning: 15
+  ignores_case_statements: true  # exhaustive enum → value mappings

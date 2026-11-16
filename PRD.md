@@ -378,7 +378,7 @@ enum Activity: Equatable, Sendable {
   case needsPermission(tool: String?) // permission prompt
   case needsAnswer                    // AskUserQuestion, ExitPlanMode, elicitation, "input needed"
   case waitingOnPR(PRStatus)
-  case idle(since: Date)
+  case idle                           // time in state: SessionState.activitySince
   case napping                        // idle ≥ nap threshold (15 min)
   case done                           // turn finished (transient, 4 s)
   case error(String?)
@@ -526,7 +526,7 @@ kaisha/
 │   ├── Package.swift
 │   ├── Sources/KaishaCore/
 │   │   ├── Model/{Session,Activity,Usage,PRStatus,WidgetSnapshot,ClaudeRoot}.swift
-│   │   ├── Sources/{RegistryWatcher,AgentsPoller,TranscriptTailer,IngestServer,PRWatcher}.swift
+│   │   ├── DataSources/{RegistryScanner,RegistryWatcher,FSEventsMonitor,AgentsPoller,ClaudeCLILocator,TranscriptTailer,IngestServer,PRWatcher}.swift
 │   │   ├── Engine/{StateEngine,ActivityClassifier,UsageEngine,PriceTable,DeskAllocator}.swift
 │   │   ├── Install/{EnhancedModeInstaller,SettingsMerger,BackupStore}.swift
 │   │   ├── IPC/{Frame,UnixSocketServer,UnixSocketClient}.swift
@@ -996,7 +996,7 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 | # | Question | Options considered | Decide by |
 |---|---|---|---|
 | 1 | Can `claude://` open a specific Code-tab session? | Deep link / activate app only / Accessibility-API window match | 2026-12-07 (Spike S1) |
-| 2 | Do command hooks expand `~`, support `async`, and is empty stdout a guaranteed no-op for `PermissionRequest` / `PreToolUse`? | Absolute paths; `async: true`; restrict to observational events if unsure | 2026-12-07 (Spike S2) |
+| 2 | Do command hooks expand `~`, support `async`, and is empty stdout a guaranteed no-op for `PermissionRequest` / `PreToolUse`? *(2026-11-16: bridge spawn measured at p95 4.6 ms; live-hook checks pending — see progress log "Needs Ian")* | Absolute paths; `async: true`; restrict to observational events if unsure | 2026-12-07 (Spike S2) |
 | 3 | Do IDE-extension sessions register in `~/.claude/sessions`? | Free support / separate adapter / out of scope | 2026-12-07 (Spike S4) |
 | 4 | Bundle ID and domain: `com.ianmapa.kaisha` vs. a purchased product domain | Personal reverse-DNS / product domain | 2027-01-15 (before signing) |
 | 5 | Pricing for v2 | One-time $19–29 / subscription / Setapp | v2 kickoff |

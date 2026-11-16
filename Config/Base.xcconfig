@@ -1,0 +1,6 @@
+// Shared build settings for all Kaisha targets.
+// Local signing values (DEVELOPMENT_TEAM) live in the untracked Local.xcconfig;
+// without it (e.g. CI) builds run unsigned with CODE_SIGNING_ALLOWED=NO.
+#include? "Local.xcconfig"
+
+KAISHA_APP_GROUP = $(TeamIdentifierPrefix)com.ianmapa.kaisha

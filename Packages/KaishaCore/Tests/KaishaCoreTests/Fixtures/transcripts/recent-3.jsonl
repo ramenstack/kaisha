@@ -1,0 +1,80 @@
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "last-prompt"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "custom-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "ai-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "agent-name"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "permission-mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "session-owner"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "atis-latch"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:09.675Z", "type": "pr-link"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"tool_use_id": "toolu_16", "type": "tool_result"}], "role": "user"}, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:10.896Z", "type": "user"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"tool_use_id": "toolu_17", "type": "tool_result"}], "role": "user"}, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:12.023Z", "type": "user"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"tool_use_id": "toolu_18", "type": "tool_result"}], "role": "user"}, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:13.268Z", "type": "user"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "last-prompt"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "custom-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "ai-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "agent-name"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "permission-mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "session-owner"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "atis-latch"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:13.382Z", "type": "pr-link"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"tool_use_id": "toolu_19", "type": "tool_result"}], "role": "user"}, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:14.248Z", "type": "user"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"tool_use_id": "toolu_20", "type": "tool_result"}], "role": "user"}, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:15.408Z", "type": "user"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:15.471Z", "type": "api-request"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"type": "thinking"}], "id": "msg_22", "model": "claude-opus-5-5", "role": "assistant", "usage": {"cache_creation_input_tokens": 27488, "cache_read_input_tokens": 201957, "input_tokens": 2, "output_tokens": 742}}, "requestId": "req_21", "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:17.831Z", "type": "assistant"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"type": "text"}], "id": "msg_22", "model": "claude-opus-5-5", "role": "assistant", "usage": {"cache_creation_input_tokens": 27488, "cache_read_input_tokens": 201957, "input_tokens": 2, "output_tokens": 742}}, "requestId": "req_21", "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:17.835Z", "type": "assistant"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"id": "toolu_23", "name": "mcp__server__tool", "type": "tool_use"}], "id": "msg_22", "model": "claude-opus-5-5", "role": "assistant", "usage": {"cache_creation_input_tokens": 27488, "cache_read_input_tokens": 201957, "input_tokens": 2, "output_tokens": 742}}, "requestId": "req_21", "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:18.460Z", "type": "assistant"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"id": "toolu_24", "name": "Write", "type": "tool_use"}], "id": "msg_22", "model": "claude-opus-5-5", "role": "assistant", "usage": {"cache_creation_input_tokens": 27488, "cache_read_input_tokens": 201957, "input_tokens": 2, "output_tokens": 742}}, "requestId": "req_21", "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:22.357Z", "type": "assistant"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "last-prompt"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "custom-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "ai-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "agent-name"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "permission-mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "session-owner"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "atis-latch"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:22.762Z", "type": "pr-link"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"tool_use_id": "toolu_23", "type": "tool_result"}], "role": "user"}, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:23.920Z", "type": "user"}
+{"timestamp": "2026-11-16T18:32:23.962Z", "type": "file-history-delta"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"tool_use_id": "toolu_24", "type": "tool_result"}], "role": "user"}, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:23.981Z", "type": "user"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:24.059Z", "type": "api-request"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"id": "toolu_27", "name": "Bash", "type": "tool_use"}], "id": "msg_26", "model": "claude-opus-5-5", "role": "assistant", "usage": {"cache_creation_input_tokens": 1348, "cache_read_input_tokens": 229445, "input_tokens": 2, "output_tokens": 182}}, "requestId": "req_25", "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:26.250Z", "type": "assistant"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"tool_use_id": "toolu_27", "type": "tool_result"}], "role": "user"}, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:26.702Z", "type": "user"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:26.741Z", "type": "attachment"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "api-request-blob"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:26.775Z", "type": "api-request"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [{"type": "text"}], "id": "msg_29", "model": "claude-opus-5-5", "role": "assistant", "usage": {"cache_creation_input_tokens": 569, "cache_read_input_tokens": 230793, "input_tokens": 2, "output_tokens": 804}}, "requestId": "req_28", "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:34.649Z", "type": "assistant"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:34.714Z", "type": "system"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:32:34.719Z", "type": "system"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T18:35:36.851Z", "type": "system"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "last-prompt"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "custom-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "ai-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "agent-name"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "permission-mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "session-owner"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "atis-latch"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.612Z", "type": "pr-link"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.614Z", "type": "system"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "message": {"content": [], "role": "user"}, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.609Z", "type": "user"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.830Z", "type": "attachment"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.830Z", "type": "attachment"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.830Z", "type": "attachment"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.852Z", "type": "attachment"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.853Z", "type": "attachment"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.853Z", "type": "attachment"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.853Z", "type": "attachment"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.853Z", "type": "attachment"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.853Z", "type": "attachment"}
+{"gitBranch": "feature/fixture", "isSidechain": false, "sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:04.875Z", "type": "system"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "last-prompt"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "custom-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "ai-title"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "agent-name"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "permission-mode"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "session-owner"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": null, "type": "atis-latch"}
+{"sessionId": "00000000-0000-4000-8000-000000000013", "timestamp": "2026-11-16T19:27:05.005Z", "type": "pr-link"}

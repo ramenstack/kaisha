@@ -20,3 +20,52 @@
   - The Claude desktop app registers the `claude://` URL scheme; session deep-linking is unverified (Spike S1).
   - Transcript assistant records carry `message.usage` with input/output/cache tokens.
 - **Next:** Run `/build` → Phase 0 (tooling, XcodeGen project, KaishaCore, registry + agents sources, placeholder office, spikes S1–S5).
+
+## 2026-11-16 — Phase 0: Foundation
+- **What:** Phase 0 built on `feat/phase-0-foundation`.
+  - Tooling: Brewfile, SwiftLint/swift-format configs, and local pre-commit hooks (gitleaks, format, lint, and a commit-message check that rejects AI-attribution text).
+  - Agent tooling: project subagents and commands, plus a format-on-edit hook.
+  - `KaishaCore` (Swift 6, 51 tests):
+    - Tolerant registry and `claude agents` decoders.
+    - FSEvents registry watcher with PID-reuse-safe liveness (`procStart` vs kernel start time).
+    - Adaptive agents poller: 10 s normally, 2 s while someone needs you.
+    - State reducer with precedence, freshness and transient states (arriving, done, leaving, napping).
+    - Stable desk allocation and a pipeline actor.
+  - App: menu bar badge and session list; always-on-top non-activating office panel (1×/2×/3×); placeholder isometric office with two desk islands, the bucho's desk at the head, walking salarymen, name tags and bubbles; empty state; minimal widget plus App Group snapshot; bridge stub.
+  - CI workflow (lint on Linux; core tests and app build on macOS, path-filtered), Dependabot, CODEOWNERS.
+- **Exit criteria — met (verified 2026-11-16, Claude Code 2.1.325):**
+  - The Debug build, launched against the real read-only `~/.claude`, showed all 7 live sessions at their own desks within **0.33 s**.
+  - States matched `claude agents --json` exactly: 5 idle, 1 busy shown as thinking, 1 blocked background job shown as needs-you.
+  - The menu bar badge showed `1`.
+  - Evidence comes from a Debug offscreen render (`KAISHA_DEBUG_RENDER`) and `debug-state.json`. The shell lacks Screen Recording permission, so `screencapture` can't capture the window.
+- **Measurements:** CPU 4–6% with the panel visible at 30 fps (7 sessions); RSS 97–179 MB (budget: < 150 MB).
+- **Spikes:**
+  - **S2 (partial):** `kaisha-bridge hook` spawn plus stdin drain takes **p50 4.0 ms / p95 4.6 ms** (budget p95 ≤ 25 ms). It always exits 0 with empty stdout. The live-hook items are under "Needs Ian".
+  - **S3 (done):** `Bridge/kaisha-statusline.sh` wrapping Ian's real status line produced **byte-identical output**. It adds p50 10.4 ms / p95 ~9 ms (budget ≤ 30 ms). The bridge input file descriptor is opened before backgrounding, to avoid a race with the cleanup trap.
+  - **S5 (partial):**
+    - The signed Debug app (team-prefixed App Group) wrote `snapshot.json` to `~/Library/Group Containers/<TEAM>.com.ianmapa.kaisha/` within 0.6 s of launch, with no blocking prompt.
+    - macOS blocks other processes (the shell) from reading that container, which is the expected macOS 15+ protection.
+    - Whether the widget renders on the desktop needs Ian (below).
+- **Bugs found and fixed:** a test-override root (`KAISHA_CLAUDE_ROOT`) still ran `claude agents` against the real `~/.claude`, because only non-default root ids got `CLAUDE_CONFIG_DIR`. Every root other than the standard `~/.claude` now gets it; regression tests added.
+- **Observations for Phase 1:**
+  - **Stale blocked jobs:** a background job blocked since ~2026-11-11 counts as needs-you. Consider de-emphasizing blocked background sessions older than 24 h.
+  - **PR links in transcripts:** they contain a `pr-link` record type, a possible zero-config PR source for FR-12 (verify the schema).
+  - **Art facing:** in the desk-island layout, requesters face the bucho's desk toward the SE, so the art guide now asks for `stand_hanko_request` drawn facing SW and mirrored in code.
+  - **Memory:** RSS peaked at 179 MB at 2× scale, above the 150 MB budget. Profile shape-node counts and switch to texture atlases (Phase 1.1) before the performance audit.
+
+### Needs Ian
+1. **S1 — `claude://` deep link:**
+   - Run `open "claude://"` in Terminal and note what the Claude app does.
+   - If you can find a session link (e.g. a "Copy link" option in the desktop app), share its format so click-to-focus can open the exact session.
+   - Until then Kaisha only activates the Claude app.
+2. **S2 — live hooks (do this in a throwaway folder, not your real settings):**
+   1. `mkdir -p /tmp/hooktest/.claude`
+   2. Create `/tmp/hooktest/.claude/settings.json` with a `PreToolUse` and a `PermissionRequest` command hook running `~/.kaisha/bin/kaisha-bridge hook`. Put a copy of the bridge there first, from `Kaisha.app/Contents/Helpers`.
+   3. Start `claude` in `/tmp/hooktest` and ask it to edit a file.
+   4. Confirm the hook runs (no "command not found", so `~` expanded) and the permission prompt still appears normally (empty output is a no-op).
+   5. Check `/hooks` for any `async` option.
+3. **S4 — IDE sessions:** start a Claude Code session from the VS Code extension, then check `ls ~/.claude/sessions` and `claude agents --json` for it.
+4. **S5 — widget:**
+   1. Run Kaisha from Xcode (scheme `Kaisha`).
+   2. Right-click the desktop, choose Edit Widgets, and add "Kaisha Office".
+   3. Confirm it shows the needs-you count and an "as of" time, and that no "Kaisha would like to access data from other apps" prompt appears.

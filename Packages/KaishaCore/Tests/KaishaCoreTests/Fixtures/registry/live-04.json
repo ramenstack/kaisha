@@ -1,0 +1,25 @@
+{
+  "asksForConvertedSkills": null,
+  "cwd": "/Users/fixture/Projects/project-4",
+  "entrypoint": "claude-desktop",
+  "hostSessionId": "00000000-0000-4000-8000-000000000010",
+  "kind": "interactive",
+  "messagingSocketPath": "/tmp/fixture.sock",
+  "name": "Session 4",
+  "nameSince": 1794857947661,
+  "peerFeatures": [
+    "notify_idle",
+    "reply_across_default_dirs",
+    "artifact_yield"
+  ],
+  "peerProtocol": 1,
+  "pid": 39768,
+  "pidDomain": "darwin",
+  "procStart": "Mon Nov 16 19:39:07 2026",
+  "sessionId": "00000000-0000-4000-8000-000000000009",
+  "startedAt": 1794857947661,
+  "status": "idle",
+  "statusUpdatedAt": 1794857947952,
+  "updatedAt": 1794857947952,
+  "version": "2.1.325"
+}

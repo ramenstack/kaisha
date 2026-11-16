@@ -1,0 +1,133 @@
+name: Kaisha
+options:
+  bundleIdPrefix: com.ianmapa
+  deploymentTarget:
+    macOS: "15.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MACOSX_DEPLOYMENT_TARGET: "15.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    SWIFT_STRICT_CONCURRENCY: complete
+    CODE_SIGN_STYLE: Automatic
+    DEAD_CODE_STRIPPING: YES
+
+packages:
+  KaishaCore:
+    path: Packages/KaishaCore
+  ArgumentParser:
+    url: https://github.com/apple/swift-argument-parser
+    exactVersion: 1.8.2
+
+targets:
+  Kaisha:
+    type: application
+    platform: macOS
+    sources:
+      - path: App
+    dependencies:
+      - package: KaishaCore
+      - target: KaishaWidget
+      - target: kaisha-bridge
+        embed: true
+        codeSign: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Helpers
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Kaisha
+        CFBundleName: Kaisha
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        LSMinimumSystemVersion: "15.0"
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: "© 2026 Denis Ian Mapa. All rights reserved."
+        NSAppleEventsUsageDescription: Kaisha uses Apple Events to bring the right Terminal or iTerm2 tab to the front when you click a session.
+        KaishaAppGroup: $(KAISHA_APP_GROUP)
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ianmapa.kaisha
+            CFBundleURLSchemes: [kaisha]
+    entitlements:
+      path: App/Kaisha.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - $(TeamIdentifierPrefix)com.ianmapa.kaisha
+        com.apple.security.automation.apple-events: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ianmapa.kaisha
+        PRODUCT_NAME: Kaisha
+        ENABLE_APP_SANDBOX: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        GENERATE_INFOPLIST_FILE: NO
+
+  KaishaWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Widget
+    dependencies:
+      - package: KaishaCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    info:
+      path: Widget/Info.plist
+      properties:
+        CFBundleDisplayName: Kaisha
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        KaishaAppGroup: $(KAISHA_APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Widget/KaishaWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.application-groups:
+          - $(TeamIdentifierPrefix)com.ianmapa.kaisha
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ianmapa.kaisha.widget
+        PRODUCT_NAME: KaishaWidget
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+
+  kaisha-bridge:
+    type: tool
+    platform: macOS
+    sources:
+      - path: Bridge
+        excludes:
+          - "*.sh"
+    dependencies:
+      - package: KaishaCore
+      - package: ArgumentParser
+        product: ArgumentParser
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ianmapa.kaisha.bridge
+        PRODUCT_NAME: kaisha-bridge
+        SKIP_INSTALL: YES
+
+schemes:
+  Kaisha:
+    build:
+      targets:
+        Kaisha: all
+    run:
+      config: Debug
+    archive:
+      config: Release

@@ -1,0 +1,65 @@
+[
+  {
+    "cwd": "/Users/fixture/Projects/project-6",
+    "id": "00000000-0000-4000-8000-000000000014",
+    "kind": "background",
+    "name": "Session 7",
+    "sessionId": "00000000-0000-4000-8000-000000000015",
+    "startedAt": 1794430566502,
+    "state": "blocked"
+  },
+  {
+    "cwd": "/Users/fixture/Projects/project-2",
+    "kind": "interactive",
+    "name": "Session 2",
+    "pid": 2426,
+    "sessionId": "00000000-0000-4000-8000-000000000003",
+    "startedAt": 1794850954577,
+    "status": "idle"
+  },
+  {
+    "cwd": "/Users/fixture/Projects/project-5",
+    "kind": "interactive",
+    "name": "Session 5",
+    "pid": 5062,
+    "sessionId": "00000000-0000-4000-8000-000000000011",
+    "startedAt": 1794852724640,
+    "status": "idle"
+  },
+  {
+    "cwd": "/Users/fixture/Projects/project-4",
+    "kind": "interactive",
+    "name": "Session 6",
+    "pid": 8247,
+    "sessionId": "00000000-0000-4000-8000-000000000013",
+    "startedAt": 1794853308053,
+    "status": "idle"
+  },
+  {
+    "cwd": "/Users/fixture/Projects/project-1",
+    "kind": "interactive",
+    "name": "Session 1",
+    "pid": 10834,
+    "sessionId": "00000000-0000-4000-8000-000000000001",
+    "startedAt": 1794853665711,
+    "status": "idle"
+  },
+  {
+    "cwd": "/Users/fixture/Projects/project-3",
+    "kind": "interactive",
+    "name": "Session 3",
+    "pid": 34384,
+    "sessionId": "00000000-0000-4000-8000-000000000006",
+    "startedAt": 1794857186945,
+    "status": "busy"
+  },
+  {
+    "cwd": "/Users/fixture/Projects/project-4",
+    "kind": "interactive",
+    "name": "Session 4",
+    "pid": 39768,
+    "sessionId": "00000000-0000-4000-8000-000000000009",
+    "startedAt": 1794857947661,
+    "status": "idle"
+  }
+]
