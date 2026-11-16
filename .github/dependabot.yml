@@ -4,9 +4,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7 # don't propose versions published less than a week ago (supply-chain safety)
   - package-ecosystem: swift
     directory: /Packages/KaishaCore
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
 # Note: app-level SPM pins (swift-argument-parser, later Sparkle) live in project.yml (XcodeGen),
 # which Dependabot can't read — review them at each release (/release-check).

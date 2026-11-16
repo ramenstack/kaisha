@@ -169,6 +169,42 @@ struct MiscTests {
         #expect(!(String(bytes: data, encoding: .utf8) ?? "/Users").contains("/Users"))
     }
 
+    @Test("widget snapshot lists needs-you sessions first with readable labels, including the break room")
+    func widgetOrdering() throws {
+        func session(_ id: String, _ name: String, _ activity: Activity, desk: Int?) -> SessionState {
+            var state = SessionState(
+                id: id, rootId: "default", name: name, cwd: "/p/\(name)", entrypoint: .cli, activity: activity, now: .t0
+            )
+            state.deskIndex = desk
+            return state
+        }
+        let office = OfficeSnapshot(
+            seated: [
+                session("aaaaaaaa-0001", "Alpha", .thinking, desk: 0),
+                session("aaaaaaaa-0002", "Beta", .idle, desk: 1),
+            ],
+            overflow: [session("aaaaaaaa-0003", "Gamma", .needsAnswer, desk: nil)],
+            needsYouCount: 1, health: SourceHealth(), generatedAt: .t0)
+
+        let snapshot = WidgetSnapshot(office: office)
+
+        #expect(snapshot.desks.map(\.label) == ["Gamma", "Alpha", "Beta"])
+        let first = try #require(snapshot.desks.first)
+        #expect(first.needsYou == true)
+        #expect(first.deskIndex == -1)
+        #expect(first.activityLabel == "Has a question for you")
+    }
+
+    @Test("older snapshots without the new optional fields still decode")
+    func widgetBackwardCompatible() {
+        let old =
+            #"{"schema":1,"generatedAt":"2026-11-16T00:00:00Z","needsYou":0,"desks":["#
+            + #"{"deskIndex":0,"label":"A","activityCode":"idle","since":"2026-11-16T00:00:00Z"}]}"#
+        let decoded = WidgetSnapshot.decode(Data(old.utf8))
+        #expect(decoded?.desks.first?.needsYou == nil)
+        #expect(decoded?.desks.first?.label == "A")
+    }
+
     @Test("validators", arguments: ["/dev/ttys003", "/dev/ttys12"])
     func ttyValid(value: String) { #expect(Validate.isTTYPath(value)) }
 

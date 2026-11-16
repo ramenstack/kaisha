@@ -69,3 +69,26 @@
    1. Run Kaisha from Xcode (scheme `Kaisha`).
    2. Right-click the desktop, choose Edit Widgets, and add "Kaisha Office".
    3. Confirm it shows the needs-you count and an "as of" time, and that no "Kaisha would like to access data from other apps" prompt appears.
+
+## 2026-11-16 — Spike follow-ups (with Ian)
+- **S1 (done):**
+  - **How I found it:** Claude.app's bundled code has a `claude://code/...` handler. `claude://code/continue?session=<id>` accepts ids matching `^local_[A-Za-z0-9-]{1,64}$`, and every desktop session's registry file carries exactly such an id as `hostSessionId`.
+  - **Result:** Ian ran `open "claude://code/continue?session=<IBCF-APP hostSessionId>"`, and the app opened **exactly that session**. FR-23 now uses this for desktop sessions, with app activation as the fallback.
+  - **Other routes seen:** `claude://code/needs-input` (the "Sessions Waiting for You" view) and `claude://code/session_<bridgeId>` (bridge sessions).
+  - **Caveat:** these routes are undocumented. That's logged as a PRD risk, with validation and a fallback.
+- **S2 (docs answered; live check deferred to Phase 1):**
+  - Hook `command` strings run via `sh -c`, so `~` expands.
+  - **`"async": true`** hooks run in the background, and Claude Code ignores their output. ADR-0002 and PRD §12.4 now install every Kaisha hook as async, so Kaisha can't block or influence a session at all. The "bridge never prints" contract stays as defense in depth.
+  - For a synchronous `PreToolUse` hook, exit 0 with no output is documented as no decision, which keeps the normal permission flow.
+  - The sandbox (`scratchpad/kaisha-hooktest`) and probe (`~/.kaisha/bin/kaisha-hook-probe.sh`, logging to `~/.kaisha/spike/hooks.log`) stay staged for the Phase 1 confirmation step.
+- **S4 (deferred to Phase 1):** the VS Code extension (2.1.317) is installed, but no IDE session has run yet. The check is now a Phase 1 plan step.
+- **S5 (done):**
+  - Ian added the small and medium "Kaisha Office" widgets. Both render the App Group snapshot ("1 needs you", 1:52 PM) with **no permission prompt**.
+  - **Fix shipped with these notes:** the medium widget listed desks in seat order, so the session that needed Ian (a break-room/background job) wasn't visible. The snapshot now lists needs-you sessions first, includes break-room sessions, and carries readable activity labels. Those rows get a red seal. Two tests added, and older snapshots still decode.
+- **Needs Ian (Phase 0 list):** S1 and S5 resolved; S2 and S4 moved into the Phase 1 plan.
+- **S2 (done, live, later the same evening):** Ian ran the sandbox session (`claude --permission-mode default`, "create hello.txt containing hi", approved, `/exit`).
+  - **Events:** with `"async": true` command hooks pointing at `~/.kaisha/bin/…`, the probe logged SessionStart → UserPromptSubmit → PreToolUse(Write) → PermissionRequest(Write) → PostToolUse(Write) → Stop → SessionEnd. Each was logged within the same second as the action.
+  - **Behavior:** `~` expanded, the permission prompt waited for Ian's approval (about 3 s), and `hello.txt` was written normally.
+  - **Not seen:** `Notification(permission_prompt)` fires only after about 6 s without input, and Ian approved sooner. Consistent with the docs.
+  - **Takeaway:** zero-config polling (every 10 s) can miss a short permission wait entirely, while the hook reported it instantly. This is the core argument for Enhanced Mode in Phase 1.
+- **Reopen fix:** relaunching Kaisha (`open`, Finder, Spotlight) now brings back a closed office panel (`applicationShouldHandleReopen`). Shipped in PR #3.

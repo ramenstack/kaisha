@@ -28,4 +28,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.start()
         panelController.show()
     }
+
+    /// Relaunching Kaisha (Finder, Spotlight, `open`) while it runs brings the office back,
+    /// even if the panel was closed — it's a menu bar app with no Dock icon to click.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        panelController.show()
+        return true
+    }
 }

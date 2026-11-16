@@ -51,6 +51,24 @@ struct OfficeProvider: TimelineProvider {
     }
 }
 
+/// One session row: needs-you sessions get a red seal so the person waiting on you is obvious.
+struct DeskRow: View {
+    let desk: WidgetSnapshot.Desk
+
+    var body: some View {
+        let needsYou = desk.needsYou ?? false
+        HStack(spacing: 4) {
+            if needsYou {
+                Image(systemName: "seal.fill").foregroundStyle(Color.red)
+            }
+            Text("\(desk.label) · \(desk.activityLabel ?? desk.activityCode)")
+                .fontWeight(needsYou ? .semibold : .regular)
+                .lineLimit(1)
+        }
+        .font(.caption2)
+    }
+}
+
 struct OfficeWidgetView: View {
     let entry: OfficeEntry
     @Environment(\.widgetFamily) private var family
@@ -72,8 +90,8 @@ struct OfficeWidgetView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 if family == .systemMedium {
-                    ForEach(snapshot.desks.prefix(4), id: \.deskIndex) { desk in
-                        Text("\(desk.label) · \(desk.activityCode)").font(.caption2).lineLimit(1)
+                    ForEach(Array(snapshot.desks.prefix(4).enumerated()), id: \.offset) { _, desk in
+                        DeskRow(desk: desk)
                     }
                 }
             } else {

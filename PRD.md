@@ -175,7 +175,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - **`cli` in tmux** (registry `tmux` field) → `tmux switch-client` / `select-window`.
   - **`cli` in Terminal.app or iTerm2** → select the tab by TTY via Apple Events, passing the TTY as an argument (not by string interpolation).
   - **Other terminals** → activate the owning GUI app found by walking parent PIDs.
-  - **`claude-desktop`** → activate Claude.app, plus a `claude://` deep link if the Spike S1 confirms one.
+  - **`claude-desktop`** → open `claude://code/continue?session=<hostSessionId>` (registry `hostSessionId`, format `local_<uuid>`), which opens that exact Code session (confirmed 2026-11-16, Spike S1). If the id is missing or the link fails, activate Claude.app instead.
   - **On failure** → a toast, with the session id copied to the clipboard.
 - **FR-24** The right-click menu offers Focus, Open PR, Reveal Project in Finder, Copy Session ID, Rename Label (local alias) and Pin Desk.
 
@@ -235,6 +235,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 | `claude agents --json` | Read | `Process` spawn (~0.1 s CPU per call) | `id, sessionId, pid, name, cwd, kind, state (working\|blocked\|done\|failed\|stopped), status (busy\|waiting\|idle), waitingFor` — documented |
 | Transcripts | Read | Incremental file tail | `type, timestamp, gitBranch, isSidechain, message.model, message.id, requestId, message.usage{input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens}, message.content[].type=="tool_use".name` |
 | Claude Code hooks | Inbound | `command` hook → `kaisha-bridge hook` → Unix domain socket | `session_id, transcript_path, cwd, hook_event_name, tool_name, tool_use_id, notification_type, agent_id, agent_type, source, reason, error` (`tool_input` used only for redacted targets, never stored) |
+| Claude desktop app | Outbound | URL scheme `claude://code/continue?session=local_<id>` (**undocumented** route observed in Claude.app; also `claude://code/needs-input`) | Opens a specific Code session for click-to-focus |
 | Claude Code status line | Inbound | `statusLine` wrapper → `kaisha-bridge statusline` | `session_id, rate_limits.five_hour/seven_day{used_percentage, resets_at}, cost.total_cost_usd, context_window.used_percentage, model.display_name, pr{number,url,review_state}, workspace.repo` |
 | `~/.claude/settings.json` | Write (Enhanced Mode only) | JSON merge, atomic write | `hooks.*`, `statusLine` |
 | GitHub | Read | `gh` CLI with the user's auth | PR `number, url, state, isDraft, reviewDecision, statusCheckRollup, mergeable` |
@@ -634,13 +635,13 @@ Kaisha has no network API in v1. Its interfaces are a local IPC protocol, a CLI,
 {
   "statusLine": { "type": "command", "command": "~/.kaisha/bin/kaisha-statusline.sh" },
   "hooks": {
-    "PreToolUse":   [{ "matcher": "*", "hooks": [{ "type": "command", "command": "~/.kaisha/bin/kaisha-bridge hook", "timeout": 2 }] }],
-    "PermissionRequest": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "~/.kaisha/bin/kaisha-bridge hook", "timeout": 2 }] }],
-    "Notification": [{ "hooks": [{ "type": "command", "command": "~/.kaisha/bin/kaisha-bridge hook", "timeout": 2 }] }]
+    "PreToolUse":   [{ "matcher": "*", "hooks": [{ "type": "command", "command": "~/.kaisha/bin/kaisha-bridge hook", "async": true }] }],
+    "PermissionRequest": [{ "matcher": "*", "hooks": [{ "type": "command", "command": "~/.kaisha/bin/kaisha-bridge hook", "async": true }] }],
+    "Notification": [{ "hooks": [{ "type": "command", "command": "~/.kaisha/bin/kaisha-bridge hook", "async": true }] }]
   }
 }
 ```
-The same entry is repeated for every event in FR-9. Spike S2 verifies `~` expansion (otherwise the absolute path is written), any `async` option, and that empty stdout from `PermissionRequest` / `PreToolUse` hooks has no effect on decisions.
+The same entry is repeated for every event in FR-9. Per the hooks docs, `command` strings run via `sh -c` (so `~` expands), and `"async": true` hooks run in the background: Claude Code ignores their output and never waits on them. Kaisha's hooks therefore cannot block or influence a session even in principle. Confirmed live on 2026-11-16 (Spike S2): with `async: true`, every event Kaisha needs fired in a sandbox session, each logged within the same second as the action, and the permission prompt was unaffected.
 
 ## 13. Security Architecture
 
@@ -655,7 +656,7 @@ The same entry is repeated for every event in FR-9. Spike S2 verifies `~` expans
 | R | "Why did it show X?" | Diagnostics ring buffer of event metadata with source and timestamp |
 | I | The bridge leaks tool inputs or secrets | Bridge forwards stdin only to the local socket; the app keeps an allow-list of fields; `tool_input` reduced to a redacted target; never logged |
 | D | Event flood slows the app or Claude Code | Bridge budget 150 ms, then exits 0; bounded queue; critical events prioritized |
-| E | **Kaisha influences Claude Code permission decisions** via hook output | Bridge never writes stdout and always exits 0. Unit test: stdout is empty for every fixture event. Integration test: no `decision` / `permissionDecision` is ever emitted. Spike S2 confirms that empty output is a no-op. |
+| E | **Kaisha influences Claude Code permission decisions** via hook output | Hooks are installed with `"async": true`, so Claude Code ignores their output (documented). Defense in depth: the bridge never writes stdout and always exits 0 (contract test over every fixture event), and no `decision` / `permissionDecision` is ever emitted. |
 
 **Flow B — Enhanced Mode install / uninstall (TB4)**
 
@@ -935,6 +936,7 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 | Trademark ("Claude") | Medium | High (for sales) | Brand is Kaisha; nominative "for Claude Code" only; no Anthropic marks in art or icon | Ian |
 | macOS 15+ App Group / Apple Events prompts confuse users | Medium | Medium | Team-ID-prefixed group; lazy, explained permission requests; onboarding copy | Ian |
 | Click-to-focus unreliable across terminals | Medium | Low | Tiered focusers; graceful fallback (copy session id) | Ian |
+| Undocumented desktop deep-link route changes | Medium | Low | Validate `hostSessionId` against `^local_[A-Za-z0-9-]{1,64}$`; fall back to activating Claude.app; re-check the route on each Claude desktop update | Ian |
 | Platform competition (Anthropic or editor extensions ship similar views) | Medium | High (for sales) | Differentiate on a native ambient widget, usage + PR in one place, Japanese office charm, multi-agent adapters (v2) | Ian |
 | Private-repo macOS CI cost | High | Low | Linux lint; path filters; cancel-in-progress; nightly-only performance tests | Ian |
 
@@ -995,8 +997,8 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 
 | # | Question | Options considered | Decide by |
 |---|---|---|---|
-| 1 | Can `claude://` open a specific Code-tab session? | Deep link / activate app only / Accessibility-API window match | 2026-12-07 (Spike S1) |
-| 2 | Do command hooks expand `~`, support `async`, and is empty stdout a guaranteed no-op for `PermissionRequest` / `PreToolUse`? *(2026-11-16: bridge spawn measured at p95 4.6 ms; live-hook checks pending — see progress log "Needs Ian")* | Absolute paths; `async: true`; restrict to observational events if unsure | 2026-12-07 (Spike S2) |
+| 1 | ~~Can `claude://` open a specific Code-tab session?~~ **Answered 2026-11-16:** yes, via `claude://code/continue?session=<hostSessionId>` (Ian confirmed it opened the exact session) | Deep link / activate app only / Accessibility-API window match | Done |
+| 2 | ~~Do command hooks expand `~`, support `async`, and is empty stdout a guaranteed no-op for `PermissionRequest` / `PreToolUse`?~~ **Answered 2026-11-16:** yes. `~` expands; `"async": true` hooks fired for SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse, Stop and SessionEnd in a live sandbox session; the permission prompt behaved normally. Bridge spawn p95 4.6 ms. | Absolute paths; `async: true`; restrict to observational events if unsure | 2026-12-07 (Spike S2) |
 | 3 | Do IDE-extension sessions register in `~/.claude/sessions`? | Free support / separate adapter / out of scope | 2026-12-07 (Spike S4) |
 | 4 | Bundle ID and domain: `com.ianmapa.kaisha` vs. a purchased product domain | Personal reverse-DNS / product domain | 2027-01-15 (before signing) |
 | 5 | Pricing for v2 | One-time $19–29 / subscription / Setapp | v2 kickoff |
