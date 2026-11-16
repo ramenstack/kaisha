@@ -1,0 +1,26 @@
+# All hooks are local (no remote hook repos) — tools come from the Brewfile.
+# Install: pre-commit install --hook-type pre-commit --hook-type commit-msg
+repos:
+  - repo: local
+    hooks:
+      - id: gitleaks
+        name: gitleaks (staged)
+        entry: gitleaks git --pre-commit --staged --redact --no-banner
+        language: system
+        pass_filenames: false
+      - id: swift-format
+        name: swift format lint
+        entry: swift format lint --strict
+        language: system
+        types: [swift]
+      - id: swiftlint
+        name: swiftlint
+        entry: swiftlint lint --strict --quiet
+        language: system
+        types: [swift]
+        pass_filenames: false
+      - id: commit-msg-check
+        name: conventional commit + no AI attribution
+        entry: scripts/commit-msg-check.sh
+        language: script
+        stages: [commit-msg]
