@@ -56,6 +56,8 @@
 - [ ] Implement `kaisha-bridge statusline`, `doctor`, `version`
 - [ ] Write `Bridge/kaisha-statusline.sh` (POSIX sh: buffer stdin, background-send to the bridge, run the original command with identical stdin, pass stdout/exit code through; works if the bridge is missing) + integration test comparing output to the original byte for byte
 - [ ] Implement `SettingsMerger` (owned-entry tagging by `~/.kaisha/bin/` path, preserve all other keys/hooks, wrap/unwrap `statusLine`) with golden-file tests (empty file, existing hooks, existing statusLine with padding, JSONC/invalid → refuse)
+- [ ] [SPIKE] S2 (deferred from Phase 0): in the staged sandbox, run `claude --permission-mode default`, trigger a permission prompt, and confirm `~/.kaisha/spike/hooks.log` records SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse and Stop with `async: true` hooks, and that the prompt behaves normally
+- [ ] [SPIKE] S4 (deferred from Phase 0): start a Claude Code session from the VS Code extension; check `~/.claude/sessions` + `claude agents --json` for it and record its `entrypoint`
 - [ ] Implement `EnhancedModeInstaller` + `BackupStore` (copy the bridge + wrapper to `~/.kaisha/bin/`, timestamped backup, atomic write, re-parse validation, auto-restore on failure, symlink/managed-policy refusal) + idempotence tests
 - [ ] Implement uninstall (in-app + `kaisha-bridge uninstall`), restoring the original `statusLine`; test that install → uninstall leaves settings semantically equal to the original
 - [ ] Build `EnhancedModeView` (explanation, exact diff preview, Enable/Disable, backup path, "restart running sessions" note)
@@ -76,7 +78,8 @@
 - [ ] Animate every activity with placeholder art per PRD §9.5 (copier, filing cabinet, tea, nap, bow, sweat, shredder, clock, elevator walk-in/out)
 - [ ] Pause rendering when the panel is hidden/occluded; cap at 30 fps; Reduce Motion → static poses
 - [ ] Build `SessionCardView` hover card (FR-22) + keyboard Space to show
-- [ ] Implement `SessionFocuser` + `TerminalFocusers`: tmux (argv), Terminal.app + iTerm2 by TTY via `NSAppleEventDescriptor` parameters, parent-PID app activation, Claude.app activation (+ deep link if S1 succeeded), fallback toast + copy session id
+- [ ] Decode `hostSessionId` in `RegistryEntry` (validate `^local_[A-Za-z0-9-]{1,64}$`) + fixture test
+- [ ] Implement `SessionFocuser` + `TerminalFocusers`: tmux (argv), Terminal.app + iTerm2 by TTY via `NSAppleEventDescriptor` parameters, parent-PID app activation, desktop sessions via `claude://code/continue?session=<hostSessionId>` (confirmed by Spike S1) with Claude.app activation as fallback, fallback toast + copy session id
 - [ ] Add the right-click menu (Focus, Open PR, Reveal Project, Copy Session ID, Rename Label, Pin Desk)
 - [ ] Implement `AlertCenter`: desk lamp + bubble immediately, badge, optional notification after a 3 s debounce with a Focus action, optional sound, CI-failed alerts (FR-25, FR-26)
 - [ ] Add VoiceOver labels per desk and arrow-key navigation (FR-19)

@@ -4,15 +4,21 @@ import Foundation
 /// (PRD §11 `WidgetSnapshot`). Labels and states only — never paths or tool targets.
 public struct WidgetSnapshot: Codable, Sendable, Equatable {
     public struct Desk: Codable, Sendable, Equatable {
+        /// Desk index, or -1 for a session in the break room (no free desk).
         public var deskIndex: Int
         public var label: String
         public var activityCode: String
         public var since: Date
+        /// Human-readable activity, e.g. "Has a question for you". Optional for older snapshots.
+        public var activityLabel: String?
+        /// Whether this session needs the user. Optional for older snapshots.
+        public var needsYou: Bool?
     }
 
     public var schema: Int
     public var generatedAt: Date
     public var needsYou: Int
+    /// Needs-you sessions first, then by desk — the widget shows the top rows.
     public var desks: [Desk]
 
     public static let fileName = "snapshot.json"
@@ -28,12 +34,11 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         self.init(
             generatedAt: office.generatedAt,
             needsYou: office.needsYouCount,
-            desks: office.seated.compactMap { session in
-                session.deskIndex.map {
-                    Desk(
-                        deskIndex: $0, label: session.plateLabel, activityCode: session.activity.code,
-                        since: session.activitySince)
-                }
+            desks: office.allSessions.map { session in
+                Desk(
+                    deskIndex: session.deskIndex ?? -1, label: session.plateLabel,
+                    activityCode: session.activity.code, since: session.activitySince,
+                    activityLabel: session.activity.label, needsYou: session.activity.needsYou)
             })
     }
 
