@@ -17,7 +17,7 @@
 - [x] ✓ completed 2026-11-16 [MANUAL] Install tooling: `brew install xcodegen swiftlint gitleaks pre-commit create-dmg` (or `brew bundle` once the Brewfile exists); open Xcode 27.2 once to accept the license
 - [x] ✓ completed 2026-11-16 Add `Brewfile`, `.editorconfig`, `.gitattributes`, `.swiftlint.yml`, `.swift-format`, `.pre-commit-config.yaml` (gitleaks, swift format, SwiftLint, commitlint) and `scripts/bootstrap.sh`; run `pre-commit install`
 - [x] ✓ completed 2026-11-16 Create the `Packages/KaishaCore` Swift package (Swift 6 language mode, strict concurrency) with the empty module layout from PRD §10 and one passing Swift Testing test
-- [ ] Write `project.yml` (XcodeGen 2.46.0) with targets: `Kaisha` (macOS 15, LSUIElement, hardened runtime), `KaishaWidget` (WidgetKit extension stub), `kaisha-bridge` (command-line tool), linked to `KaishaCore`; App Group `$(TeamIdentifierPrefix)com.ianmapa.kaisha`; add the generated `.xcodeproj` to `.gitignore`
+- [x] ✓ completed 2026-11-16 Write `project.yml` (XcodeGen 2.46.0) with targets: `Kaisha` (macOS 15, LSUIElement, hardened runtime), `KaishaWidget` (WidgetKit extension stub), `kaisha-bridge` (command-line tool), linked to `KaishaCore`; App Group `$(TeamIdentifierPrefix)com.ianmapa.kaisha`; add the generated `.xcodeproj` to `.gitignore`
 - [x] ✓ completed 2026-11-16 Add Claude Code project tooling per PRD §18: `.claude/agents/` (security-reviewer, swift-test-writer, sprite-integrator), `.claude/commands/` (simulate, capture-fixtures, release-check), and a `PostToolUse` hook that runs `swift format --in-place` on edited `*.swift` files
 - [ ] Add `.github/workflows/ci.yml` (lint on ubuntu; `core-tests` + `app-build` on macos-26 with path filters, cancel-in-progress), `.github/dependabot.yml` (swift + github-actions, weekly), `CODEOWNERS`
 - [ ] [SPIKE] S5: verify the App Group container is readable by the widget with the local dev signing identity on macOS 15+ without a prompt; record the result
@@ -28,12 +28,12 @@
 - [x] ✓ completed 2026-11-16 Implement the `AgentsSnapshot` decoder + `AgentsPoller` (`ProcessRunner` with argv, 10 s interval, debounced trigger on registry change, CLI-missing fallback) with fixture tests
 - [x] ✓ completed 2026-11-16 Implement the `Activity` enum, `ActivityClassifier` (agents/registry mapping per PRD §9.4) and the v0 `StateEngine` actor (precedence + freshness windows + transient expiry) with table-driven tests
 - [x] ✓ completed 2026-11-16 Implement `DeskAllocator` (stable desk per session, front-first fill, 12 desks, overflow count, persisted `desks.json`) with tests
-- [ ] Implement `Store` (`@MainActor @Observable`) wiring sources → engine → store diffs
-- [ ] Build `MenuBarExtra` with a template icon, needs-you badge, and dropdown session list (state glyph, name, project, time in state) + Open Office / Settings / Quit
-- [ ] Build `OfficePanel` (non-activating `NSPanel`, always-on-top toggle, all Spaces, draggable, position persisted per display, scale 1×/2×/3×)
-- [ ] Build `OfficeScene` + `IsoGrid` (64×32 tiles, 480×320 canvas, nearest-neighbor) with `PlaceholderArt`: floor, walls, bucho desk, 12 desks
-- [ ] Build `SalarymanNode` placeholder (colored block figure, tie color hashed from project) + `BubbleNode` ("!", "?", "…", Zzz) + name plate; animate desk ↔ bucho-desk walks for `needsPermission`
-- [ ] Add empty-office state ("No one's at work yet") and a `~/.claude` missing hint
+- [x] ✓ completed 2026-11-16 Implement `Store` (`@MainActor @Observable`) wiring sources → engine → store diffs
+- [x] ✓ completed 2026-11-16 Build `MenuBarExtra` with a template icon, needs-you badge, and dropdown session list (state glyph, name, project, time in state) + Open Office / Settings / Quit
+- [x] ✓ completed 2026-11-16 Build `OfficePanel` (non-activating `NSPanel`, always-on-top toggle, all Spaces, draggable, position persisted per display, scale 1×/2×/3×)
+- [x] ✓ completed 2026-11-16 Build `OfficeScene` + `IsoGrid` (64×32 tiles, 480×320 canvas, nearest-neighbor) with `PlaceholderArt`: floor, walls, bucho desk, 12 desks
+- [x] ✓ completed 2026-11-16 Build `SalarymanNode` placeholder (colored block figure, tie color hashed from project) + `BubbleNode` ("!", "?", "…", Zzz) + name plate; animate desk ↔ bucho-desk walks for `needsPermission`
+- [x] ✓ completed 2026-11-16 Add empty-office state ("No one's at work yet") and a `~/.claude` missing hint
 - [ ] [SPIKE] S1: test whether `claude://` can open a specific desktop Code session; record findings + decision
 - [ ] [SPIKE] S2: hook config — `~` expansion in `command`, `async` support, confirm that empty stdout from `PermissionRequest`/`PreToolUse` command hooks is a no-op, measure the cost of spawning a minimal Swift binary (p95); record findings
 - [ ] [SPIKE] S3: prototype `kaisha-statusline.sh` against Ian's current `statusline-command.sh`; confirm byte-identical output and measure added latency

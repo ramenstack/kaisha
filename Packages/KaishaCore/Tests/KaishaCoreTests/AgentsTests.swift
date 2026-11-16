@@ -81,3 +81,34 @@ struct ActivityClassifierTests {
         #expect(!Activity.thinking.needsYou)
     }
 }
+
+@Suite("Agents CLI environment")
+struct AgentsEnvironmentTests {
+    let home = URL(fileURLWithPath: "/Users/fixture", isDirectory: true)
+    var standard: URL { home.appending(path: ".claude") }
+
+    @Test("the standard root runs without CLAUDE_CONFIG_DIR, even if the app inherited one")
+    func standardRoot() {
+        let root = ClaudeRoot.make(path: standard, isDefault: true)
+        let env = AgentsPoller.environment(
+            for: root, base: ["CLAUDE_CONFIG_DIR": "/elsewhere", "PATH": "/bin"], standardRoot: standard)
+        #expect(env["CLAUDE_CONFIG_DIR"] == nil)
+        #expect(env["PATH"] == "/bin")
+    }
+
+    @Test("a test-override root marked default still isolates the CLI to that root")
+    func overrideRoot() {
+        let paths = Paths.resolve(environment: ["KAISHA_CLAUDE_ROOT": "/tmp/empty-root"], homeDirectory: home)
+        let root = paths.claudeRoots[0]
+        #expect(root.id == ClaudeRoot.defaultId)
+        let env = AgentsPoller.environment(for: root, base: [:], standardRoot: standard)
+        #expect(env["CLAUDE_CONFIG_DIR"] == "/tmp/empty-root")
+    }
+
+    @Test("extra CLAUDE_CONFIG_DIR roots are passed through")
+    func extraRoot() {
+        let root = ClaudeRoot.make(path: URL(fileURLWithPath: "/Users/fixture/work-claude"), isDefault: false)
+        let env = AgentsPoller.environment(for: root, base: [:], standardRoot: standard)
+        #expect(env["CLAUDE_CONFIG_DIR"] == "/Users/fixture/work-claude")
+    }
+}

@@ -22,7 +22,9 @@ public actor SessionPipeline {
     ) {
         let cli = ClaudeCLILocator().locate(environment: environment, home: paths.homeDirectory)
         self.registry = RegistryWatcher(roots: paths.claudeRoots, scanner: RegistryScanner(liveness: liveness))
-        self.poller = AgentsPoller(roots: paths.claudeRoots, executable: cli, runner: runner, environment: environment)
+        self.poller = AgentsPoller(
+            roots: paths.claudeRoots, executable: cli, runner: runner, environment: environment,
+            homeDirectory: paths.homeDirectory)
         self.deskStore = DeskStore(appSupport: paths.appSupport)
         self.reducer = StateReducer(config: config)
         self.desks = DeskAllocator(records: deskStore.load())

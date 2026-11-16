@@ -15,6 +15,7 @@ public actor AgentsPoller {
     private let runner: any ProcessRunning
     private let executable: URL?
     private let baseEnvironment: [String: String]
+    private let standardRoot: URL
     private let normalInterval: Duration
     private let fastInterval: Duration
     private let debounce: Duration
@@ -29,6 +30,7 @@ public actor AgentsPoller {
         executable: URL?,
         runner: any ProcessRunning = ProcessRunner(),
         environment: [String: String] = ProcessInfo.processInfo.environment,
+        homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         normalInterval: Duration = .seconds(10),
         fastInterval: Duration = .seconds(2),
         debounce: Duration = .milliseconds(300)
@@ -37,6 +39,7 @@ public actor AgentsPoller {
         self.executable = executable
         self.runner = runner
         self.baseEnvironment = environment
+        self.standardRoot = homeDirectory.appending(path: ".claude", directoryHint: .isDirectory).standardizedFileURL
         self.normalInterval = normalInterval
         self.fastInterval = fastInterval
         self.debounce = debounce
@@ -105,10 +108,7 @@ public actor AgentsPoller {
         guard let executable else {
             return .unavailable(rootId: root.id, reason: "claude CLI not found")
         }
-        var environment = baseEnvironment
-        if root.id != ClaudeRoot.defaultId {
-            environment["CLAUDE_CONFIG_DIR"] = root.path.path
-        }
+        let environment = Self.environment(for: root, base: baseEnvironment, standardRoot: standardRoot)
         do {
             let result = try await runner.run(
                 executable: executable,
@@ -128,5 +128,19 @@ public actor AgentsPoller {
         } catch {
             return .unavailable(rootId: root.id, reason: "launch failed")
         }
+    }
+
+    /// Environment for `claude agents` against `root`. Any root other than the standard `~/.claude`
+    /// (including test overrides) gets `CLAUDE_CONFIG_DIR`, so the CLI never reads the wrong root.
+    /// The standard root runs without it, because setting it also moves where Claude Code looks
+    /// for its global config.
+    static func environment(for root: ClaudeRoot, base: [String: String], standardRoot: URL) -> [String: String] {
+        var environment = base
+        if root.path.standardizedFileURL.path == standardRoot.standardizedFileURL.path {
+            environment.removeValue(forKey: "CLAUDE_CONFIG_DIR")
+        } else {
+            environment["CLAUDE_CONFIG_DIR"] = root.path.path
+        }
+        return environment
     }
 }

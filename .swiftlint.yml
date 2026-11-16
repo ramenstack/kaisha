@@ -42,3 +42,4 @@ function_body_length:
   warning: 60
 cyclomatic_complexity:
   warning: 15
+  ignores_case_statements: true  # exhaustive enum → value mappings
