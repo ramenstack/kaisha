@@ -23,16 +23,24 @@ public enum UnixSocketClient {
             buffer[bytes.count] = 0
         }
         address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
-        let connected = withUnsafePointer(to: &address) {
-            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-                connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
+        // A full listen backlog (a burst of events) fails fast with EAGAIN: retry within the deadline.
+        // ECONNREFUSED / ENOENT mean Kaisha isn't running: give up at once.
+        while true {
+            let connected = withUnsafePointer(to: &address) {
+                $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                    connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
+                }
             }
-        }
-        if connected != 0 {
-            guard errno == EINPROGRESS, wait(fd, for: Int16(POLLOUT), until: start + deadline) else { return false }
-            var error: Int32 = 0
-            var length = socklen_t(MemoryLayout<Int32>.size)
-            guard getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &length) == 0, error == 0 else { return false }
+            if connected == 0 { break }
+            if errno == EINPROGRESS {
+                guard wait(fd, for: Int16(POLLOUT), until: start + deadline) else { return false }
+                var error: Int32 = 0
+                var length = socklen_t(MemoryLayout<Int32>.size)
+                guard getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &length) == 0, error == 0 else { return false }
+                break
+            }
+            guard errno == EAGAIN || errno == EINTR, ContinuousClock.now < start + deadline else { return false }
+            usleep(2_000)
         }
 
         var offset = 0

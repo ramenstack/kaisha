@@ -253,8 +253,16 @@ struct SocketTests {
         defer { server.stop() }
         let noise = try frame("PostToolUse.json")
         let critical = try frame("PermissionRequest.json")
-        for index in 0..<400 { _ = UnixSocketClient.send(index == 200 ? critical : noise, to: server.socketURL.path) }
-        await waitFor { server.stats.accepted + server.stats.socket.incomplete >= 400 }
+        var sent = 0
+        for index in 0..<400
+        where UnixSocketClient.send(index == 200 ? critical : noise, to: server.socketURL.path, deadline: .seconds(2)) {
+            sent += 1
+        }
+        #expect(sent == 400)
+        for _ in 0..<1000 where server.stats.accepted + server.stats.socket.incomplete < 400 {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(server.stats.accepted == 400)
 
         var events: [IngestEvent] = []
         var iterator = server.events().makeAsyncIterator()
