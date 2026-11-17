@@ -24,6 +24,7 @@ final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
     private var pending: [String: Task<Void, Never>] = [:]
     private var prAlerted: Set<String> = []
     private var latest: OfficeSnapshot = .empty
+    private var sounds = OfficeSounds()
 
     func register() {
         let center = UNUserNotificationCenter.current()
@@ -41,6 +42,8 @@ final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
     func process(_ snapshot: OfficeSnapshot) {
         latest = snapshot
         let sessions = snapshot.allSessions
+        let cues = sounds.cues(for: sessions, at: Date())
+        if UserDefaults.standard.bool(forKey: Keys.sound) { cues.forEach(SoundPlayer.play) }
         let current = Set(sessions.filter { $0.activity.needsYou }.map(\.id))
         guard let previous = needsYou else {
             // First snapshot after launch: what's already waiting isn't news.
@@ -51,7 +54,6 @@ final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
         needsYou = current
 
         for id in current.subtracting(previous) {
-            if UserDefaults.standard.bool(forKey: Keys.sound) { NSSound(named: "Glass")?.play() }
             guard UserDefaults.standard.bool(forKey: Keys.notifyNeedsYou) else { continue }
             pending[id] = Task { [weak self] in
                 try? await Task.sleep(for: Self.debounce)

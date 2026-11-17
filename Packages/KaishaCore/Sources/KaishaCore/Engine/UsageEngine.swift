@@ -61,6 +61,11 @@ public actor UsageEngine {
         ledger.summary(now: now, calendar: calendar, isComplete: caughtUp)
     }
 
+    /// One local day's usage: the whole day and each session's share (the daily office report).
+    public func day(_ date: String) -> (total: UsageTotals, bySession: [String: UsageTotals]) {
+        (ledger.total(on: date), ledger.sessionUsage(on: date))
+    }
+
     /// Writes the ledger, then the cursors, when dirty and the interval has passed (or `force`).
     public func flush(now: Date, force: Bool = false) {
         guard dirty else { return }

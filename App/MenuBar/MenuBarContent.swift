@@ -34,6 +34,13 @@ struct MenuBarContent: View {
             if store.simulating != nil || SimulatorController.isAvailable {
                 simulatorRow
             }
+            HStack(spacing: 14) {
+                Button("Export Today's Report…") { Task { await ReportExporter.export(store: store) } }
+                Button("Welcome Tour…") { OnboardingController.shared.show() }
+                Spacer()
+            }
+            .buttonStyle(.link)
+            .font(.caption)
             HStack {
                 Button("Open Office") { panel.show() }
                 Spacer()

@@ -28,6 +28,9 @@ public actor SessionPipeline {
     var tasks: [Task<Void, Never>] = []
     var lastSnapshot: OfficeSnapshot?
     var lastSavedDesks: [String: Int] = [:]
+    let timeStore: OfficeTimeStore
+    var timeLedger: OfficeTimeLedger
+    var lastTimeSave: Date?
 
     public init(
         paths: Paths,
@@ -59,6 +62,10 @@ public actor SessionPipeline {
         self.limits = limitsStore.load()
         self.homePath = paths.homeDirectory.path
         self.deskStore = DeskStore(appSupport: paths.appSupport)
+        self.timeStore = OfficeTimeStore(appSupport: paths.appSupport)
+        var timeLedger = timeStore.load()
+        timeLedger.prune(now: Date(), calendar: .current)
+        self.timeLedger = timeLedger
         self.reducer = StateReducer(config: config)
         self.desks = DeskAllocator(records: deskStore.load())
         self.health.claudeCLIPath = cli?.path
@@ -123,6 +130,7 @@ public actor SessionPipeline {
         await prWatcher?.stop()
         ingest?.stop()
         await usage.flush(now: Date(), force: true)
+        timeStore.save(timeLedger)
         continuation?.finish()
         continuation = nil
     }
@@ -169,6 +177,7 @@ public actor SessionPipeline {
     func handleTick() async {
         let now = Date()
         var changed = reducer.tick(now: now)
+        recordOfficeTime(now: now)
         if lastSummaryAt.map({ now.timeIntervalSince($0) >= 60 }) ?? true {
             // Keeps "today" correct across midnight even when nothing new was read.
             let before = usageSummary

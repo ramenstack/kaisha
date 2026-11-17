@@ -335,3 +335,31 @@
   4. Run `scripts/check-sprites.sh` until it prints "Sprites match the art spec." The first line shows how many placeholders remain.
   5. Run the simulator (menu → Simulator → all-states, or `KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json`) and check every state at 1× and 2×.
   6. Tell me when the characters, tiles/props or icons land. Characters need no code changes. Tiles/props need the scene moved onto the tile grid, and the app/menu bar icons need an asset catalog; I'll wire those.
+
+## 2026-11-17 — Phase 1.1 · B: Onboarding, sounds, office report
+- **What:**
+  - **Onboarding:** a three-page welcome on first run, reopened from the menu's **Welcome Tour…**.
+    1. What Kaisha reads, with real `~`-abbreviated locations from `Paths`, and what it never does.
+    2. The Enhanced Mode offer. "Review Enhanced Mode…" opens Settings → Enhanced Mode, which shows the exact diff; nothing is installed from onboarding.
+    3. Which permissions macOS may ask for later and when (Automation, Notifications, widget data), plus two preferences: launch at login and office sounds.
+
+    Skip, close and "Open the Office" all mark it done in `<appSupport>/onboarding.json` (0600, versioned so a future revision can show again). Isolated `KAISHA_HOME` runs keep their own state.
+  - **Sounds:** `scripts/sounds/synthesize.py` (stdlib) synthesizes two original sounds into `App/Resources/Sounds/`:
+    - `hanko.wav`: 0.22 s, a pitch-dropping thump plus a soft paper slap;
+    - `chime.wav`: 0.92 s, two descending bell notes.
+
+    `OfficeSounds` (Core) decides the cues: a chime when a session newly needs you, a hanko thump when a permission request is answered (not when the session quits). Each cue plays at most once per 1.5 s, so a burst sounds once, and nothing plays for states already present at launch. Off by default; Settings → General → Alerts has "Office sounds" with preview buttons. This replaces the system "Glass" sound.
+  - **Daily office report:** **Export Today's Report…** writes `kaisha-report-YYYY-MM-DD.csv` and `.md` into a folder you pick. It covers sessions, hours per state, tokens and estimated cost.
+    - `OfficeTimeLedger` (Core) credits each second to a session's state bucket (working, needs you, waiting on PR, idle, blocked). Gaps over 2 min, such as sleep or Kaisha being closed, aren't counted. It persists to `office-time.json` (0600, 35 days) with names, projects and branches only.
+    - `UsageLedger` now also keeps each session's usage per local day (`sessionDays`, 8 days, backward-compatible decoding), so per-session tokens and cost are exact for the day, even for sessions Kaisha never saw. Those appear as "Not observed".
+    - The CSV follows RFC 4180, and text cells are guarded against spreadsheet formula injection (`'` prefix). In the Markdown table, `|`, `*`, `_`, backticks, brackets and angle brackets are escaped.
+  - Small refactor: `LaunchAtLogin` is shared by Settings and onboarding.
+- **Decisions:**
+  - Hours per state are observed time, not reconstructed: Kaisha can't know what happened while it was closed, and the report says so. Tokens and cost come from transcripts, so they cover the whole day.
+  - The PRD's optional "export to the SecondBrain inbox" is left for later. Export writes to a folder you choose, which can be the inbox.
+  - No sound for "turn done" or typing: two quiet cues keep the office calm. Sounds are off by default, as before.
+- **Verified:**
+  - Tests: 15 new Core tests (time ledger, report CSV/Markdown/escaping, per-day usage incl. old-ledger decoding, sound cues and throttling, onboarding state and sources), 213 in total, all passing. 3 sound tests: format, duration, loudness, silent start/end, no DC offset.
+  - **Isolated live run** (`KAISHA_HOME`/`KAISHA_CLAUDE_ROOT` temp dirs, a fake `sleep` session, a fixture transcript moved to today, `KAISHA_DEBUG_REPORT`): the exported report shows the session with project `repo`, branch `feature/fixture`, 1,429,798 tokens (matches the fixture exactly) and $0.57. The CSV has ISO 8601 first/last-seen times. `office-time.json` was written.
+  - The onboarding pages, menu (new links) and Settings (Office sounds) render correctly in light and dark through the Debug gallery.
+  - Both `.wav` files are in the app bundle. An onboarding window that's killed without closing stays pending, as intended.

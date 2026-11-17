@@ -56,6 +56,8 @@ jobs:
         run: |
           python3 -I -B scripts/sprites/test_sprites.py
           scripts/check-sprites.sh
+      - name: Sounds (synthesized office sounds are valid)
+        run: python3 -I -B scripts/sounds/test_sounds.py
       - name: Semgrep 1.185.0
         run: pipx run semgrep==1.185.0 scan --config p/default --metrics=off --error --quiet
 

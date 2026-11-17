@@ -397,9 +397,9 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>Multi-Mac "team office" via opt-in CloudKit sync.</li>
 <li>Japanese localization (String Catalog from day one).</li>
 <li>Global hotkey to toggle the panel.</li>
-<li>Day/dusk/night skyline following the local clock; seasonal decorations (sakura, tanabata, year-end).</li>
-<li>Daily "office report" (sessions, hours, tokens, cost) exported as CSV/Markdown, optionally to the SecondBrain inbox.</li>
-<li>Sound pack (hanko thump, typing, chime).</li>
+<li>Day/dusk/night skyline following the local clock; seasonal decorations (sakura, tanabata, year-end). <em>(Skyline shipped in Phase 1.1; seasonal decorations remain.)</em></li>
+<li>Daily "office report" (sessions, hours, tokens, cost) exported as CSV/Markdown, optionally to the SecondBrain inbox. <em>(CSV + Markdown export shipped in Phase 1.1; the SecondBrain option remains.)</em></li>
+<li>Sound pack (hanko thump, typing, chime). <em>(Hanko thump and chime shipped in Phase 1.1, off by default; typing remains.)</em></li>
 <li>Licensing and a 14-day trial (Lemon Squeezy).</li>
 <li>Homebrew cask.</li>
 <li>Adapters for other coding agents (e.g., Codex CLI, Gemini CLI) behind a <code>SessionSource</code> protocol.</li>
@@ -755,7 +755,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <p>There is no <code>.env.example</code>: v1 has no secrets. Signing and notarization credentials live in the login Keychain locally and in GitHub Actions encrypted secrets (§13.6). <code>config.example.json</code> documents the runtime config.</p>
 </blockquote>
 <h2 id="11-data-model">11. Data Model<a class="anchor" href="#11-data-model" aria-label="Link to this section">#</a></h2>
-<p>Storage: <code>~/Library/Application Support/Kaisha/</code> (<code>config.json</code>, <code>desks.json</code>, <code>usage-ledger.json</code>, <code>cursors.json</code>, <code>backups/</code>), <code>~/.kaisha/</code> (<code>bin/</code>, <code>run/ingest.sock</code>), and the App Group container (<code>snapshot.json</code>). Every record carries <code>machineId</code> and <code>rootId</code>. This is the local equivalent of tenant scoping, so a future multi-Mac / team office can aggregate without schema changes. There are no shared mutable singletons. RLS is not applicable (no database).</p>
+<p>Storage: <code>~/Library/Application Support/Kaisha/</code> (<code>config.json</code>, <code>desks.json</code>, <code>usage-ledger.json</code>, <code>cursors.json</code>, <code>office-time.json</code>, <code>onboarding.json</code>, <code>backups/</code>), <code>~/.kaisha/</code> (<code>bin/</code>, <code>run/ingest.sock</code>), and the App Group container (<code>snapshot.json</code>). Every record carries <code>machineId</code> and <code>rootId</code>. This is the local equivalent of tenant scoping, so a future multi-Mac / team office can aggregate without schema changes. There are no shared mutable singletons. RLS is not applicable (no database).</p>
 <div class="table"><table>
 <thead><tr><th>Entity</th><th>Fields (type)</th><th>Relationships / indexes</th><th>Sensitivity</th></tr></thead>
 <tbody>
@@ -769,6 +769,8 @@ li.task { position: relative; padding-left: 1.75em; }
 <tr><td><code>TranscriptCursor</code> (persisted)</td><td><code>path: String</code>, <code>inode: UInt64</code>, <code>offset: UInt64</code>, <code>recentMessageKeys: [String]</code> (≤ 512, for dedup)</td><td>Unique <code>path</code></td><td>Sensitive-internal (path)</td></tr>
 <tr><td><code>PRStatus</code></td><td><code>number: Int</code>, <code>url: URL</code>, <code>title: String</code>, <code>state</code>, <code>isDraft</code>, <code>ci: pending|passing|failing|none</code>, <code>review: required|approved|changesRequested|none</code>, <code>checkedAt: Date</code></td><td>Session 1→0..1</td><td><strong>Sensitive</strong> (title)</td></tr>
 <tr><td><code>Settings</code> (<code>config.json</code>)</td><td><code>enhancedMode: Bool</code>, <code>originalStatusLine: {type, command, padding}?</code>, <code>notifications: {...}</code>, <code>sound: Bool</code>, <code>panel: {scale, opacity, alwaysOnTop, clickThrough, framesByDisplay}</code>, <code>napAfterMin: Int</code>, <code>toolTargetPrivacy: off|redacted|full</code>, <code>roots: [ClaudeRoot]</code></td><td>Singleton per machine</td><td>Sensitive-internal (original command)</td></tr>
+<tr><td><code>SessionDayUsage</code> (persisted in <code>usage-ledger.json</code>, 8 days)</td><td><code>sessionId</code>, <code>date: String (YYYY-MM-DD)</code>, tokens and <code>estCostUSD</code></td><td>Unique <code>(sessionId, date)</code>; feeds the daily office report</td><td>Internal (no content)</td></tr>
+<tr><td><code>OfficeTimeDay</code> (persisted, <code>office-time.json</code>, 35 days)</td><td><code>date</code>, <code>sessionId</code>, <code>name (≤ 80)</code>, <code>project (≤ 80)</code>, <code>gitBranch?</code>, <code>firstSeen</code>, <code>lastSeen</code>, seconds per bucket (working, needsYou, waitingOnPR, idle, blocked)</td><td>Unique <code>(date, sessionId)</code>; observed only while Kaisha runs</td><td>Internal (labels, no content)</td></tr>
 <tr><td><code>WidgetSnapshot</code> (App Group)</td><td><code>schema: 1</code>, <code>generatedAt</code>, <code>needsYou: Int</code>, <code>desks: [{deskIndex, label (≤14), activityCode, since}]</code>, <code>usage: {fiveHourPct, fiveHourResetsAt, sevenDayPct, sevenDayResetsAt, todayCostUSD}</code></td><td>—</td><td>Sensitive (labels); <strong>no paths, no targets</strong></td></tr>
 </tbody>
 </table></div>

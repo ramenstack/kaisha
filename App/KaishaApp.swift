@@ -37,8 +37,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         if !SimulatorController.startFromEnvironment(store: store) { store.start() }
         panelController.show()
+        OnboardingController.shared.showIfNeeded(store: store)
         #if DEBUG
             renderGallery()
+            renderPhaseOneOneChecks()
         #endif
     }
 
@@ -93,6 +95,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 EnhancedModeView(
                     model: EnhancedModeModel(paths: store.paths, onChange: { store.refreshEnhancedMode() }),
                     health: store.snapshot.health, paths: store.paths)
+            }
+        }
+    #endif
+
+    #if DEBUG
+        /// Onboarding pages for the gallery, and `KAISHA_DEBUG_REPORT=/dir`: exports today's
+        /// report into `/dir` once the office has run for a bit (isolated verification runs).
+        private func renderPhaseOneOneChecks() {
+            let store = self.store
+            for page in OnboardingView.Page.allCases {
+                DebugGallery.render("onboarding-\(page.rawValue + 1)", size: CGSize(width: 560, height: 620)) {
+                    OnboardingView(store: store, onReviewEnhancedMode: {}, onFinish: {}, page: page)
+                }
+            }
+            if let folder = ProcessInfo.processInfo.environment["KAISHA_DEBUG_REPORT"], !folder.isEmpty {
+                // Debug: export today's report into `folder` once the office has run for a bit.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(20))
+                    if let report = await store.officeReport() {
+                        _ = try? ReportExporter.write(report, to: URL(fileURLWithPath: folder, isDirectory: true))
+                    }
+                }
             }
         }
     #endif
