@@ -59,6 +59,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     SessionCardView(session: session, displayName: session.plateLabel, paths: store.paths).padding(10)
                 }
             }
+            for (name, size) in [
+                ("widget-small", CGSize(width: 170, height: 170)), ("widget-medium", CGSize(width: 364, height: 170)),
+                ("widget-large", CGSize(width: 364, height: 382)),
+            ] {
+                DebugGallery.render(name, size: size, delay: .seconds(8)) {
+                    let snapshot = WidgetSnapshot(office: store.snapshot)
+                    Group {
+                        switch name {
+                        case "widget-small": SmallOfficeView(snapshot: snapshot)
+                        case "widget-medium": MediumOfficeView(snapshot: snapshot)
+                        default: LargeOfficeView(snapshot: snapshot)
+                        }
+                    }
+                    .padding(14)
+                }
+            }
             DebugGallery.render("menu", size: CGSize(width: 340, height: 820), delay: .seconds(12)) {
                 MenuBarContent(store: store, panel: self.panelController)
             }
@@ -69,6 +85,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
     #endif
+
+    /// `kaisha://focus?session=…`, `kaisha://open`, `kaisha://settings/enhanced` (PRD §12.3).
+    func application(_ application: NSApplication, open urls: [URL]) {
+        for url in urls {
+            switch KaishaURL.parse(url) {
+            case .focus(let id):
+                // Only live sessions; unknown ids are ignored.
+                if let session = store.snapshot.allSessions.first(where: { $0.id == id }) {
+                    panelController.interaction.focus(session)
+                } else {
+                    panelController.show()
+                }
+            case .open:
+                panelController.show()
+            case .settings(let tab):
+                SettingsRouter.shared.tab = tab == "enhanced" ? .enhanced : .general
+                NSApp.activate()
+                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+            case nil:
+                Log.ui.notice("Ignored an unrecognized kaisha:// URL")
+            }
+        }
+    }
 
     /// Relaunching Kaisha (Finder, Spotlight, `open`) while it runs brings the office back,
     /// even if the panel was closed — it's a menu bar app with no Dock icon to click.

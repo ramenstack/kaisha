@@ -85,9 +85,9 @@
 - [x] ✓ completed 2026-11-16 Add VoiceOver labels per desk and arrow-key navigation (FR-19)
 
 **Widget (FR-27)**
-- [ ] Implement `SnapshotWriter` (debounced 2 s, App Group `snapshot.json`, schema v1, no paths/targets) + throttled `WidgetCenter.reloadTimelines`
-- [ ] Build widget Small / Medium / Large views + `Provider` (15 min timeline, "as of" label) + snapshot tests
-- [ ] Implement `kaisha://focus|open|settings` URL handling with validation
+- [x] ✓ completed 2026-11-16 Implement `SnapshotWriter` (debounced 2 s, App Group `snapshot.json`, schema v1, no paths/targets) + throttled `WidgetCenter.reloadTimelines`
+- [x] ✓ completed 2026-11-16 Build widget Small / Medium / Large views + `Provider` (15 min timeline, "as of" label) + snapshot tests
+- [x] ✓ completed 2026-11-16 Implement `kaisha://focus|open|settings` URL handling with validation
 
 **Settings, diagnostics, simulator (FR-28 – FR-30)**
 - [ ] Build `SettingsView` (launch at login via `SMAppService`, Claude roots, notifications/sound, panel behavior, nap threshold, privacy)

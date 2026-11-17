@@ -230,3 +230,51 @@ struct PinnedDeskTests {
         #expect(Set(result.values.compactMap { $0 }) == [0, 1])
     }
 }
+
+@Suite("kaisha:// URLs")
+struct KaishaURLTests {
+    @Test(
+        "valid commands parse; anything else is ignored",
+        arguments: [
+            ("kaisha://focus?session=11111111-2222-4333-8444-555555555555", true), ("kaisha://open", true),
+            ("kaisha://settings/enhanced", true), ("kaisha://focus?session=../../etc", false),
+            ("kaisha://focus", false), ("kaisha://delete?all=1", false), ("https://focus?session=abcdefgh", false),
+        ])
+    func parse(text: String, valid: Bool) throws {
+        #expect((KaishaURL.parse(try #require(URL(string: text))) != nil) == valid)
+    }
+
+    @Test("settings tabs are allow-listed; focus URLs round-trip")
+    func details() throws {
+        #expect(KaishaURL.parse(try #require(URL(string: "kaisha://settings/enhanced"))) == .settings(tab: "enhanced"))
+        #expect(KaishaURL.parse(try #require(URL(string: "kaisha://settings/evil"))) == .settings(tab: nil))
+        let url = try #require(KaishaURL.focus("11111111-2222-4333-8444-555555555555"))
+        #expect(KaishaURL.parse(url) == .focus(sessionId: "11111111-2222-4333-8444-555555555555"))
+    }
+}
+
+@Suite("Widget snapshot v1 extras")
+struct WidgetSnapshotExtrasTests {
+    @Test("carries session ids, usage and generic labels — never targets or paths")
+    func extras() throws {
+        var session = SessionState(
+            id: "aaaaaaaa-0001", rootId: "default", name: "Alpha", cwd: "/Users/fixture/secret-client",
+            entrypoint: .cli, activity: .coding(target: "secret_config.ts"), now: .t0)
+        session.deskIndex = 0
+        let limits = PlanLimits(
+            rootId: "default", capturedAt: .t0, fiveHour: .init(usedPercentage: 40, resetsAt: .t0.plus(60)),
+            sevenDay: nil)
+        let office = OfficeSnapshot(
+            seated: [session], overflow: [], needsYouCount: 0, health: SourceHealth(),
+            usage: UsageSummary(today: UsageTotals(tokens: TokenCounts(input: 5), costUSD: 2)), limits: limits,
+            generatedAt: .t0)
+        let snapshot = WidgetSnapshot(office: office)
+        let text = String(bytes: try snapshot.encoded(), encoding: .utf8) ?? ""
+        #expect(!text.contains("secret"))
+        #expect(snapshot.desks.first?.sessionId == "aaaaaaaa-0001")
+        #expect(snapshot.desks.first?.activityLabel == "Coding")
+        #expect(snapshot.usage?.fiveHourPct == 40)
+        #expect(snapshot.usage?.todayCostUSD == 2)
+        #expect(WidgetSnapshot.decode(try snapshot.encoded()) == snapshot)
+    }
+}
