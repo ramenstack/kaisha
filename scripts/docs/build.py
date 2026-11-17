@@ -49,6 +49,20 @@ def documents():
     return [d for d in docs if os.path.exists(os.path.join(ROOT, d[0]))]
 
 
+def pages():
+    """Hand-made HTML pages that live next to their Markdown (not generated): (path, title, group,
+    blurb). They appear in every sidebar and on the home page, linked in place."""
+    extra = [
+        ("docs/art/midjourney-guide.html", "Midjourney prompts", "Design",
+         "Every art prompt adapted for Midjourney: copy buttons, export names and a progress checklist."),
+    ]
+    return [page for page in extra if os.path.exists(os.path.join(ROOT, page[0]))]
+
+
+def page_href(path):
+    return os.path.relpath(os.path.join(ROOT, path), OUT)
+
+
 def first_heading(path):
     with open(path, encoding="utf-8") as handle:
         for line in handle:
@@ -99,6 +113,9 @@ def nav(docs, current):
         links = "".join(
             f'<li><a href="{slug}.html"{current_attr if slug == current else ""}>{html.escape(title)}</a></li>'
             for _, slug, title, g, _ in docs if g == group)
+        links += "".join(
+            f'<li><a href="{html.escape(page_href(path))}">{html.escape(title)} <span class="muted">↗</span></a></li>'
+            for path, title, g, _ in pages() if g == group)
         groups.append(f'<p class="nav-group">{html.escape(group)}</p><ul>{links}</ul>')
     return "".join(groups)
 
@@ -152,6 +169,10 @@ def index_body(docs):
             f'<a class="card" href="{slug}.html"><span class="card-title">{html.escape(title)}</span>'
             f'<span class="card-blurb">{html.escape(blurb)}</span></a>'
             for _, slug, title, g, blurb in docs if g == group)
+        items += "".join(
+            f'<a class="card" href="{html.escape(page_href(path))}"><span class="card-title">{html.escape(title)}</span>'
+            f'<span class="card-blurb">{html.escape(blurb)}</span></a>'
+            for path, title, g, blurb in pages() if g == group)
         cards.append(f'<h2 id="{group.lower()}">{html.escape(group)}</h2><div class="cards">{items}</div>')
     rows = []
     for name, done, manual, open_ in plan_progress():
