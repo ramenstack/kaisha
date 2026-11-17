@@ -46,4 +46,48 @@ public enum ActivityClassifier {
         default: return nil
         }
     }
+
+    /// Tier 1: what one hook event does to a session (PRD §9.4 signal table).
+    public static func effect(of event: HookEvent, target: String?) -> HookEffect {
+        switch event.name {
+        case .sessionStart:
+            switch event.source {
+            case nil, "startup": return .arrived
+            case "compact": return .activity(.thinking)
+            default: return .activity(.idle)
+            }
+        case .sessionEnd: return .ended
+        case .userPromptSubmit, .postToolUse, .postToolUseFailure, .postCompact: return .activity(.thinking)
+        case .preToolUse:
+            return .activity(event.toolName.flatMap { activity(forTool: $0, target: target) } ?? .thinking)
+        case .permissionRequest: return .activity(.needsPermission(tool: event.toolName))
+        case .notification:
+            switch event.notificationType {
+            case "permission_prompt": return .activity(.needsPermission(tool: nil))
+            case "elicitation_dialog", "elicitation_url_dialog", "agent_needs_input": return .activity(.needsAnswer)
+            case "idle_prompt": return .activity(.idle)
+            case "elicitation_complete", "elicitation_response": return .activity(.thinking)
+            default: return .none  // auth, quota auto-resume and plugin notices don't change what the session is doing
+            }
+        case .stop: return .done
+        case .stopFailure:
+            return .activity(event.errorCode == "rate_limit" ? .rateLimited(resetsAt: nil) : .error(event.errorCode))
+        case .subagentStart: return .subagent(delta: 1)
+        case .subagentStop: return .subagent(delta: -1)
+        case .preCompact: return .activity(.compacting)
+        }
+    }
+}
+
+/// What a hook event does to a session's state.
+public enum HookEffect: Sendable, Equatable {
+    case activity(Activity)
+    /// `Stop`: bow (transient `done`), then idle.
+    case done
+    /// `SessionStart(startup)`: walk in from the elevator.
+    case arrived
+    /// `SessionEnd`: walk out.
+    case ended
+    case subagent(delta: Int)
+    case none
 }

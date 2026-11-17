@@ -61,8 +61,8 @@
 - [x] ✓ completed 2026-11-16 Implement `EnhancedModeInstaller` + `BackupStore` (copy the bridge + wrapper to `~/.kaisha/bin/`, timestamped backup, atomic write, re-parse validation, auto-restore on failure, symlink/managed-policy refusal) + idempotence tests
 - [x] ✓ completed 2026-11-16 Implement uninstall (in-app + `kaisha-bridge uninstall`), restoring the original `statusLine`; test that install → uninstall leaves settings semantically equal to the original
 - [ ] Build `EnhancedModeView` (explanation, exact diff preview, Enable/Disable, backup path, "restart running sessions" note)
-- [ ] Map hook events → activities in `ActivityClassifier` (full PRD §9.4 table incl. `AskUserQuestion`, `ExitPlanMode`, compaction, subagents, `StopFailure`, quota notifications) + table-driven tests
-- [ ] Implement `Redactor` (basename for files, program name for Bash, host for URLs; privacy setting `off`/`redacted`/`full`) + tests with secret-looking inputs
+- [x] ✓ completed 2026-11-16 Map hook events → activities in `ActivityClassifier` (full PRD §9.4 table incl. `AskUserQuestion`, `ExitPlanMode`, compaction, subagents, `StopFailure`, quota notifications) + table-driven tests
+- [x] ✓ completed 2026-11-16 Implement `Redactor` (basename for files, program name for Bash, host for URLs; privacy setting `off`/`redacted`/`full`) + tests with secret-looking inputs
 
 **Waiting on PR (FR-12, FR-13)**
 - [ ] Implement `PRWatcher` (status line `pr` first, else `gh pr list --head <branch>` in cwd; `gh pr view` every 60 s while idle; global 1 call per 10 s; `gh` missing/unauthenticated → disabled + hint) with a fake `gh` on `PATH` in tests

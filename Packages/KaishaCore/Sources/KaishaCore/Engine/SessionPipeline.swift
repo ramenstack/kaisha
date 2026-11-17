@@ -5,6 +5,12 @@ public actor SessionPipeline {
     private let registry: RegistryWatcher
     private let poller: AgentsPoller
     private let tailer: TranscriptTailer
+    private let ingest: IngestServer?
+    private let limitsStore: PlanLimitsStore
+    private var limits: [String: PlanLimits]
+    private var privacy: ToolTargetPrivacy = .redacted
+    private let homePath: String
+    private var transcriptHints: [String: String] = [:]
     private let usage: UsageEngine
     private var usageSummary = UsageSummary.empty
     private var lastSummaryAt: Date?
@@ -25,7 +31,8 @@ public actor SessionPipeline {
         liveness: any ProcessLivenessChecking = DarwinProcessLiveness(),
         config: StateReducer.Config = StateReducer.Config(),
         priceTableURL: URL? = nil,
-        transcriptConfig: TranscriptTailer.Config = TranscriptTailer.Config()
+        transcriptConfig: TranscriptTailer.Config = TranscriptTailer.Config(),
+        enableIngest: Bool = true
     ) {
         let cli = ClaudeCLILocator().locate(environment: environment, home: paths.homeDirectory)
         self.registry = RegistryWatcher(roots: paths.claudeRoots, scanner: RegistryScanner(liveness: liveness))
@@ -38,6 +45,10 @@ public actor SessionPipeline {
         self.usage = usage
         self.tailer = TranscriptTailer(
             roots: paths.claudeRoots, cursors: usage.initialCursors, config: transcriptConfig)
+        self.ingest = enableIngest ? IngestServer(kaishaHome: paths.kaishaHome) : nil
+        self.limitsStore = PlanLimitsStore(appSupport: paths.appSupport)
+        self.limits = limitsStore.load()
+        self.homePath = paths.homeDirectory.path
         self.deskStore = DeskStore(appSupport: paths.appSupport)
         self.reducer = StateReducer(config: config)
         self.desks = DeskAllocator(records: deskStore.load())
@@ -56,6 +67,15 @@ public actor SessionPipeline {
         let registryUpdates = await registry.updates()
         let agentEvents = await poller.events()
         let transcriptBatches = await tailer.batches()
+        if let ingest {
+            health.ingestListening = ingest.start()
+            health.ingestError = ingest.stats.lastError
+            let ingestEvents = ingest.events()
+            tasks.append(
+                Task(priority: .userInitiated) { [weak self] in
+                    for await batch in ingestEvents { await self?.handleIngest(batch) }
+                })
+        }
         tasks.append(
             Task { [weak self] in
                 for await scans in registryUpdates { await self?.handleRegistry(scans) }
@@ -84,6 +104,7 @@ public actor SessionPipeline {
         await registry.stop()
         await poller.stop()
         await tailer.stop()
+        ingest?.stop()
         await usage.flush(now: Date(), force: true)
         continuation?.finish()
         continuation = nil
@@ -143,9 +164,52 @@ public actor SessionPipeline {
         lastSummaryAt = now
     }
 
+    /// Hook and status line events (Enhanced Mode). Needs-you changes publish immediately.
+    private func handleIngest(_ events: [IngestEvent]) async {
+        let now = Date()
+        for event in events {
+            switch event {
+            case .hook(let hook):
+                health.hooksLastEvent = now
+                if let path = hook.transcriptPath { transcriptHints[hook.sessionId] = path }
+                let target = Redactor.target(
+                    tool: hook.toolName, hints: hook.tool, privacy: privacy, homeDirectory: homePath)
+                reducer.applyHook(hook, target: target, now: now)
+            case .statusLine(let snapshot):
+                health.statusLineLastEvent = now
+                await applyStatusLine(snapshot, now: now)
+            }
+        }
+        if let ingest { health.ingestInvalidFrames = ingest.stats.invalid }
+        await poller.setRelaxed(health.hooksLastEvent.map { now.timeIntervalSince($0) < 600 } ?? false)
+        await updateLiveTranscripts()
+        await publish(now: now)
+    }
+
+    private func applyStatusLine(_ snapshot: StatusLineSnapshot, now: Date) async {
+        let rootId = reducer.sessions[snapshot.sessionId]?.rootId ?? ClaudeRoot.defaultId
+        if snapshot.fiveHour != nil || snapshot.sevenDay != nil {
+            limits[rootId] = PlanLimits(
+                rootId: rootId, capturedAt: now, fiveHour: snapshot.fiveHour, sevenDay: snapshot.sevenDay)
+            limitsStore.save(limits)
+        }
+        if let cost = snapshot.costUSD {
+            await usage.setStatusLineCost(sessionId: snapshot.sessionId, usd: cost, now: now)
+            await refreshUsageSummary(now: now)
+        }
+        reducer.applyStatusLine(snapshot, now: now)
+    }
+
+    public func setPrivacy(_ privacy: ToolTargetPrivacy) {
+        self.privacy = privacy
+    }
+
     private func updateLiveTranscripts() async {
         let live = Set(
-            reducer.sessions.values.map { TranscriptTailer.LiveSession(rootId: $0.rootId, sessionId: $0.id) })
+            reducer.sessions.values.map {
+                TranscriptTailer.LiveSession(
+                    rootId: $0.rootId, sessionId: $0.id, transcriptPath: transcriptHints[$0.id])
+            })
         guard live != liveTranscripts else { return }
         liveTranscripts = live
         await tailer.setLiveSessions(Array(live))
@@ -161,6 +225,9 @@ public actor SessionPipeline {
         for var session in ordered {
             session.deskIndex = assignment[session.id].flatMap { $0 }
             session.usage = usageSummary.bySession[session.id]
+            if case .rateLimited(nil) = session.activity, let resets = limits[session.rootId]?.exhaustedResetsAt {
+                session.activity = .rateLimited(resetsAt: resets)
+            }
             if session.deskIndex == nil { overflow.append(session) } else { seated.append(session) }
         }
         seated.sort { ($0.deskIndex ?? 0) < ($1.deskIndex ?? 0) }
@@ -168,7 +235,9 @@ public actor SessionPipeline {
 
         let snapshot = OfficeSnapshot(
             seated: seated, overflow: overflow, needsYouCount: reducer.needsYouCount, health: health,
-            usage: usageSummary, generatedAt: now)
+            usage: usageSummary,
+            limits: limits[ClaudeRoot.defaultId] ?? limits.values.max { $0.capturedAt < $1.capturedAt },
+            generatedAt: now)
         guard snapshot.withoutTimestamp != lastSnapshot?.withoutTimestamp else { return }
         lastSnapshot = snapshot
         continuation?.yield(snapshot)
@@ -190,6 +259,8 @@ extension OfficeSnapshot {
         copy.health.registryLastScan = nil
         copy.health.agentsLastSuccess = nil
         copy.health.transcriptsLastRead = nil
+        copy.health.hooksLastEvent = nil
+        copy.health.statusLineLastEvent = nil
         return copy
     }
 }

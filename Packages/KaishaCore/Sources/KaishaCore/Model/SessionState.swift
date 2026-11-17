@@ -21,6 +21,13 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     public internal(set) var model: String?
     /// Tokens and estimated cost (FR-15); filled in by the pipeline.
     public internal(set) var usage: SessionUsage?
+    /// Redacted target of the current tool (FR-11), from hooks. Display only.
+    public internal(set) var toolTarget: String?
+    /// From the status line (Enhanced Mode).
+    public internal(set) var contextPercentage: Double?
+    public internal(set) var modelDisplayName: String?
+    /// Subagents in flight (SubagentStart − SubagentStop).
+    public internal(set) var subagentCount = 0
 
     // Source signals (module-internal bookkeeping for the reducer).
     var registryActivity: Activity?
@@ -29,6 +36,10 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     var agentsAt: Date?
     var inRegistry = false
     var inAgents = false
+    var hookActivity: Activity?
+    var hookAt: Date?
+    var hookEnded = false
+    var registryChangedAt: Date?
     var transcriptActivity: Activity?
     var transcriptAt: Date?
     var transient: Activity?
