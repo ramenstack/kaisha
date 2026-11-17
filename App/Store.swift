@@ -7,18 +7,30 @@ import SwiftUI
 @Observable
 final class Store {
     private(set) var snapshot: OfficeSnapshot = .empty
+    /// Whether Kaisha's hooks and status line are installed (drives the time card's call to action).
+    private(set) var enhancedModeInstalled = false
     let paths: Paths
 
     @ObservationIgnored private var pipeline: SessionPipeline?
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let widgetWriter = WidgetSnapshotWriter()
+    @ObservationIgnored private lazy var limitAlerts = LimitAlerts(appSupport: paths.appSupport)
 
     init(paths: Paths = .resolve()) {
         self.paths = paths
     }
 
+    func refreshEnhancedMode() {
+        let installer = EnhancedModeInstaller(locations: .init(paths: paths))
+        Task {
+            let installed = await Task.detached { installer.status().inspection?.isFullyInstalled ?? false }.value
+            enhancedModeInstalled = installed
+        }
+    }
+
     func start() {
         guard task == nil else { return }
+        refreshEnhancedMode()
         let pipeline = SessionPipeline(
             paths: paths, priceTableURL: Bundle.main.url(forResource: "PriceTable", withExtension: "json"))
         self.pipeline = pipeline
@@ -33,6 +45,7 @@ final class Store {
     private func apply(_ snapshot: OfficeSnapshot) {
         self.snapshot = snapshot
         widgetWriter.write(snapshot)
+        limitAlerts.evaluate(snapshot.limits)
         #if DEBUG
             writeDebugState(snapshot)
         #endif

@@ -25,6 +25,10 @@ struct MenuBarContent: View {
                         .foregroundStyle(Theme.textMuted)
                 }
             }
+            TimeCardView(
+                card: TimeCard.make(
+                    limits: snapshot.limits, enhancedModeOn: store.enhancedModeInstalled, now: snapshot.generatedAt))
+            ExpenseSlipView(slip: ExpenseSlip.make(usage: snapshot.usage, sessions: snapshot.allSessions))
             Divider()
             HStack {
                 Button("Open Office") { panel.show() }

@@ -1,0 +1,129 @@
+import Foundation
+import Testing
+
+@testable import KaishaCore
+
+@Suite("Time card")
+struct TimeCardTests {
+    let posix = Locale(identifier: "en_GB")
+
+    func limits(five: Double?, week: Double?, captured: Date = .t0) -> PlanLimits {
+        PlanLimits(
+            rootId: "default", capturedAt: captured,
+            fiveHour: five.map { .init(usedPercentage: $0, resetsAt: .t0.plus(2 * 3600 + 14 * 60)) },
+            sevenDay: week.map { .init(usedPercentage: $0, resetsAt: .t0.plus(3 * 86400)) })
+    }
+
+    @Test("bars, levels and countdowns")
+    func bars() {
+        let card = TimeCard.make(
+            limits: limits(five: 83.4, week: 21), enhancedModeOn: true, now: .t0, calendar: utc, locale: posix)
+        #expect(card.state == .available)
+        #expect(card.asOf == nil)
+        #expect(card.bars.map(\.title) == ["5-hour", "Weekly"])
+        #expect(card.bars[0].percentText == "83%")
+        #expect(card.bars[0].level == .warning)
+        #expect(card.bars[0].resetText == "resets in 2h 14m")
+        #expect(card.bars[1].level == .normal)
+        #expect(card.bars[1].resetText == "resets Thu 17:26")
+    }
+
+    @Test("95% and over is critical; minutes under an hour")
+    func critical() {
+        var reading = limits(five: 97, week: nil)
+        reading.fiveHour?.resetsAt = .t0.plus(42 * 60 + 5)
+        let card = TimeCard.make(limits: reading, enhancedModeOn: true, now: .t0, calendar: utc, locale: posix)
+        #expect(card.bars.first?.level == .critical)
+        #expect(card.bars.first?.resetText == "resets in 42 min")
+    }
+
+    @Test("stale readings say 'as of'; reset windows show no fraction")
+    func staleAndReset() {
+        let stale = TimeCard.make(
+            limits: limits(five: 50, week: 10, captured: .t0.plus(-20 * 60)), enhancedModeOn: true, now: .t0,
+            calendar: utc, locale: posix)
+        #expect(stale.asOf == "as of 17:06")
+        let reset = TimeCard.make(
+            limits: limits(five: 50, week: 10), enhancedModeOn: true, now: .t0.plus(3 * 3600), calendar: utc,
+            locale: posix)
+        #expect(reset.bars.first?.fraction == nil)
+        #expect(reset.bars.first?.resetText == "reset")
+    }
+
+    @Test("without limits: Enhanced Mode call to action, or waiting for data")
+    func empty() {
+        #expect(TimeCard.make(limits: nil, enhancedModeOn: false, now: .t0).state == .enhancedModeOff)
+        #expect(TimeCard.make(limits: nil, enhancedModeOn: true, now: .t0).state == .waitingForData)
+    }
+}
+
+@Suite("Expense slip")
+struct ExpenseSlipTests {
+    @Test("formats money, tokens and model names")
+    func formatting() {
+        #expect(ExpenseSlip.money(Decimal(string: "195.484385935") ?? 0) == "$195.48")
+        #expect(ExpenseSlip.money(Decimal(string: "0.004") ?? 0) == "<$0.01")
+        #expect(ExpenseSlip.money(0) == "$0.00")
+        #expect(ExpenseSlip.tokens(950) == "950")
+        #expect(ExpenseSlip.tokens(12_400) == "12.4K")
+        #expect(ExpenseSlip.tokens(304_355_484) == "304M")
+        #expect(ExpenseSlip.tokens(1_200_000_000) == "1.2B")
+        #expect(ExpenseSlip.modelName("claude-opus-5-5") == "Opus 5.5")
+        #expect(ExpenseSlip.modelName("claude-haiku-4-5-20251001") == "Haiku 4.5")
+        #expect(ExpenseSlip.modelName("claude-fable-5") == "Fable 5")
+        #expect(ExpenseSlip.modelName("unknown") == "Unknown")
+    }
+
+    @Test("today, 7 days, top models, sessions by cost, and the estimate note")
+    func slip() throws {
+        var ledger = UsageLedger()
+        let prices = try PriceTable.shipped()
+        ledger.apply(delta("a", session: "s-aaaaaa01"), prices: prices, calendar: utc)
+        ledger.apply(delta("b", model: "mystery-1", session: "s-aaaaaa01"), prices: prices, calendar: utc)
+        let summary = ledger.summary(now: .t0, calendar: utc, isComplete: false)
+        var session = SessionState(
+            id: "s-aaaaaa01", rootId: "default", name: "Alpha", cwd: "/p", entrypoint: .cli, activity: .idle, now: .t0)
+        session.usage = summary.bySession["s-aaaaaa01"]
+        let slip = ExpenseSlip.make(usage: summary, sessions: [session])
+        #expect(slip.today == .init(title: "Today", cost: "$4.00", tokens: "2M"))
+        #expect(slip.models.first?.title == "Opus 5.5")
+        #expect(slip.sessions == [.init(title: "Alpha", cost: "$4.00", tokens: "2M")])
+        #expect(
+            slip.note == "API-equivalent estimate · still counting recent transcripts · 1M tokens from unpriced models")
+    }
+}
+
+@Suite("Limit thresholds")
+struct LimitThresholdTests {
+    func reading(_ five: Double, resets: Date = .t0.plus(3600)) -> PlanLimits {
+        PlanLimits(
+            rootId: "default", capturedAt: .t0, fiveHour: .init(usedPercentage: five, resetsAt: resets), sevenDay: nil)
+    }
+
+    @Test("80% then 95% each fire once per window")
+    func once() {
+        var thresholds = LimitThresholds()
+        #expect(thresholds.evaluate(reading(70), now: .t0).isEmpty)
+        #expect(thresholds.evaluate(reading(81), now: .t0).map(\.level) == [80])
+        #expect(thresholds.evaluate(reading(85), now: .t0).isEmpty)
+        #expect(thresholds.evaluate(reading(96), now: .t0).map(\.level) == [95])
+        #expect(thresholds.evaluate(reading(99), now: .t0).isEmpty)
+    }
+
+    @Test("jumping past both fires only the higher one; a new window fires again")
+    func jumpAndNewWindow() {
+        var thresholds = LimitThresholds()
+        #expect(thresholds.evaluate(reading(97), now: .t0).map(\.level) == [95])
+        #expect(thresholds.evaluate(reading(82), now: .t0).isEmpty)
+        let next = reading(82, resets: .t0.plus(5 * 3600 + 3600))
+        #expect(thresholds.evaluate(next, now: .t0.plus(2 * 3600)).map(\.level) == [80])
+    }
+
+    @Test("survives a restart")
+    func codable() throws {
+        var thresholds = LimitThresholds()
+        _ = thresholds.evaluate(reading(90), now: .t0)
+        var reloaded = try JSONDecoder().decode(LimitThresholds.self, from: try JSONEncoder().encode(thresholds))
+        #expect(reloaded.evaluate(reading(91), now: .t0).isEmpty)
+    }
+}

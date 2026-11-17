@@ -20,9 +20,11 @@ final class EnhancedModeModel {
     private(set) var message: String?
 
     private let installer: EnhancedModeInstaller
+    private let onChange: @MainActor () -> Void
 
-    init(paths: Paths, bundle: Bundle = .main) {
+    init(paths: Paths, bundle: Bundle = .main, onChange: @escaping @MainActor () -> Void = {}) {
         installer = EnhancedModeInstaller(locations: .init(paths: paths, bundle: bundle))
+        self.onChange = onChange
     }
 
     var settingsPath: String { installer.locations.settings.path }
@@ -69,6 +71,7 @@ final class EnhancedModeModel {
             case .failure(let error): message = Self.explain(error)
             }
             refresh()
+            onChange()
         }
     }
 

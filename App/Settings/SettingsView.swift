@@ -11,7 +11,8 @@ struct SettingsView: View {
             GeneralSettingsView(store: store, panel: panel)
                 .tabItem { Label("General", systemImage: "gearshape") }
             EnhancedModeView(
-                model: EnhancedModeModel(paths: store.paths), health: store.snapshot.health, paths: store.paths
+                model: EnhancedModeModel(paths: store.paths, onChange: { store.refreshEnhancedMode() }),
+                health: store.snapshot.health, paths: store.paths
             )
             .tabItem { Label("Enhanced Mode", systemImage: "bolt.horizontal.circle") }
         }
@@ -23,6 +24,16 @@ struct SettingsView: View {
 struct GeneralSettingsView: View {
     let store: Store
     let panel: OfficePanelController
+    @AppStorage(LimitAlerts.enabledKey) private var limitAlerts = false
+
+    private var limitAlertsBinding: Binding<Bool> {
+        Binding(
+            get: { limitAlerts },
+            set: { enabled in
+                limitAlerts = enabled
+                if enabled { LimitAlerts.requestPermission() }
+            })
+    }
 
     var body: some View {
         @Bindable var settings = panel.settings
@@ -36,6 +47,11 @@ struct GeneralSettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 Toggle("Always on top", isOn: $settings.alwaysOnTop)
+            }
+            Section("Alerts") {
+                Toggle("Notify at 80% and 95% of plan limits", isOn: limitAlertsBinding)
+                Text("Once per limit window. Needs Enhanced Mode for plan limits.")
+                    .font(.caption).foregroundStyle(Theme.textMuted)
             }
             Section("Claude Code") {
                 ForEach(store.paths.claudeRoots) { root in

@@ -36,9 +36,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         /// `KAISHA_DEBUG_GALLERY=/dir`: snapshots of settings surfaces for visual review.
         private func renderGallery() {
             let store = self.store
+            let now = Date()
+            let sample = PlanLimits(
+                rootId: "default", capturedAt: now,
+                fiveHour: .init(usedPercentage: 83, resetsAt: now.addingTimeInterval(2 * 3600 + 14 * 60)),
+                sevenDay: .init(usedPercentage: 21, resetsAt: now.addingTimeInterval(3 * 86400)))
+            DebugGallery.render("time-card", size: CGSize(width: 340, height: 150)) {
+                TimeCardView(card: TimeCard.make(limits: sample, enhancedModeOn: true, now: now)).padding(10)
+            }
+            DebugGallery.render("time-card-off", size: CGSize(width: 340, height: 90)) {
+                TimeCardView(card: TimeCard.make(limits: nil, enhancedModeOn: false, now: now)).padding(10)
+            }
+            DebugGallery.render("menu", size: CGSize(width: 340, height: 820), delay: .seconds(12)) {
+                MenuBarContent(store: store, panel: self.panelController)
+            }
             DebugGallery.render("enhanced-mode", size: CGSize(width: 520, height: 720)) {
                 EnhancedModeView(
-                    model: EnhancedModeModel(paths: store.paths), health: store.snapshot.health, paths: store.paths)
+                    model: EnhancedModeModel(paths: store.paths, onChange: { store.refreshEnhancedMode() }),
+                    health: store.snapshot.health, paths: store.paths)
             }
         }
     #endif
