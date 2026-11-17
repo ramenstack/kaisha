@@ -20,6 +20,9 @@ public actor AgentsPoller {
     private let fastInterval: Duration
     private let debounce: Duration
     private var fastMode = false
+    /// Enhanced Mode healthy (hooks flowing): poll every 30 s instead of 10 s (FR-2).
+    private var relaxed = false
+    private let relaxedInterval: Duration = .seconds(30)
     private var continuation: AsyncStream<Event>.Continuation?
     private var loopTask: Task<Void, Never>?
     private var wakeTask: Task<Void, Never>?
@@ -77,6 +80,10 @@ public actor AgentsPoller {
         }
     }
 
+    public func setRelaxed(_ enabled: Bool) {
+        relaxed = enabled
+    }
+
     public func setFastMode(_ enabled: Bool) {
         fastMode = enabled
     }
@@ -88,7 +95,7 @@ public actor AgentsPoller {
 
     private func runLoop() async {
         while !Task.isCancelled {
-            let interval = fastMode ? fastInterval : normalInterval
+            let interval = fastMode ? fastInterval : relaxed ? relaxedInterval : normalInterval
             if let lastPoll, ContinuousClock.now - lastPoll < interval {
                 try? await Task.sleep(for: interval - (ContinuousClock.now - lastPoll))
                 continue

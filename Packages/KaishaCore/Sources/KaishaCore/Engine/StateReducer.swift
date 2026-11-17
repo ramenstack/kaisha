@@ -9,6 +9,10 @@ public struct StateReducer: Sendable {
         public var arrivingDuration: TimeInterval = 2.5
         public var leavingDuration: TimeInterval = 2.5
         public var napAfter: TimeInterval = 15 * 60
+        /// Hook signals win while younger than this (PRD §9.4 freshness: hooks 120 s).
+        public var hooksFreshness: TimeInterval = 120
+        /// A tier-0 observation must be this much newer than a hook to contradict it.
+        public var hookGrace: TimeInterval = 3
         /// A transcript's in-flight tool refines "thinking" for at most this long.
         public var transcriptToolMaxAge: TimeInterval = 10 * 60
 
@@ -16,8 +20,10 @@ public struct StateReducer: Sendable {
     }
 
     public let config: Config
-    public private(set) var sessions: [String: SessionState] = [:]
-    private var loadedRoots: Set<String> = []
+    public internal(set) var sessions: [String: SessionState] = [:]
+    var loadedRoots: Set<String> = []
+    /// Hooks that arrived before their session was discovered (applied on discovery if fresh).
+    var pendingHooks: [String: PendingHook] = [:]
 
     public init(config: Config = Config()) {
         self.config = config
@@ -54,6 +60,7 @@ public struct StateReducer: Sendable {
                 session.registryActivity = ActivityClassifier.activity(forRegistry: entry.status)
 
                 if let previousStatus, previousStatus != entry.status {
+                    session.registryChangedAt = now
                     // The registry is newer than the last agents poll; drop agents' opinion until it re-polls.
                     session.agentsActivity = nil
                     session.agentsAt = nil
@@ -155,7 +162,7 @@ public struct StateReducer: Sendable {
 
     // MARK: Internals
 
-    private struct SessionSeed {
+    struct SessionSeed {
         let id: String
         let rootId: String
         let name: String?
@@ -163,7 +170,7 @@ public struct StateReducer: Sendable {
         let entrypoint: Entrypoint
     }
 
-    private func newSession(_ seed: SessionSeed, arriving: Bool, now: Date) -> SessionState {
+    func newSession(_ seed: SessionSeed, arriving: Bool, now: Date) -> SessionState {
         var session = SessionState(
             id: seed.id, rootId: seed.rootId, name: seed.name ?? "Session \(seed.id.prefix(4))", cwd: seed.cwd,
             entrypoint: seed.entrypoint, activity: .unknown, now: now)
@@ -171,10 +178,13 @@ public struct StateReducer: Sendable {
             session.transient = .arriving
             session.transientUntil = now.addingTimeInterval(config.arrivingDuration)
         }
+        if let pending = pendingHooks[seed.id], now.timeIntervalSince(pending.at) <= config.hooksFreshness {
+            applyEffect(of: pending.event, target: pending.target, to: &session, at: pending.at)
+        }
         return session
     }
 
-    private mutating func recomputeAll(now: Date) {
+    mutating func recomputeAll(now: Date) {
         for id in sessions.keys {
             guard var session = sessions[id] else { continue }
             recompute(&session, now: now)
@@ -182,10 +192,10 @@ public struct StateReducer: Sendable {
         }
     }
 
-    private func recompute(_ session: inout SessionState, now: Date) {
+    func recompute(_ session: inout SessionState, now: Date) {
         if session.activity == .leaving { return }
 
-        if !session.inRegistry && !session.inAgents {
+        if session.hookEnded || (!session.inRegistry && !session.inAgents) {
             session.transient = nil
             session.transientUntil = now.addingTimeInterval(config.leavingDuration)
             setActivity(.leaving, on: &session, now: now)
@@ -198,10 +208,15 @@ public struct StateReducer: Sendable {
         }
 
         let candidates = [session.agentsActivity, session.registryActivity].compactMap { $0 }
-        var base = candidates.max { $0.precedence < $1.precedence } ?? .unknown
+        let tierZero = candidates.max { $0.precedence < $1.precedence } ?? .unknown
+        var base = mergeHook(into: tierZero, session: &session, now: now)
+        if session.subagentCount > 0, base == .thinking || base == .delegating(count: 1) {
+            base = .delegating(count: session.subagentCount)
+        }
 
-        // Best-effort tier 0: a transcript's in-flight tool says what "busy" means.
-        if base == .thinking, let tool = session.transcriptActivity, let at = session.transcriptAt,
+        // Best-effort tier 0: a transcript's in-flight tool says what "busy" means (hooks know better).
+        if base == .thinking, session.hookActivity == nil, let tool = session.transcriptActivity,
+            let at = session.transcriptAt,
             now.timeIntervalSince(at) <= config.transcriptToolMaxAge
         {
             base = tool
@@ -227,7 +242,7 @@ public struct StateReducer: Sendable {
         setActivity(base, on: &session, now: now)
     }
 
-    private func setActivity(_ activity: Activity, on session: inout SessionState, now: Date) {
+    func setActivity(_ activity: Activity, on session: inout SessionState, now: Date) {
         guard session.activity != activity else { return }
         session.activity = activity
         session.activitySince = now

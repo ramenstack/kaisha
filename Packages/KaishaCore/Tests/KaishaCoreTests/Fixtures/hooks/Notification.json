@@ -1,0 +1,10 @@
+{
+  "cwd": "/Users/fixture/Projects/p",
+  "hook_event_name": "Notification",
+  "message": "Claude needs your permission to use Write",
+  "notification_type": "permission_prompt",
+  "permission_mode": "default",
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "title": "Claude Code",
+  "transcript_path": "/Users/fixture/.claude/projects/-Users-fixture-p/11111111-2222-4333-8444-555555555555.jsonl"
+}

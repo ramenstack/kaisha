@@ -79,6 +79,22 @@ public enum JSONValue: Sendable, Equatable {
         return value
     }
 
+    /// Foundation form for `JSONSerialization`, with every string clamped and depth bounded.
+    public func foundationObject(maxString: Int = 2048, depth: Int = 8) -> Any {
+        switch self {
+        case .string(let value): return Validate.clamp(value, maxLength: maxString)
+        case .number(let value): return value
+        case .bool(let value): return value
+        case .null: return NSNull()
+        case .object(let object):
+            guard depth > 0 else { return NSNull() }
+            return object.mapValues { $0.foundationObject(maxString: maxString, depth: depth - 1) }
+        case .array(let array):
+            guard depth > 0 else { return NSNull() }
+            return array.prefix(64).map { $0.foundationObject(maxString: maxString, depth: depth - 1) }
+        }
+    }
+
     /// Interprets a number as Unix epoch **milliseconds** (Claude Code's registry/agents format).
     public var epochMillisecondsDate: Date? {
         guard let value = double, value > 0 else { return nil }

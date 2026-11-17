@@ -1,0 +1,13 @@
+{
+  "cwd": "/Users/fixture/Projects/p",
+  "hook_event_name": "PreToolUse",
+  "permission_mode": "default",
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "tool_input": {
+    "prompt": "SECRET",
+    "url": "https://docs.example.com/private/path?token=sk-live-789"
+  },
+  "tool_name": "WebFetch",
+  "tool_use_id": "toolu_05",
+  "transcript_path": "/Users/fixture/.claude/projects/-Users-fixture-p/11111111-2222-4333-8444-555555555555.jsonl"
+}

@@ -11,6 +11,12 @@ public struct SourceHealth: Sendable, Equatable {
     public var transcriptsLastRead: Date?
     /// Unread transcript bytes (non-zero while the first usage scan catches up).
     public var transcriptBacklogBytes: UInt64 = 0
+    /// Enhanced Mode ingest.
+    public var ingestListening = false
+    public var ingestError: String?
+    public var hooksLastEvent: Date?
+    public var statusLineLastEvent: Date?
+    public var ingestInvalidFrames = 0
 
     public init() {}
 }
@@ -24,17 +30,20 @@ public struct OfficeSnapshot: Sendable, Equatable {
     public var needsYouCount: Int
     public var health: SourceHealth
     public var usage: UsageSummary
+    /// Freshest plan limits (default root first), from the status line.
+    public var limits: PlanLimits?
     public var generatedAt: Date
 
     public init(
         seated: [SessionState], overflow: [SessionState], needsYouCount: Int, health: SourceHealth,
-        usage: UsageSummary = .empty, generatedAt: Date
+        usage: UsageSummary = .empty, limits: PlanLimits? = nil, generatedAt: Date
     ) {
         self.seated = seated
         self.overflow = overflow
         self.needsYouCount = needsYouCount
         self.health = health
         self.usage = usage
+        self.limits = limits
         self.generatedAt = generatedAt
     }
 

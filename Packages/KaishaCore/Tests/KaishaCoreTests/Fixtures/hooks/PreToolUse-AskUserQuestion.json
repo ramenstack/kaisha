@@ -1,0 +1,16 @@
+{
+  "cwd": "/Users/fixture/Projects/p",
+  "hook_event_name": "PreToolUse",
+  "permission_mode": "default",
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "tool_input": {
+    "questions": [
+      {
+        "question": "SECRET QUESTION"
+      }
+    ]
+  },
+  "tool_name": "AskUserQuestion",
+  "tool_use_id": "toolu_04",
+  "transcript_path": "/Users/fixture/.claude/projects/-Users-fixture-p/11111111-2222-4333-8444-555555555555.jsonl"
+}

@@ -27,7 +27,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         store.start()
         panelController.show()
+        #if DEBUG
+            renderGallery()
+        #endif
     }
+
+    #if DEBUG
+        /// `KAISHA_DEBUG_GALLERY=/dir`: snapshots of settings surfaces for visual review.
+        private func renderGallery() {
+            let store = self.store
+            DebugGallery.render("enhanced-mode", size: CGSize(width: 520, height: 720)) {
+                EnhancedModeView(
+                    model: EnhancedModeModel(paths: store.paths), health: store.snapshot.health, paths: store.paths)
+            }
+        }
+    #endif
 
     /// Relaunching Kaisha (Finder, Spotlight, `open`) while it runs brings the office back,
     /// even if the panel was closed — it's a menu bar app with no Dock icon to click.

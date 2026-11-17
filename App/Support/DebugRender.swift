@@ -2,6 +2,7 @@
     import AppKit
     import KaishaCore
     import SpriteKit
+    import SwiftUI
 
     /// Debug builds only: when launched with `KAISHA_DEBUG_RENDER=/path/out.png`, renders the
     /// office scene to a PNG shortly after each change. Lets the office be verified without
@@ -38,6 +39,42 @@
                 let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:])
             else { return }
             try? png.write(to: url, options: .atomic)
+        }
+    }
+
+    /// Debug builds only: with `KAISHA_DEBUG_GALLERY=/dir`, renders SwiftUI surfaces to
+    /// `/dir/<name>-light.png` and `-dark.png` through an offscreen window, so AppKit-backed
+    /// controls render too (unlike `ImageRenderer`) and no Screen Recording permission is needed.
+    @MainActor
+    enum DebugGallery {
+        static let directory: URL? = ProcessInfo.processInfo.environment["KAISHA_DEBUG_GALLERY"]
+            .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
+
+        static func render(
+            _ name: String, size: CGSize, delay: Duration = .seconds(3), @ViewBuilder _ view: () -> some View
+        ) {
+            guard let directory else { return }
+            let content = AnyView(view())
+            Task { @MainActor in
+                for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+                    let window = NSWindow(
+                        contentRect: NSRect(origin: CGPoint(x: -20_000, y: -20_000), size: size),
+                        styleMask: [.borderless],
+                        backing: .buffered, defer: false)
+                    window.appearance = NSAppearance(named: appearance)
+                    let host = NSHostingView(rootView: content.background(Theme.surface))
+                    host.frame = NSRect(origin: .zero, size: size)
+                    window.contentView = host
+                    window.orderFrontRegardless()
+                    try? await Task.sleep(for: delay)
+                    host.layoutSubtreeIfNeeded()
+                    guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { continue }
+                    host.cacheDisplay(in: host.bounds, to: rep)
+                    try? rep.representation(using: .png, properties: [:])?
+                        .write(to: directory.appending(path: "\(name)-\(suffix).png"), options: .atomic)
+                    window.orderOut(nil)
+                }
+            }
         }
     }
 #endif

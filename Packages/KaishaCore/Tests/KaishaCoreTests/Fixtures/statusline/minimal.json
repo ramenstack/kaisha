@@ -1,0 +1,18 @@
+{
+  "context_window": {
+    "used_percentage": null
+  },
+  "cost": {
+    "total_cost_usd": 0
+  },
+  "cwd": "/Users/fixture/Projects/p",
+  "model": {
+    "display_name": "Opus 5.5",
+    "id": "claude-opus-5-5"
+  },
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "workspace": {
+    "current_dir": "/Users/fixture/Projects/p",
+    "project_dir": "/Users/fixture/Projects/p"
+  }
+}
