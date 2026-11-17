@@ -4,6 +4,11 @@ import Foundation
 public actor SessionPipeline {
     private let registry: RegistryWatcher
     private let poller: AgentsPoller
+    private let tailer: TranscriptTailer
+    private let usage: UsageEngine
+    private var usageSummary = UsageSummary.empty
+    private var lastSummaryAt: Date?
+    private var liveTranscripts: Set<TranscriptTailer.LiveSession> = []
     private let deskStore: DeskStore
     private var reducer: StateReducer
     private var desks: DeskAllocator
@@ -18,13 +23,21 @@ public actor SessionPipeline {
         environment: [String: String] = ProcessInfo.processInfo.environment,
         runner: any ProcessRunning = ProcessRunner(),
         liveness: any ProcessLivenessChecking = DarwinProcessLiveness(),
-        config: StateReducer.Config = StateReducer.Config()
+        config: StateReducer.Config = StateReducer.Config(),
+        priceTableURL: URL? = nil,
+        transcriptConfig: TranscriptTailer.Config = TranscriptTailer.Config()
     ) {
         let cli = ClaudeCLILocator().locate(environment: environment, home: paths.homeDirectory)
         self.registry = RegistryWatcher(roots: paths.claudeRoots, scanner: RegistryScanner(liveness: liveness))
         self.poller = AgentsPoller(
             roots: paths.claudeRoots, executable: cli, runner: runner, environment: environment,
             homeDirectory: paths.homeDirectory)
+        let usage = UsageEngine(
+            appSupport: paths.appSupport, prices: PriceTable.load(bundled: priceTableURL, appSupport: paths.appSupport),
+            window: transcriptConfig.window)
+        self.usage = usage
+        self.tailer = TranscriptTailer(
+            roots: paths.claudeRoots, cursors: usage.initialCursors, config: transcriptConfig)
         self.deskStore = DeskStore(appSupport: paths.appSupport)
         self.reducer = StateReducer(config: config)
         self.desks = DeskAllocator(records: deskStore.load())
@@ -42,6 +55,7 @@ public actor SessionPipeline {
 
         let registryUpdates = await registry.updates()
         let agentEvents = await poller.events()
+        let transcriptBatches = await tailer.batches()
         tasks.append(
             Task { [weak self] in
                 for await scans in registryUpdates { await self?.handleRegistry(scans) }
@@ -49,6 +63,10 @@ public actor SessionPipeline {
         tasks.append(
             Task { [weak self] in
                 for await event in agentEvents { await self?.handleAgents(event) }
+            })
+        tasks.append(
+            Task(priority: .utility) { [weak self] in
+                for await batch in transcriptBatches { await self?.handleTranscripts(batch) }
             })
         tasks.append(
             Task { [weak self] in
@@ -65,6 +83,8 @@ public actor SessionPipeline {
         tasks.removeAll()
         await registry.stop()
         await poller.stop()
+        await tailer.stop()
+        await usage.flush(now: Date(), force: true)
         continuation?.finish()
         continuation = nil
     }
@@ -76,6 +96,7 @@ public actor SessionPipeline {
         health.registryLastScan = now
         health.missingRoots = scans.filter { !$0.rootExists }.map(\.rootId)
         reducer.applyRegistry(scans, now: now)
+        await updateLiveTranscripts()
         await poller.trigger()
         await publish(now: now)
     }
@@ -93,11 +114,41 @@ public actor SessionPipeline {
         await publish(now: now)
     }
 
+    private func handleTranscripts(_ batch: TranscriptTailer.Batch) async {
+        let now = Date()
+        await usage.apply(batch, now: now)
+        health.transcriptsLastRead = now
+        health.transcriptBacklogBytes = batch.backlogBytes
+        reducer.applyTranscript(batch.sessions, now: now)
+        if !batch.deltas.isEmpty || usageSummary.isComplete != batch.caughtUp {
+            await refreshUsageSummary(now: now)
+        }
+        await publish(now: now)
+    }
+
     private func handleTick() async {
         let now = Date()
-        if reducer.tick(now: now) {
-            await publish(now: now)
+        var changed = reducer.tick(now: now)
+        if lastSummaryAt.map({ now.timeIntervalSince($0) >= 60 }) ?? true {
+            // Keeps "today" correct across midnight even when nothing new was read.
+            let before = usageSummary
+            await refreshUsageSummary(now: now)
+            changed = changed || usageSummary != before
         }
+        if changed { await publish(now: now) }
+    }
+
+    private func refreshUsageSummary(now: Date) async {
+        usageSummary = await usage.summary(now: now)
+        lastSummaryAt = now
+    }
+
+    private func updateLiveTranscripts() async {
+        let live = Set(
+            reducer.sessions.values.map { TranscriptTailer.LiveSession(rootId: $0.rootId, sessionId: $0.id) })
+        guard live != liveTranscripts else { return }
+        liveTranscripts = live
+        await tailer.setLiveSessions(Array(live))
     }
 
     private func publish(now: Date) async {
@@ -109,6 +160,7 @@ public actor SessionPipeline {
         var overflow: [SessionState] = []
         for var session in ordered {
             session.deskIndex = assignment[session.id].flatMap { $0 }
+            session.usage = usageSummary.bySession[session.id]
             if session.deskIndex == nil { overflow.append(session) } else { seated.append(session) }
         }
         seated.sort { ($0.deskIndex ?? 0) < ($1.deskIndex ?? 0) }
@@ -116,7 +168,7 @@ public actor SessionPipeline {
 
         let snapshot = OfficeSnapshot(
             seated: seated, overflow: overflow, needsYouCount: reducer.needsYouCount, health: health,
-            generatedAt: now)
+            usage: usageSummary, generatedAt: now)
         guard snapshot.withoutTimestamp != lastSnapshot?.withoutTimestamp else { return }
         lastSnapshot = snapshot
         continuation?.yield(snapshot)
@@ -137,6 +189,7 @@ extension OfficeSnapshot {
         copy.generatedAt = .distantPast
         copy.health.registryLastScan = nil
         copy.health.agentsLastSuccess = nil
+        copy.health.transcriptsLastRead = nil
         return copy
     }
 }

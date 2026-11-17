@@ -19,7 +19,8 @@ final class Store {
 
     func start() {
         guard task == nil else { return }
-        let pipeline = SessionPipeline(paths: paths)
+        let pipeline = SessionPipeline(
+            paths: paths, priceTableURL: Bundle.main.url(forResource: "PriceTable", withExtension: "json"))
         self.pipeline = pipeline
         task = Task { [weak self] in
             let stream = await pipeline.snapshots()
@@ -47,12 +48,26 @@ final class Store {
                     "activity": session.activity.code,
                     "desk": session.deskIndex.map(String.init) ?? "overflow",
                     "entrypoint": session.entrypoint.displayName,
+                    "hasBranch": session.gitBranch != nil ? "yes" : "no",
+                    "model": session.model ?? "-",
+                    "tokens": String(session.usage?.totals.tokens.total ?? 0),
+                    "costUSD": "\(session.usage?.displayCostUSD ?? 0)",
                 ]
             }
+            let usage = snapshot.usage
             let state: [String: Any] = [
                 "generatedAt": ISO8601DateFormatter().string(from: snapshot.generatedAt),
                 "needsYou": snapshot.needsYouCount,
                 "sessions": sessions,
+                "usage": [
+                    "complete": usage.isComplete,
+                    "backlogBytes": snapshot.health.transcriptBacklogBytes,
+                    "todayTokens": usage.today.tokens.total,
+                    "todayCostUSD": "\(usage.today.costUSD)",
+                    "weekTokens": usage.last7Days.tokens.total,
+                    "weekCostUSD": "\(usage.last7Days.costUSD)",
+                    "models": usage.byModel.map { "\($0.model): \($0.totals.costUSD)" },
+                ],
             ]
             guard let data = try? JSONSerialization.data(withJSONObject: state, options: [.prettyPrinted, .sortedKeys])
             else { return }

@@ -9,6 +9,8 @@ public struct StateReducer: Sendable {
         public var arrivingDuration: TimeInterval = 2.5
         public var leavingDuration: TimeInterval = 2.5
         public var napAfter: TimeInterval = 15 * 60
+        /// A transcript's in-flight tool refines "thinking" for at most this long.
+        public var transcriptToolMaxAge: TimeInterval = 10 * 60
 
         public init() {}
     }
@@ -110,6 +112,22 @@ public struct StateReducer: Sendable {
         return sessions != before
     }
 
+    /// Applies transcript info (branch, model, in-flight tool) for known sessions.
+    @discardableResult
+    public mutating func applyTranscript(_ infos: [TranscriptSessionInfo], now: Date) -> Bool {
+        let before = sessions
+        for info in infos {
+            guard var session = sessions[info.sessionId] else { continue }
+            session.gitBranch = info.gitBranch ?? session.gitBranch
+            session.model = info.model ?? session.model
+            session.transcriptActivity = info.inFlightTool.flatMap { ActivityClassifier.activity(forTool: $0) }
+            session.transcriptAt = session.transcriptActivity == nil ? nil : (info.inFlightSince ?? now)
+            sessions[info.sessionId] = session
+        }
+        recomputeAll(now: now)
+        return sessions != before
+    }
+
     /// Advances time: expires transients and stale signals, starts naps, removes departed sessions.
     @discardableResult
     public mutating func tick(now: Date) -> Bool {
@@ -181,6 +199,13 @@ public struct StateReducer: Sendable {
 
         let candidates = [session.agentsActivity, session.registryActivity].compactMap { $0 }
         var base = candidates.max { $0.precedence < $1.precedence } ?? .unknown
+
+        // Best-effort tier 0: a transcript's in-flight tool says what "busy" means.
+        if base == .thinking, let tool = session.transcriptActivity, let at = session.transcriptAt,
+            now.timeIntervalSince(at) <= config.transcriptToolMaxAge
+        {
+            base = tool
+        }
 
         if base == .idle {
             let since = session.idleSince ?? now

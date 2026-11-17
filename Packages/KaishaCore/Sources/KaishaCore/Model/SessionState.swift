@@ -16,6 +16,11 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     public internal(set) var waitingFor: String?
     /// Desk 0 is nearest the bucho's desk; `nil` means overflow ("in the break room").
     public internal(set) var deskIndex: Int?
+    /// From the transcript (FR-3).
+    public internal(set) var gitBranch: String?
+    public internal(set) var model: String?
+    /// Tokens and estimated cost (FR-15); filled in by the pipeline.
+    public internal(set) var usage: SessionUsage?
 
     // Source signals (module-internal bookkeeping for the reducer).
     var registryActivity: Activity?
@@ -24,6 +29,8 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     var agentsAt: Date?
     var inRegistry = false
     var inAgents = false
+    var transcriptActivity: Activity?
+    var transcriptAt: Date?
     var transient: Activity?
     var transientUntil: Date?
     var idleSince: Date?

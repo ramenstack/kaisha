@@ -32,4 +32,18 @@ public enum ActivityClassifier {
         }
         return nil
     }
+
+    /// Tool name → activity (PRD §9.4). Unknown tools return nil (the session stays "thinking").
+    public static func activity(forTool name: String, target: String? = nil) -> Activity? {
+        if name.hasPrefix("mcp__") { return .running(target: target) }
+        switch name {
+        case "Edit", "Write", "MultiEdit", "NotebookEdit": return .coding(target: target)
+        case "Bash", "BashOutput", "KillShell", "KillBash", "Monitor", "PowerShell": return .running(target: target)
+        case "Read", "Grep", "Glob", "LS", "LSP", "WebFetch", "WebSearch", "ToolSearch", "NotebookRead":
+            return .reading(target: target)
+        case "Agent", "Task", "Workflow": return .delegating(count: 1)
+        case "AskUserQuestion", "ExitPlanMode": return .needsAnswer
+        default: return nil
+        }
+    }
 }

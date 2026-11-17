@@ -96,3 +96,25 @@
 ## 2026-11-16 — Merge rule: CI must pass before merge
 - **What:** CI now runs on every PR. A new `ci-ok` aggregate job is green only when every job that ran passed; the macOS job still runs only for code changes. The rule is written into CLAUDE.md ("Merge rule") and the PR template.
 - **Why:** the Phase 0 PR was merged while its first CI run was still pending, and `main` went red. GitHub's Free plan can't enforce required checks on private repos (API returns 403), so the rule is procedural until the repo is on GitHub Pro; then `ci-ok` becomes a required status check.
+
+## 2026-11-16 — Phase 1 · A: Transcripts & usage
+- **Built (KaishaCore):**
+  - `TranscriptRecord` decodes only type, timestamp, branch, sidechain flag, model, `message.id` + `requestId`, usage (with the 5-minute/1-hour cache-write split) and tool-use/tool-result ids. Text, tool inputs and results are never decoded.
+  - `TranscriptReader` reads complete lines from a byte offset. It leaves a partial last line for later and skips lines over 8 MB. A rotated or truncated file restarts at 0 but keeps its dedup keys.
+  - `TranscriptTailer` (actor, utility priority):
+    - **Discovery:** every 60 s, finds transcripts under each root's `projects/` modified within 8 days, including `subagents/` files (counted toward the parent session as sidechain usage).
+    - **Live sessions:** reads the last 256 KB of each live transcript first, for branch, model and the in-flight tool.
+    - **Backlog:** ingests the rest newest-first under a 2 MB/s budget measured by elapsed time.
+  - `PriceTable` plus a bundled `App/Resources/PriceTable.json` (first-party list prices, both cache-write TTLs, fast-mode multiplier). A user copy in Application Support overrides it. Lookup tolerates date suffixes and provider ids, and never lets an unknown model borrow a sibling's price; unknown models count tokens only.
+  - `UsageLedger` / `UsageEngine` keep per-(root, local day, model) totals (400-day retention), per-session totals (status line cost wins later) and the today/7-day/per-model summary. The ledger and cursors are written together, ledger first. If one of the two files is missing, the engine rescans the window instead of double counting.
+  - **Pipeline:** transcript info refines a busy session's activity (`coding`/`running`/`reading`/`delegating`/`needsAnswer`, for at most 10 min). `OfficeSnapshot` now carries usage, and each session carries branch, model and usage.
+- **Tests:** 86 passing (33 new): parsing incl. hostile lines, reader edge cases (partial, long, oversized, rotation), tailer (dedup, restart, subagents, budget, window, real-shaped fixture), price math, ledger aggregates/days/retention/round-trip, engine persistence and resync, reducer refinement and tool mapping.
+- **Measured on Ian's Mac:**
+  - Live sessions show their model and tokens within the first second.
+  - The 8-day window held ~1.05 GB of transcripts, so the first full scan takes ~9 min at the PRD's 2 MB/s cap. Later launches resume from cursors.
+  - CPU during the first scan is ~5–11%.
+- **Found and fixed while verifying live:**
+  1. Unread files reported size 0, so backlog and newest-first ordering were wrong. Size and date now come from discovery.
+  2. Utility-QoS sleeps stretched ticks, so the scan ran at ~0.8 MB/s. The budget is now time-based.
+  3. 512 raw dedup keys per file made `cursors.json` ~4 MB. Keys are now 64-bit FNV hashes, capped at 128 per file (live data showed a response's repeated records are always adjacent, and no response repeats across files).
+- **Fixture capture:** `scripts/capture-fixtures.sh` now keeps the usage `cache_creation` TTL breakdown and `speed`.
