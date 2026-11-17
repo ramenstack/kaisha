@@ -278,3 +278,36 @@ struct WidgetSnapshotExtrasTests {
         #expect(WidgetSnapshot.decode(try snapshot.encoded()) == snapshot)
     }
 }
+
+@Suite("Diagnostics")
+struct DiagnosticsTests {
+    @Test("the log keeps the last 200 events and buckets time to notice")
+    func log() {
+        var log = DiagnosticsLog()
+        for index in 0..<250 {
+            log.record(.hook, kind: "PreToolUse", session: "abcdef12-3456", at: .t0.plus(Double(index)))
+        }
+        #expect(log.events.count == 200)
+        #expect(log.events.first?.session == "abcdef12")
+        log.recordNotice(0.05)
+        log.recordNotice(0.7)
+        log.recordNotice(5)
+        #expect(log.noticeBuckets == [1, 0, 0, 1, 0, 1])
+    }
+
+    @Test("the copied report has no session names, paths or targets")
+    func redacted() {
+        var session = SessionState(
+            id: "aaaaaaaa-0001", rootId: "default", name: "Secret Client Project", cwd: "/Users/fixture/secret",
+            entrypoint: .cli, activity: .coding(target: "secret.ts"), now: .t0)
+        session.toolTarget = "secret.ts"
+        var log = DiagnosticsLog()
+        log.record(.hook, kind: "PreToolUse", session: session.id, tool: "Edit", at: .t0)
+        let report = DiagnosticsSnapshot(
+            health: SourceHealth(), log: log, ingest: nil, sessions: [session], generatedAt: .t0
+        ).report(appVersion: "0.1.0", osVersion: "27.2")
+        #expect(!report.lowercased().contains("secret"))
+        #expect(!report.contains("/Users"))
+        #expect(report.contains("PreToolUse Edit #aaaaaaaa"))
+    }
+}

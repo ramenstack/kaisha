@@ -16,6 +16,11 @@ struct KaishaApp: App {
         Settings {
             SettingsView(store: appDelegate.store, panel: appDelegate.panelController)
         }
+
+        Window("Kaisha Diagnostics", id: "diagnostics") {
+            DiagnosticsView(store: appDelegate.store)
+        }
+        .defaultSize(width: 620, height: 640)
     }
 }
 
@@ -30,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self, let session = self.store.snapshot.allSessions.first(where: { $0.id == id }) else { return }
             self.panelController.interaction.focus(session)
         }
-        store.start()
+        if !SimulatorController.startFromEnvironment(store: store) { store.start() }
         panelController.show()
         #if DEBUG
             renderGallery()
@@ -74,6 +79,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     }
                     .padding(14)
                 }
+            }
+            DebugGallery.render("diagnostics", size: CGSize(width: 620, height: 760), delay: .seconds(10)) {
+                DiagnosticsView(store: store)
+            }
+            DebugGallery.render("settings-general", size: CGSize(width: 520, height: 900), delay: .seconds(4)) {
+                GeneralSettingsView(store: store, panel: self.panelController)
             }
             DebugGallery.render("menu", size: CGSize(width: 340, height: 820), delay: .seconds(12)) {
                 MenuBarContent(store: store, panel: self.panelController)

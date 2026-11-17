@@ -9,7 +9,14 @@ final class Store {
     private(set) var snapshot: OfficeSnapshot = .empty
     /// Whether Kaisha's hooks and status line are installed (drives the time card's call to action).
     private(set) var enhancedModeInstalled = false
+    /// Name of the simulator timeline being replayed instead of live sessions (FR-30).
+    private(set) var simulating: String?
     let paths: Paths
+
+    enum Keys {
+        static let napMinutes = "office.napMinutes"
+        static let privacy = "office.toolTargetPrivacy"
+    }
 
     @ObservationIgnored private var pipeline: SessionPipeline?
     @ObservationIgnored private var task: Task<Void, Never>?
@@ -38,6 +45,24 @@ final class Store {
         }
     }
 
+    /// Settings → nap threshold and tool-detail privacy, applied now and on every start.
+    func applyOfficeSettings() {
+        guard let pipeline else { return }
+        let minutes = UserDefaults.standard.object(forKey: Keys.napMinutes) as? Int ?? 15
+        let privacy =
+            UserDefaults.standard.string(forKey: Keys.privacy).flatMap(ToolTargetPrivacy.init(rawValue:))
+            ?? .redacted
+        Task {
+            await pipeline.setPrivacy(privacy)
+            await pipeline.setNapThreshold(minutes: minutes)
+        }
+    }
+
+    func diagnostics() async -> DiagnosticsSnapshot? {
+        guard let pipeline else { return nil }
+        return await pipeline.diagnostics()
+    }
+
     func start() {
         guard task == nil else { return }
         refreshEnhancedMode()
@@ -48,13 +73,46 @@ final class Store {
         task = Task { [weak self] in
             let stream = await pipeline.snapshots()
             if !pins.isEmpty { await pipeline.setDeskPins(pins) }
+            self?.applyOfficeSettings()
             for await snapshot in stream {
                 self?.apply(snapshot)
             }
         }
     }
 
+    // MARK: Simulator (FR-30)
+
+    /// Replays a timeline instead of live sessions. Nothing is written to the widget and no
+    /// alerts fire while simulating.
+    func startSimulation(_ timeline: SimulatorTimeline) {
+        task?.cancel()
+        task = nil
+        let pipeline = self.pipeline
+        self.pipeline = nil
+        Task { await pipeline?.stop() }
+        simulating = timeline.name
+        let started = Date()
+        task = Task { [weak self] in
+            while !Task.isCancelled {
+                let now = Date()
+                self?.snapshot = timeline.snapshot(at: now.timeIntervalSince(started), now: now)
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+        }
+    }
+
+    /// Back to live sessions.
+    func stopSimulation() {
+        guard simulating != nil else { return }
+        task?.cancel()
+        task = nil
+        simulating = nil
+        snapshot = .empty
+        start()
+    }
+
     private func apply(_ snapshot: OfficeSnapshot) {
+        guard simulating == nil else { return }
         self.snapshot = snapshot
         widgetWriter.write(snapshot)
         limitAlerts.evaluate(snapshot.limits)

@@ -2,7 +2,7 @@
 
 > Your coding agents, at their desks. A native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office — plus your plan usage on a time card.
 
-**Status:** pre-alpha — Phase 0 (foundation) complete: live sessions at desks in a placeholder office, menu bar badge. Phase 1 next. See [`docs/implementation-plan.md`](docs/implementation-plan.md).
+**Status:** pre-alpha. Phase 1 (core features) is built: the office, opt-in Enhanced Mode, plan limits, tokens and cost, PR status, click to focus, alerts, the widget, Diagnostics and the simulator. The art is still placeholder (final sprites are Phase 1.1), and Ian is dogfooding Enhanced Mode. See [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## What it does
 
@@ -44,29 +44,69 @@
 | [`docs/compliance-roadmap.md`](docs/compliance-roadmap.md) | What's needed before selling |
 | [`docs/progress-log.md`](docs/progress-log.md) | Dated progress notes |
 
-## Requirements (planned)
+## Requirements
 
 - macOS 15 Sequoia or later
-- Claude Code 2.1.300+ (CLI and/or the Claude desktop app's Code tab)
-- Optional: `gh` (GitHub CLI) for PR/CI status
+- Claude Code 2.1.300+ (the CLI and/or the Claude desktop app's Code tab)
+- Optional: `gh` (GitHub CLI), signed in, for PR and CI status
 
-## Development (from Phase 0)
+## Setup
 
-```bash
-scripts/bootstrap.sh          # brew bundle, pre-commit install, xcodegen generate
-swift test --package-path Packages/KaishaCore
-xcodebuild -scheme Kaisha -destination 'platform=macOS' test
-```
+1. Build and run Kaisha (see Development). A 会社 icon appears in the menu bar and the office panel opens.
+2. Every running Claude Code session takes a desk, with no setup.
+   - Tokens and cost appear right away for live sessions. The full 7-day history fills in over a few minutes on first launch: Kaisha reads transcripts at 2 MB/s at low priority.
+3. Optional: add the **Kaisha Office** widget (right-click the desktop → Edit Widgets) in small, medium or large.
+
+### Enhanced Mode (optional)
+
+Without it, Kaisha polls `claude agents` every 10 s, so a short permission prompt can come and go unseen. Enhanced Mode adds background hooks and a status line wrapper. With it:
+- you're notified of a permission prompt within a second;
+- you see exactly what each session is doing (file, program or host);
+- you get your plan limits and live per-session cost.
+
+1. **Settings… → Enhanced Mode**, review the exact `settings.json` change, then click **Enable Enhanced Mode**.
+2. Restart running sessions so they pick up the hooks.
+
+What it changes:
+- Every hook is `async: true`, so it can't block, approve or change a session.
+- The bridge prints nothing and always exits 0.
+- Your own status line still renders exactly as before.
+- Your settings are backed up first; backups are kept in `~/Library/Application Support/Kaisha/backups/`.
+
+### Using it
+
+- **Hover** a salaryman for the session card: project, branch, activity, model, context, tokens, cost and PR.
+- **Click** to jump to the session: its Terminal/iTerm2 tab, its tmux pane, or the exact session in the Claude desktop app.
+- **Right-click** for Open PR, Reveal Project, Copy Session ID, Rename Label and Pin Desk.
+- **Keyboard:** click the office, then use the arrow keys, Return (focus) and Space (card).
+- **Alerts:** notifications, sound and plan-limit alerts are off by default. Turn them on in **Settings → General → Alerts**.
+- **Diagnostics…** in the menu shows each data source's health and recent events. **Copy diagnostics** produces a report with no names, paths or content.
 
 ## Uninstalling Enhanced Mode
 
-In-app: **Settings → Enhanced Mode → Disable**. If the app is already deleted:
+In-app: **Settings → Enhanced Mode → Disable**. That removes exactly Kaisha's hook entries and restores your original status line. If the app is already deleted:
 
 ```bash
 ~/.kaisha/bin/kaisha-bridge uninstall
 ```
 
-Backups of your settings live in `~/Library/Application Support/Kaisha/backups/`.
+`~/.kaisha/bin/kaisha-bridge doctor` shows what's installed. Backups of your settings live in `~/Library/Application Support/Kaisha/backups/`.
+
+## Development
+
+```bash
+scripts/bootstrap.sh                                   # brew bundle, pre-commit install, xcodegen generate
+swift test --package-path Packages/KaishaCore          # Core tests (fast)
+xcodegen generate && xcodebuild -scheme Kaisha -destination 'platform=macOS' build
+scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
+scripts/test-statusline-wrapper.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
+scripts/e2e-check.sh <Debug Kaisha.app>                # isolated end-to-end check (fake session, real bridge)
+```
+
+Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT` to temp dirs. Debug-build helpers:
+- `KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json` replays a scripted office (or use `/simulate`, or the menu's Simulator row, or hold ⌥ in release builds);
+- `KAISHA_DEBUG_RENDER=<png>` renders the office offscreen;
+- `KAISHA_DEBUG_GALLERY=<dir>` renders the settings, menu, cards and widgets in light and dark.
 
 ## License
 

@@ -13,16 +13,28 @@ final class PanelSettings {
     var alwaysOnTop: Bool {
         didSet { UserDefaults.standard.set(alwaysOnTop, forKey: Keys.alwaysOnTop) }
     }
+    /// 0.4–1.0 (FR-17).
+    var opacity: Double {
+        didSet { UserDefaults.standard.set(opacity, forKey: Keys.opacity) }
+    }
+    /// Clicks pass through to windows below (FR-17); turn off in Settings or the menu.
+    var clickThrough: Bool {
+        didSet { UserDefaults.standard.set(clickThrough, forKey: Keys.clickThrough) }
+    }
 
     init() {
         let storedScale = UserDefaults.standard.integer(forKey: Keys.scale)
         scale = (1...3).contains(storedScale) ? storedScale : 2
         alwaysOnTop = UserDefaults.standard.object(forKey: Keys.alwaysOnTop) as? Bool ?? true
+        opacity = min(1, max(0.4, UserDefaults.standard.object(forKey: Keys.opacity) as? Double ?? 1))
+        clickThrough = UserDefaults.standard.bool(forKey: Keys.clickThrough)
     }
 
     private enum Keys {
         static let scale = "panel.scale"
         static let alwaysOnTop = "panel.alwaysOnTop"
+        static let opacity = "panel.opacity"
+        static let clickThrough = "panel.clickThrough"
     }
 }
 
@@ -76,6 +88,8 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
         }
         panel.setFrameAutosaveName("KaishaOfficePanel")
         panel.setContentSize(Self.contentSize(scale: settings.scale))
+        panel.alphaValue = settings.opacity
+        panel.ignoresMouseEvents = settings.clickThrough
         return panel
     }
 
@@ -89,6 +103,8 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
         withObservationTracking {
             _ = settings.scale
             _ = settings.alwaysOnTop
+            _ = settings.opacity
+            _ = settings.clickThrough
         } onChange: { [weak self] in
             Task { @MainActor in
                 self?.applySettings()
@@ -100,6 +116,8 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
     private func applySettings() {
         guard let panel else { return }
         panel.level = settings.alwaysOnTop ? .floating : .normal
+        panel.alphaValue = settings.opacity
+        panel.ignoresMouseEvents = settings.clickThrough
         let old = panel.frame
         panel.setContentSize(Self.contentSize(scale: settings.scale))
         // Keep the top-left corner fixed while resizing.
@@ -110,6 +128,9 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
 
     func windowDidChangeOcclusionState(_ notification: Notification) {
         guard let panel else { return }
+        #if DEBUG
+            if DebugRender.isActive { return }
+        #endif
         scene.isPaused = !panel.occlusionState.contains(.visible)
     }
 

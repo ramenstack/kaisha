@@ -13,12 +13,20 @@
             .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
         private static var pending: Task<Void, Never>?
 
+        /// While rendering for review, keep the scene running even if the panel is occluded.
+        static var isActive: Bool { target != nil }
+
+        /// `KAISHA_DEBUG_REDUCE_MOTION=1`: instant moves and still poses, so offscreen renders show
+        /// final positions even when the display is asleep and no frames are drawn.
+        static let forceReduceMotion = ProcessInfo.processInfo.environment["KAISHA_DEBUG_REDUCE_MOTION"] == "1"
+
+        /// Throttled (not debounced), so a constantly changing office — the simulator — still renders.
         static func scheduleRender(of scene: SKScene) {
-            guard let target else { return }
-            pending?.cancel()
+            guard let target, pending == nil else { return }
             pending = Task { @MainActor [weak scene] in
                 try? await Task.sleep(for: .seconds(1.5))
-                guard !Task.isCancelled, let scene else { return }
+                pending = nil
+                guard let scene else { return }
                 render(scene, to: target)
             }
         }

@@ -236,3 +236,42 @@
 - **`kaisha://` URLs** (`KaishaURL`, Core, tested): `focus?session=<id>` (validated id; unknown or ended sessions just open the office), `open`, `settings/enhanced|general` (allow-listed tabs, opens Settings on that tab). Anything else is ignored and logged without the URL.
 - **Review:** the widget views also build into the app so the Debug gallery renders all three sizes from live data (light/dark). In the app-hosted render, `Link` text uses the system link color; WidgetKit doesn't apply that tint.
 - **Tests:** 179 passing (URL parsing and round trip, widget snapshot extras).
+
+## 2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check
+- **Settings → General:**
+  - Panel: scale, always on top, opacity (0.4–1), click-through.
+  - Office: nap threshold (5–120 min) and tool details (hidden / redacted / full), both applied live to the pipeline.
+  - Launch at login (`SMAppService`), all four alert opt-ins, and Claude roots / CLI path (read-only).
+- **Diagnostics window** (menu → Diagnostics…):
+  - Per-source health with last success/error and plain hints: registry, agents CLI, transcripts with backlog, hooks, status line, `gh` (missing → `brew install gh`, signed out → `gh auth login`).
+  - A time-to-notice histogram, from the bridge's `sentAt` to the office (< 100 ms … ≥ 2 s).
+  - The last 200 events, metadata only: source, event, tool, 8-character session prefix.
+  - **Copy diagnostics:** a report with counts, versions and health; a test asserts it has no names, paths or targets.
+- **Office simulator (FR-30):**
+  - `SimulatorTimeline` (Core) replays `Simulator/all-states.json` (12 desks rotating through all 16 states every 8 s) and `busy-morning.json` (a 60-second story: arrivals, a permission walk to the bucho, a question, CI failing then passing, a merge bow, compaction, a rate limit, a departure).
+  - Debug builds start it from `KAISHA_SIMULATOR_TIMELINE` (the `/simulate` contract), or from the menu's Simulator row (any build with ⌥ held).
+  - While simulating, nothing reaches the widget and no alerts fire.
+  - Render check: with `KAISHA_DEBUG_REDUCE_MOTION=1` every place and overlay showed correctly — bucho queue, copier, filing cabinet, Zzz, ?, PR ✓/✗, ×3, !!.
+  - Found while checking: the debug renderer debounced and never fired under the simulator's 0.5 s updates; it now throttles. With the display asleep SpriteKit draws no frames, so walks only progress on screen. That's expected; the override exists for offscreen checks.
+- **Accuracy (PRD §3):**
+  - A scripted 50-transition day (`Fixtures/accuracy/timeline.json`) is replayed through the real reducer. Each source behaves as it does live: registry ~0.3 s, `claude agents` every 10 s (2 s while needs-you), transcript tool_use ~1 s, hooks ~50 ms. Approving a permission fires no hook.
+  - **Zero-config:** 50/50 transitions correct within 12 s (busy/idle/needs-you level); strict time-weighted 98.1%.
+  - **Enhanced:** 50/50 within 3 s (exact activity); strict time-weighted 98.5%.
+  - Thresholds asserted: ≥ 85% and ≥ 95%. The budget for Enhanced is 3 s, not 1 s: approving a prompt fires no hook, so the office returns to "running" on the next fast agents poll (~2 s).
+  - **Location:** the test lives with the Core tests (`AccuracyTests.swift`) rather than a separate `Tests/Accuracy` target, so CI runs it with no extra target.
+- **Exit-criteria check (`scripts/e2e-check.sh`, isolated `KAISHA_HOME`/`KAISHA_CLAUDE_ROOT`, real built app and bridge, fake live `sleep` session, fake `gh`):**
+  1. The session takes a desk.
+  2. A `PermissionRequest` piped through `kaisha-bridge hook` shows as needs-you **108 ms** after the call (budget 1 s). Bridge stdout empty, exit 0.
+  3. The status line gives 5-hour 63% / weekly 21.5%. Transcript tokens 1,429,798 exactly match the fixture, and the session cost $1.2345 comes from the status line.
+  4. The fake `gh` gives the PR: "#42 · CI failing · changes requested".
+- **Live, read-only, earlier in Phase 1:**
+  - Real sessions seated with models and tokens.
+  - Today and 7-day cost matched an independent recomputation exactly.
+  - A real PR showed as "Waiting on PR #5 · approved, CI passing".
+  - The PRD now states the bridge reads up to 8 MB of stdin and minimizes it into a ≤ 256 KB frame (FR-9).
+- **Needs Ian (to close Phase 1 in daily use):**
+  1. **Enable Enhanced Mode:** Settings… → Enhanced Mode, review the diff, click Enable, then restart your sessions.
+  2. **Dogfood for 3 days:** note anything that looks wrong — Diagnostics → Copy diagnostics gives a safe report.
+  3. **Click-to-focus check:** click a Terminal/tmux session and a desktop-app session. The first Terminal click shows macOS's Automation prompt for Terminal; allow it.
+  4. **S4:** start a session from the VS Code extension and tell me its `entrypoint` from `claude agents --json`.
+  5. **Optional:** turn on the alerts you want (Settings → General → Alerts).

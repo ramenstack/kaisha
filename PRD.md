@@ -130,8 +130,8 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - Refuses if the file is invalid JSON, a symlink outside `$HOME`, or overridden by managed policy.
 - **FR-8** Uninstall removes exactly the Kaisha entries and restores the original `statusLine` (semantically equal to the pre-install file). It is idempotent. It is also available as the `kaisha-bridge uninstall` CLI.
 - **FR-9** Hooks for `SessionStart`, `SessionEnd`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `PermissionRequest`, `Notification`, `Stop`, `StopFailure`, `SubagentStart`, `SubagentStop`, `PreCompact` and `PostCompact` run `kaisha-bridge hook`. The bridge:
-  - reads at most 256 KB of stdin;
-  - forwards it over the Unix domain socket `~/.kaisha/run/ingest.sock` within a 150 ms total budget;
+  - reads at most 8 MB of stdin and reduces it to allow-listed fields (tool inputs to path/command/url/pattern; prompts, contents, responses and messages dropped; strings ≤ 2 KB), so every frame fits in 256 KB and a large `Write`'s permission request is never lost;
+  - forwards it over the Unix domain socket `~/.kaisha/run/ingest.sock` within a 150 ms total budget (connects that hit a full backlog are retried within the budget);
   - **never writes to stdout** and **always exits 0**;
   - drops the event silently if the app is not running.
 - **FR-10** `kaisha-statusline.sh` reads stdin once, passes a copy to `kaisha-bridge statusline` (background, ignoring failure), and then runs the user's original status line command with identical stdin, passing its stdout and exit code through unchanged. Added latency p95 ≤ 30 ms. If the bridge is missing, the original status line still renders.
@@ -622,7 +622,7 @@ Kaisha has no network API in v1. Its interfaces are a local IPC protocol, a CLI,
 
 | Command | Purpose | Contract |
 |---|---|---|
-| `kaisha-bridge hook` | Forward hook stdin | ≤ 150 ms total, stdout empty, exit 0 always |
+| `kaisha-bridge hook` | Forward minimized hook stdin | ≤ 150 ms total, stdout empty, exit 0 always |
 | `kaisha-bridge statusline` | Forward a status line snapshot | Called by the wrapper in the background; exit 0 always |
 | `kaisha-bridge doctor` | Print integration health | Human-readable; `--json` for machine output |
 | `kaisha-bridge uninstall` | Remove Kaisha entries from `settings.json` | Same code path as the in-app Disable; prints the backup path |

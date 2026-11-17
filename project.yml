@@ -38,6 +38,10 @@ targets:
       # Installed to ~/.kaisha/bin/ by Enhanced Mode, next to the embedded bridge.
       - path: Bridge/kaisha-statusline.sh
         buildPhase: resources
+      # Office simulator timelines (FR-30).
+      - path: Simulator
+        buildPhase: resources
+        type: folder
       # Widget views also build into the app for the Debug gallery renderer.
       - path: Widget/OfficeWidgetViews.swift
       - path: Widget/WidgetStyle.swift
