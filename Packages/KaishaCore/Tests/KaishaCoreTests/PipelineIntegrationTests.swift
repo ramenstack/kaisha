@@ -20,7 +20,7 @@ struct PipelineIntegrationTests {
             kaishaHome: temp.url.appending(path: "k"), appSupport: temp.url.appending(path: "a"),
             claudeRoots: [ClaudeRoot.make(path: claude, isDefault: true)], homeDirectory: temp.url)
         let pipeline = SessionPipeline(
-            paths: paths, environment: ["PATH": "/nonexistent"], liveness: FakeLiveness(alive: [4242]))
+            paths: paths, environment: ["PATH": "/nonexistent"], liveness: FakeLiveness(alive: [4242]), prConfig: nil)
         let stream = await pipeline.snapshots()
         var iterator = stream.makeAsyncIterator()
 

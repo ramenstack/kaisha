@@ -52,6 +52,8 @@ final class Store {
                     "model": session.model ?? "-",
                     "tokens": String(session.usage?.totals.tokens.total ?? 0),
                     "costUSD": "\(session.usage?.displayCostUSD ?? 0)",
+                    "pr": session.pr.map { "#\($0.number) ci=\($0.ci.rawValue) review=\($0.review.rawValue)" } ?? "-",
+                    "label": session.activity.label,
                 ]
             }
             let usage = snapshot.usage
@@ -59,6 +61,11 @@ final class Store {
                 "generatedAt": ISO8601DateFormatter().string(from: snapshot.generatedAt),
                 "needsYou": snapshot.needsYouCount,
                 "sessions": sessions,
+                "github": String(describing: snapshot.health.github),
+                "ingestListening": snapshot.health.ingestListening,
+                "limits": snapshot.limits.map {
+                    "5h \($0.fiveHour?.usedPercentage ?? -1) / 7d \($0.sevenDay?.usedPercentage ?? -1)"
+                } ?? "-",
                 "usage": [
                     "complete": usage.isComplete,
                     "backlogBytes": snapshot.health.transcriptBacklogBytes,

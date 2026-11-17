@@ -154,3 +154,16 @@
      2. Read the diff and click **Enable Enhanced Mode**.
      3. Restart your running sessions.
      4. To undo: click **Disable**, or run `~/.kaisha/bin/kaisha-bridge uninstall`.
+
+## 2026-11-16 — Phase 1 · C: Waiting on PR
+- **`PRWatcher` (actor):**
+  - **PR number:** the status line's `pr` seeds it when Enhanced Mode is on (no lookup). Otherwise `gh pr list --head <branch> --state open` runs in the session's folder, retried every 5 min while nothing is found.
+  - **Refresh:** while the session is idle, `gh pr view <n> --json …statusCheckRollup,reviewDecision` runs every 60 s, with at most one `gh` call per 10 s overall.
+  - **Mapping:** CI from CheckRuns (`status`/`conclusion`) and status contexts (`state`); review from `reviewDecision`, with the status line's `review_state` as a fallback.
+  - **Merged or closed:** a merge clears the PR and the session bows. Closed just clears it.
+  - **Failures:** a missing `gh` disables PR features and reports `ghMissing` in health. An unauthenticated `gh` backs off for 10 min. Other failures (not a repo, no remote) are normal and silent.
+  - Branch names that could read as flags (`-…`), default branches and odd characters are never passed to `gh` (argv only, never a shell). Kaisha never reads GitHub tokens.
+- **State:** an idle or napping session with an open PR shows `waitingOnPR`. Its label carries the badge ("· CI failing", "· changes requested", "· approved, CI passing"…), and `PRStatus.needsAttention` flags failing CI or requested changes for alerts (section E).
+- **Office:** the ringi-sho bubble shows "PR ✓" (green), "PR ✗" (red), "PR .." (amber) or red for changes requested. Fixed while verifying: salarymen redrew only when the activity *kind* changed, so a CI update on the same PR never showed. The scene now keys redraws on PR CI/attention and the helper count.
+- **Tests:** 155 passing (10 new). Uses a fake `gh` on PATH with an explicit path, so tests never run the real one. Covers lookup → view, the 10 s global cap, idle-only 60 s refresh, merge, status line seeding, missing and unauthenticated `gh`, unsafe branches, CI rollup mapping and the waiting/merge/bow transitions.
+- **Live check (real sessions, read-only `gh`):** IBCF-APP showed "Waiting on PR #5 · approved, CI passing", and the office rendered a green "PR ✓". The ingest socket is live at `~/.kaisha/run/ingest.sock` (directory `0700`, socket `0600`), and nothing is sent to it until Enhanced Mode is enabled.

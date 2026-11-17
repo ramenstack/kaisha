@@ -1,4 +1,5 @@
 import AppKit
+import KaishaCore
 import SpriteKit
 
 /// Speech bubble overlay ("!", "?", "…", "Zzz") above a salaryman's head.
@@ -9,7 +10,8 @@ final class BubbleNode: SKNode {
         case thinking
         case sleeping
         case error
-        case pullRequest
+        /// Ringi-sho in the tray: CI badge per FR-12.
+        case pullRequest(PRStatus.CI, needsAttention: Bool)
         case clock
         case unknown
 
@@ -20,7 +22,13 @@ final class BubbleNode: SKNode {
             case .thinking: "..."
             case .sleeping: "Zzz"
             case .error: "!!"
-            case .pullRequest: "PR"
+            case .pullRequest(let ci, _):
+                switch ci {
+                case .passing: "PR ✓"
+                case .failing: "PR ✗"
+                case .pending: "PR .."
+                case .none: "PR"
+                }
             case .clock: "⏱"
             case .unknown: "?"
             }
@@ -29,6 +37,8 @@ final class BubbleNode: SKNode {
         @MainActor var color: NSColor {
             switch self {
             case .alert, .question, .error: PlaceholderArt.hankoRed
+            case .pullRequest(_, let attention) where attention: PlaceholderArt.hankoRed
+            case .pullRequest(.passing, _): PlaceholderArt.doneGreen
             case .pullRequest, .clock: PlaceholderArt.amber
             case .thinking, .sleeping, .unknown: PlaceholderArt.ink
             }

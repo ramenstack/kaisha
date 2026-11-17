@@ -230,6 +230,9 @@ public struct StateReducer: Sendable {
             session.idleSince = nil
         }
 
+        // Idle with an open PR → waiting on it (PRD §9.4: registry idle → waitingOnPR).
+        if base == .idle || base == .napping, let pr = session.pr { base = .waitingOnPR(pr) }
+
         if let transient = session.transient, let until = session.transientUntil {
             if now < until, base.precedence <= Activity.thinking.precedence || base == .unknown {
                 base = transient

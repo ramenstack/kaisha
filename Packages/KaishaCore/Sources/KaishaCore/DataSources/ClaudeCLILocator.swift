@@ -6,9 +6,14 @@ public struct ClaudeCLILocator: Sendable {
     public init() {}
 
     public func locate(environment: [String: String], home: URL) -> URL? {
+        locate(executable: "claude", environment: environment, home: home)
+    }
+
+    /// Any CLI by name (e.g. `gh`), using the same PATH + common-location search.
+    public func locate(executable name: String, environment: [String: String], home: URL) -> URL? {
         let fileManager = FileManager.default
         for directory in candidateDirectories(environment: environment, home: home) {
-            let candidate = URL(fileURLWithPath: directory, isDirectory: true).appending(path: "claude")
+            let candidate = URL(fileURLWithPath: directory, isDirectory: true).appending(path: name)
             if fileManager.isExecutableFile(atPath: candidate.path) {
                 return candidate
             }

@@ -17,6 +17,8 @@ public struct SourceHealth: Sendable, Equatable {
     public var hooksLastEvent: Date?
     public var statusLineLastEvent: Date?
     public var ingestInvalidFrames = 0
+    /// GitHub CLI availability for PR features (FR-13).
+    public var github: PRWatcher.Health = .notChecked
 
     public init() {}
 }

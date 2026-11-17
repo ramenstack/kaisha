@@ -26,6 +26,8 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     /// From the status line (Enhanced Mode).
     public internal(set) var contextPercentage: Double?
     public internal(set) var modelDisplayName: String?
+    /// The open pull request for this session's branch (FR-12).
+    public internal(set) var pr: PRStatus?
     /// Subagents in flight (SubagentStart − SubagentStop).
     public internal(set) var subagentCount = 0
 

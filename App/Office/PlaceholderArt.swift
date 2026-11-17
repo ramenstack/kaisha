@@ -24,6 +24,7 @@ enum PlaceholderArt {
     static let screenGlow = NSColor(hex: 0x5FD0E0)
     static let hankoRed = NSColor(hex: 0xC8372D)
     static let amber = NSColor(hex: 0xE0A030)
+    static let doneGreen = NSColor(hex: 0x4CAF6A)
     static let ink = NSColor(hex: 0x2B2622)
 
     /// Tie colors assigned per project so sessions in the same repo match.

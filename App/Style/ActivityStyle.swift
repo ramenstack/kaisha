@@ -36,3 +36,15 @@ enum ActivityStyle {
         }
     }
 }
+
+extension Activity {
+    /// Changes whenever the office should redraw: the activity kind plus details that alter the
+    /// pose or bubble (a PR's CI badge, the helper count).
+    var visualKey: String {
+        switch self {
+        case .waitingOnPR(let pr): "\(code):\(pr.ci.rawValue):\(pr.needsAttention)"
+        case .delegating(let count): "\(code):\(count)"
+        default: code
+        }
+    }
+}

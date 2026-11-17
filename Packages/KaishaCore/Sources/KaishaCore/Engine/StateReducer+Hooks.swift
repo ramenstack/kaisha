@@ -35,6 +35,28 @@ extension StateReducer {
         return session != before
     }
 
+    /// The PR watcher's latest view of a session's PR (nil: none open).
+    @discardableResult
+    public mutating func applyPR(sessionId: String, _ pr: PRStatus?, now: Date) -> Bool {
+        guard var session = sessions[sessionId], session.pr != pr else { return false }
+        session.pr = pr
+        recompute(&session, now: now)
+        sessions[sessionId] = session
+        return true
+    }
+
+    /// The session's PR merged: clear it and bow (FR-12).
+    @discardableResult
+    public mutating func applyPRMerged(sessionId: String, now: Date) -> Bool {
+        guard var session = sessions[sessionId] else { return false }
+        session.pr = nil
+        session.transient = .done
+        session.transientUntil = now.addingTimeInterval(config.doneDuration)
+        recompute(&session, now: now)
+        sessions[sessionId] = session
+        return true
+    }
+
     func applyEffect(of event: HookEvent, target: String?, to session: inout SessionState, at now: Date) {
         switch ActivityClassifier.effect(of: event, target: target) {
         case .activity(let activity):
