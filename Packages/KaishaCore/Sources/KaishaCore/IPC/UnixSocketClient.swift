@@ -7,13 +7,6 @@ public enum UnixSocketClient {
     @discardableResult
     public static func send(_ frame: Data, to path: String, deadline: Duration = .milliseconds(150)) -> Bool {
         let start = ContinuousClock.now
-        let fd = socket(AF_UNIX, SOCK_STREAM, 0)
-        guard fd >= 0 else { return false }
-        defer { close(fd) }
-        var noSigPipe: Int32 = 1
-        setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
-        _ = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK)
-
         var address = sockaddr_un()
         address.sun_family = sa_family_t(AF_UNIX)
         let bytes = Array(path.utf8)
@@ -23,25 +16,37 @@ public enum UnixSocketClient {
             buffer[bytes.count] = 0
         }
         address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
+
         // A full listen backlog (a burst of events) fails fast — ECONNREFUSED on macOS, EAGAIN
-        // elsewhere — so retry within the deadline. ENOENT (no socket file) means Kaisha isn't
+        // elsewhere — so retry within the deadline, each time on a fresh socket (a socket's state
+        // after a failed connect is unspecified). ENOENT (no socket file) means Kaisha isn't
         // running: give up at once. A stale socket left by a crash also refuses; that just costs
         // the deadline, which the bridge's own budget caps.
+        var fd: Int32 = -1
+        defer { if fd >= 0 { close(fd) } }
         while true {
+            fd = socket(AF_UNIX, SOCK_STREAM, 0)
+            guard fd >= 0 else { return false }
+            var noSigPipe: Int32 = 1
+            setsockopt(fd, SOL_SOCKET, SO_NOSIGPIPE, &noSigPipe, socklen_t(MemoryLayout<Int32>.size))
+            _ = fcntl(fd, F_SETFL, fcntl(fd, F_GETFL) | O_NONBLOCK)
             let connected = withUnsafePointer(to: &address) {
                 $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
                     connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
                 }
             }
             if connected == 0 { break }
-            if errno == EINPROGRESS {
+            let code = errno
+            if code == EINPROGRESS {
                 guard wait(fd, for: Int16(POLLOUT), until: start + deadline) else { return false }
                 var error: Int32 = 0
                 var length = socklen_t(MemoryLayout<Int32>.size)
                 guard getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &length) == 0, error == 0 else { return false }
                 break
             }
-            guard [EAGAIN, EINTR, ECONNREFUSED].contains(errno), ContinuousClock.now < start + deadline else {
+            close(fd)
+            fd = -1
+            guard [EAGAIN, EINTR, ECONNREFUSED].contains(code), ContinuousClock.now < start + deadline else {
                 return false
             }
             usleep(2_000)
