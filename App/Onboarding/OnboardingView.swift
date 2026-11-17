@@ -55,7 +55,7 @@ struct OnboardingView: View {
                 .font(.system(size: 22, weight: .bold))
                 .foregroundStyle(.white)
                 .frame(width: 40, height: 40)
-                .background(Theme.accent, in: RoundedRectangle(cornerRadius: 6))
+                .background(Theme.accentFill, in: RoundedRectangle(cornerRadius: 6))
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(page.title).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
@@ -123,7 +123,7 @@ struct OnboardingView: View {
             HStack(spacing: 12) {
                 if store.enhancedModeInstalled {
                     Label("Enhanced Mode is on", systemImage: "checkmark.circle.fill")
-                        .foregroundStyle(Theme.done)
+                        .foregroundStyle(Theme.doneText)
                 } else {
                     Button("Review Enhanced Mode…", action: onReviewEnhancedMode)
                     Text(

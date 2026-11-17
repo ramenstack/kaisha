@@ -107,9 +107,9 @@
 - [x] ✓ completed 2026-11-17 Onboarding flow (what Kaisha reads, Enhanced Mode offer, permissions explained lazily)
 - [x] ✓ completed 2026-11-17 Sounds (hanko thump, chime) behind a setting
 - [x] ✓ completed 2026-11-17 Daily office report export (CSV + Markdown: sessions, hours per state, tokens, cost)
-- [ ] Performance audit: 16 synthetic sessions × 50 events/s for 10 min within the PRD §7 budgets; fix regressions
-- [ ] Accessibility audit: VoiceOver walk-through, keyboard-only, Reduce Motion/Transparency, contrast
-- [ ] Complete snapshot + XCUITest smoke suites; audit all empty/error states
+- [x] ✓ completed 2026-11-17 Performance audit: 16 synthetic sessions × 50 events/s for 10 min within the PRD §7 budgets; fix regressions
+- [x] ✓ completed 2026-11-17 Accessibility audit: VoiceOver walk-through, keyboard-only, Reduce Motion/Transparency, contrast
+- [x] ✓ completed 2026-11-17 Complete snapshot + XCUITest smoke suites; audit all empty/error states
 - [ ] [MANUAL] Enroll in the Apple Developer Program; create a Developer ID Application certificate and an App Store Connect API key for notarytool
 - [ ] [MANUAL] Generate the Sparkle EdDSA key pair; store the private key in the Keychain + GitHub `release` environment secrets
 - [ ] Add `.github/workflows/release.yml` (release-please, archive, sign, notarize, staple, create-dmg, `generate_appcast`, GitHub Release) + `scripts/release.sh`

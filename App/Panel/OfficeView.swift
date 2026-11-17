@@ -98,7 +98,7 @@ struct OfficeView: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, 6)
                     .padding(.vertical, 2)
-                    .background(Capsule().fill(Theme.accent))
+                    .background(Capsule().fill(Theme.accentFill))
                     .accessibilityLabel("\(store.snapshot.needsYouCount) need you")
             }
             Picker("Scale", selection: $settings.scale) {

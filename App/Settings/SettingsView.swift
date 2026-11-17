@@ -70,6 +70,10 @@ struct GeneralSettingsView: View {
                 .pickerStyle(.segmented)
                 Toggle("Always on top", isOn: $settings.alwaysOnTop)
                 Slider(value: $settings.opacity, in: 0.4...1) { Text("Opacity") }
+                if NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency {
+                    Text("Reduce Transparency is on, so the panel stays opaque.")
+                        .font(.caption).foregroundStyle(Theme.textMuted)
+                }
                 Toggle("Click-through (clicks reach the windows below)", isOn: $settings.clickThrough)
             }
             Section("Office") {

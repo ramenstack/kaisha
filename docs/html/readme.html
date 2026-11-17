@@ -246,6 +246,13 @@ scripts/e2e-check.sh &lt;Debug Kaisha.app&gt;                # isolated end-to-e
 <li><code>KAISHA_DEBUG_ONBOARDING=1</code> shows the welcome again;</li>
 <li><code>KAISHA_DEBUG_REPORT=&lt;dir&gt;</code> exports today's report into <code>&lt;dir&gt;</code> about 20 s after launch.</li>
 </ul>
+<p>Quality gates:</p>
+<ul>
+<li><code>python3 -I -B scripts/perf/audit.py --app &lt;Release Kaisha.app&gt;</code> measures every PRD §7 budget. It runs 16 fake sessions at 50 hook events/s through the real bridge, then a typical office and a hidden panel, fully isolated.</li>
+<li><code>python3 -I -B scripts/a11y/contrast.py</code> checks every design-token pairing against WCAG 2.2 AA.</li>
+<li>The <code>KaishaTests</code> snapshot suite covers SwiftUI surfaces and the office scene, light and dark.</li>
+<li>The <code>KaishaUITests</code> smoke suite covers onboarding and the office's VoiceOver labels; it runs in CI.</li>
+</ul>
 <p>Art: <code>scripts/check-sprites.sh</code> validates <code>App/Resources/Sprites</code> against <a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a>, and <code>python3 -I -B scripts/sprites/generate_placeholders.py</code> regenerates the placeholder frames. It never overwrites final art. <code>python3 -I -B scripts/sounds/synthesize.py</code> regenerates the office sounds in <code>App/Resources/Sounds/</code>.</p>
 <h2 id="license">License<a class="anchor" href="#license" aria-label="Link to this section">#</a></h2>
 <p>Proprietary — all rights reserved. See <a href="../../LICENSE"><code>LICENSE</code></a>.</p>

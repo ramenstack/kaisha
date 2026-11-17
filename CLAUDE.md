@@ -6,8 +6,9 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Bootstrap: `scripts/bootstrap.sh` (brew bundle, pre-commit install, xcodegen generate)
 - Generate project: `xcodegen generate` (`project.yml` is the source of truth; `.xcodeproj` is git-ignored)
 - Core tests (fast, run often): `swift test --package-path Packages/KaishaCore`
-- App build + tests: `xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO`
-- Lint: `swiftlint --strict && swift format lint -r App Widget Bridge Packages`
+- App build + tests: `xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO` (snapshot suite `KaishaTests` + XCUITest smoke `KaishaUITests`; locally use `-only-testing:KaishaTests` unless macOS Automation Mode is enabled; record snapshots with `TEST_RUNNER_KAISHA_RECORD_SNAPSHOTS=1`)
+- Perf audit (PRD §7): `python3 -I -B scripts/perf/audit.py --app <Release Kaisha.app>` (isolated; ~16 min); contrast: `python3 -I -B scripts/a11y/contrast.py`
+- Lint: `scripts/lint.sh` (SwiftLint + `swift format lint` over App, AppTests, UITests, Widget, Bridge, Packages)
 - Live data check: `claude agents --json`, `ls ~/.claude/sessions/*.json`
 - Sprites: `scripts/check-sprites.sh` (art spec checks); placeholder frames: `python3 -I -B scripts/sprites/generate_placeholders.py`
 - Sounds: `python3 -I -B scripts/sounds/synthesize.py` (writes `App/Resources/Sounds/*.wav`); tests: `scripts/sounds/test_sounds.py`

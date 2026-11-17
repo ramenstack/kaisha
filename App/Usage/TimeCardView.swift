@@ -13,7 +13,7 @@ struct TimeCardView: View {
                 Text("タイムカード").font(.caption2).foregroundStyle(Theme.textMuted)
                 Spacer()
                 if let asOf = card.asOf {
-                    Text(asOf).font(.caption2.monospacedDigit()).foregroundStyle(Theme.warning)
+                    Text(asOf).font(.caption2.monospacedDigit()).foregroundStyle(Theme.warningText)
                 }
             }
             switch card.state {

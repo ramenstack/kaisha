@@ -119,6 +119,12 @@ Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISH
 - `KAISHA_DEBUG_ONBOARDING=1` shows the welcome again;
 - `KAISHA_DEBUG_REPORT=<dir>` exports today's report into `<dir>` about 20 s after launch.
 
+Quality gates:
+- `python3 -I -B scripts/perf/audit.py --app <Release Kaisha.app>` measures every PRD §7 budget. It runs 16 fake sessions at 50 hook events/s through the real bridge, then a typical office and a hidden panel, fully isolated.
+- `python3 -I -B scripts/a11y/contrast.py` checks every design-token pairing against WCAG 2.2 AA.
+- The `KaishaTests` snapshot suite covers SwiftUI surfaces and the office scene, light and dark.
+- The `KaishaUITests` smoke suite covers onboarding and the office's VoiceOver labels; it runs in CI.
+
 Art: `scripts/check-sprites.sh` validates `App/Resources/Sprites` against [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md), and `python3 -I -B scripts/sprites/generate_placeholders.py` regenerates the placeholder frames. It never overwrites final art. `python3 -I -B scripts/sounds/synthesize.py` regenerates the office sounds in `App/Resources/Sounds/`.
 
 ## License

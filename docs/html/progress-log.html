@@ -642,10 +642,101 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>Both <code>.wav</code> files are in the app bundle. An onboarding window that's killed without closing stays pending, as intended.</li>
 </ul></li>
 </ul>
+<h2 id="2026-11-17--phase-11--c-performance-accessibility-test-suites">2026-11-17 — Phase 1.1 · C: Performance, accessibility, test suites<a class="anchor" href="#2026-11-17--phase-11--c-performance-accessibility-test-suites" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><p><strong>Performance audit</strong> (<code>scripts/perf/audit.py</code>, Release build, isolated <code>KAISHA_HOME</code>/<code>KAISHA_CLAUDE_ROOT</code>, fake <code>gh</code>, no network). Setup:</p>
+<ul>
+<li>16 live fake sessions (<code>sleep</code> processes with registry entries) get hook events through the real <code>kaisha-bridge hook</code> at <strong>50 events/s for 10 minutes</strong>: 29,994 events.</li>
+<li>Two more zero-config sessions flip their registry status every 8 s.</li>
+<li>Each PermissionRequest is held 0.5 s.</li>
+<li>Latency comes from an opt-in trace probe (<code>KAISHA_PERF_TRACE</code>: session ids and activity codes only). An event whose sprite never showed counts as a miss (infinite latency).</li>
+</ul>
+<div class="table"><table>
+<thead><tr><th>PRD §7 budget</th><th>Measured</th><th>Budget</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Hook → sprite (p50/p95/p99)</td><td>9 / 12 / 17 ms (n = 18,758, 0 missed)</td><td>60 / 250 / 500 ms</td><td>pass</td></tr>
+<tr><td>Registry → sprite</td><td>17 / 22 / 216 ms (n = 148)</td><td>0.4 / 1.5 / 3 s</td><td>pass</td></tr>
+<tr><td><code>kaisha-bridge hook</code> wall time</td><td>8 / 9 / 13 ms (n = 29,994; 0 non-zero exits, 0 stdout bytes)</td><td>8 / 25 / 60 ms</td><td>pass</td></tr>
+<tr><td>Status line added latency</td><td>9 / 10 / 11 ms</td><td>10 / 30 / 80 ms</td><td>pass (after a fix, below)</td></tr>
+<tr><td>Cold launch → first frame</td><td>211, 195, 196 ms</td><td>&lt; 1 s</td><td>pass</td></tr>
+<tr><td>CPU, panel visible (typical office, 2 events/s)</td><td>3.9 %</td><td>&lt; 5 %</td><td>pass</td></tr>
+<tr><td>CPU, panel hidden (1 event/s)</td><td>0.7 %</td><td>&lt; 1 %</td><td>pass</td></tr>
+<tr><td>RSS</td><td>99 MB (stress), 109 MB (typical), 76 MB (hidden), 118 MB (real first scan)</td><td>&lt; 150 MB</td><td>pass</td></tr>
+<tr><td>Needs-you events dropped at 50 events/s</td><td>0 of 4,281</td><td>0</td><td>pass</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Under the 50 events/s stress the app uses 18.7 % CPU.</strong> The PRD has no budget for this; it's 25× a busy real office.</li>
+<li><strong>First live snapshot</strong> arrives 221 / 203 / 203 ms after exec.</li>
+<li><strong>Real first scan:</strong> read-only against the real <code>~/.claude</code> (914 MB of transcripts from the last 8 days, 121 files): RSS peaks at 118 MB and the scan takes about 5 s of CPU in its first minute. Phase 0 had seen up to 179 MB.</li>
+</ul></li>
+<li><strong>Regressions found and fixed:</strong>
+<ul>
+<li><strong>Menu bar badge redraws:</strong> about a quarter of main-thread time under load went to <code>NSStatusItem</code> replicant redraws, because the badge view read the whole <code>store.snapshot</code>. The badge now reads a separate <code>needsYouCount</code> that changes only when the count does, at most every 250 ms (leading edge immediate). Stress CPU fell from 37 % to 18.7 %.</li>
+<li><strong>Status line wrapper</strong> was just over its 10 ms p50 budget. It now reads the saved command with shell builtins instead of <code>cat</code>, saving one fork/exec. It is still byte-identical, and the wrapper test gained a multi-line original command case. p50 10.4 → 8.8 ms.
+<ul>
+<li>A faster noclobber temp file (7.4 ms) was tried and reverted after the security review: noclobber isn't O_EXCL for FIFOs or symlinks, and with <code>TMPDIR</code> unset the name in <code>/tmp</code> would be predictable. <code>mktemp</code> stays.</li>
+</ul></li>
+<li><strong>Harness fixes</strong>, caught before recording:
+<ul>
+<li>A busy → idle registry flip correctly shows the 4 s "done" bow first, so the audit accepts it.</li>
+<li>Visible-CPU and first-frame numbers are only valid with the display awake. While the display slept, the scene paused, and one run's 7.9 % came from the display waking mid-phase. The audit now detects this and reports "not measured".</li>
+<li>The percentile used round-half-even and read one rank high; 7 tests now cover the audit's logic.</li>
+</ul></li>
+</ul></li>
+<li><p><strong>Accessibility audit:</strong></p>
+<ul>
+<li><p><strong>Contrast:</strong> <code>scripts/a11y/contrast.py</code> checks every token pairing against WCAG 2.2 AA in pre-commit and CI. Failures found and fixed:</p>
+<ul>
+<li>muted text in light mode was 4.15:1, now <code>#6E6357</code> at 4.9:1;</li>
+<li>accent text was 4.35:1;</li>
+<li>warning text was 1.9:1 and done text 2.3:1;</li>
+<li>white on the dark-mode accent was 3.73:1;</li>
+<li>the light-mode warning and done fills were under 3:1.</li>
+</ul>
+<p>New tokens: <code>accentText</code>, <code>warningText</code>, <code>doneText</code>, <code>accentFill</code>, plus darker light-mode <code>warning</code>/<code>done</code> fills. The design profile is updated.</p></li>
+<li><strong>Widget:</strong> <code>.tertiary</code> text and 8 pt text became <code>.secondary</code> at 9 pt.</li>
+<li><strong>VoiceOver:</strong>
+<ul>
+<li>The office hotspots and menu rows read <code>activity.label</code>, which can carry a tool target (a file name or command). That broke PRD §13.5 ("VoiceOver labels exclude targets"); they now use <code>genericLabel</code>.</li>
+<li>Widget rows read "&lt;name&gt;, &lt;activity&gt;" instead of the SF Symbol's name.</li>
+<li>The XCUITest suite asserts the office's accessible labels.</li>
+</ul></li>
+<li><strong>Reduce Transparency:</strong> the panel's opacity setting is now ignored while Reduce Transparency is on (opaque, updating live), and Settings says so. Materials already follow the setting.</li>
+<li><strong>Reduce Motion:</strong> already static poses (Phase 1).</li>
+<li><strong>Keyboard:</strong> office arrows / Return / Space / Escape (Phase 1). Onboarding and Settings use default (Return) and cancel (Escape) buttons, which the UI test drives.</li>
+</ul></li>
+<li><strong>Test suites:</strong>
+<ul>
+<li><strong><code>KaishaTests</code> (snapshot):</strong> hosted in the app. Covers the time card (two states), the three onboarding pages and the office scene (all-states timeline, noon sky), each in light and dark.
+<ul>
+<li>References are per macOS major version in <code>AppTests/__Snapshots__/macos-&lt;n&gt;/</code>, recorded with <code>TEST_RUNNER_KAISHA_RECORD_SNAPSHOTS=1</code>.</li>
+<li>Comparison allows 0.5 % of pixels to differ by more than 24/255.</li>
+<li>On a macOS version without references (e.g. the CI runner) the render is still checked (right size, not blank) and the comparison is skipped with a note.</li>
+</ul></li>
+<li><strong><code>KaishaUITests</code> (XCUITest smoke):</strong>
+<ul>
+<li>First-run onboarding: driven by keyboard, writes its state, and shows only once.</li>
+<li>The office: simulated sessions are exposed to VoiceOver as "&lt;name&gt;, &lt;activity&gt;, &lt;elapsed&gt;" buttons.</li>
+<li>Isolated per launch. Runs in CI. Locally it needs macOS Automation Mode, which asks for an admin password here.</li>
+</ul></li>
+<li>CI's macOS job runs both suites; its change filter now includes <code>AppTests/</code>, <code>UITests/</code> and <code>Simulator/</code>.</li>
+</ul></li>
+<li><strong>Empty and error states:</strong>
+<ul>
+<li>Reviewed: office, menu, time card, expense slip, widget, Diagnostics, Enhanced Mode, report export, onboarding.</li>
+<li>Fixed: the "no Claude data" hint hard-coded <code>~/.claude</code> even when a custom root (<code>CLAUDE_CONFIG_DIR</code>, <code>KAISHA_CLAUDE_ROOT</code>) was the missing one. The menu now names the actual folder, and the office points to Diagnostics.</li>
+</ul></li>
+<li><strong>Needs Ian (optional):</strong>
+<ol>
+<li><strong>Live VoiceOver listen-through:</strong> turn on VoiceOver (⌘F5), Tab into the office panel, and move with the arrow keys. Each salaryman should read as "name, activity, time" with no file names or commands.</li>
+<li><strong>Run the UI tests locally:</strong> <code>sudo automationmodetool enable-automationmode-without-authentication</code> once, then <code>xcodebuild -project Kaisha.xcodeproj -scheme Kaisha -destination &#x27;platform=macOS&#x27; test -only-testing:KaishaUITests CODE_SIGNING_ALLOWED=NO</code>.</li>
+</ol></li>
+</ul>
 </article>
 <footer class="page-footer">Generated from <code>docs/progress-log.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
 </main>
-<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a></li><li class="toc-2"><a href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a></li><li class="toc-3"><a href="#needs-ian">Needs Ian</a></li><li class="toc-2"><a href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a></li><li class="toc-2"><a href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a></li><li class="toc-2"><a href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--b-onboarding-sounds-office-report">2026-11-17 — Phase 1.1 · B: Onboarding, sounds, office report</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a></li><li class="toc-2"><a href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a></li><li class="toc-3"><a href="#needs-ian">Needs Ian</a></li><li class="toc-2"><a href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a></li><li class="toc-2"><a href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a></li><li class="toc-2"><a href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--b-onboarding-sounds-office-report">2026-11-17 — Phase 1.1 · B: Onboarding, sounds, office report</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--c-performance-accessibility-test-suites">2026-11-17 — Phase 1.1 · C: Performance, accessibility, test suites</a></li></ul></aside>
 </div>
 </body>
 </html>

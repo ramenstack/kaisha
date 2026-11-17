@@ -6,7 +6,16 @@ import SwiftUI
 @MainActor
 @Observable
 final class Store {
-    private(set) var snapshot: OfficeSnapshot = .empty
+    private(set) var snapshot: OfficeSnapshot = .empty {
+        didSet { updateNeedsYouCount() }
+    }
+    /// The menu bar badge reads only this, so the status item (which macOS re-renders for every
+    /// menu bar on every display) redraws when the count changes — not on every activity change —
+    /// and at most every `badgeInterval` (the first change shows at once; a burst settles once).
+    private(set) var needsYouCount = 0
+    @ObservationIgnored private var badgeUpdatedAt = Date.distantPast
+    @ObservationIgnored private var badgePending: Task<Void, Never>?
+    static let badgeInterval: TimeInterval = 0.25
     /// Whether Kaisha's hooks and status line are installed (drives the time card's call to action).
     private(set) var enhancedModeInstalled = false
     /// Name of the simulator timeline being replayed instead of live sessions (FR-30).
@@ -26,6 +35,23 @@ final class Store {
 
     init(paths: Paths = .resolve()) {
         self.paths = paths
+    }
+
+    private func updateNeedsYouCount() {
+        guard badgePending == nil, needsYouCount != snapshot.needsYouCount else { return }
+        let wait = Self.badgeInterval - Date().timeIntervalSince(badgeUpdatedAt)
+        guard wait > 0 else {
+            needsYouCount = snapshot.needsYouCount
+            badgeUpdatedAt = Date()
+            return
+        }
+        badgePending = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait))
+            guard let self else { return }
+            self.badgePending = nil
+            self.badgeUpdatedAt = Date()
+            if self.needsYouCount != self.snapshot.needsYouCount { self.needsYouCount = self.snapshot.needsYouCount }
+        }
     }
 
     @ObservationIgnored private var deskPins: [String: Int] = [:]
@@ -120,6 +146,11 @@ final class Store {
     private func apply(_ snapshot: OfficeSnapshot) {
         guard simulating == nil else { return }
         self.snapshot = snapshot
+        if PerfTrace.isEnabled {
+            for session in snapshot.allSessions {
+                PerfTrace.activity("snapshot", session: session.id, code: session.activity.code)
+            }
+        }
         widgetWriter.write(snapshot)
         limitAlerts.evaluate(snapshot.limits)
         alerts.process(snapshot)

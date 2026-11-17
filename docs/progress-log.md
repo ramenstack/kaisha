@@ -363,3 +363,67 @@
   - **Isolated live run** (`KAISHA_HOME`/`KAISHA_CLAUDE_ROOT` temp dirs, a fake `sleep` session, a fixture transcript moved to today, `KAISHA_DEBUG_REPORT`): the exported report shows the session with project `repo`, branch `feature/fixture`, 1,429,798 tokens (matches the fixture exactly) and $0.57. The CSV has ISO 8601 first/last-seen times. `office-time.json` was written.
   - The onboarding pages, menu (new links) and Settings (Office sounds) render correctly in light and dark through the Debug gallery.
   - Both `.wav` files are in the app bundle. An onboarding window that's killed without closing stays pending, as intended.
+
+## 2026-11-17 — Phase 1.1 · C: Performance, accessibility, test suites
+- **Performance audit** (`scripts/perf/audit.py`, Release build, isolated `KAISHA_HOME`/`KAISHA_CLAUDE_ROOT`, fake `gh`, no network). Setup:
+  - 16 live fake sessions (`sleep` processes with registry entries) get hook events through the real `kaisha-bridge hook` at **50 events/s for 10 minutes**: 29,994 events.
+  - Two more zero-config sessions flip their registry status every 8 s.
+  - Each PermissionRequest is held 0.5 s.
+  - Latency comes from an opt-in trace probe (`KAISHA_PERF_TRACE`: session ids and activity codes only). An event whose sprite never showed counts as a miss (infinite latency).
+
+  | PRD §7 budget | Measured | Budget | Result |
+  |---|---|---|---|
+  | Hook → sprite (p50/p95/p99) | 9 / 12 / 17 ms (n = 18,758, 0 missed) | 60 / 250 / 500 ms | pass |
+  | Registry → sprite | 17 / 22 / 216 ms (n = 148) | 0.4 / 1.5 / 3 s | pass |
+  | `kaisha-bridge hook` wall time | 8 / 9 / 13 ms (n = 29,994; 0 non-zero exits, 0 stdout bytes) | 8 / 25 / 60 ms | pass |
+  | Status line added latency | 9 / 10 / 11 ms | 10 / 30 / 80 ms | pass (after a fix, below) |
+  | Cold launch → first frame | 211, 195, 196 ms | < 1 s | pass |
+  | CPU, panel visible (typical office, 2 events/s) | 3.9 % | < 5 % | pass |
+  | CPU, panel hidden (1 event/s) | 0.7 % | < 1 % | pass |
+  | RSS | 99 MB (stress), 109 MB (typical), 76 MB (hidden), 118 MB (real first scan) | < 150 MB | pass |
+  | Needs-you events dropped at 50 events/s | 0 of 4,281 | 0 | pass |
+
+  - **Under the 50 events/s stress the app uses 18.7 % CPU.** The PRD has no budget for this; it's 25× a busy real office.
+  - **First live snapshot** arrives 221 / 203 / 203 ms after exec.
+  - **Real first scan:** read-only against the real `~/.claude` (914 MB of transcripts from the last 8 days, 121 files): RSS peaks at 118 MB and the scan takes about 5 s of CPU in its first minute. Phase 0 had seen up to 179 MB.
+- **Regressions found and fixed:**
+  - **Menu bar badge redraws:** about a quarter of main-thread time under load went to `NSStatusItem` replicant redraws, because the badge view read the whole `store.snapshot`. The badge now reads a separate `needsYouCount` that changes only when the count does, at most every 250 ms (leading edge immediate). Stress CPU fell from 37 % to 18.7 %.
+  - **Status line wrapper** was just over its 10 ms p50 budget. It now reads the saved command with shell builtins instead of `cat`, saving one fork/exec. It is still byte-identical, and the wrapper test gained a multi-line original command case. p50 10.4 → 8.8 ms.
+    - A faster noclobber temp file (7.4 ms) was tried and reverted after the security review: noclobber isn't O_EXCL for FIFOs or symlinks, and with `TMPDIR` unset the name in `/tmp` would be predictable. `mktemp` stays.
+  - **Harness fixes**, caught before recording:
+    - A busy → idle registry flip correctly shows the 4 s "done" bow first, so the audit accepts it.
+    - Visible-CPU and first-frame numbers are only valid with the display awake. While the display slept, the scene paused, and one run's 7.9 % came from the display waking mid-phase. The audit now detects this and reports "not measured".
+    - The percentile used round-half-even and read one rank high; 7 tests now cover the audit's logic.
+- **Accessibility audit:**
+  - **Contrast:** `scripts/a11y/contrast.py` checks every token pairing against WCAG 2.2 AA in pre-commit and CI. Failures found and fixed:
+    - muted text in light mode was 4.15:1, now `#6E6357` at 4.9:1;
+    - accent text was 4.35:1;
+    - warning text was 1.9:1 and done text 2.3:1;
+    - white on the dark-mode accent was 3.73:1;
+    - the light-mode warning and done fills were under 3:1.
+
+    New tokens: `accentText`, `warningText`, `doneText`, `accentFill`, plus darker light-mode `warning`/`done` fills. The design profile is updated.
+  - **Widget:** `.tertiary` text and 8 pt text became `.secondary` at 9 pt.
+  - **VoiceOver:**
+    - The office hotspots and menu rows read `activity.label`, which can carry a tool target (a file name or command). That broke PRD §13.5 ("VoiceOver labels exclude targets"); they now use `genericLabel`.
+    - Widget rows read "<name>, <activity>" instead of the SF Symbol's name.
+    - The XCUITest suite asserts the office's accessible labels.
+  - **Reduce Transparency:** the panel's opacity setting is now ignored while Reduce Transparency is on (opaque, updating live), and Settings says so. Materials already follow the setting.
+  - **Reduce Motion:** already static poses (Phase 1).
+  - **Keyboard:** office arrows / Return / Space / Escape (Phase 1). Onboarding and Settings use default (Return) and cancel (Escape) buttons, which the UI test drives.
+- **Test suites:**
+  - **`KaishaTests` (snapshot):** hosted in the app. Covers the time card (two states), the three onboarding pages and the office scene (all-states timeline, noon sky), each in light and dark.
+    - References are per macOS major version in `AppTests/__Snapshots__/macos-<n>/`, recorded with `TEST_RUNNER_KAISHA_RECORD_SNAPSHOTS=1`.
+    - Comparison allows 0.5 % of pixels to differ by more than 24/255.
+    - On a macOS version without references (e.g. the CI runner) the render is still checked (right size, not blank) and the comparison is skipped with a note.
+  - **`KaishaUITests` (XCUITest smoke):**
+    - First-run onboarding: driven by keyboard, writes its state, and shows only once.
+    - The office: simulated sessions are exposed to VoiceOver as "<name>, <activity>, <elapsed>" buttons.
+    - Isolated per launch. Runs in CI. Locally it needs macOS Automation Mode, which asks for an admin password here.
+  - CI's macOS job runs both suites; its change filter now includes `AppTests/`, `UITests/` and `Simulator/`.
+- **Empty and error states:**
+  - Reviewed: office, menu, time card, expense slip, widget, Diagnostics, Enhanced Mode, report export, onboarding.
+  - Fixed: the "no Claude data" hint hard-coded `~/.claude` even when a custom root (`CLAUDE_CONFIG_DIR`, `KAISHA_CLAUDE_ROOT`) was the missing one. The menu now names the actual folder, and the office points to Diagnostics.
+- **Needs Ian (optional):**
+  1. **Live VoiceOver listen-through:** turn on VoiceOver (⌘F5), Tab into the office panel, and move with the arrow keys. Each salaryman should read as "name, activity, time" with no file names or commands.
+  2. **Run the UI tests locally:** `sudo automationmodetool enable-automationmode-without-authentication` once, then `xcodebuild -project Kaisha.xcodeproj -scheme Kaisha -destination 'platform=macOS' test -only-testing:KaishaUITests CODE_SIGNING_ALLOWED=NO`.

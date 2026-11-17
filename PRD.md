@@ -257,6 +257,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - Cold launch to first frame < 1 s.
   - CPU: < 1% average with the panel hidden, < 5% with it visible at 30 fps.
   - RSS < 150 MB. Ingest: 50 events/s sustained with no `needs-you` events dropped.
+  - Measured by `scripts/perf/audit.py` (isolated; 16 sessions × 50 events/s × 10 min through the real bridge, a typical office, a hidden panel). The Phase 1.1 results are in `docs/progress-log.md`; every budget is met.
 - **Scalability:** track up to 32 concurrent sessions across all roots (12 rendered); scan up to 2 GB of transcripts incrementally (first scan in the background, then O(new bytes)).
 - **Availability/reliability:** crash-free sessions ≥ 99.5%. Every source fails independently and degrades to the next tier. Kaisha failures must never affect Claude Code.
 - **Accessibility:** WCAG 2.2 AA for all SwiftUI surfaces (contrast ≥ 4.5:1 for text, never color-only state, VoiceOver labels, full keyboard navigation, Reduce Motion, Reduce Transparency).

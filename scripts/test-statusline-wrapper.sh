@@ -28,6 +28,17 @@ compare() { # $1 = label
 }
 
 compare "bridge present: ${1:+yes}"
+# A multi-line original command (blank lines, a heredoc) must behave exactly the same.
+original='printf "first\n"
+
+cat <<END
+heredoc line
+END
+exit 4'
+printf '%s\n\n' "$original" > "$home/original-statusline"
+compare "multi-line original"
+original='printf "\033[1;32m%s\033[0m\n" "$(wc -c | tr -d " ")"; printf "line two\tTAB\n"; exit 3'
+printf '%s' "$original" > "$home/original-statusline"
 rm -f "$home/bin/kaisha-bridge"
 compare "bridge missing"
 rm -f "$home/original-statusline"

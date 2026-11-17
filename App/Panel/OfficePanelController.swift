@@ -52,6 +52,17 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
         interaction = OfficeInteraction(store: store)
         super.init()
         observeSettings()
+        // Reduce Transparency (System Settings → Accessibility → Display) makes the panel opaque.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in self?.applySettings() }
+        }
+    }
+
+    /// The panel's alpha: the user's opacity, unless Reduce Transparency is on.
+    private var panelAlpha: CGFloat {
+        NSWorkspace.shared.accessibilityDisplayShouldReduceTransparency ? 1 : settings.opacity
     }
 
     var isVisible: Bool { panel?.isVisible ?? false }
@@ -88,7 +99,7 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
         }
         panel.setFrameAutosaveName("KaishaOfficePanel")
         panel.setContentSize(Self.contentSize(scale: settings.scale))
-        panel.alphaValue = settings.opacity
+        panel.alphaValue = panelAlpha
         panel.ignoresMouseEvents = settings.clickThrough
         return panel
     }
@@ -116,7 +127,7 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
     private func applySettings() {
         guard let panel else { return }
         panel.level = settings.alwaysOnTop ? .floating : .normal
-        panel.alphaValue = settings.opacity
+        panel.alphaValue = panelAlpha
         panel.ignoresMouseEvents = settings.clickThrough
         let old = panel.frame
         panel.setContentSize(Self.contentSize(scale: settings.scale))

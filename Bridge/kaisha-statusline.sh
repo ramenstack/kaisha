@@ -12,6 +12,9 @@ KAISHA_HOME="${KAISHA_HOME:-$HOME/.kaisha}"
 bridge="$KAISHA_HOME/bin/kaisha-bridge"
 original_file="$KAISHA_HOME/original-statusline"
 
+# Every fork/exec here adds to the status line's latency (PRD §7: p50 ≤ 10 ms), so the original
+# command is read with shell builtins instead of `cat`. The temp file stays with mktemp: a private
+# (0600), unpredictable name, safe even when TMPDIR is unset and /tmp is shared.
 tmp="$(mktemp "${TMPDIR:-/tmp}/kaisha-sl.XXXXXX")" || exit 0
 trap 'rm -f "$tmp"' EXIT HUP INT TERM
 cat > "$tmp"
@@ -25,7 +28,11 @@ if [ -x "$bridge" ]; then
 fi
 
 if [ -r "$original_file" ]; then
-    original="$(cat "$original_file")"
+    original=""
+    while IFS= read -r line || [ -n "$line" ]; do
+        original="${original:+$original
+}$line"
+    done < "$original_file"
     if [ -n "$original" ]; then
         sh -c "$original" < "$tmp"
         exit $?
