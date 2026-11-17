@@ -27,19 +27,6 @@ enum PlaceholderArt {
     static let doneGreen = NSColor(hex: 0x4CAF6A)
     static let ink = NSColor(hex: 0x2B2622)
 
-    /// Tie colors assigned per project so sessions in the same repo match.
-    static let ties: [NSColor] = [0xC8372D, 0x2F8F6F, 0xE0A030, 0x5B6CC4, 0xB04A8C, 0x3FA7B5, 0x8C6D3F, 0xD9644A]
-        .map { NSColor(hex: $0) }
-
-    static func tieColor(for project: String) -> NSColor {
-        var hash: UInt64 = 1_469_598_103_934_665_603  // FNV-1a, stable across launches
-        for byte in project.utf8 {
-            hash ^= UInt64(byte)
-            hash = hash &* 1_099_511_628_211
-        }
-        return ties[Int(hash % UInt64(ties.count))]
-    }
-
     static func polygon(_ points: [CGPoint], fill: NSColor, stroke: NSColor? = nil) -> SKShapeNode {
         let path = CGMutablePath()
         path.addLines(between: points)

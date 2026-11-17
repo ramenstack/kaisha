@@ -30,12 +30,7 @@ public struct TranscriptCursor: Codable, Sendable, Equatable {
 
     /// Stable 64-bit FNV-1a, hex — compact and identical across launches (unlike `Hasher`).
     static func digest(_ key: String) -> String {
-        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-        for byte in key.utf8 {
-            hash ^= UInt64(byte)
-            hash &*= 0x0000_0100_0000_01b3
-        }
-        return String(hash, radix: 16)
+        String(StableHash.fnv1a(key), radix: 16)
     }
 }
 

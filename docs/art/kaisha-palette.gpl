@@ -1,0 +1,45 @@
+GIMP Palette
+Name: Kaisha (starter)
+Columns: 8
+#
+# Kaisha starter palette: 32 colors max (docs/art/prompt-guide.md 1.1). Load it in Aseprite before
+# Sprite > Color Mode > Indexed. scripts/check-sprites.sh rejects any sprite pixel not listed here.
+#
+# swap-* slots are the palette-swap keys (App/Resources/Sprites/palette-swap.json). Paint hair, suit
+# and tie ONLY with them and never use them for anything else: the office recolors them per session
+# (hair, suit) and per project (tie). Changing a swap-* value means changing palette-swap.json too.
+# status-* colors are reserved for signals (needs you / waiting on PR / done); sakura is the
+# decorative accent. Customize every other slot freely, but keep the names: the placeholder
+# generator (scripts/sprites/generate_placeholders.py) draws with them.
+ 58  44  37	swap-hair-dark
+ 87  66  54	swap-hair-mid
+117  89  74	swap-hair-light
+ 31  39  64	swap-suit-dark
+ 46  58  89	swap-suit-mid
+ 70  89 138	swap-suit-light
+ 75  91 184	swap-tie-base
+ 54  66 138	swap-tie-shade
+ 43  38  34	outline
+241 199 160	skin
+212 159 122	skin-shade
+245 241 232	shirt
+207 200 184	shirt-shade
+255 255 255	white
+142 154 175	carpet-a
+132 143 164	carpet-b
+217 205 180	wall-left
+232 221 198	wall-right
+156 201 232	window
+109  98  85	window-frame
+167 169 172	elevator
+200 155 109	wood-top
+168 125  82	wood-left
+143 104  66	wood-right
+ 58  63  75	screen-off
+ 95 208 224	screen-glow
+200  55  45	status-red
+224 160  48	status-amber
+ 76 175 106	status-green
+232 160 180	sakura
+ 22  26  43	night-sky
+217 140 106	dusk-sky

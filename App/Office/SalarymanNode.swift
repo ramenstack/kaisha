@@ -2,8 +2,9 @@ import AppKit
 import KaishaCore
 import SpriteKit
 
-/// Placeholder salaryman built from shapes. Poses and overlays follow PRD §9.5;
-/// real sprite frames replace the shapes in Phase 1.1.
+/// A salaryman: sprite frames from the `Characters` atlas (recolored per session by the
+/// palette-swap shader), or a figure built from shapes when no atlas is bundled. Poses and
+/// overlays follow PRD §9.5.
 final class SalarymanNode: SKNode {
     let figure = SKNode()
     let body: SKShapeNode
@@ -21,7 +22,10 @@ final class SalarymanNode: SKNode {
     private(set) var target: CGPoint?
     private var facingAway = false
 
-    init(project: String, name: String) {
+    /// Name tag and bubble sit higher over a 32×48 sprite than over the shape figure.
+    private let headroom: CGFloat = SpriteLibrary.shared.hasArt ? 10 : 0
+
+    init(project: String, session: String, name: String) {
         body = SKShapeNode(rectOf: CGSize(width: 12, height: 14), cornerRadius: 2)
         head = SKShapeNode(circleOfRadius: 5.5)
         arm = SKShapeNode(rectOf: CGSize(width: 3, height: 10), cornerRadius: 1)
@@ -44,7 +48,7 @@ final class SalarymanNode: SKNode {
         shirt.fillColor = PlaceholderArt.shirt
         shirt.strokeColor = .clear
         shirt.position = CGPoint(x: 0, y: 4)
-        tie.fillColor = PlaceholderArt.tieColor(for: project)
+        tie.fillColor = PaletteSwapShader.tieColor(project: project)
         tie.strokeColor = .clear
         tie.position = CGPoint(x: 0, y: 1)
         body.addChild(shirt)
@@ -82,11 +86,16 @@ final class SalarymanNode: SKNode {
         addChild(figure)
         sprite.anchorPoint = CGPoint(x: 0.5, y: 4.0 / 48.0)  // art spec: feet anchor at (16, 4)
         sprite.isHidden = true
+        PaletteSwapShader.apply(to: sprite, project: project, session: session)
         addChild(sprite)
 
+        addNameTag()
+    }
+
+    private func addNameTag() {
         nameTag.fillColor = NSColor.black.withAlphaComponent(0.55)
         nameTag.strokeColor = .clear
-        nameTag.position = CGPoint(x: 0, y: 37)
+        nameTag.position = CGPoint(x: 0, y: 37 + headroom)
         nameTag.zPosition = 400  // keep tags readable above desks in front
         nameTag.addChild(nameLabel)
         addChild(nameTag)
@@ -189,7 +198,7 @@ final class SalarymanNode: SKNode {
         bubble = nil
         guard let kind else { return }
         let node = BubbleNode(kind: kind, reduceMotion: reduceMotion)
-        node.position = CGPoint(x: 0, y: 51)
+        node.position = CGPoint(x: 0, y: 51 + headroom)
         node.zPosition = 10
         addChild(node)
         bubble = node

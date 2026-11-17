@@ -9,6 +9,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - App build + tests: `xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO`
 - Lint: `swiftlint --strict && swift format lint -r App Widget Bridge Packages`
 - Live data check: `claude agents --json`, `ls ~/.claude/sessions/*.json`
+- Sprites: `scripts/check-sprites.sh` (art spec checks); placeholder frames: `python3 -I -B scripts/sprites/generate_placeholders.py`
 
 ## Architecture map
 - `Packages/KaishaCore` — ALL logic (sources, StateEngine, UsageEngine, installer, IPC, redaction). UI-free, Swift 6 strict concurrency.
@@ -46,4 +47,4 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - macOS 15+ prompts for App Group access unless the group id is team-ID-prefixed and signed correctly.
 - WidgetKit reload budgets are limited: the widget shows "as of"; the panel and menu are primary.
 - macOS CI minutes cost 10× on this private repo — keep path filters and cancel-in-progress.
-- Art: placeholder-first. Final sprites must follow `docs/art/prompt-guide.md` naming and sizes so `AnimationCatalog` picks them up with no code changes.
+- Art: placeholder-first. Final sprites must follow `docs/art/prompt-guide.md` naming and sizes so `AnimationCatalog` picks them up with no code changes. Drop them into `App/Resources/Sprites/Characters.atlas/` over the generated placeholders. Hair, suit and tie must use only the `swap-*` palette keys (`palette-swap.json`).

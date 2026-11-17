@@ -2,6 +2,16 @@ import Foundation
 
 @testable import KaishaCore
 
+/// Files checked into the repository (art spec, palette, sprite maps), located from this source file.
+enum Repo {
+    static func url(_ relativePath: String) -> URL {
+        URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: relativePath)
+    }
+}
+
 enum Fixture {
     static func url(_ relativePath: String) throws -> URL {
         guard let base = Bundle.module.resourceURL?.appending(path: "Fixtures") else {

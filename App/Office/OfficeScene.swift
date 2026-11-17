@@ -7,6 +7,17 @@ final class OfficeScene: SKScene {
     private var deskNodes: [DeskNode] = []
     private var props: [AnimationClip.Place: PropNode] = [:]
     private var characters: [String: SalarymanNode] = [:]
+    /// An office window (city view) and where its slice of the skyline panorama starts.
+    private struct WindowPane {
+        let node: SKShapeNode
+        let xOffset: Int
+        let size: CGSize
+    }
+
+    private var windows: [WindowPane] = []
+    private var skyline: Skyline?
+    private var skyPhase: SkyPhase?
+    private var lastSkyCheck: TimeInterval = 0
     private let dimmer = SKShapeNode(rectOf: OfficeLayout.canvas)
     private let emptyLabel = PlaceholderArt.label("No one's at work yet", size: 11, color: .white, bold: true)
     private let hintLabel = PlaceholderArt.label("", size: 8, color: .white)
@@ -28,6 +39,32 @@ final class OfficeScene: SKScene {
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
     // MARK: Updates
+
+    override func update(_ currentTime: TimeInterval) {
+        // The sky follows the local clock; checking twice a minute is plenty (and free when paused).
+        if currentTime - lastSkyCheck >= 30 {
+            lastSkyCheck = currentTime
+            refreshSky()
+        }
+    }
+
+    /// Repaints the window views when the local clock moves to a new sky (day / dusk / night).
+    func refreshSky(at date: Date = .now) {
+        var phase = Skyline.phase(at: date)
+        #if DEBUG
+            phase = DebugRender.forcedSkyPhase ?? phase
+        #endif
+        guard phase != skyPhase, let skyline else { return }
+        skyPhase = phase
+        for window in windows {
+            guard
+                let texture = SkylineArt.texture(
+                    phase: phase, city: skyline, xOffset: window.xOffset, size: window.size)
+            else { continue }
+            window.node.fillColor = .white
+            window.node.fillTexture = texture
+        }
+    }
 
     /// Where each seated session will be (scene coordinates, feet), for the SwiftUI hit layer.
     func hotspots() -> [(id: String, point: CGPoint)] {
@@ -100,7 +137,7 @@ final class OfficeScene: SKScene {
 
     private func character(for session: SessionState, seat: CGPoint, elevator: CGPoint) -> SalarymanNode {
         if let existing = characters[session.id] { return existing }
-        let node = SalarymanNode(project: session.project, name: session.plateLabel)
+        let node = SalarymanNode(project: session.project, session: session.id, name: session.plateLabel)
         node.place(at: session.activity == .arriving ? elevator : seat)
         addChild(node)
         characters[session.id] = node
@@ -180,16 +217,7 @@ final class OfficeScene: SKScene {
                 [back, right, up(right, lift), up(back, lift)], fill: PlaceholderArt.rightWall,
                 stroke: PlaceholderArt.windowFrame))
 
-        // Windows (city view) on the right wall.
-        for index in 0..<3 {
-            let start = CGFloat(index) * 2 + 0.8
-            let a = grid.point(start, 0)
-            let b = grid.point(start + 1.4, 0)
-            walls.addChild(
-                PlaceholderArt.polygon(
-                    [up(a, 34), up(b, 34), up(b, 78), up(a, 78)], fill: PlaceholderArt.window,
-                    stroke: PlaceholderArt.windowFrame))
-        }
+        buildWindows(on: walls, grid: grid)
 
         // Elevator door on the left wall.
         let doorTop = grid.point(0, OfficeLayout.elevator.y - 0.5)
@@ -206,5 +234,29 @@ final class OfficeScene: SKScene {
         clock.position = up(grid.point(0, 1.6), 70)
         walls.addChild(clock)
         addChild(walls)
+        refreshSky()
+    }
+
+    /// Windows (city view) on the right wall; `refreshSky` paints the skyline into them.
+    private func buildWindows(on walls: SKNode, grid: IsoGrid) {
+        func up(_ point: CGPoint, _ height: CGFloat) -> CGPoint { CGPoint(x: point.x, y: point.y + height) }
+        var panes: [(node: SKShapeNode, box: CGRect)] = []
+        for index in 0..<3 {
+            let start = CGFloat(index) * 2 + 0.8
+            let a = grid.point(start, 0)
+            let b = grid.point(start + 1.4, 0)
+            let pane = PlaceholderArt.polygon(
+                [up(a, 34), up(b, 34), up(b, 78), up(a, 78)], fill: PlaceholderArt.window,
+                stroke: PlaceholderArt.windowFrame)
+            walls.addChild(pane)
+            panes.append((pane, pane.path?.boundingBoxOfPath ?? .zero))
+        }
+        let minX = panes.map(\.box.minX).min() ?? 0
+        let maxX = panes.map(\.box.maxX).max() ?? 0
+        let tallest = panes.map(\.box.height).max() ?? 0
+        windows = panes.map {
+            WindowPane(node: $0.node, xOffset: Int(($0.box.minX - minX).rounded()), size: $0.box.size)
+        }
+        skyline = Skyline(width: Int((maxX - minX).rounded(.up)), height: Int(tallest.rounded(.up)))
     }
 }

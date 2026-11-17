@@ -141,6 +141,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>App build + tests: <code>xcodebuild -scheme Kaisha -destination &#x27;platform=macOS&#x27; test CODE_SIGNING_ALLOWED=NO</code></li>
 <li>Lint: <code>swiftlint --strict &amp;&amp; swift format lint -r App Widget Bridge Packages</code></li>
 <li>Live data check: <code>claude agents --json</code>, <code>ls ~/.claude/sessions/*.json</code></li>
+<li>Sprites: <code>scripts/check-sprites.sh</code> (art spec checks); placeholder frames: <code>python3 -I -B scripts/sprites/generate_placeholders.py</code></li>
 </ul>
 <h2 id="architecture-map">Architecture map<a class="anchor" href="#architecture-map" aria-label="Link to this section">#</a></h2>
 <ul>
@@ -183,7 +184,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>macOS 15+ prompts for App Group access unless the group id is team-ID-prefixed and signed correctly.</li>
 <li>WidgetKit reload budgets are limited: the widget shows "as of"; the panel and menu are primary.</li>
 <li>macOS CI minutes cost 10× on this private repo — keep path filters and cancel-in-progress.</li>
-<li>Art: placeholder-first. Final sprites must follow <code>docs/art/prompt-guide.md</code> naming and sizes so <code>AnimationCatalog</code> picks them up with no code changes.</li>
+<li>Art: placeholder-first. Final sprites must follow <code>docs/art/prompt-guide.md</code> naming and sizes so <code>AnimationCatalog</code> picks them up with no code changes. Drop them into <code>App/Resources/Sprites/Characters.atlas/</code> over the generated placeholders. Hair, suit and tie must use only the <code>swap-*</code> palette keys (<code>palette-swap.json</code>).</li>
 </ul>
 </article>
 <footer class="page-footer">Generated from <code>CLAUDE.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>

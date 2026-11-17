@@ -294,3 +294,44 @@
 - **Follow-up:**
   - CI's lint job now also runs the converter tests and `scripts/build-docs.sh --check`, so a stale `docs/html/` fails the PR.
   - A Python bytecode cache that slipped into the docs commit is removed. `__pycache__/` is now ignored, and the scripts run with `-B` so they never write one.
+
+## 2026-11-17 — Phase 1.1 · A: Art pipeline
+- **What:**
+  - **Sprite checker:** `scripts/check-sprites.sh` (stdlib Python under `scripts/sprites/`) validates `App/Resources/Sprites` against the art guide:
+    - the palette (32 max) and the palette-swap map against each other, with swap keys at least 8 apart in one channel from every other color;
+    - every salaryman frame named in §3.5/§8.4, with complete clips only;
+    - PNG-32, 32×48 frames, alpha 0 or 255;
+    - feet on row 43 from the top, centered on x = 16 (walk exempt from centering);
+    - palette-only colors, and tile/prop/UI names in the other atlases.
+
+    It runs in pre-commit and in CI's lint job (it takes under a second, so it always runs), next to 31 tool tests (`scripts/sprites/test_sprites.py`).
+  - **Placeholder frames:** `scripts/sprites/generate_placeholders.py` draws all 62 frames of the 16 clips from the guide's names and the palette's named colors. They're clearly placeholder: each PNG carries a `kaisha-placeholder-generator` text marker. The generator never overwrites a frame without that marker, so final art is safe. `--preview` writes a contact sheet.
+  - **Atlas:** the frames live in `App/Resources/Sprites/Characters.atlas/`. Xcode compiles it to `Characters.atlasc`, which `SpriteLibrary` already loads, so the office now plays sprite frames instead of the shape figure.
+  - **Palette swap:**
+    - `docs/art/kaisha-palette.gpl` is a 32-color starter palette whose first eight slots are the swap keys.
+    - `App/Resources/Sprites/palette-swap.json` is the code-owned map: 3 hair, 3 suit and 2 tie keys → 4 hair, 4 suit and 8 tie variants.
+    - `PaletteSwap` (Core) decodes and validates the map and picks variants by stable FNV-1a: hair and suit per session, tie per project. `StableHash` is now shared with the transcript cursors.
+    - `PaletteSwapShader` (App) is one shared `SKShader`: keys are uniforms, each sprite's targets are attributes, so draws still batch.
+  - **Skyline:** the three office windows show a city that follows the local clock.
+    - `Skyline` (Core) maps the hour to day/dusk/night, finds the next change DST-safely, and generates a deterministic two-layer city whose lit windows grow from dusk to night.
+    - `SkylineArt` (App) paints one crisp texture per window, cut from a continuous panorama so towers line up and the horizon stays level.
+    - The scene checks twice a minute, which costs nothing while paused. `KAISHA_DEBUG_SKY=day|dusk|night` pins it for renders.
+- **Decisions:**
+  - **`.atlas` folders, not `.spriteatlas`:** plain SpriteKit atlas folders take PNGs with no `Contents.json` and compile to the `.atlasc` that `SpriteLibrary` detects. XcodeGen marks them `folder.skatlas`. The art guide §6, PRD §10 and the sprite-integrator agent now say `.atlas`.
+  - **New tie colors:** the Phase 1 list included the reserved status red (`#C8372D`) and amber (`#E0A030`), against the style bible. The new 8 (indigo, plum, teal, sakura, wine, bronze, slate, violet) avoid status colors; a tool test enforces it.
+  - **Name tags and bubbles sit 10 pt higher** when sprite art is bundled, because a 32×48 frame is taller than the shape figure.
+  - **Sky schedule** uses fixed local hours with no location access: dusk 05–07 and 17–19, day 07–17, night 19–05. Dawn uses the dusk window art (the guide has day/dusk/night tiles only).
+  - **Office and UI atlases:** the checker already validates them, but wiring them into the scene waits for the final tile footprints. The office layout moves onto the 64×32 tile grid when the art lands.
+- **Verified:**
+  - Tests: 198 Core tests pass (new: palette swap 6, skyline 5 including DST) and 31 sprite tool tests pass, including PNG filter types 0–4 as Aseprite exports them.
+  - `scripts/check-sprites.sh`: 62 frames, 0 problems. Build and lint are clean.
+  - **Offscreen renders** (isolated `KAISHA_HOME`/`KAISHA_CLAUDE_ROOT`, `Simulator/all-states.json`): every character plays its sprite from the compiled atlas, crisp at 2×.
+  - **Shader on vs. off:** with the shader, sessions show grey or black hair, charcoal or black suits, and plum, wine, sakura or violet ties; without it, everyone is the same navy/indigo.
+  - **Skyline:** rendered in all three phases.
+- **Needs Ian (final art, the `[MANUAL]` step):**
+  1. Open the art guide (`docs/html/art-prompt-guide.html`). Work through §2 (reference workflow), then §3.1 scene concept → §3.2 tileset (incl. `tile_window_left_day/dusk/night`) → §3.3 props → §3.4 salaryman base → §3.5 animations → §3.6 overlays → §3.7 time card → §3.8 icons. Use §4 for the UI screens in Claude Design.
+  2. In Aseprite, Palette → Load Palette → `docs/art/kaisha-palette.gpl`. Customize any slot except the eight `swap-*` ones, and keep the names. Paint hair, suit (jacket and trousers) and tie only with the `swap-*` slots.
+  3. Export each animation per §6 (File → Export Sprite Sheet → Output: separate files) into `App/Resources/Sprites/Characters.atlas/`, overwriting the placeholder of the same name. Tiles and props go to `App/Resources/Sprites/Office.atlas/`, bubbles/badges/time-card pieces to `App/Resources/Sprites/UI.atlas/`.
+  4. Run `scripts/check-sprites.sh` until it prints "Sprites match the art spec." The first line shows how many placeholders remain.
+  5. Run the simulator (menu → Simulator → all-states, or `KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json`) and check every state at 1× and 2×.
+  6. Tell me when the characters, tiles/props or icons land. Characters need no code changes. Tiles/props need the scene moved onto the tile grid, and the app/menu bar icons need an asset catalog; I'll wire those.

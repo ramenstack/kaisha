@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "about": "Code-owned palette-swap map (docs/art/prompt-guide.md 1.1). Character sprites paint hair, suit and tie only with the key colors, which must also be swap-* slots in docs/art/kaisha-palette.gpl. The office shader replaces each key with the matching shade of one variant: hair and suit picked per session, tie per project (sessions in the same repo match). Variant shades are listed in key order (dark to light for hair and suit; base then shade for the tie). Ties avoid the reserved status red, amber and green.",
+  "regions": {
+    "hair": {
+      "keys": ["#3A2C25", "#574236", "#75594A"],
+      "choose": "session",
+      "variants": [
+        { "name": "dark brown", "colors": ["#3A2C25", "#574236", "#75594A"] },
+        { "name": "black", "colors": ["#1C1A1F", "#2E2B33", "#45414C"] },
+        { "name": "chestnut", "colors": ["#4A3020", "#6B4630", "#8C6043"] },
+        { "name": "grey", "colors": ["#5E5B58", "#807C78", "#A6A29D"] }
+      ]
+    },
+    "suit": {
+      "keys": ["#1F2740", "#2E3A59", "#46598A"],
+      "choose": "session",
+      "variants": [
+        { "name": "navy", "colors": ["#1F2740", "#2E3A59", "#46598A"] },
+        { "name": "charcoal", "colors": ["#26272B", "#3A3C42", "#55585F"] },
+        { "name": "black", "colors": ["#17171A", "#24242A", "#383841"] },
+        { "name": "taupe", "colors": ["#3B342E", "#574D44", "#776A5D"] }
+      ]
+    },
+    "tie": {
+      "keys": ["#4B5BB8", "#36428A"],
+      "choose": "project",
+      "variants": [
+        { "name": "indigo", "colors": ["#4B5BB8", "#36428A"] },
+        { "name": "plum", "colors": ["#A64C86", "#7A3762"] },
+        { "name": "teal", "colors": ["#2F7F86", "#225C61"] },
+        { "name": "sakura", "colors": ["#D98AA6", "#A9667E"] },
+        { "name": "wine", "colors": ["#7A2E48", "#561F32"] },
+        { "name": "bronze", "colors": ["#8C6D3F", "#654E2C"] },
+        { "name": "slate", "colors": ["#5E6E85", "#434F60"] },
+        { "name": "violet", "colors": ["#7457B0", "#533E80"] }
+      ]
+    }
+  }
+}

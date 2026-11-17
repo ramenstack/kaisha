@@ -31,6 +31,18 @@ repos:
         language: system
         files: '^scripts/docs/'
         pass_filenames: false
+      - id: check-sprites
+        name: sprites match the art spec
+        entry: scripts/check-sprites.sh
+        language: script
+        files: '^(App/Resources/Sprites/|scripts/sprites/|docs/art/)'
+        pass_filenames: false
+      - id: sprite-tool-tests
+        name: sprite tool tests
+        entry: python3 -I -B scripts/sprites/test_sprites.py
+        language: system
+        files: '^(scripts/sprites/|docs/art/|App/Resources/Sprites/palette-swap\.json$)'
+        pass_filenames: false
       - id: commit-msg-check
         name: conventional commit + no AI attribution
         entry: scripts/commit-msg-check.sh
