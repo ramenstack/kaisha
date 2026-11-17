@@ -11,6 +11,10 @@ final class WidgetSnapshotWriter {
     private var lastReload: Date = .distantPast
     private let reloadInterval: TimeInterval = 60
     private let reloadsWidget: Bool
+    private var pendingWrite: Task<Void, Never>?
+    private var latest: OfficeSnapshot?
+    /// Coalesce bursts of changes (FR-27: debounced 2 s).
+    private let debounce: Duration = .seconds(2)
 
     init(environment: [String: String] = ProcessInfo.processInfo.environment) {
         // Isolated dev/test runs (KAISHA_HOME set) must never overwrite the real widget's data.
@@ -33,6 +37,17 @@ final class WidgetSnapshotWriter {
     }
 
     func write(_ office: OfficeSnapshot) {
+        latest = office
+        guard pendingWrite == nil else { return }
+        pendingWrite = Task { [weak self] in
+            try? await Task.sleep(for: self?.debounce ?? .seconds(2))
+            guard let self, let office = self.latest else { return }
+            self.pendingWrite = nil
+            self.writeNow(office)
+        }
+    }
+
+    private func writeNow(_ office: OfficeSnapshot) {
         guard let fileURL else { return }
         let snapshot = WidgetSnapshot(office: office)
         var comparable = snapshot

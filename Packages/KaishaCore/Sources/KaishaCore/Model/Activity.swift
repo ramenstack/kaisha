@@ -100,3 +100,16 @@ public enum Activity: Sendable, Equatable, Hashable {
         }
     }
 }
+
+extension Activity {
+    /// The label without any tool target — safe for the widget and VoiceOver (PRD §13.5).
+    public var genericLabel: String {
+        switch self {
+        case .coding: "Coding"
+        case .running: "Running a command"
+        case .reading: "Reading"
+        case .needsPermission(let tool): tool.map { "Needs your OK for \($0)" } ?? "Needs your OK"
+        default: label
+        }
+    }
+}

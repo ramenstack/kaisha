@@ -38,6 +38,9 @@ targets:
       # Installed to ~/.kaisha/bin/ by Enhanced Mode, next to the embedded bridge.
       - path: Bridge/kaisha-statusline.sh
         buildPhase: resources
+      # Widget views also build into the app for the Debug gallery renderer.
+      - path: Widget/OfficeWidgetViews.swift
+      - path: Widget/WidgetStyle.swift
     dependencies:
       - package: KaishaCore
       - target: KaishaWidget

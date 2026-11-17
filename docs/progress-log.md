@@ -211,3 +211,28 @@
   - What's already waiting at launch doesn't alert.
 - **Tests:** 175 passing (catalog vs. art spec, focus routing, host id validation, pinned desks, the real process table).
 - **Not verified here (by design):** clicking a real session sends Apple Events to Ian's terminals or opens the desktop app, so the live click check is Ian's (dogfood). The deep link itself was confirmed in Spike S1.
+- **CI found a real ingest bug while merging E:**
+  - **What failed:** the flood test failed on the slower CI runner. Under load the server closed connections unread when all 16 reader slots were busy, so a critical `PermissionRequest` could be dropped before its priority was known.
+  - **Root causes:**
+    1. On macOS a full Unix-socket listen backlog makes `connect()` fail with `ECONNREFUSED` (not `EAGAIN`), so the client never retried.
+    2. Retrying `connect()` on the same descriptor fails (its state after a failed connect is unspecified).
+  - **Fixes:**
+    - The server waits up to 500 ms for a reader instead of dropping, and listens with `SOMAXCONN`.
+    - The client retries `EAGAIN`/`ECONNREFUSED` on a fresh socket each time, within its deadline. `ENOENT` (no socket file) still means "Kaisha isn't running" and gives up at once.
+    - A new regression test fills a real listen backlog, then accepts after 100 ms, and requires the frame to get through.
+  - CI green after the fix; merged as PR #9.
+
+## 2026-11-16 — Phase 1 · F: Widget
+- **Snapshot (schema 1, backward compatible):**
+  - Each desk gains `sessionId`, for tap-to-focus.
+  - New `usage` block: 5-hour and weekly %, reset times, limits time, today's cost and tokens.
+  - **Privacy fix:** desks now carry a *target-free* activity label. Hooks can put a file or program name in the full label, and the widget must never show targets (PRD §13.5). A test asserts that no path or target text reaches the snapshot.
+- **Writer:** debounced 2 s (coalesces bursts). Timelines reload when the needs-you count changes, at most once per 60 s; otherwise the widget's own 15-minute timeline applies. Isolated runs write under `KAISHA_HOME`.
+- **Widget views** (`Widget/Provider.swift`, `WidgetStyle.swift`, `OfficeWidgetViews.swift`):
+  - **Small:** needs-you count + 3 mini desks; tapping opens the first session that needs you, else the office.
+  - **Medium:** 6 desks with activity + needs-you badge + 5-hour/weekly bars.
+  - **Large:** a 3-column grid of up to 12 state-tinted desk tiles with time in state, plus the time card and today's cost.
+  - Every desk is a `kaisha://focus` link. "as of HH:mm" on every size. Without plan limits it says "Plan limits need Enhanced Mode". Placeholder content for the widget gallery.
+- **`kaisha://` URLs** (`KaishaURL`, Core, tested): `focus?session=<id>` (validated id; unknown or ended sessions just open the office), `open`, `settings/enhanced|general` (allow-listed tabs, opens Settings on that tab). Anything else is ignored and logged without the URL.
+- **Review:** the widget views also build into the app so the Debug gallery renders all three sizes from live data (light/dark). In the app-hosted render, `Link` text uses the system link color; WidgetKit doesn't apply that tint.
+- **Tests:** 179 passing (URL parsing and round trip, widget snapshot extras).

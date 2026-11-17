@@ -6,10 +6,13 @@ struct SettingsView: View {
     let store: Store
     let panel: OfficePanelController
 
+    @Bindable private var router = SettingsRouter.shared
+
     var body: some View {
-        TabView {
+        TabView(selection: $router.tab) {
             GeneralSettingsView(store: store, panel: panel)
                 .tabItem { Label("General", systemImage: "gearshape") }
+                .tag(SettingsRouter.Tab.general)
             EnhancedModeView(
                 model: EnhancedModeModel(paths: store.paths, onChange: { store.refreshEnhancedMode() }),
                 health: store.snapshot.health, paths: store.paths
@@ -80,4 +83,13 @@ struct GeneralSettingsView: View {
         }
         .formStyle(.grouped)
     }
+}
+
+/// Which Settings tab is showing (`kaisha://settings/enhanced` opens Enhanced Mode).
+@MainActor
+@Observable
+final class SettingsRouter {
+    enum Tab: Hashable { case general, enhanced }
+    static let shared = SettingsRouter()
+    var tab: Tab = .general
 }
