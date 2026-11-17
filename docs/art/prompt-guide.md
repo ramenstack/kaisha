@@ -26,6 +26,8 @@ Workflow — each step locks something the next step depends on:
 | 6 | UI (panel, hover card, time card, menus, settings, widgets) | Claude Design | Layout + design tokens, not pixels; Claude Design outputs structured specs. |
 | 7 | App icon + menu bar icon | Claude Design (concepts) → image generator / Aseprite (final) | Icon reuses the finished style and palette. |
 
+**Using Midjourney?** [`midjourney-guide.html`](midjourney-guide.html) has every prompt below rewritten for it: style words first, `--no` lists, `--sref` for the style lock and `--oref` for the salaryman. It also has copy buttons, the export name and size for each asset, and a progress checklist. Open it in a browser.
+
 Rules that apply to every step:
 
 1. Paste the **STYLE BLOCK** (§1.2) at the top of every image prompt.

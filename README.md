@@ -47,6 +47,7 @@ Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). T
 | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
 | [`docs/implementation-plan.md`](docs/implementation-plan.md) | Phased checklist driven by `/build` |
 | [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md) | Art style bible and prompts for producing all sprites and UI |
+| [`docs/art/midjourney-guide.html`](docs/art/midjourney-guide.html) | The same prompts adapted for Midjourney, with copy buttons and a progress checklist (open in a browser) |
 | [`docs/adr/`](docs/adr/) | Architecture decision records |
 | [`docs/compliance-roadmap.md`](docs/compliance-roadmap.md) | What's needed before selling |
 | [`docs/progress-log.md`](docs/progress-log.md) | Dated progress notes |
