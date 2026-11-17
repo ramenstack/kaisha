@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "opus",
+  "permissions": {
+    "allow": ["Bash(git status)", "Read(~/Projects/**)"],
+    "deny": ["Read(./.env)"]
+  },
+  "env": { "MAX_THINKING_TOKENS": "1.50e3" },
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Bash", "hooks": [{ "type": "command", "command": "~/bin/audit-bash.sh", "timeout": 30 }] }
+    ],
+    "Stop": [
+      { "hooks": [{ "type": "command", "command": "say done" }] }
+    ]
+  },
+  "feedbackSurveyState": { "lastShownTime": 1794850000123 }
+}
