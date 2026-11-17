@@ -138,8 +138,9 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>Bootstrap: <code>scripts/bootstrap.sh</code> (brew bundle, pre-commit install, xcodegen generate)</li>
 <li>Generate project: <code>xcodegen generate</code> (<code>project.yml</code> is the source of truth; <code>.xcodeproj</code> is git-ignored)</li>
 <li>Core tests (fast, run often): <code>swift test --package-path Packages/KaishaCore</code></li>
-<li>App build + tests: <code>xcodebuild -scheme Kaisha -destination &#x27;platform=macOS&#x27; test CODE_SIGNING_ALLOWED=NO</code></li>
-<li>Lint: <code>swiftlint --strict &amp;&amp; swift format lint -r App Widget Bridge Packages</code></li>
+<li>App build + tests: <code>xcodebuild -scheme Kaisha -destination &#x27;platform=macOS&#x27; test CODE_SIGNING_ALLOWED=NO</code> (snapshot suite <code>KaishaTests</code> + XCUITest smoke <code>KaishaUITests</code>; locally use <code>-only-testing:KaishaTests</code> unless macOS Automation Mode is enabled; record snapshots with <code>TEST_RUNNER_KAISHA_RECORD_SNAPSHOTS=1</code>)</li>
+<li>Perf audit (PRD §7): <code>python3 -I -B scripts/perf/audit.py --app &lt;Release Kaisha.app&gt;</code> (isolated; ~16 min); contrast: <code>python3 -I -B scripts/a11y/contrast.py</code></li>
+<li>Lint: <code>scripts/lint.sh</code> (SwiftLint + <code>swift format lint</code> over App, AppTests, UITests, Widget, Bridge, Packages)</li>
 <li>Live data check: <code>claude agents --json</code>, <code>ls ~/.claude/sessions/*.json</code></li>
 <li>Sprites: <code>scripts/check-sprites.sh</code> (art spec checks); placeholder frames: <code>python3 -I -B scripts/sprites/generate_placeholders.py</code></li>
 <li>Sounds: <code>python3 -I -B scripts/sounds/synthesize.py</code> (writes <code>App/Resources/Sounds/*.wav</code>); tests: <code>scripts/sounds/test_sounds.py</code></li>

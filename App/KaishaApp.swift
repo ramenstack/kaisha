@@ -36,7 +36,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.panelController.interaction.focus(session)
         }
         if !SimulatorController.startFromEnvironment(store: store) { store.start() }
-        panelController.show()
+        // `KAISHA_PERF_PANEL=hidden` (perf audit): measure with the panel never shown.
+        if ProcessInfo.processInfo.environment["KAISHA_PERF_PANEL"] != "hidden" { panelController.show() }
         OnboardingController.shared.showIfNeeded(store: store)
         #if DEBUG
             renderGallery()

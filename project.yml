@@ -132,11 +132,45 @@ targets:
         PRODUCT_NAME: kaisha-bridge
         SKIP_INSTALL: YES
 
+  # Snapshot suite, hosted in the app (AppTests/__Snapshots__ holds per-macOS references).
+  KaishaTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: AppTests
+        excludes:
+          - "__Snapshots__"
+    dependencies:
+      - target: Kaisha
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ianmapa.kaisha.tests
+        GENERATE_INFOPLIST_FILE: YES
+
+  # XCUITest smoke suite (isolated KAISHA_HOME / KAISHA_CLAUDE_ROOT per launch).
+  KaishaUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    sources:
+      - path: UITests
+    dependencies:
+      - target: Kaisha
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ianmapa.kaisha.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Kaisha
+
 schemes:
   Kaisha:
     build:
       targets:
         Kaisha: all
+    test:
+      config: Debug
+      targets:
+        - KaishaTests
+        - KaishaUITests
     run:
       config: Debug
     archive:

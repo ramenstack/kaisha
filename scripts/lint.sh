@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 dirs=()
-for d in App Widget Bridge Packages; do [[ -d "$d" ]] && dirs+=("$d"); done
+for d in App AppTests UITests Widget Bridge Packages; do [[ -d "$d" ]] && dirs+=("$d"); done
 
 swiftlint lint --strict --quiet
 swift format lint --strict -r "${dirs[@]}"

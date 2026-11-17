@@ -49,6 +49,18 @@ repos:
         language: system
         files: '^(scripts/sounds/|App/Resources/Sounds/)'
         pass_filenames: false
+      - id: contrast
+        name: design tokens meet WCAG AA contrast
+        entry: python3 -I -B scripts/a11y/contrast.py
+        language: system
+        files: '^(App/Style/Theme\.swift|scripts/a11y/)'
+        pass_filenames: false
+      - id: perf-audit-tests
+        name: perf audit logic
+        entry: python3 -I -B scripts/perf/test_audit.py
+        language: system
+        files: '^scripts/perf/'
+        pass_filenames: false
       - id: commit-msg-check
         name: conventional commit + no AI attribution
         entry: scripts/commit-msg-check.sh

@@ -20,16 +20,20 @@ Regenerate: replace the token values with the design tokens exported from Claude
 | Surface (panel chrome, cards) | `#F3EAD8` (washi paper) | `#2B2622` (night office) |
 | Surface raised | `#FBF6EC` | `#3A332D` |
 | Text primary | `#2B2622` | `#F3EAD8` |
-| Text muted | `#7A6E62` | `#B3A796` |
+| Text muted | `#6E6357` | `#B3A796` |
 | Border | `#D8CBB3` | `#4A4139` |
 | Accent / needs you | `#C8372D` | `#E0574C` |
 | Accent hover | `#B4322A` | `#C94E44` |
-| Waiting on PR / warning | `#E0A030` | `#F0B848` |
-| Done / CI passing | `#4CAF6A` | `#62C47F` |
+| Waiting on PR / warning (glyphs, bars) | `#B07A12` | `#F0B848` |
+| Done / CI passing (glyphs, bars) | `#3A9455` | `#62C47F` |
+| Accent as text | `#B4322A` | `#F2867D` |
+| Warning as text | `#8A5A00` | `#F0B848` |
+| Done as text | `#2B7343` | `#62C47F` |
+| Accent fill behind white text | `#C8372D` | `#C8372D` |
 | Monitor glow / info | `#5FD0E0` | `#5FD0E0` |
 | Sakura accent (decorative only) | `#F2A7B8` | `#F2A7B8` |
 
-All text/background pairs must meet WCAG 2.2 AA (≥ 4.5:1); never use color alone for state (always a glyph or bubble too).
+All text/background pairs must meet WCAG 2.2 AA (≥ 4.5:1), and state glyphs, fills and bars need 3:1 against their surface. Status colors used as text use the "as text" tokens. `scripts/a11y/contrast.py` checks every pairing (pre-commit and CI). Never use color alone for state: there is always a glyph or bubble too. The pixel-art scene keeps its own palette (`docs/art/kaisha-palette.gpl`).
 
 ## Typography
 - Body/UI text: system font (SF Pro) via SwiftUI `.body`, `.callout`, `.caption`; respects Dynamic Type sizes where available.

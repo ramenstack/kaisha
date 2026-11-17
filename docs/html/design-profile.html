@@ -152,17 +152,21 @@ Regenerate: replace the token values with the design tokens exported from Claude
 <tr><td>Surface (panel chrome, cards)</td><td><code>#F3EAD8</code> (washi paper)</td><td><code>#2B2622</code> (night office)</td></tr>
 <tr><td>Surface raised</td><td><code>#FBF6EC</code></td><td><code>#3A332D</code></td></tr>
 <tr><td>Text primary</td><td><code>#2B2622</code></td><td><code>#F3EAD8</code></td></tr>
-<tr><td>Text muted</td><td><code>#7A6E62</code></td><td><code>#B3A796</code></td></tr>
+<tr><td>Text muted</td><td><code>#6E6357</code></td><td><code>#B3A796</code></td></tr>
 <tr><td>Border</td><td><code>#D8CBB3</code></td><td><code>#4A4139</code></td></tr>
 <tr><td>Accent / needs you</td><td><code>#C8372D</code></td><td><code>#E0574C</code></td></tr>
 <tr><td>Accent hover</td><td><code>#B4322A</code></td><td><code>#C94E44</code></td></tr>
-<tr><td>Waiting on PR / warning</td><td><code>#E0A030</code></td><td><code>#F0B848</code></td></tr>
-<tr><td>Done / CI passing</td><td><code>#4CAF6A</code></td><td><code>#62C47F</code></td></tr>
+<tr><td>Waiting on PR / warning (glyphs, bars)</td><td><code>#B07A12</code></td><td><code>#F0B848</code></td></tr>
+<tr><td>Done / CI passing (glyphs, bars)</td><td><code>#3A9455</code></td><td><code>#62C47F</code></td></tr>
+<tr><td>Accent as text</td><td><code>#B4322A</code></td><td><code>#F2867D</code></td></tr>
+<tr><td>Warning as text</td><td><code>#8A5A00</code></td><td><code>#F0B848</code></td></tr>
+<tr><td>Done as text</td><td><code>#2B7343</code></td><td><code>#62C47F</code></td></tr>
+<tr><td>Accent fill behind white text</td><td><code>#C8372D</code></td><td><code>#C8372D</code></td></tr>
 <tr><td>Monitor glow / info</td><td><code>#5FD0E0</code></td><td><code>#5FD0E0</code></td></tr>
 <tr><td>Sakura accent (decorative only)</td><td><code>#F2A7B8</code></td><td><code>#F2A7B8</code></td></tr>
 </tbody>
 </table></div>
-<p>All text/background pairs must meet WCAG 2.2 AA (≥ 4.5:1); never use color alone for state (always a glyph or bubble too).</p>
+<p>All text/background pairs must meet WCAG 2.2 AA (≥ 4.5:1), and state glyphs, fills and bars need 3:1 against their surface. Status colors used as text use the "as text" tokens. <code>scripts/a11y/contrast.py</code> checks every pairing (pre-commit and CI). Never use color alone for state: there is always a glyph or bubble too. The pixel-art scene keeps its own palette (<code>docs/art/kaisha-palette.gpl</code>).</p>
 <h2 id="typography">Typography<a class="anchor" href="#typography" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Body/UI text: system font (SF Pro) via SwiftUI <code>.body</code>, <code>.callout</code>, <code>.caption</code>; respects Dynamic Type sizes where available.</li>

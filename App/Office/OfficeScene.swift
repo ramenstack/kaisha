@@ -41,6 +41,7 @@ final class OfficeScene: SKScene {
     // MARK: Updates
 
     override func update(_ currentTime: TimeInterval) {
+        PerfTrace.firstFrame()
         // The sky follows the local clock; checking twice a minute is plenty (and free when paused).
         if currentTime - lastSkyCheck >= 30 {
             lastSkyCheck = currentTime
@@ -49,8 +50,8 @@ final class OfficeScene: SKScene {
     }
 
     /// Repaints the window views when the local clock moves to a new sky (day / dusk / night).
-    func refreshSky(at date: Date = .now) {
-        var phase = Skyline.phase(at: date)
+    func refreshSky(at date: Date = .now, calendar: Calendar = .current) {
+        var phase = Skyline.phase(at: date, calendar: calendar)
         #if DEBUG
             phase = DebugRender.forcedSkyPhase ?? phase
         #endif
@@ -103,6 +104,7 @@ final class OfficeScene: SKScene {
             let node = character(for: session, seat: seat, elevator: elevator)
             node.setName(displayName(session))
             node.apply(session.activity, reduceMotion: reduceMotion)
+            PerfTrace.activity("sprite", session: session.id, code: session.activity.code)
             let clip = AnimationCatalog.clip(for: session.activity)
             let index = queues[clip.place]?.firstIndex(of: session.id) ?? 0
             switch clip.place {
@@ -152,7 +154,7 @@ final class OfficeScene: SKScene {
         hintLabel.text =
             snapshot.health.missingRoots.isEmpty
             ? "Start a Claude Code session and it will take a desk."
-            : "Claude Code data not found in ~/.claude"
+            : "Claude Code's data folder wasn't found. See Diagnostics."
         overflowLabel.text = snapshot.overflow.isEmpty ? "" : "+\(snapshot.overflow.count) in the break room"
     }
 

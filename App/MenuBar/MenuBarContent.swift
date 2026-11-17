@@ -87,7 +87,7 @@ struct MenuBarContent: View {
             if snapshot.needsYouCount > 0 {
                 Label("\(snapshot.needsYouCount) need you", systemImage: "seal.fill")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(Theme.accent)
+                    .foregroundStyle(Theme.accentText)
             } else if !snapshot.isEmpty {
                 Text("\(snapshot.seated.count + snapshot.overflow.count) at work")
                     .font(.caption)
@@ -101,7 +101,9 @@ struct MenuBarContent: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("No one's at work yet").font(.callout)
             if !snapshot.health.missingRoots.isEmpty {
-                Text("Claude Code data not found in ~/.claude")
+                let missing = store.paths.claudeRoots.filter { snapshot.health.missingRoots.contains($0.id) }
+                    .map { store.paths.abbreviate($0.path.path) }
+                Text("Claude Code data not found in \(missing.isEmpty ? "~/.claude" : missing.joined(separator: ", "))")
                     .font(.caption)
                     .foregroundStyle(Theme.textMuted)
             } else {
@@ -135,7 +137,7 @@ struct SessionRow: View {
                 .foregroundStyle(Theme.textMuted)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(session.name), \(session.activity.label)")
+        .accessibilityLabel("\(session.name), \(session.activity.genericLabel)")
         .help(paths.abbreviate(session.cwd))
     }
 }

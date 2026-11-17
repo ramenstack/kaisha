@@ -1,0 +1,70 @@
+import KaishaCore
+import SwiftUI
+import XCTest
+
+@testable import Kaisha
+
+/// Snapshot suite: every SwiftUI surface and the office scene, light and dark (see `Snapshot`).
+/// Inputs are fixed (dates, UTC, en_US_POSIX), so renders are deterministic on one macOS release.
+@MainActor
+final class SnapshotTests: XCTestCase {
+    static let now = Date(timeIntervalSince1970: 1_794_850_000)
+    static let utc: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC") ?? .gmt
+        return calendar
+    }()
+    static let locale = Locale(identifier: "en_US_POSIX")
+
+    static func paths() -> Paths {
+        let temp = FileManager.default.temporaryDirectory.appending(path: "kaisha-snapshots-\(UUID().uuidString)")
+        let home = URL(fileURLWithPath: "/Users/test", isDirectory: true)
+        return Paths(
+            kaishaHome: temp, appSupport: temp.appending(path: "AppSupport"),
+            claudeRoots: [ClaudeRoot.make(path: home.appending(path: ".claude"), isDefault: true)],
+            homeDirectory: home)
+    }
+
+    static let limits = PlanLimits(
+        rootId: "default", capturedAt: now,
+        fiveHour: .init(usedPercentage: 83, resetsAt: now.addingTimeInterval(2 * 3_600 + 14 * 60)),
+        sevenDay: .init(usedPercentage: 21, resetsAt: now.addingTimeInterval(3 * 86_400)))
+
+    func testTimeCard() async throws {
+        let card = TimeCard.make(
+            limits: Self.limits, enhancedModeOn: true, now: Self.now, calendar: Self.utc,
+            locale: Self.locale)
+        try await Snapshot.assert("time-card", size: CGSize(width: 340, height: 150)) {
+            TimeCardView(card: card).padding(10)
+        }
+    }
+
+    func testTimeCardWithoutEnhancedMode() async throws {
+        let card = TimeCard.make(
+            limits: nil, enhancedModeOn: false, now: Self.now, calendar: Self.utc,
+            locale: Self.locale)
+        try await Snapshot.assert("time-card-off", size: CGSize(width: 340, height: 90)) {
+            TimeCardView(card: card).padding(10)
+        }
+    }
+
+    func testOnboardingPages() async throws {
+        let store = Store(paths: Self.paths())
+        for page in OnboardingView.Page.allCases {
+            try await Snapshot.assert("onboarding-\(page.rawValue + 1)", size: CGSize(width: 560, height: 620)) {
+                OnboardingView(store: store, onReviewEnhancedMode: {}, onFinish: {}, page: page)
+            }
+        }
+    }
+
+    func testOfficeScene() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Simulator/all-states.json")
+        let timeline = try SimulatorTimeline.parse(Data(contentsOf: url))
+        let scene = OfficeScene()
+        scene.refreshSky(
+            at: Self.utc.date(bySettingHour: 12, minute: 0, second: 0, of: Self.now) ?? Self.now, calendar: Self.utc)
+        scene.apply(timeline.snapshot(at: 30, now: Self.now), reduceMotion: true)
+        try await Snapshot.assertScene("office-all-states", scene: scene)
+    }
+}

@@ -97,7 +97,7 @@ struct LargeOfficeView: View {
                         .font(.callout.monospacedDigit().weight(.semibold))
                     Text(snapshot.usage?.todayTokens.map { "\(ExpenseSlip.tokens($0)) tokens" } ?? "")
                         .font(.caption2.monospacedDigit()).foregroundStyle(.secondary)
-                    Text("API-equivalent estimate").font(.system(size: 8)).foregroundStyle(.tertiary)
+                    Text("API-equivalent estimate").font(.system(size: 9)).foregroundStyle(.secondary)
                 }
                 .frame(width: 110, alignment: .leading)
             }
@@ -116,6 +116,8 @@ struct LargeOfficeView: View {
         .padding(5)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 5).fill(color.opacity(desk.needsYou == true ? 0.18 : 0.08)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(desk.label), \(desk.activityLabel ?? desk.activityCode)")
         return Group {
             if let id = desk.sessionId, let url = KaishaURL.focus(id) {
                 Link(destination: url) { tile }.tint(.primary)

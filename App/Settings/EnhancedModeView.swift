@@ -56,7 +56,7 @@ struct EnhancedModeView: View {
                 }
                 if !health.ingestListening, let error = health.ingestError {
                     Label("Kaisha can't listen for events: \(error)", systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(Theme.warning).font(.caption)
+                        .foregroundStyle(Theme.warningText).font(.caption)
                 }
             }
         }
@@ -97,10 +97,10 @@ struct EnhancedModeView: View {
             }
         let color: Color =
             switch model.phase {
-            case .on: Theme.done
+            case .on: Theme.doneText
             case .off: Theme.textMuted
-            case .partial: Theme.warning
-            case .problem: Theme.accent
+            case .partial: Theme.warningText
+            case .problem: Theme.accentText
             }
         return Label(pill.label, systemImage: pill.symbol)
             .font(.caption.weight(.semibold))
@@ -168,8 +168,8 @@ struct DiffPreview: View {
     private func row(_ line: DiffLine?) -> some View {
         let (prefix, color): (String, Color) =
             switch line?.kind {
-            case .added: ("+", Theme.done)
-            case .removed: ("−", Theme.accent)
+            case .added: ("+", Theme.doneText)
+            case .removed: ("−", Theme.accentText)
             case .same: (" ", Theme.textMuted)
             case nil: ("⋯", Theme.textMuted)
             }

@@ -57,6 +57,9 @@ struct DeskRow: View {
             }
         }
         .font(.caption2)
+        // VoiceOver: "<name>, <activity>" — not the glyph's symbol name.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(desk.label), \(desk.activityLabel ?? desk.activityCode)")
         if let id = desk.sessionId, let url = KaishaURL.focus(id) {
             Link(destination: url) { row }.tint(.primary)
         } else {
@@ -106,8 +109,8 @@ struct WidgetHeader: View {
         HStack(spacing: 4) {
             Text("会社").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
             Spacer()
-            Text("as of ").font(.caption2).foregroundStyle(.tertiary)
-                + Text(snapshot.generatedAt, style: .time).font(.caption2).foregroundStyle(.tertiary)
+            Text("as of ").font(.caption2).foregroundStyle(.secondary)
+                + Text(snapshot.generatedAt, style: .time).font(.caption2).foregroundStyle(.secondary)
         }
     }
 }

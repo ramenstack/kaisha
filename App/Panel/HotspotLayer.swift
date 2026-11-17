@@ -74,7 +74,7 @@ struct HotspotLayer: View {
     private func accessibilityLabel(_ session: SessionState) -> String {
         let elapsed = Duration.seconds(max(0, Date().timeIntervalSince(session.activitySince)))
             .formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide, maximumUnitCount: 1))
-        return "\(interaction.displayName(session)), \(session.activity.label), \(elapsed)"
+        return "\(interaction.displayName(session)), \(session.activity.genericLabel), \(elapsed)"
     }
 
     /// Above-right of the character, kept inside the office.

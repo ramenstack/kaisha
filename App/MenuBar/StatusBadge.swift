@@ -6,7 +6,7 @@ struct StatusBadge: View {
     let store: Store
 
     var body: some View {
-        let count = store.snapshot.needsYouCount
+        let count = store.needsYouCount
         HStack(spacing: 3) {
             Image(systemName: count > 0 ? "building.2.fill" : "building.2")
             if count > 0 {

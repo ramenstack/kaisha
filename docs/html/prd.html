@@ -438,6 +438,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>Cold launch to first frame &lt; 1 s.</li>
 <li>CPU: &lt; 1% average with the panel hidden, &lt; 5% with it visible at 30 fps.</li>
 <li>RSS &lt; 150 MB. Ingest: 50 events/s sustained with no <code>needs-you</code> events dropped.</li>
+<li>Measured by <code>scripts/perf/audit.py</code> (isolated; 16 sessions × 50 events/s × 10 min through the real bridge, a typical office, a hidden panel). The Phase 1.1 results are in <code>docs/progress-log.md</code>; every budget is met.</li>
 </ul></li>
 <li><strong>Scalability:</strong> track up to 32 concurrent sessions across all roots (12 rendered); scan up to 2 GB of transcripts incrementally (first scan in the background, then O(new bytes)).</li>
 <li><strong>Availability/reliability:</strong> crash-free sessions ≥ 99.5%. Every source fails independently and degrades to the next tier. Kaisha failures must never affect Claude Code.</li>
