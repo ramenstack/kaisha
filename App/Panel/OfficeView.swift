@@ -74,12 +74,20 @@ struct OfficeView: View {
             return .handled
         }
         .onChange(of: store.snapshot, initial: true) { _, snapshot in
-            scene.apply(snapshot, reduceMotion: reduceMotion, displayName: interaction.displayName)
+            scene.apply(snapshot, reduceMotion: effectiveReduceMotion, displayName: interaction.displayName)
             points = Dictionary(uniqueKeysWithValues: scene.hotspots().map { ($0.id, $0.point) })
             #if DEBUG
                 DebugRender.scheduleRender(of: scene)
             #endif
         }
+    }
+
+    private var effectiveReduceMotion: Bool {
+        #if DEBUG
+            return reduceMotion || DebugRender.forceReduceMotion
+        #else
+            return reduceMotion
+        #endif
     }
 
     private var toolbar: some View {

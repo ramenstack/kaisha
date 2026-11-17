@@ -13,6 +13,7 @@ public actor SessionPipeline {
     var privacy: ToolTargetPrivacy = .redacted
     /// Pin Desk: session name → desk index.
     var deskPins: [String: Int] = [:]
+    var diagnosticsLog = DiagnosticsLog()
     let homePath: String
     var transcriptHints: [String: String] = [:]
     let usage: UsageEngine
@@ -133,6 +134,7 @@ public actor SessionPipeline {
         health.registryLastScan = now
         health.missingRoots = scans.filter { !$0.rootExists }.map(\.rootId)
         reducer.applyRegistry(scans, now: now)
+        diagnosticsLog.record(.registry, kind: "scan \(scans.reduce(0) { $0 + $1.entries.count })", at: now)
         await updateLiveTranscripts()
         await poller.trigger()
         await publish(now: now)
@@ -142,6 +144,7 @@ public actor SessionPipeline {
         let now = Date()
         switch event {
         case .snapshot(let snapshot):
+            diagnosticsLog.record(.agents, kind: "poll \(snapshot.entries.count)", at: now)
             health.agentsLastSuccess = now
             health.agentsLastError = nil
             reducer.applyAgents(snapshot, now: now)

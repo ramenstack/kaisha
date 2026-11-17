@@ -1,0 +1,1361 @@
+{
+ "name": "all-states",
+ "loop": true,
+ "duration": 131,
+ "limits": {
+  "fiveHour": 83,
+  "sevenDay": 24
+ },
+ "today": {
+  "costUSD": 42.5,
+  "tokens": 61000000
+ },
+ "sessions": [
+  {
+   "key": "s0",
+   "name": "Payments API",
+   "project": "payments-api",
+   "branch": "feat/payments-api"
+  },
+  {
+   "key": "s1",
+   "name": "Docs site",
+   "project": "docs-site",
+   "branch": "feat/docs-site"
+  },
+  {
+   "key": "s2",
+   "name": "Refactor",
+   "project": "refactor",
+   "branch": "feat/refactor"
+  },
+  {
+   "key": "s3",
+   "name": "Research",
+   "project": "research",
+   "branch": "feat/research"
+  },
+  {
+   "key": "s4",
+   "name": "Mobile app",
+   "project": "mobile-app",
+   "branch": "feat/mobile-app"
+  },
+  {
+   "key": "s5",
+   "name": "Infra",
+   "project": "infra",
+   "branch": "feat/infra"
+  },
+  {
+   "key": "s6",
+   "name": "Billing",
+   "project": "billing",
+   "branch": "feat/billing"
+  },
+  {
+   "key": "s7",
+   "name": "Search",
+   "project": "search",
+   "branch": "feat/search"
+  },
+  {
+   "key": "s8",
+   "name": "Onboarding",
+   "project": "onboarding",
+   "branch": "feat/onboarding"
+  },
+  {
+   "key": "s9",
+   "name": "Analytics",
+   "project": "analytics",
+   "branch": "feat/analytics"
+  },
+  {
+   "key": "s10",
+   "name": "Auth",
+   "project": "auth",
+   "branch": "feat/auth"
+  },
+  {
+   "key": "s11",
+   "name": "Design system",
+   "project": "design-system",
+   "branch": "feat/design-system"
+  }
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "session": "s0",
+   "activity": "arriving"
+  },
+  {
+   "activity": "thinking",
+   "at": 3,
+   "session": "s0"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 11,
+   "session": "s0"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 19,
+   "session": "s0"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 27,
+   "session": "s0"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 35,
+   "session": "s0"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 43,
+   "session": "s0"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 51,
+   "session": "s0"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 59,
+   "session": "s0"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 67,
+   "session": "s0"
+  },
+  {
+   "activity": "idle",
+   "at": 75,
+   "session": "s0"
+  },
+  {
+   "activity": "napping",
+   "at": 83,
+   "session": "s0"
+  },
+  {
+   "activity": "done",
+   "at": 91,
+   "session": "s0"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 99,
+   "session": "s0"
+  },
+  {
+   "activity": "compacting",
+   "at": 107,
+   "session": "s0"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 115,
+   "session": "s0"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 123,
+   "session": "s0"
+  },
+  {
+   "at": 0,
+   "session": "s1",
+   "activity": "arriving"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 3,
+   "session": "s1"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 11,
+   "session": "s1"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 19,
+   "session": "s1"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 27,
+   "session": "s1"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 35,
+   "session": "s1"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 43,
+   "session": "s1"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 51,
+   "session": "s1"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 59,
+   "session": "s1"
+  },
+  {
+   "activity": "idle",
+   "at": 67,
+   "session": "s1"
+  },
+  {
+   "activity": "napping",
+   "at": 75,
+   "session": "s1"
+  },
+  {
+   "activity": "done",
+   "at": 83,
+   "session": "s1"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 91,
+   "session": "s1"
+  },
+  {
+   "activity": "compacting",
+   "at": 99,
+   "session": "s1"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 107,
+   "session": "s1"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 115,
+   "session": "s1"
+  },
+  {
+   "activity": "thinking",
+   "at": 123,
+   "session": "s1"
+  },
+  {
+   "at": 0,
+   "session": "s2",
+   "activity": "arriving"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 3,
+   "session": "s2"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 11,
+   "session": "s2"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 19,
+   "session": "s2"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 27,
+   "session": "s2"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 35,
+   "session": "s2"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 43,
+   "session": "s2"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 51,
+   "session": "s2"
+  },
+  {
+   "activity": "idle",
+   "at": 59,
+   "session": "s2"
+  },
+  {
+   "activity": "napping",
+   "at": 67,
+   "session": "s2"
+  },
+  {
+   "activity": "done",
+   "at": 75,
+   "session": "s2"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 83,
+   "session": "s2"
+  },
+  {
+   "activity": "compacting",
+   "at": 91,
+   "session": "s2"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 99,
+   "session": "s2"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 107,
+   "session": "s2"
+  },
+  {
+   "activity": "thinking",
+   "at": 115,
+   "session": "s2"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 123,
+   "session": "s2"
+  },
+  {
+   "at": 0,
+   "session": "s3",
+   "activity": "arriving"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 3,
+   "session": "s3"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 11,
+   "session": "s3"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 19,
+   "session": "s3"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 27,
+   "session": "s3"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 35,
+   "session": "s3"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 43,
+   "session": "s3"
+  },
+  {
+   "activity": "idle",
+   "at": 51,
+   "session": "s3"
+  },
+  {
+   "activity": "napping",
+   "at": 59,
+   "session": "s3"
+  },
+  {
+   "activity": "done",
+   "at": 67,
+   "session": "s3"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 75,
+   "session": "s3"
+  },
+  {
+   "activity": "compacting",
+   "at": 83,
+   "session": "s3"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 91,
+   "session": "s3"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 99,
+   "session": "s3"
+  },
+  {
+   "activity": "thinking",
+   "at": 107,
+   "session": "s3"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 115,
+   "session": "s3"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 123,
+   "session": "s3"
+  },
+  {
+   "at": 0,
+   "session": "s4",
+   "activity": "arriving"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 3,
+   "session": "s4"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 11,
+   "session": "s4"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 19,
+   "session": "s4"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 27,
+   "session": "s4"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 35,
+   "session": "s4"
+  },
+  {
+   "activity": "idle",
+   "at": 43,
+   "session": "s4"
+  },
+  {
+   "activity": "napping",
+   "at": 51,
+   "session": "s4"
+  },
+  {
+   "activity": "done",
+   "at": 59,
+   "session": "s4"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 67,
+   "session": "s4"
+  },
+  {
+   "activity": "compacting",
+   "at": 75,
+   "session": "s4"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 83,
+   "session": "s4"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 91,
+   "session": "s4"
+  },
+  {
+   "activity": "thinking",
+   "at": 99,
+   "session": "s4"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 107,
+   "session": "s4"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 115,
+   "session": "s4"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 123,
+   "session": "s4"
+  },
+  {
+   "at": 0,
+   "session": "s5",
+   "activity": "arriving"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 3,
+   "session": "s5"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 11,
+   "session": "s5"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 19,
+   "session": "s5"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 27,
+   "session": "s5"
+  },
+  {
+   "activity": "idle",
+   "at": 35,
+   "session": "s5"
+  },
+  {
+   "activity": "napping",
+   "at": 43,
+   "session": "s5"
+  },
+  {
+   "activity": "done",
+   "at": 51,
+   "session": "s5"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 59,
+   "session": "s5"
+  },
+  {
+   "activity": "compacting",
+   "at": 67,
+   "session": "s5"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 75,
+   "session": "s5"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 83,
+   "session": "s5"
+  },
+  {
+   "activity": "thinking",
+   "at": 91,
+   "session": "s5"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 99,
+   "session": "s5"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 107,
+   "session": "s5"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 115,
+   "session": "s5"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 123,
+   "session": "s5"
+  },
+  {
+   "at": 0,
+   "session": "s6",
+   "activity": "arriving"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 3,
+   "session": "s6"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 11,
+   "session": "s6"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 19,
+   "session": "s6"
+  },
+  {
+   "activity": "idle",
+   "at": 27,
+   "session": "s6"
+  },
+  {
+   "activity": "napping",
+   "at": 35,
+   "session": "s6"
+  },
+  {
+   "activity": "done",
+   "at": 43,
+   "session": "s6"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 51,
+   "session": "s6"
+  },
+  {
+   "activity": "compacting",
+   "at": 59,
+   "session": "s6"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 67,
+   "session": "s6"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 75,
+   "session": "s6"
+  },
+  {
+   "activity": "thinking",
+   "at": 83,
+   "session": "s6"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 91,
+   "session": "s6"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 99,
+   "session": "s6"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 107,
+   "session": "s6"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 115,
+   "session": "s6"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 123,
+   "session": "s6"
+  },
+  {
+   "at": 0,
+   "session": "s7",
+   "activity": "arriving"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 3,
+   "session": "s7"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 11,
+   "session": "s7"
+  },
+  {
+   "activity": "idle",
+   "at": 19,
+   "session": "s7"
+  },
+  {
+   "activity": "napping",
+   "at": 27,
+   "session": "s7"
+  },
+  {
+   "activity": "done",
+   "at": 35,
+   "session": "s7"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 43,
+   "session": "s7"
+  },
+  {
+   "activity": "compacting",
+   "at": 51,
+   "session": "s7"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 59,
+   "session": "s7"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 67,
+   "session": "s7"
+  },
+  {
+   "activity": "thinking",
+   "at": 75,
+   "session": "s7"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 83,
+   "session": "s7"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 91,
+   "session": "s7"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 99,
+   "session": "s7"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 107,
+   "session": "s7"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 115,
+   "session": "s7"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 123,
+   "session": "s7"
+  },
+  {
+   "at": 0,
+   "session": "s8",
+   "activity": "arriving"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 3,
+   "session": "s8"
+  },
+  {
+   "activity": "idle",
+   "at": 11,
+   "session": "s8"
+  },
+  {
+   "activity": "napping",
+   "at": 19,
+   "session": "s8"
+  },
+  {
+   "activity": "done",
+   "at": 27,
+   "session": "s8"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 35,
+   "session": "s8"
+  },
+  {
+   "activity": "compacting",
+   "at": 43,
+   "session": "s8"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 51,
+   "session": "s8"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 59,
+   "session": "s8"
+  },
+  {
+   "activity": "thinking",
+   "at": 67,
+   "session": "s8"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 75,
+   "session": "s8"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 83,
+   "session": "s8"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 91,
+   "session": "s8"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 99,
+   "session": "s8"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 107,
+   "session": "s8"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 115,
+   "session": "s8"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 123,
+   "session": "s8"
+  },
+  {
+   "at": 0,
+   "session": "s9",
+   "activity": "arriving"
+  },
+  {
+   "activity": "idle",
+   "at": 3,
+   "session": "s9"
+  },
+  {
+   "activity": "napping",
+   "at": 11,
+   "session": "s9"
+  },
+  {
+   "activity": "done",
+   "at": 19,
+   "session": "s9"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 27,
+   "session": "s9"
+  },
+  {
+   "activity": "compacting",
+   "at": 35,
+   "session": "s9"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 43,
+   "session": "s9"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 51,
+   "session": "s9"
+  },
+  {
+   "activity": "thinking",
+   "at": 59,
+   "session": "s9"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 67,
+   "session": "s9"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 75,
+   "session": "s9"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 83,
+   "session": "s9"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 91,
+   "session": "s9"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 99,
+   "session": "s9"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 107,
+   "session": "s9"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 115,
+   "session": "s9"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 123,
+   "session": "s9"
+  },
+  {
+   "at": 0,
+   "session": "s10",
+   "activity": "arriving"
+  },
+  {
+   "activity": "napping",
+   "at": 3,
+   "session": "s10"
+  },
+  {
+   "activity": "done",
+   "at": 11,
+   "session": "s10"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 19,
+   "session": "s10"
+  },
+  {
+   "activity": "compacting",
+   "at": 27,
+   "session": "s10"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 35,
+   "session": "s10"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 43,
+   "session": "s10"
+  },
+  {
+   "activity": "thinking",
+   "at": 51,
+   "session": "s10"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 59,
+   "session": "s10"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 67,
+   "session": "s10"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 75,
+   "session": "s10"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 83,
+   "session": "s10"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 91,
+   "session": "s10"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 99,
+   "session": "s10"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 107,
+   "session": "s10"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 115,
+   "session": "s10"
+  },
+  {
+   "activity": "idle",
+   "at": 123,
+   "session": "s10"
+  },
+  {
+   "at": 0,
+   "session": "s11",
+   "activity": "arriving"
+  },
+  {
+   "activity": "done",
+   "at": 3,
+   "session": "s11"
+  },
+  {
+   "activity": "error",
+   "error": "server_error",
+   "at": 11,
+   "session": "s11"
+  },
+  {
+   "activity": "compacting",
+   "at": 19,
+   "session": "s11"
+  },
+  {
+   "activity": "rateLimited",
+   "at": 27,
+   "session": "s11"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "pending",
+    "review": "required"
+   },
+   "at": 35,
+   "session": "s11"
+  },
+  {
+   "activity": "thinking",
+   "at": 43,
+   "session": "s11"
+  },
+  {
+   "activity": "coding",
+   "target": "Checkout.swift",
+   "at": 51,
+   "session": "s11"
+  },
+  {
+   "activity": "running",
+   "target": "npm",
+   "at": 59,
+   "session": "s11"
+  },
+  {
+   "activity": "reading",
+   "target": "README.md",
+   "at": 67,
+   "session": "s11"
+  },
+  {
+   "activity": "delegating",
+   "count": 3,
+   "at": 75,
+   "session": "s11"
+  },
+  {
+   "activity": "needsPermission",
+   "tool": "Bash",
+   "at": 83,
+   "session": "s11"
+  },
+  {
+   "activity": "needsAnswer",
+   "at": 91,
+   "session": "s11"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   },
+   "at": 99,
+   "session": "s11"
+  },
+  {
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   },
+   "at": 107,
+   "session": "s11"
+  },
+  {
+   "activity": "idle",
+   "at": 115,
+   "session": "s11"
+  },
+  {
+   "activity": "napping",
+   "at": 123,
+   "session": "s11"
+  }
+ ]
+}

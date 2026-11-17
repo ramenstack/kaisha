@@ -1,0 +1,230 @@
+[
+ {
+  "state": "idle",
+  "seconds": 20
+ },
+ {
+  "state": "thinking",
+  "seconds": 6
+ },
+ {
+  "state": "reading",
+  "seconds": 9,
+  "tool": "Read"
+ },
+ {
+  "state": "thinking",
+  "seconds": 4
+ },
+ {
+  "state": "coding",
+  "seconds": 18,
+  "tool": "Edit"
+ },
+ {
+  "state": "needsPermission",
+  "seconds": 25,
+  "tool": "Bash"
+ },
+ {
+  "state": "running",
+  "seconds": 30,
+  "tool": "Bash"
+ },
+ {
+  "state": "thinking",
+  "seconds": 5
+ },
+ {
+  "state": "idle",
+  "seconds": 45
+ },
+ {
+  "state": "thinking",
+  "seconds": 8
+ },
+ {
+  "state": "delegating",
+  "seconds": 40,
+  "tool": "Agent"
+ },
+ {
+  "state": "thinking",
+  "seconds": 6
+ },
+ {
+  "state": "needsAnswer",
+  "seconds": 30,
+  "tool": "AskUserQuestion"
+ },
+ {
+  "state": "thinking",
+  "seconds": 7
+ },
+ {
+  "state": "coding",
+  "seconds": 22,
+  "tool": "Write"
+ },
+ {
+  "state": "running",
+  "seconds": 14,
+  "tool": "Bash"
+ },
+ {
+  "state": "thinking",
+  "seconds": 4
+ },
+ {
+  "state": "idle",
+  "seconds": 60
+ },
+ {
+  "state": "thinking",
+  "seconds": 5
+ },
+ {
+  "state": "reading",
+  "seconds": 12,
+  "tool": "Grep"
+ },
+ {
+  "state": "coding",
+  "seconds": 16,
+  "tool": "Edit"
+ },
+ {
+  "state": "needsPermission",
+  "seconds": 4,
+  "tool": "Bash"
+ },
+ {
+  "state": "running",
+  "seconds": 20,
+  "tool": "Bash"
+ },
+ {
+  "state": "thinking",
+  "seconds": 6
+ },
+ {
+  "state": "compacting",
+  "seconds": 15
+ },
+ {
+  "state": "thinking",
+  "seconds": 5
+ },
+ {
+  "state": "idle",
+  "seconds": 30
+ },
+ {
+  "state": "thinking",
+  "seconds": 6
+ },
+ {
+  "state": "reading",
+  "seconds": 8,
+  "tool": "WebFetch"
+ },
+ {
+  "state": "needsPermission",
+  "seconds": 18,
+  "tool": "WebFetch"
+ },
+ {
+  "state": "reading",
+  "seconds": 10,
+  "tool": "WebFetch"
+ },
+ {
+  "state": "thinking",
+  "seconds": 5
+ },
+ {
+  "state": "coding",
+  "seconds": 25,
+  "tool": "Edit"
+ },
+ {
+  "state": "thinking",
+  "seconds": 4
+ },
+ {
+  "state": "idle",
+  "seconds": 40
+ },
+ {
+  "state": "thinking",
+  "seconds": 7
+ },
+ {
+  "state": "running",
+  "seconds": 35,
+  "tool": "Bash"
+ },
+ {
+  "state": "thinking",
+  "seconds": 5
+ },
+ {
+  "state": "needsAnswer",
+  "seconds": 22,
+  "tool": "AskUserQuestion"
+ },
+ {
+  "state": "thinking",
+  "seconds": 6
+ },
+ {
+  "state": "coding",
+  "seconds": 14,
+  "tool": "Edit"
+ },
+ {
+  "state": "needsPermission",
+  "seconds": 30,
+  "tool": "Bash"
+ },
+ {
+  "state": "running",
+  "seconds": 12,
+  "tool": "Bash"
+ },
+ {
+  "state": "thinking",
+  "seconds": 5
+ },
+ {
+  "state": "reading",
+  "seconds": 9,
+  "tool": "Read"
+ },
+ {
+  "state": "coding",
+  "seconds": 20,
+  "tool": "Edit"
+ },
+ {
+  "state": "thinking",
+  "seconds": 4
+ },
+ {
+  "state": "idle",
+  "seconds": 50
+ },
+ {
+  "state": "thinking",
+  "seconds": 6
+ },
+ {
+  "state": "coding",
+  "seconds": 12,
+  "tool": "Edit"
+ },
+ {
+  "state": "idle",
+  "seconds": 30
+ }
+]

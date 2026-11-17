@@ -1,0 +1,277 @@
+{
+ "name": "busy-morning",
+ "loop": true,
+ "duration": 60,
+ "limits": {
+  "fiveHour": 58,
+  "sevenDay": 31
+ },
+ "today": {
+  "costUSD": 18.75,
+  "tokens": 24000000
+ },
+ "sessions": [
+  {
+   "key": "a",
+   "name": "Shop checkout",
+   "project": "shop-checkout",
+   "branch": "feat/shop-checkout"
+  },
+  {
+   "key": "b",
+   "name": "DB migration",
+   "project": "db-migration",
+   "branch": "feat/db-migration"
+  },
+  {
+   "key": "c",
+   "name": "ML pipeline",
+   "project": "ml-pipeline",
+   "branch": "feat/ml-pipeline"
+  },
+  {
+   "key": "d",
+   "name": "Agent infra",
+   "project": "agent-infra",
+   "branch": "feat/agent-infra"
+  },
+  {
+   "key": "e",
+   "name": "Design tokens",
+   "project": "design-tokens",
+   "branch": "feat/design-tokens"
+  },
+  {
+   "key": "f",
+   "name": "Docs research",
+   "project": "docs-research",
+   "branch": "feat/docs-research"
+  }
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "session": "a",
+   "activity": "arriving"
+  },
+  {
+   "at": 3,
+   "session": "a",
+   "activity": "thinking"
+  },
+  {
+   "at": 4,
+   "session": "b",
+   "activity": "arriving"
+  },
+  {
+   "at": 6,
+   "session": "a",
+   "activity": "coding",
+   "target": "Cart.swift"
+  },
+  {
+   "at": 7,
+   "session": "b",
+   "activity": "reading",
+   "target": "schema.sql"
+  },
+  {
+   "at": 8,
+   "session": "c",
+   "activity": "arriving"
+  },
+  {
+   "at": 11,
+   "session": "c",
+   "activity": "thinking"
+  },
+  {
+   "at": 12,
+   "session": "a",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 14,
+   "session": "b",
+   "activity": "coding",
+   "target": "migrate.sql"
+  },
+  {
+   "at": 14,
+   "session": "c",
+   "activity": "running",
+   "target": "pytest"
+  },
+  {
+   "at": 16,
+   "session": "d",
+   "activity": "arriving"
+  },
+  {
+   "at": 19,
+   "session": "a",
+   "activity": "running",
+   "target": "npm"
+  },
+  {
+   "at": 19,
+   "session": "d",
+   "activity": "delegating",
+   "count": 3
+  },
+  {
+   "at": 20,
+   "session": "e",
+   "activity": "arriving"
+  },
+  {
+   "at": 22,
+   "session": "c",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 23,
+   "session": "e",
+   "activity": "coding",
+   "target": "Theme.swift"
+  },
+  {
+   "at": 24,
+   "session": "f",
+   "activity": "arriving"
+  },
+  {
+   "at": 26,
+   "session": "a",
+   "activity": "done"
+  },
+  {
+   "at": 27,
+   "session": "c",
+   "activity": "thinking"
+  },
+  {
+   "at": 27,
+   "session": "f",
+   "activity": "reading",
+   "target": "docs.example.com"
+  },
+  {
+   "at": 30,
+   "session": "a",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 12,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 30,
+   "session": "d",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 31,
+   "session": "c",
+   "activity": "done"
+  },
+  {
+   "at": 33,
+   "session": "e",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 35,
+   "session": "c",
+   "activity": "idle"
+  },
+  {
+   "at": 35,
+   "session": "c",
+   "activity": "napping"
+  },
+  {
+   "at": 36,
+   "session": "f",
+   "activity": "needsPermission",
+   "tool": "WebFetch"
+  },
+  {
+   "at": 37,
+   "session": "d",
+   "activity": "thinking"
+  },
+  {
+   "at": 40,
+   "session": "a",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 12,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 40,
+   "session": "b",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 7,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 41,
+   "session": "f",
+   "activity": "reading",
+   "target": "docs.example.com"
+  },
+  {
+   "at": 42,
+   "session": "d",
+   "activity": "compacting"
+  },
+  {
+   "at": 45,
+   "session": "e",
+   "activity": "idle"
+  },
+  {
+   "at": 47,
+   "session": "d",
+   "activity": "coding",
+   "target": "Agent.swift"
+  },
+  {
+   "at": 48,
+   "session": "f",
+   "activity": "done"
+  },
+  {
+   "at": 50,
+   "session": "a",
+   "activity": "done"
+  },
+  {
+   "at": 50,
+   "session": "b",
+   "activity": "coding",
+   "target": "migrate.sql"
+  },
+  {
+   "at": 52,
+   "session": "f",
+   "activity": "leaving"
+  },
+  {
+   "at": 54,
+   "session": "a",
+   "activity": "idle"
+  }
+ ]
+}

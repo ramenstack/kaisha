@@ -13,8 +13,12 @@ extension SessionPipeline {
                 let target = Redactor.target(
                     tool: hook.toolName, hints: hook.tool, privacy: privacy, homeDirectory: homePath)
                 reducer.applyHook(hook, target: target, now: now)
+                diagnosticsLog.record(
+                    .hook, kind: hook.name.rawValue, session: hook.sessionId, tool: hook.toolName, at: now)
+                if let sent = hook.sentAt { diagnosticsLog.recordNotice(now.timeIntervalSince(sent)) }
             case .statusLine(let snapshot):
                 health.statusLineLastEvent = now
+                diagnosticsLog.record(.statusLine, kind: "status line", session: snapshot.sessionId, at: now)
                 await applyStatusLine(snapshot, now: now)
             }
         }
@@ -40,7 +44,9 @@ extension SessionPipeline {
     func handlePR(_ event: PRWatcher.Event) async {
         let now = Date()
         switch event {
-        case .status(let id, let pr): reducer.applyPR(sessionId: id, pr, now: now)
+        case .status(let id, let pr):
+            reducer.applyPR(sessionId: id, pr, now: now)
+            diagnosticsLog.record(.github, kind: pr.map { "PR \($0.ci.rawValue)" } ?? "no PR", session: id, at: now)
         case .merged(let id, _): reducer.applyPRMerged(sessionId: id, now: now)
         case .health(let status): health.github = status
         }
@@ -66,6 +72,20 @@ extension SessionPipeline {
     public func setDeskPins(_ pins: [String: Int]) async {
         deskPins = pins
         await publish(now: Date())
+    }
+
+    /// Settings → nap threshold (FR-28).
+    public func setNapThreshold(minutes: Int) async {
+        reducer.config.napAfter = TimeInterval(min(240, max(1, minutes)) * 60)
+        reducer.tick(now: Date())
+        await publish(now: Date())
+    }
+
+    /// Everything the Diagnostics window shows (FR-29).
+    public func diagnostics() -> DiagnosticsSnapshot {
+        DiagnosticsSnapshot(
+            health: health, log: diagnosticsLog, ingest: ingest?.stats, sessions: reducer.orderedSessions,
+            generatedAt: Date())
     }
 
     public func setPrivacy(_ privacy: ToolTargetPrivacy) {

@@ -5,6 +5,7 @@ import SwiftUI
 struct MenuBarContent: View {
     let store: Store
     let panel: OfficePanelController
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         let snapshot = store.snapshot
@@ -30,9 +31,16 @@ struct MenuBarContent: View {
                     limits: snapshot.limits, enhancedModeOn: store.enhancedModeInstalled, now: snapshot.generatedAt))
             ExpenseSlipView(slip: ExpenseSlip.make(usage: snapshot.usage, sessions: snapshot.allSessions))
             Divider()
+            if store.simulating != nil || SimulatorController.isAvailable {
+                simulatorRow
+            }
             HStack {
                 Button("Open Office") { panel.show() }
                 Spacer()
+                Button("Diagnostics…") {
+                    NSApp.activate()
+                    openWindow(id: "diagnostics")
+                }
                 SettingsLink { Text("Settings…") }
                 Button("Quit") { NSApp.terminate(nil) }
             }
@@ -40,6 +48,28 @@ struct MenuBarContent: View {
         }
         .padding(12)
         .frame(width: 340)
+    }
+
+    /// Office simulator (FR-30): Debug builds, or hold ⌥ while opening the menu.
+    private var simulatorRow: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "theatermasks").foregroundStyle(Theme.textMuted)
+            if let name = store.simulating {
+                Text("Simulating \(name)").font(.caption)
+                Spacer()
+                Button("Stop") { store.stopSimulation() }.buttonStyle(.link).font(.caption)
+            } else {
+                Text("Simulator").font(.caption).foregroundStyle(Theme.textMuted)
+                Spacer()
+                ForEach(SimulatorController.bundledTimelines, id: \.self) { name in
+                    Button(name) {
+                        SimulatorController.start(name, store: store)
+                        panel.show()
+                    }
+                    .buttonStyle(.link).font(.caption)
+                }
+            }
+        }
     }
 
     private func header(_ snapshot: OfficeSnapshot) -> some View {

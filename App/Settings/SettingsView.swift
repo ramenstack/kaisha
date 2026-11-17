@@ -1,4 +1,5 @@
 import KaishaCore
+import ServiceManagement
 import SwiftUI
 
 /// Settings window: General and Enhanced Mode tabs (FR-28; General grows in a later step).
@@ -31,6 +32,22 @@ struct GeneralSettingsView: View {
     @AppStorage(AlertCenter.Keys.notifyNeedsYou) private var notifyNeedsYou = false
     @AppStorage(AlertCenter.Keys.notifyPR) private var notifyPR = false
     @AppStorage(AlertCenter.Keys.sound) private var sound = false
+    @AppStorage(Store.Keys.napMinutes) private var napMinutes = 15
+    @AppStorage(Store.Keys.privacy) private var privacy = ToolTargetPrivacy.redacted.rawValue
+    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+
+    private var launchAtLoginBinding: Binding<Bool> {
+        Binding(
+            get: { launchAtLogin },
+            set: { enabled in
+                do {
+                    if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
+                } catch {
+                    Log.ui.error("Launch at login change failed: \(String(describing: error), privacy: .public)")
+                }
+                launchAtLogin = SMAppService.mainApp.status == .enabled
+            })
+    }
 
     private func alertBinding(_ key: String) -> Binding<Bool> {
         Binding(
@@ -62,6 +79,23 @@ struct GeneralSettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 Toggle("Always on top", isOn: $settings.alwaysOnTop)
+                Slider(value: $settings.opacity, in: 0.4...1) { Text("Opacity") }
+                Toggle("Click-through (clicks reach the windows below)", isOn: $settings.clickThrough)
+            }
+            Section("Office") {
+                Stepper(value: $napMinutes, in: 5...120, step: 5) {
+                    LabeledContent("Nap after idle", value: "\(napMinutes) min")
+                }
+                Picker("Tool details", selection: $privacy) {
+                    Text("Hidden").tag(ToolTargetPrivacy.off.rawValue)
+                    Text("Redacted (file name, program, host)").tag(ToolTargetPrivacy.redacted.rawValue)
+                    Text("Full").tag(ToolTargetPrivacy.full.rawValue)
+                }
+                Text("What the hover card shows for the current tool. Never stored, never in the widget.")
+                    .font(.caption).foregroundStyle(Theme.textMuted)
+            }
+            Section("Startup") {
+                Toggle("Launch at login", isOn: launchAtLoginBinding)
             }
             Section("Alerts") {
                 Toggle("Notify when a session needs you", isOn: alertBinding(AlertCenter.Keys.notifyNeedsYou))
@@ -82,6 +116,8 @@ struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
+        .onChange(of: napMinutes) { store.applyOfficeSettings() }
+        .onChange(of: privacy) { store.applyOfficeSettings() }
     }
 }
 

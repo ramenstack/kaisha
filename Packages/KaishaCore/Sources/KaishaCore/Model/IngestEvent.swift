@@ -61,6 +61,8 @@ public struct HookEvent: Sendable, Equatable {
     public var sessionId: String
     public var name: Name
     public var receivedAt: Date
+    /// When the bridge sent it (for time-to-notice).
+    public var sentAt: Date?
     public var transcriptPath: String?
     public var cwd: String?
     public var toolName: String?
@@ -196,7 +198,10 @@ public enum IngestEvent: Sendable, Equatable {
     public static func decode(_ body: Data, receivedAt: Date) -> IngestEvent? {
         guard let envelope = IngestEnvelope.decode(body) else { return nil }
         switch envelope.kind {
-        case .hook: return HookEvent(payload: envelope.payload, receivedAt: receivedAt).map(IngestEvent.hook)
+        case .hook:
+            var event = HookEvent(payload: envelope.payload, receivedAt: receivedAt)
+            event?.sentAt = envelope.sentAt
+            return event.map(IngestEvent.hook)
         case .statusline:
             return StatusLineSnapshot(payload: envelope.payload, receivedAt: receivedAt).map(IngestEvent.statusLine)
         }

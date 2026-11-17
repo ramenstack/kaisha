@@ -19,7 +19,7 @@ public struct StateReducer: Sendable {
         public init() {}
     }
 
-    public let config: Config
+    public var config: Config
     public internal(set) var sessions: [String: SessionState] = [:]
     var loadedRoots: Set<String> = []
     /// Hooks that arrived before their session was discovered (applied on discovery if fresh).

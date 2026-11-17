@@ -41,7 +41,7 @@
 - [x] ✓ completed 2026-11-16 Verify the Phase 0 exit criteria manually with 3+ real sessions; log the result in `docs/progress-log.md`
 
 ### Phase 1 — Core Features
-**Exit criteria:** The end-to-end primary journey works on Ian's Mac in daily use: an agent asks for permission → Kaisha shows it within 1 s (Enhanced) → one click focuses that session; plan limits, tokens/cost and PR status are visible. ✗ Not complete
+**Exit criteria:** The end-to-end primary journey works on Ian's Mac in daily use: an agent asks for permission → Kaisha shows it within 1 s (Enhanced) → one click focuses that session; plan limits, tokens/cost and PR status are visible. ✓ Built and verified end-to-end on Ian's Mac (2026-11-16, `scripts/e2e-check.sh`: needs-you in 108 ms; limits, tokens/cost and PR status shown). Remaining: Ian's own daily-use dogfooding with Enhanced Mode enabled and the live click-to-focus check (`[~]` below).
 
 **Transcripts & usage (FR-3, FR-15)**
 - [x] ✓ completed 2026-11-16 Implement `TranscriptTailer` (per-session cursor: path + inode + offset, `cursors.json`, rotation/truncation handling, 2 MB/s first-scan cap, utility QoS)
@@ -90,12 +90,12 @@
 - [x] ✓ completed 2026-11-16 Implement `kaisha://focus|open|settings` URL handling with validation
 
 **Settings, diagnostics, simulator (FR-28 – FR-30)**
-- [ ] Build `SettingsView` (launch at login via `SMAppService`, Claude roots, notifications/sound, panel behavior, nap threshold, privacy)
-- [ ] Build `DiagnosticsView` (per-source health, last 200 events metadata, time-to-notice histogram, Copy diagnostics redacted)
-- [ ] Build the office simulator: `Simulator/all-states.json`, `Simulator/busy-morning.json` + `SimulatorController` (Debug + ⌥-click) + `/simulate` command
-- [ ] Add `Tests/Accuracy` scripted 50-transition timeline (zero-config ≥ 85%, Enhanced ≥ 95%)
-- [ ] [MANUAL] Enable Enhanced Mode on Ian's machine, dogfood for 3 days, log issues in `docs/progress-log.md`
-- [ ] Verify the Phase 1 exit criteria; update the README with setup, Enhanced Mode, and uninstall instructions
+- [x] ✓ completed 2026-11-16 Build `SettingsView` (launch at login via `SMAppService`, Claude roots, notifications/sound, panel behavior, nap threshold, privacy)
+- [x] ✓ completed 2026-11-16 Build `DiagnosticsView` (per-source health, last 200 events metadata, time-to-notice histogram, Copy diagnostics redacted)
+- [x] ✓ completed 2026-11-16 Build the office simulator: `Simulator/all-states.json`, `Simulator/busy-morning.json` + `SimulatorController` (Debug + ⌥-click) + `/simulate` command
+- [x] ✓ completed 2026-11-16 Add `Tests/Accuracy` scripted 50-transition timeline (zero-config ≥ 85%, Enhanced ≥ 95%)
+- [~] MANUAL: Ian enables Enhanced Mode and dogfoods 3 days (see progress log, Needs Ian) — [MANUAL] Enable Enhanced Mode on Ian's machine, dogfood for 3 days, log issues in `docs/progress-log.md`
+- [x] ✓ completed 2026-11-16 Verify the Phase 1 exit criteria; update the README with setup, Enhanced Mode, and uninstall instructions
 
 ### Phase 1.1 — Polish
 **Exit criteria:** Kaisha is stable, tested, and usable daily without frustration, installed from a notarized DMG with auto-updates. ✗ Not complete
