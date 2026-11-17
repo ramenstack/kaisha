@@ -69,9 +69,9 @@
 - [x] ✓ completed 2026-11-16 Add the `waitingOnPR` activity with CI/review badges; merge → bow + clear
 
 **Usage UI (FR-14 – FR-16)**
-- [ ] Build `TimeCardView` (5-hour + weekly bars, reset countdowns, "as of" staleness, Enhanced-off CTA) + snapshot tests
-- [ ] Build `ExpenseSlipView` (today / 7 days / per session / per model, "API-equivalent estimate" label) + snapshot tests
-- [ ] Add 80%/95% threshold notifications (once per limit window, opt-in)
+- [x] ✓ completed 2026-11-16 Build `TimeCardView` (5-hour + weekly bars, reset countdowns, "as of" staleness, Enhanced-off CTA) + snapshot tests
+- [x] ✓ completed 2026-11-16 Build `ExpenseSlipView` (today / 7 days / per session / per model, "API-equivalent estimate" label) + snapshot tests
+- [x] ✓ completed 2026-11-16 Add 80%/95% threshold notifications (once per limit window, opt-in)
 
 **Office & interaction (FR-17 – FR-26)**
 - [ ] Implement `AnimationCatalog` (Activity → atlas frame names per the art spec, fps, loop/once, fallback to placeholder) so final art drops in without code changes

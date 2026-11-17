@@ -167,3 +167,17 @@
 - **Office:** the ringi-sho bubble shows "PR ✓" (green), "PR ✗" (red), "PR .." (amber) or red for changes requested. Fixed while verifying: salarymen redrew only when the activity *kind* changed, so a CI update on the same PR never showed. The scene now keys redraws on PR CI/attention and the helper count.
 - **Tests:** 155 passing (10 new). Uses a fake `gh` on PATH with an explicit path, so tests never run the real one. Covers lookup → view, the 10 s global cap, idle-only 60 s refresh, merge, status line seeding, missing and unauthenticated `gh`, unsafe branches, CI rollup mapping and the waiting/merge/bow transitions.
 - **Live check (real sessions, read-only `gh`):** IBCF-APP showed "Waiting on PR #5 · approved, CI passing", and the office rendered a green "PR ✓". The ingest socket is live at `~/.kaisha/run/ingest.sock` (directory `0700`, socket `0600`), and nothing is sent to it until Enhanced Mode is enabled.
+
+## 2026-11-16 — Phase 1 · D: Usage UI
+- **Models in Core** (`Presentation/UsagePresentation.swift`), so the formatting is unit-tested:
+  - **`TimeCard`:** 5-hour and weekly bars, warning at 80% and critical at 95%, reset countdowns ("resets in 2h 14m", or a weekday and time in the user's own 12/24-hour style), "as of HH:mm" when older than 15 min, and "reset" once a window has passed.
+  - **Time card states:** Enhanced Mode off (call to action) or waiting for the first reading.
+  - **`ExpenseSlip`:** today, 7 days, the top 4 models and live sessions by cost, with "API-equivalent estimate" plus "still counting" and unpriced-model notes. Money is `$195.48` or `<$0.01`; tokens are `304M`; model names are "Opus 5.5" / "Haiku 4.5".
+- **`LimitThresholds`:** 80% and 95% fire at most once per limit window (keyed by reset time); jumping past both announces only 95. State persists (`limit-alerts.json`).
+- **App:**
+  - `TimeCardView` and `ExpenseSlipView` sit in the menu bar dropdown. Glyph + color for warning/critical (never color alone); VoiceOver labels per bar.
+  - Settings → General gains "Notify at 80% and 95% of plan limits" (off by default). Notification permission is requested only when it's turned on.
+  - The time card knows whether Enhanced Mode is installed (`Store.enhancedModeInstalled`, refreshed after Enable/Disable).
+- **Deviation from the plan:** "snapshot tests" are model snapshot tests in Core plus a light/dark visual review through the Debug gallery. There's no app UI test target yet, and macOS CI minutes are costly. Image snapshots stay a Phase 1.1 item ("Complete snapshot + XCUITest smoke suites").
+- **Tests:** 164 passing (9 new).
+- **Live check:** the menu showed today $208.29 / 7 days $572.49 by model (Fable 5.2, Opus 5.5, Haiku 5.5) and by session, plus the time card's Enhanced Mode call to action (limits need the status line).
