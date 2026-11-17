@@ -1,0 +1,10 @@
+{
+  "cwd": "/Users/fixture/Projects/p",
+  "error": "rate_limit",
+  "error_details": "SECRET DETAILS",
+  "hook_event_name": "StopFailure",
+  "last_assistant_message": "API Error: SECRET",
+  "permission_mode": "default",
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "transcript_path": "/Users/fixture/.claude/projects/-Users-fixture-p/11111111-2222-4333-8444-555555555555.jsonl"
+}

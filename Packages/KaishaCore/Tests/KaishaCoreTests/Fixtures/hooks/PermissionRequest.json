@@ -1,0 +1,17 @@
+{
+  "cwd": "/Users/fixture/Projects/p",
+  "hook_event_name": "PermissionRequest",
+  "permission_mode": "default",
+  "permission_suggestions": [
+    {
+      "type": "addRules"
+    }
+  ],
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "tool_input": {
+    "content": "SECRET CONTENT",
+    "file_path": "/Users/fixture/Projects/p/hello.txt"
+  },
+  "tool_name": "Write",
+  "transcript_path": "/Users/fixture/.claude/projects/-Users-fixture-p/11111111-2222-4333-8444-555555555555.jsonl"
+}

@@ -1,0 +1,19 @@
+{
+  "cwd": "/Users/fixture/Projects/p",
+  "duration_ms": 12,
+  "hook_event_name": "PostToolUse",
+  "permission_mode": "default",
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "tool_input": {
+    "file_path": "/Users/fixture/Projects/p/src/secret_config.ts",
+    "new_string": "SECRET NEW",
+    "old_string": "SECRET OLD"
+  },
+  "tool_name": "Edit",
+  "tool_response": {
+    "filePath": "/Users/fixture/Projects/p/src/secret_config.ts",
+    "success": true
+  },
+  "tool_use_id": "toolu_02",
+  "transcript_path": "/Users/fixture/.claude/projects/-Users-fixture-p/11111111-2222-4333-8444-555555555555.jsonl"
+}

@@ -14,16 +14,15 @@ struct KaishaBridge: ParsableCommand {
 }
 
 extension KaishaBridge {
-    /// `kaisha-bridge statusline` — receives a status line snapshot on stdin (Phase 1 forwards it).
+    /// `kaisha-bridge statusline` — forwards a status line snapshot. Handled by the fast path in
+    /// `main.swift`; declared here so `--help` lists it.
     struct StatusLine: ParsableCommand {
         static let configuration = CommandConfiguration(
             commandName: "statusline",
-            abstract: "Receive a status line snapshot on stdin. Prints nothing."
+            abstract: "Forward a status line snapshot on stdin to Kaisha. Prints nothing."
         )
 
-        func run() {
-            _ = BridgeIO.readStdin(limit: HookCommand.maxInputBytes)
-        }
+        func run() { Forwarder.run(.statusline) }
     }
 
     struct Version: ParsableCommand {

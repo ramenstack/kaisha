@@ -1,0 +1,8 @@
+{
+  "cwd": "/Users/fixture/Projects/p",
+  "hook_event_name": "UserPromptSubmit",
+  "permission_mode": "default",
+  "prompt": "SECRET PROMPT: deploy with token sk-live-123",
+  "session_id": "11111111-2222-4333-8444-555555555555",
+  "transcript_path": "/Users/fixture/.claude/projects/-Users-fixture-p/11111111-2222-4333-8444-555555555555.jsonl"
+}
