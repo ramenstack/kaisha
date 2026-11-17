@@ -2,7 +2,7 @@
 
 > Your coding agents, at their desks. A native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office — plus your plan usage on a time card.
 
-**Status:** pre-alpha. Phase 1 (core features) is built: the office, opt-in Enhanced Mode, plan limits, tokens and cost, PR status, click to focus, alerts, the widget, Diagnostics and the simulator. The art is still placeholder (final sprites are Phase 1.1), and Ian is dogfooding Enhanced Mode. See [`docs/implementation-plan.md`](docs/implementation-plan.md).
+**Status:** pre-alpha. Phase 1 (core features) is built: the office, opt-in Enhanced Mode, plan limits, tokens and cost, PR status, click to focus, alerts, the widget, Diagnostics and the simulator. Phase 1.1 (polish) is under way. The art pipeline is in: script-generated placeholder sprites wait in the atlas for Ian's final art. Ian is dogfooding Enhanced Mode. See [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## What it does
 
@@ -21,6 +21,8 @@
   | Bows | Turn done |
   | Sweat drop | Error |
   | At the shredder | Compacting context |
+
+  Sessions in the same repo wear the same tie color, and hair and suit vary by session. The city outside the windows follows your local clock: day, dusk, then night.
 
 - **Menu bar**: a badge with how many agents need you, plus a session list.
 - **Time card**: 5-hour and weekly plan usage with reset countdowns, and tokens / estimated cost per session and per day.
@@ -108,7 +110,10 @@ scripts/e2e-check.sh <Debug Kaisha.app>                # isolated end-to-end che
 Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT` to temp dirs. Debug-build helpers:
 - `KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json` replays a scripted office (or use `/simulate`, or the menu's Simulator row, or hold ⌥ in release builds);
 - `KAISHA_DEBUG_RENDER=<png>` renders the office offscreen;
-- `KAISHA_DEBUG_GALLERY=<dir>` renders the settings, menu, cards and widgets in light and dark.
+- `KAISHA_DEBUG_GALLERY=<dir>` renders the settings, menu, cards and widgets in light and dark;
+- `KAISHA_DEBUG_SKY=day|dusk|night` pins the window skyline.
+
+Art: `scripts/check-sprites.sh` validates `App/Resources/Sprites` against [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md), and `python3 -I -B scripts/sprites/generate_placeholders.py` regenerates the placeholder frames. It never overwrites final art.
 
 ## License
 

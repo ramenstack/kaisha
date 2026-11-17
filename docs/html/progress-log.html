@@ -548,10 +548,65 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>A Python bytecode cache that slipped into the docs commit is removed. <code>__pycache__/</code> is now ignored, and the scripts run with <code>-B</code> so they never write one.</li>
 </ul></li>
 </ul>
+<h2 id="2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline<a class="anchor" href="#2026-11-17--phase-11--a-art-pipeline" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><p><strong>What:</strong></p>
+<ul>
+<li><p><strong>Sprite checker:</strong> <code>scripts/check-sprites.sh</code> (stdlib Python under <code>scripts/sprites/</code>) validates <code>App/Resources/Sprites</code> against the art guide:</p>
+<ul>
+<li>the palette (32 max) and the palette-swap map against each other, with swap keys at least 8 apart in one channel from every other color;</li>
+<li>every salaryman frame named in §3.5/§8.4, with complete clips only;</li>
+<li>PNG-32, 32×48 frames, alpha 0 or 255;</li>
+<li>feet on row 43 from the top, centered on x = 16 (walk exempt from centering);</li>
+<li>palette-only colors, and tile/prop/UI names in the other atlases.</li>
+</ul>
+<p>It runs in pre-commit and in CI's lint job (it takes under a second, so it always runs), next to 31 tool tests (<code>scripts/sprites/test_sprites.py</code>).</p></li>
+<li><strong>Placeholder frames:</strong> <code>scripts/sprites/generate_placeholders.py</code> draws all 62 frames of the 16 clips from the guide's names and the palette's named colors. They're clearly placeholder: each PNG carries a <code>kaisha-placeholder-generator</code> text marker. The generator never overwrites a frame without that marker, so final art is safe. <code>--preview</code> writes a contact sheet.</li>
+<li><strong>Atlas:</strong> the frames live in <code>App/Resources/Sprites/Characters.atlas/</code>. Xcode compiles it to <code>Characters.atlasc</code>, which <code>SpriteLibrary</code> already loads, so the office now plays sprite frames instead of the shape figure.</li>
+<li><strong>Palette swap:</strong>
+<ul>
+<li><code>docs/art/kaisha-palette.gpl</code> is a 32-color starter palette whose first eight slots are the swap keys.</li>
+<li><code>App/Resources/Sprites/palette-swap.json</code> is the code-owned map: 3 hair, 3 suit and 2 tie keys → 4 hair, 4 suit and 8 tie variants.</li>
+<li><code>PaletteSwap</code> (Core) decodes and validates the map and picks variants by stable FNV-1a: hair and suit per session, tie per project. <code>StableHash</code> is now shared with the transcript cursors.</li>
+<li><code>PaletteSwapShader</code> (App) is one shared <code>SKShader</code>: keys are uniforms, each sprite's targets are attributes, so draws still batch.</li>
+</ul></li>
+<li><strong>Skyline:</strong> the three office windows show a city that follows the local clock.
+<ul>
+<li><code>Skyline</code> (Core) maps the hour to day/dusk/night, finds the next change DST-safely, and generates a deterministic two-layer city whose lit windows grow from dusk to night.</li>
+<li><code>SkylineArt</code> (App) paints one crisp texture per window, cut from a continuous panorama so towers line up and the horizon stays level.</li>
+<li>The scene checks twice a minute, which costs nothing while paused. <code>KAISHA_DEBUG_SKY=day|dusk|night</code> pins it for renders.</li>
+</ul></li>
+</ul></li>
+<li><strong>Decisions:</strong>
+<ul>
+<li><strong><code>.atlas</code> folders, not <code>.spriteatlas</code>:</strong> plain SpriteKit atlas folders take PNGs with no <code>Contents.json</code> and compile to the <code>.atlasc</code> that <code>SpriteLibrary</code> detects. XcodeGen marks them <code>folder.skatlas</code>. The art guide §6, PRD §10 and the sprite-integrator agent now say <code>.atlas</code>.</li>
+<li><strong>New tie colors:</strong> the Phase 1 list included the reserved status red (<code>#C8372D</code>) and amber (<code>#E0A030</code>), against the style bible. The new 8 (indigo, plum, teal, sakura, wine, bronze, slate, violet) avoid status colors; a tool test enforces it.</li>
+<li><strong>Name tags and bubbles sit 10 pt higher</strong> when sprite art is bundled, because a 32×48 frame is taller than the shape figure.</li>
+<li><strong>Sky schedule</strong> uses fixed local hours with no location access: dusk 05–07 and 17–19, day 07–17, night 19–05. Dawn uses the dusk window art (the guide has day/dusk/night tiles only).</li>
+<li><strong>Office and UI atlases:</strong> the checker already validates them, but wiring them into the scene waits for the final tile footprints. The office layout moves onto the 64×32 tile grid when the art lands.</li>
+</ul></li>
+<li><strong>Verified:</strong>
+<ul>
+<li>Tests: 198 Core tests pass (new: palette swap 6, skyline 5 including DST) and 31 sprite tool tests pass, including PNG filter types 0–4 as Aseprite exports them.</li>
+<li><code>scripts/check-sprites.sh</code>: 62 frames, 0 problems. Build and lint are clean.</li>
+<li><strong>Offscreen renders</strong> (isolated <code>KAISHA_HOME</code>/<code>KAISHA_CLAUDE_ROOT</code>, <code>Simulator/all-states.json</code>): every character plays its sprite from the compiled atlas, crisp at 2×.</li>
+<li><strong>Shader on vs. off:</strong> with the shader, sessions show grey or black hair, charcoal or black suits, and plum, wine, sakura or violet ties; without it, everyone is the same navy/indigo.</li>
+<li><strong>Skyline:</strong> rendered in all three phases.</li>
+</ul></li>
+<li><strong>Needs Ian (final art, the <code>[MANUAL]</code> step):</strong>
+<ol>
+<li>Open the art guide (<code>docs/html/art-prompt-guide.html</code>). Work through §2 (reference workflow), then §3.1 scene concept → §3.2 tileset (incl. <code>tile_window_left_day/dusk/night</code>) → §3.3 props → §3.4 salaryman base → §3.5 animations → §3.6 overlays → §3.7 time card → §3.8 icons. Use §4 for the UI screens in Claude Design.</li>
+<li>In Aseprite, Palette → Load Palette → <code>docs/art/kaisha-palette.gpl</code>. Customize any slot except the eight <code>swap-*</code> ones, and keep the names. Paint hair, suit (jacket and trousers) and tie only with the <code>swap-*</code> slots.</li>
+<li>Export each animation per §6 (File → Export Sprite Sheet → Output: separate files) into <code>App/Resources/Sprites/Characters.atlas/</code>, overwriting the placeholder of the same name. Tiles and props go to <code>App/Resources/Sprites/Office.atlas/</code>, bubbles/badges/time-card pieces to <code>App/Resources/Sprites/UI.atlas/</code>.</li>
+<li>Run <code>scripts/check-sprites.sh</code> until it prints "Sprites match the art spec." The first line shows how many placeholders remain.</li>
+<li>Run the simulator (menu → Simulator → all-states, or <code>KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json</code>) and check every state at 1× and 2×.</li>
+<li>Tell me when the characters, tiles/props or icons land. Characters need no code changes. Tiles/props need the scene moved onto the tile grid, and the app/menu bar icons need an asset catalog; I'll wire those.</li>
+</ol></li>
+</ul>
 </article>
 <footer class="page-footer">Generated from <code>docs/progress-log.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
 </main>
-<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a></li><li class="toc-2"><a href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a></li><li class="toc-3"><a href="#needs-ian">Needs Ian</a></li><li class="toc-2"><a href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a></li><li class="toc-2"><a href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a></li><li class="toc-2"><a href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a></li><li class="toc-2"><a href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a></li><li class="toc-3"><a href="#needs-ian">Needs Ian</a></li><li class="toc-2"><a href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a></li><li class="toc-2"><a href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a></li><li class="toc-2"><a href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline</a></li></ul></aside>
 </div>
 </body>
 </html>

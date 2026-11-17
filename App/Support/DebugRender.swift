@@ -20,6 +20,10 @@
         /// final positions even when the display is asleep and no frames are drawn.
         static let forceReduceMotion = ProcessInfo.processInfo.environment["KAISHA_DEBUG_REDUCE_MOTION"] == "1"
 
+        /// `KAISHA_DEBUG_SKY=day|dusk|night`: pins the window skyline for renders.
+        static let forcedSkyPhase = ProcessInfo.processInfo.environment["KAISHA_DEBUG_SKY"].flatMap(
+            SkyPhase.init(rawValue:))
+
         /// Throttled (not debounced), so a constantly changing office — the simulator — still renders.
         static func scheduleRender(of scene: SKScene) {
             guard let target, pending == nil else { return }

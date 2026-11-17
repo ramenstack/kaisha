@@ -202,6 +202,13 @@ li.task { position: relative; padding-left: 1.75em; }
 <tr><td>Tie</td><td>2 shades</td></tr>
 </tbody>
 </table></div>
+<p><strong>Starter palette and swap map (Phase 1.1).</strong> <code>docs/art/kaisha-palette.gpl</code> is a 32-color starter palette whose first eight slots are the swap keys (<code>swap-hair-dark/mid/light</code>, <code>swap-suit-dark/mid/light</code>, <code>swap-tie-base/shade</code>). The same key colors are listed in the code-owned map <code>App/Resources/Sprites/palette-swap.json</code>, which also lists the variants the office swaps them for: hair and suit picked per session, the tie per project (every session in a repo wears the same tie). Rules:</p>
+<ul>
+<li>Paint hair, suit (jacket and trousers) and tie only with their <code>swap-*</code> slots, and use those slots for nothing else.</li>
+<li>Keep every other palette color at least 8 apart in one channel from every key, so nothing else can be recolored by accident. <code>scripts/check-sprites.sh</code> enforces this.</li>
+<li>Customize the other slots freely, but keep their names. If you change a <code>swap-*</code> value, change the matching key in <code>palette-swap.json</code> in the same commit.</li>
+<li>Tie variants avoid the reserved status red, amber and green.</li>
+</ul>
 <h3 id="12-style-block-paste-at-the-top-of-every-image-prompt">1.2 STYLE BLOCK (paste at the top of every image prompt)<a class="anchor" href="#12-style-block-paste-at-the-top-of-every-image-prompt" aria-label="Link to this section">#</a></h3>
 <div class="code"><span class="code-lang">text</span><pre><code class="language-text">STYLE: clean pixel art, 2:1 dimetric isometric projection (pixel isometric, 2 pixels across per 1 pixel down), floor tiles are 64x32 pixel diamonds, walls 96 px tall. Hard pixel edges, NO anti-aliasing, NO blur, NO gradients on characters. Selective 1-pixel dark outline. Single key light from the top-left; shadows fall to the bottom-right. Limited palette of at most 32 colors: warm office neutrals (beige, greige, warm grey carpet, wood desks), navy and charcoal suits, white shirts, cyan monitor glow, small sakura-pink accents. Red, amber and green are reserved for status signals only — do not use them decoratively. Setting: a contemporary Japanese corporate office (kaisha), salaryman atmosphere, tidy, slightly nostalgic, calm. Plain transparent or flat single-color background unless a scene is requested. Original design — not based on any existing game, film or brand. No text, no logos, no watermarks.</code></pre></div>
 <h3 id="13-universal-avoid-line-append-to-every-image-prompt">1.3 Universal "avoid" line (append to every image prompt)<a class="anchor" href="#13-universal-avoid-line-append-to-every-image-prompt" aria-label="Link to this section">#</a></h3>
@@ -254,7 +261,7 @@ Scene: a full isometric view of a small Japanese corporate office floor, 480x320
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>No red/amber/green used decoratively.</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>You'd be happy to look at it all day at 2×.</li>
 </ul>
-<p>After acceptance: extract the palette (Aseprite → Palette → New from sprite), merge it with ENDESGA 32, reserve the swap slots from §1.1, save as <code>docs/art/kaisha-palette.gpl</code>, and attach this image as <code>[REF]</code> in every later prompt.</p>
+<p>After acceptance: extract the palette (Aseprite → Palette → New from sprite) and fold it into the starter <code>docs/art/kaisha-palette.gpl</code> (§1.1). Keep the eight <code>swap-*</code> slots and every slot name, stay within 32 colors, and attach this image as <code>[REF]</code> in every later prompt.</p>
 <h3 id="32-tileset--floor-walls-windows">3.2 Tileset — floor, walls, windows<a class="anchor" href="#32-tileset--floor-walls-windows" aria-label="Link to this section">#</a></h3>
 <p><strong>Purpose.</strong> The grid. Everything else sits on these.</p>
 <p><strong>Prompt — floor.</strong></p>
@@ -478,20 +485,29 @@ Visual language: warm, calm Japanese office; pixel-art scene inside clean native
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Transparent background; no semi-transparent pixels (alpha is 0 or 255).</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Export: <strong>File → Export Sprite Sheet → Output: separate files</strong>, <code>{entity}_{action}_{dir}_{frame:02}.png</code> / <code>tile_&lt;name&gt;_&lt;variant&gt;.png</code> / <code>prop_&lt;name&gt;_&lt;state&gt;_&lt;frame:02&gt;.png</code> / <code>ui_&lt;name&gt;.png</code>.</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>PNG-32, sRGB, no embedded color profile other than sRGB.</li>
-<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Copy into the right atlas folder:</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Copy into the right atlas folder. These are plain SpriteKit <code>.atlas</code> folders: drop the PNGs in with no <code>Contents.json</code>, and Xcode compiles each folder into a texture atlas.</li>
 </ul>
 <div class="table"><table>
 <thead><tr><th>Asset type</th><th>Destination</th></tr></thead>
 <tbody>
-<tr><td>Characters</td><td><code>App/Resources/Sprites/Characters.spriteatlas/</code></td></tr>
-<tr><td>Tiles + props</td><td><code>App/Resources/Sprites/Office.spriteatlas/</code></td></tr>
-<tr><td>Bubbles, badges, seal, time-card pieces</td><td><code>App/Resources/Sprites/UI.spriteatlas/</code></td></tr>
+<tr><td>Characters</td><td><code>App/Resources/Sprites/Characters.atlas/</code></td></tr>
+<tr><td>Tiles + props</td><td><code>App/Resources/Sprites/Office.atlas/</code></td></tr>
+<tr><td>Bubbles, badges, seal, time-card pieces</td><td><code>App/Resources/Sprites/UI.atlas/</code></td></tr>
 <tr><td>App icon, menu bar icon</td><td><code>App/Resources/Assets.xcassets/</code></td></tr>
 </tbody>
 </table></div>
+<p><code>Characters.atlas</code> ships with script-generated placeholder frames (<code>python3 -I -B scripts/sprites/generate_placeholders.py</code>). Each placeholder carries a <code>kaisha-placeholder-generator</code> PNG text marker. To replace a placeholder, overwrite it with a final frame of the same name. The generator never touches a frame without the marker, and the checker reports how many final and placeholder frames remain.</p>
 <ul class="tasks">
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Keep the <code>.aseprite</code> source next to the reference log entry (store under <code>docs/art/source/</code>, Git LFS optional later).</li>
-<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Run <code>scripts/check-sprites.sh</code> — <strong>added in Phase 1.1</strong>; it will validate frame sizes, naming pattern, frame counts against §8, alpha (0/255 only) and that every pixel color is in the palette. Until it exists, do these checks by eye.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Run <code>scripts/check-sprites.sh</code>. It also runs in pre-commit and CI, and checks:
+<ul>
+<li>the palette (32 colors max) and the swap map against each other;</li>
+<li>every character frame named in §3.5/§8.4 is present, with complete clips only (a later base such as <code>ol_*</code> is all or nothing);</li>
+<li>PNG-32, 32×48 frames, alpha 0 or 255;</li>
+<li>feet on row 43 from the top, centered on x = 16 (walk is exempt from centering);</li>
+<li>every pixel color is in <code>kaisha-palette.gpl</code>;</li>
+<li>tile, prop and UI names in the other atlases.</li>
+</ul></li>
 </ul>
 <hr>
 <h2 id="7-legal-and-provenance">7. Legal and provenance<a class="anchor" href="#7-legal-and-provenance" aria-label="Link to this section">#</a></h2>

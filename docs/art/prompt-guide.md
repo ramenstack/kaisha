@@ -70,6 +70,13 @@ Rules that apply to every step:
 | Suit | 3 shades |
 | Tie | 2 shades |
 
+**Starter palette and swap map (Phase 1.1).** `docs/art/kaisha-palette.gpl` is a 32-color starter palette whose first eight slots are the swap keys (`swap-hair-dark/mid/light`, `swap-suit-dark/mid/light`, `swap-tie-base/shade`). The same key colors are listed in the code-owned map `App/Resources/Sprites/palette-swap.json`, which also lists the variants the office swaps them for: hair and suit picked per session, the tie per project (every session in a repo wears the same tie). Rules:
+
+- Paint hair, suit (jacket and trousers) and tie only with their `swap-*` slots, and use those slots for nothing else.
+- Keep every other palette color at least 8 apart in one channel from every key, so nothing else can be recolored by accident. `scripts/check-sprites.sh` enforces this.
+- Customize the other slots freely, but keep their names. If you change a `swap-*` value, change the matching key in `palette-swap.json` in the same commit.
+- Tie variants avoid the reserved status red, amber and green.
+
 ### 1.2 STYLE BLOCK (paste at the top of every image prompt)
 
 ```text
@@ -146,7 +153,7 @@ Scene: a full isometric view of a small Japanese corporate office floor, 480x320
 - [ ] No red/amber/green used decoratively.
 - [ ] You'd be happy to look at it all day at 2×.
 
-After acceptance: extract the palette (Aseprite → Palette → New from sprite), merge it with ENDESGA 32, reserve the swap slots from §1.1, save as `docs/art/kaisha-palette.gpl`, and attach this image as `[REF]` in every later prompt.
+After acceptance: extract the palette (Aseprite → Palette → New from sprite) and fold it into the starter `docs/art/kaisha-palette.gpl` (§1.1). Keep the eight `swap-*` slots and every slot name, stay within 32 colors, and attach this image as `[REF]` in every later prompt.
 
 ### 3.2 Tileset — floor, walls, windows
 
@@ -444,17 +451,25 @@ Per asset:
 - [ ] Transparent background; no semi-transparent pixels (alpha is 0 or 255).
 - [ ] Export: **File → Export Sprite Sheet → Output: separate files**, `{entity}_{action}_{dir}_{frame:02}.png` / `tile_<name>_<variant>.png` / `prop_<name>_<state>_<frame:02>.png` / `ui_<name>.png`.
 - [ ] PNG-32, sRGB, no embedded color profile other than sRGB.
-- [ ] Copy into the right atlas folder:
+- [ ] Copy into the right atlas folder. These are plain SpriteKit `.atlas` folders: drop the PNGs in with no `Contents.json`, and Xcode compiles each folder into a texture atlas.
 
 | Asset type | Destination |
 |---|---|
-| Characters | `App/Resources/Sprites/Characters.spriteatlas/` |
-| Tiles + props | `App/Resources/Sprites/Office.spriteatlas/` |
-| Bubbles, badges, seal, time-card pieces | `App/Resources/Sprites/UI.spriteatlas/` |
+| Characters | `App/Resources/Sprites/Characters.atlas/` |
+| Tiles + props | `App/Resources/Sprites/Office.atlas/` |
+| Bubbles, badges, seal, time-card pieces | `App/Resources/Sprites/UI.atlas/` |
 | App icon, menu bar icon | `App/Resources/Assets.xcassets/` |
 
+`Characters.atlas` ships with script-generated placeholder frames (`python3 -I -B scripts/sprites/generate_placeholders.py`). Each placeholder carries a `kaisha-placeholder-generator` PNG text marker. To replace a placeholder, overwrite it with a final frame of the same name. The generator never touches a frame without the marker, and the checker reports how many final and placeholder frames remain.
+
 - [ ] Keep the `.aseprite` source next to the reference log entry (store under `docs/art/source/`, Git LFS optional later).
-- [ ] Run `scripts/check-sprites.sh` — **added in Phase 1.1**; it will validate frame sizes, naming pattern, frame counts against §8, alpha (0/255 only) and that every pixel color is in the palette. Until it exists, do these checks by eye.
+- [ ] Run `scripts/check-sprites.sh`. It also runs in pre-commit and CI, and checks:
+  - the palette (32 colors max) and the swap map against each other;
+  - every character frame named in §3.5/§8.4 is present, with complete clips only (a later base such as `ol_*` is all or nothing);
+  - PNG-32, 32×48 frames, alpha 0 or 255;
+  - feet on row 43 from the top, centered on x = 16 (walk is exempt from centering);
+  - every pixel color is in `kaisha-palette.gpl`;
+  - tile, prop and UI names in the other atlases.
 
 ---
 

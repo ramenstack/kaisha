@@ -100,10 +100,10 @@
 ### Phase 1.1 — Polish
 **Exit criteria:** Kaisha is stable, tested, and usable daily without frustration, installed from a notarized DMG with auto-updates. ✗ Not complete
 
-- [ ] [MANUAL] Produce final art with `docs/art/prompt-guide.md` (tileset, props, salaryman base + all animations, UI overlays, app icon, menu bar icon)
-- [ ] Write `scripts/check-sprites.sh` (names, frame sizes, anchor, palette indices vs. the art spec) + run it in CI when `App/Resources/Sprites/**` changes
-- [ ] Import the atlases; implement the palette-swap shader (hair/suit/tie indices) for per-project ties
-- [ ] Day/dusk/night skyline following the local clock
+- [~] MANUAL: Produce final art with `docs/art/prompt-guide.md` (tileset, props, salaryman base + all animations, UI overlays, app icon, menu bar icon) — steps in the progress log, "Phase 1.1 · A … Needs Ian"
+- [x] ✓ completed 2026-11-17 Write `scripts/check-sprites.sh` (names, frame sizes, anchor, palette indices vs. the art spec) + run it in CI when `App/Resources/Sprites/**` changes
+- [x] ✓ completed 2026-11-17 Import the atlases; implement the palette-swap shader (hair/suit/tie indices) for per-project ties
+- [x] ✓ completed 2026-11-17 Day/dusk/night skyline following the local clock
 - [ ] Onboarding flow (what Kaisha reads, Enhanced Mode offer, permissions explained lazily)
 - [ ] Sounds (hanko thump, chime) behind a setting
 - [ ] Daily office report export (CSV + Markdown: sessions, hours per state, tokens, cost)

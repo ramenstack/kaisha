@@ -135,7 +135,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <blockquote>
 <p>Your coding agents, at their desks. A native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office — plus your plan usage on a time card.</p>
 </blockquote>
-<p><strong>Status:</strong> pre-alpha. Phase 1 (core features) is built: the office, opt-in Enhanced Mode, plan limits, tokens and cost, PR status, click to focus, alerts, the widget, Diagnostics and the simulator. The art is still placeholder (final sprites are Phase 1.1), and Ian is dogfooding Enhanced Mode. See <a href="implementation-plan.html"><code>docs/implementation-plan.md</code></a>.</p>
+<p><strong>Status:</strong> pre-alpha. Phase 1 (core features) is built: the office, opt-in Enhanced Mode, plan limits, tokens and cost, PR status, click to focus, alerts, the widget, Diagnostics and the simulator. Phase 1.1 (polish) is under way. The art pipeline is in: script-generated placeholder sprites wait in the atlas for Ian's final art. Ian is dogfooding Enhanced Mode. See <a href="implementation-plan.html"><code>docs/implementation-plan.md</code></a>.</p>
 <h2 id="what-it-does">What it does<a class="anchor" href="#what-it-does" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><p><strong>Office panel</strong>: an always-on-top, animated isometric office. Each live session is an employee at a desk whose pose shows what it is doing:</p>
@@ -154,7 +154,8 @@ li.task { position: relative; padding-left: 1.75em; }
 <tr><td>Sweat drop</td><td>Error</td></tr>
 <tr><td>At the shredder</td><td>Compacting context</td></tr>
 </tbody>
-</table></div></li>
+</table></div>
+<p>Sessions in the same repo wear the same tie color, and hair and suit vary by session. The city outside the windows follows your local clock: day, dusk, then night.</p></li>
 <li><strong>Menu bar</strong>: a badge with how many agents need you, plus a session list.</li>
 <li><strong>Time card</strong>: 5-hour and weekly plan usage with reset countdowns, and tokens / estimated cost per session and per day.</li>
 <li><strong>Widget</strong>: small, medium, and large desktop widgets with an office snapshot and usage bars.</li>
@@ -236,8 +237,10 @@ scripts/e2e-check.sh &lt;Debug Kaisha.app&gt;                # isolated end-to-e
 <ul>
 <li><code>KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json</code> replays a scripted office (or use <code>/simulate</code>, or the menu's Simulator row, or hold ⌥ in release builds);</li>
 <li><code>KAISHA_DEBUG_RENDER=&lt;png&gt;</code> renders the office offscreen;</li>
-<li><code>KAISHA_DEBUG_GALLERY=&lt;dir&gt;</code> renders the settings, menu, cards and widgets in light and dark.</li>
+<li><code>KAISHA_DEBUG_GALLERY=&lt;dir&gt;</code> renders the settings, menu, cards and widgets in light and dark;</li>
+<li><code>KAISHA_DEBUG_SKY=day|dusk|night</code> pins the window skyline.</li>
 </ul>
+<p>Art: <code>scripts/check-sprites.sh</code> validates <code>App/Resources/Sprites</code> against <a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a>, and <code>python3 -I -B scripts/sprites/generate_placeholders.py</code> regenerates the placeholder frames. It never overwrites final art.</p>
 <h2 id="license">License<a class="anchor" href="#license" aria-label="Link to this section">#</a></h2>
 <p>Proprietary — all rights reserved. See <a href="../../LICENSE"><code>LICENSE</code></a>.</p>
 <p><em>Kaisha is an independent project and is not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, used here only to describe compatibility.</em></p>
