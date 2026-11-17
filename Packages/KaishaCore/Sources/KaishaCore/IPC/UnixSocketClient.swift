@@ -23,8 +23,10 @@ public enum UnixSocketClient {
             buffer[bytes.count] = 0
         }
         address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
-        // A full listen backlog (a burst of events) fails fast with EAGAIN: retry within the deadline.
-        // ECONNREFUSED / ENOENT mean Kaisha isn't running: give up at once.
+        // A full listen backlog (a burst of events) fails fast — ECONNREFUSED on macOS, EAGAIN
+        // elsewhere — so retry within the deadline. ENOENT (no socket file) means Kaisha isn't
+        // running: give up at once. A stale socket left by a crash also refuses; that just costs
+        // the deadline, which the bridge's own budget caps.
         while true {
             let connected = withUnsafePointer(to: &address) {
                 $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
@@ -39,7 +41,9 @@ public enum UnixSocketClient {
                 guard getsockopt(fd, SOL_SOCKET, SO_ERROR, &error, &length) == 0, error == 0 else { return false }
                 break
             }
-            guard errno == EAGAIN || errno == EINTR, ContinuousClock.now < start + deadline else { return false }
+            guard [EAGAIN, EINTR, ECONNREFUSED].contains(errno), ContinuousClock.now < start + deadline else {
+                return false
+            }
             usleep(2_000)
         }
 

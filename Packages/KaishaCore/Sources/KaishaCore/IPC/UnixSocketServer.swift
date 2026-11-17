@@ -83,7 +83,7 @@ public final class UnixSocketServer: Sendable {
             throw ServerError.system("bind", code)
         }
         chmod(socketURL.path, 0o600)
-        guard listen(fd, 64) == 0 else {
+        guard listen(fd, SOMAXCONN) == 0 else {
             let code = errno
             close(fd)
             throw ServerError.system("listen", code)
