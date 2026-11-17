@@ -6,7 +6,9 @@
 | Date | 2026-11-16 |
 | Owner | Ian Mapa |
 | Applies to | v0 placeholder art → v1.1 final art |
-| Related | `PRD.md` §9 (Office scene), `docs/art/references/README.md` |
+| Related | `PRD.md` §9 (Office scene), `docs/art/references/README.md`, [Midjourney prompts](midjourney-guide.html) |
+
+> **Using Midjourney?** Open [`docs/art/midjourney-guide.html`](midjourney-guide.html): every prompt in this guide adapted for Midjourney, with copy buttons, export names and sizes, and a progress checklist.
 
 This guide turns the locked art spec into copy-paste prompts. Every asset Kaisha needs is listed in §8 with its exact file name, size and frame count. Work top to bottom; tick the boxes as you go.
 
