@@ -38,7 +38,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Swift Testing for new tests; table-driven tests for classifiers; fixtures in `Packages/KaishaCore/Tests/KaishaCoreTests/Fixtures/` must be redacted (`scripts/capture-fixtures.sh`).
 - Dates ISO 8601. Small files over monoliths. Pin SPM deps with `exact:`; commit `Package.resolved`.
 - Update `docs/progress-log.md` and tick `docs/implementation-plan.md` in the same commit as the code.
-- Docs are also published as HTML in `docs/html/` (open `docs/html/index.html`). After editing any Markdown doc, run `scripts/build-docs.sh` and commit `docs/html/` with it — pre-commit and CI fail when it's stale.
+- Docs are also published as HTML in `docs/html/` (open `docs/html/index.html`). After editing any Markdown doc, run `scripts/build-docs.sh` and commit `docs/html/` with it — pre-commit fails when it's stale.
 
 ## Gotchas
 - `~/.claude/sessions/*.json` is undocumented — decode tolerantly; `claude agents --json` is the documented fallback (~0.1 s CPU per call; don't poll faster than 10 s).

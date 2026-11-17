@@ -534,7 +534,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <li><code>scripts/docs/markdown.py</code> is a small stdlib-only GFM converter (no new dependencies): headings with GitHub ids, nested and ordered lists, task lists, aligned tables, fenced code, blockquotes, rules, inline formatting, links. Raw HTML is escaped.</li>
 <li><code>scripts/docs/build.py</code> builds the site; <code>scripts/build-docs.sh</code> wraps it, and <code>--check</code> reports drift.</li>
 </ul></li>
-<li><strong>Kept in sync:</strong> a pre-commit hook regenerates <code>docs/html/</code> whenever Markdown changes (re-stage if it did). CI's lint job runs the converter tests and <code>--check</code>. Output has no timestamps, so rebuilding unchanged docs changes nothing.</li>
+<li><strong>Kept in sync:</strong> a pre-commit hook regenerates <code>docs/html/</code> whenever Markdown changes (re-stage if it did). Output has no timestamps, so rebuilding unchanged docs changes nothing. A CI step (converter tests + <code>--check</code>) comes in a separate PR: any workflow change triggers the macOS job, and GitHub's macOS runners weren't picking up jobs on 2026-11-17.</li>
 <li><strong>Verified:</strong>
 <ul>
 <li>12 converter unit tests pass.</li>

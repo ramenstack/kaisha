@@ -285,7 +285,7 @@
 - **How:**
   - `scripts/docs/markdown.py` is a small stdlib-only GFM converter (no new dependencies): headings with GitHub ids, nested and ordered lists, task lists, aligned tables, fenced code, blockquotes, rules, inline formatting, links. Raw HTML is escaped.
   - `scripts/docs/build.py` builds the site; `scripts/build-docs.sh` wraps it, and `--check` reports drift.
-- **Kept in sync:** a pre-commit hook regenerates `docs/html/` whenever Markdown changes (re-stage if it did). CI's lint job runs the converter tests and `--check`. Output has no timestamps, so rebuilding unchanged docs changes nothing.
+- **Kept in sync:** a pre-commit hook regenerates `docs/html/` whenever Markdown changes (re-stage if it did). Output has no timestamps, so rebuilding unchanged docs changes nothing. A CI step (converter tests + `--check`) comes in a separate PR: any workflow change triggers the macOS job, and GitHub's macOS runners weren't picking up jobs on 2026-11-17.
 - **Verified:**
   - 12 converter unit tests pass.
   - Every page scanned for unconverted Markdown: none.
