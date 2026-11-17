@@ -10,14 +10,32 @@ public struct PRStatus: Sendable, Equatable, Hashable {
     public var title: String
     public var ci: CI
     public var review: Review
+    public var isDraft: Bool
     public var checkedAt: Date
 
-    public init(number: Int, url: URL?, title: String, ci: CI, review: Review, checkedAt: Date) {
+    public init(
+        number: Int, url: URL?, title: String, ci: CI, review: Review, isDraft: Bool = false, checkedAt: Date
+    ) {
         self.number = number
         self.url = url
         self.title = title
         self.ci = ci
         self.review = review
+        self.isDraft = isDraft
         self.checkedAt = checkedAt
+    }
+
+    /// Needs the user's attention: CI failing or changes requested (FR-26).
+    public var needsAttention: Bool { ci == .failing || review == .changesRequested }
+
+    /// " · CI failing", " · changes requested", … for labels; empty when there's nothing to add.
+    public var badgeSuffix: String {
+        if ci == .failing { return " · CI failing" }
+        if review == .changesRequested { return " · changes requested" }
+        if isDraft { return " · draft" }
+        if ci == .pending { return " · CI running" }
+        if review == .approved { return ci == .passing ? " · approved, CI passing" : " · approved" }
+        if ci == .passing { return " · CI passing" }
+        return ""
     }
 }

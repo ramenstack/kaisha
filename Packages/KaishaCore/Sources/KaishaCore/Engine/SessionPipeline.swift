@@ -2,27 +2,29 @@ import Foundation
 
 /// Wires the data sources into the reducer and desk allocator and publishes `OfficeSnapshot`s.
 public actor SessionPipeline {
-    private let registry: RegistryWatcher
-    private let poller: AgentsPoller
-    private let tailer: TranscriptTailer
-    private let ingest: IngestServer?
-    private let limitsStore: PlanLimitsStore
-    private var limits: [String: PlanLimits]
-    private var privacy: ToolTargetPrivacy = .redacted
-    private let homePath: String
-    private var transcriptHints: [String: String] = [:]
-    private let usage: UsageEngine
-    private var usageSummary = UsageSummary.empty
-    private var lastSummaryAt: Date?
-    private var liveTranscripts: Set<TranscriptTailer.LiveSession> = []
-    private let deskStore: DeskStore
-    private var reducer: StateReducer
-    private var desks: DeskAllocator
-    private var health = SourceHealth()
-    private var continuation: AsyncStream<OfficeSnapshot>.Continuation?
-    private var tasks: [Task<Void, Never>] = []
-    private var lastSnapshot: OfficeSnapshot?
-    private var lastSavedDesks: [String: Int] = [:]
+    let registry: RegistryWatcher
+    let poller: AgentsPoller
+    let tailer: TranscriptTailer
+    let ingest: IngestServer?
+    let prWatcher: PRWatcher?
+    var prCandidates: [PRWatcher.Candidate] = []
+    let limitsStore: PlanLimitsStore
+    var limits: [String: PlanLimits]
+    var privacy: ToolTargetPrivacy = .redacted
+    let homePath: String
+    var transcriptHints: [String: String] = [:]
+    let usage: UsageEngine
+    var usageSummary = UsageSummary.empty
+    var lastSummaryAt: Date?
+    var liveTranscripts: Set<TranscriptTailer.LiveSession> = []
+    let deskStore: DeskStore
+    var reducer: StateReducer
+    var desks: DeskAllocator
+    var health = SourceHealth()
+    var continuation: AsyncStream<OfficeSnapshot>.Continuation?
+    var tasks: [Task<Void, Never>] = []
+    var lastSnapshot: OfficeSnapshot?
+    var lastSavedDesks: [String: Int] = [:]
 
     public init(
         paths: Paths,
@@ -32,7 +34,8 @@ public actor SessionPipeline {
         config: StateReducer.Config = StateReducer.Config(),
         priceTableURL: URL? = nil,
         transcriptConfig: TranscriptTailer.Config = TranscriptTailer.Config(),
-        enableIngest: Bool = true
+        enableIngest: Bool = true,
+        prConfig: PRWatcher.Config? = PRWatcher.Config()
     ) {
         let cli = ClaudeCLILocator().locate(environment: environment, home: paths.homeDirectory)
         self.registry = RegistryWatcher(roots: paths.claudeRoots, scanner: RegistryScanner(liveness: liveness))
@@ -46,6 +49,9 @@ public actor SessionPipeline {
         self.tailer = TranscriptTailer(
             roots: paths.claudeRoots, cursors: usage.initialCursors, config: transcriptConfig)
         self.ingest = enableIngest ? IngestServer(kaishaHome: paths.kaishaHome) : nil
+        self.prWatcher = prConfig.map {
+            PRWatcher(runner: runner, environment: environment, homeDirectory: paths.homeDirectory, config: $0)
+        }
         self.limitsStore = PlanLimitsStore(appSupport: paths.appSupport)
         self.limits = limitsStore.load()
         self.homePath = paths.homeDirectory.path
@@ -67,6 +73,13 @@ public actor SessionPipeline {
         let registryUpdates = await registry.updates()
         let agentEvents = await poller.events()
         let transcriptBatches = await tailer.batches()
+        if let prWatcher {
+            let prEvents = await prWatcher.events()
+            tasks.append(
+                Task(priority: .utility) { [weak self] in
+                    for await event in prEvents { await self?.handlePR(event) }
+                })
+        }
         if let ingest {
             health.ingestListening = ingest.start()
             health.ingestError = ingest.stats.lastError
@@ -104,6 +117,7 @@ public actor SessionPipeline {
         await registry.stop()
         await poller.stop()
         await tailer.stop()
+        await prWatcher?.stop()
         ingest?.stop()
         await usage.flush(now: Date(), force: true)
         continuation?.finish()
@@ -112,7 +126,7 @@ public actor SessionPipeline {
 
     // MARK: Handlers
 
-    private func handleRegistry(_ scans: [RegistryScan]) async {
+    func handleRegistry(_ scans: [RegistryScan]) async {
         let now = Date()
         health.registryLastScan = now
         health.missingRoots = scans.filter { !$0.rootExists }.map(\.rootId)
@@ -122,7 +136,7 @@ public actor SessionPipeline {
         await publish(now: now)
     }
 
-    private func handleAgents(_ event: AgentsPoller.Event) async {
+    func handleAgents(_ event: AgentsPoller.Event) async {
         let now = Date()
         switch event {
         case .snapshot(let snapshot):
@@ -135,7 +149,7 @@ public actor SessionPipeline {
         await publish(now: now)
     }
 
-    private func handleTranscripts(_ batch: TranscriptTailer.Batch) async {
+    func handleTranscripts(_ batch: TranscriptTailer.Batch) async {
         let now = Date()
         await usage.apply(batch, now: now)
         health.transcriptsLastRead = now
@@ -147,7 +161,7 @@ public actor SessionPipeline {
         await publish(now: now)
     }
 
-    private func handleTick() async {
+    func handleTick() async {
         let now = Date()
         var changed = reducer.tick(now: now)
         if lastSummaryAt.map({ now.timeIntervalSince($0) >= 60 }) ?? true {
@@ -159,52 +173,12 @@ public actor SessionPipeline {
         if changed { await publish(now: now) }
     }
 
-    private func refreshUsageSummary(now: Date) async {
+    func refreshUsageSummary(now: Date) async {
         usageSummary = await usage.summary(now: now)
         lastSummaryAt = now
     }
 
-    /// Hook and status line events (Enhanced Mode). Needs-you changes publish immediately.
-    private func handleIngest(_ events: [IngestEvent]) async {
-        let now = Date()
-        for event in events {
-            switch event {
-            case .hook(let hook):
-                health.hooksLastEvent = now
-                if let path = hook.transcriptPath { transcriptHints[hook.sessionId] = path }
-                let target = Redactor.target(
-                    tool: hook.toolName, hints: hook.tool, privacy: privacy, homeDirectory: homePath)
-                reducer.applyHook(hook, target: target, now: now)
-            case .statusLine(let snapshot):
-                health.statusLineLastEvent = now
-                await applyStatusLine(snapshot, now: now)
-            }
-        }
-        if let ingest { health.ingestInvalidFrames = ingest.stats.invalid }
-        await poller.setRelaxed(health.hooksLastEvent.map { now.timeIntervalSince($0) < 600 } ?? false)
-        await updateLiveTranscripts()
-        await publish(now: now)
-    }
-
-    private func applyStatusLine(_ snapshot: StatusLineSnapshot, now: Date) async {
-        let rootId = reducer.sessions[snapshot.sessionId]?.rootId ?? ClaudeRoot.defaultId
-        if snapshot.fiveHour != nil || snapshot.sevenDay != nil {
-            limits[rootId] = PlanLimits(
-                rootId: rootId, capturedAt: now, fiveHour: snapshot.fiveHour, sevenDay: snapshot.sevenDay)
-            limitsStore.save(limits)
-        }
-        if let cost = snapshot.costUSD {
-            await usage.setStatusLineCost(sessionId: snapshot.sessionId, usd: cost, now: now)
-            await refreshUsageSummary(now: now)
-        }
-        reducer.applyStatusLine(snapshot, now: now)
-    }
-
-    public func setPrivacy(_ privacy: ToolTargetPrivacy) {
-        self.privacy = privacy
-    }
-
-    private func updateLiveTranscripts() async {
+    func updateLiveTranscripts() async {
         let live = Set(
             reducer.sessions.values.map {
                 TranscriptTailer.LiveSession(
@@ -215,10 +189,11 @@ public actor SessionPipeline {
         await tailer.setLiveSessions(Array(live))
     }
 
-    private func publish(now: Date) async {
+    func publish(now: Date) async {
         await poller.setFastMode(reducer.needsYouCount > 0)
 
         let ordered = reducer.orderedSessions
+        await updatePRCandidates(ordered)
         let assignment = desks.assign(ordered.map(\.id), now: now)
         var seated: [SessionState] = []
         var overflow: [SessionState] = []
@@ -243,7 +218,7 @@ public actor SessionPipeline {
         continuation?.yield(snapshot)
     }
 
-    private func saveDesksIfNeeded(_ assignment: [String: Int?]) {
+    func saveDesksIfNeeded(_ assignment: [String: Int?]) {
         let current = assignment.compactMapValues { $0 }
         guard current != lastSavedDesks else { return }
         lastSavedDesks = current

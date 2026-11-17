@@ -105,8 +105,8 @@ final class SalarymanNode: SKNode {
 
     /// Applies an activity: pose, overlay and idle motion.
     func apply(_ activity: Activity, reduceMotion: Bool) {
-        guard activity.code != activityCode else { return }
-        activityCode = activity.code
+        guard activity.visualKey != activityCode else { return }
+        activityCode = activity.visualKey
         figure.removeAllActions()
         figure.zRotation = 0
         figure.position = .zero
@@ -144,8 +144,8 @@ final class SalarymanNode: SKNode {
             }
         case .error:
             setBubble(.error)
-        case .waitingOnPR:
-            setBubble(.pullRequest)
+        case .waitingOnPR(let pr):
+            setBubble(.pullRequest(pr.ci, needsAttention: pr.needsAttention))
         case .rateLimited:
             setBubble(.clock)
         case .unknown:

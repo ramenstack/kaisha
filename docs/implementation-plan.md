@@ -65,8 +65,8 @@
 - [x] ✓ completed 2026-11-16 Implement `Redactor` (basename for files, program name for Bash, host for URLs; privacy setting `off`/`redacted`/`full`) + tests with secret-looking inputs
 
 **Waiting on PR (FR-12, FR-13)**
-- [ ] Implement `PRWatcher` (status line `pr` first, else `gh pr list --head <branch>` in cwd; `gh pr view` every 60 s while idle; global 1 call per 10 s; `gh` missing/unauthenticated → disabled + hint) with a fake `gh` on `PATH` in tests
-- [ ] Add the `waitingOnPR` activity with CI/review badges; merge → bow + clear
+- [x] ✓ completed 2026-11-16 Implement `PRWatcher` (status line `pr` first, else `gh pr list --head <branch>` in cwd; `gh pr view` every 60 s while idle; global 1 call per 10 s; `gh` missing/unauthenticated → disabled + hint) with a fake `gh` on `PATH` in tests
+- [x] ✓ completed 2026-11-16 Add the `waitingOnPR` activity with CI/review badges; merge → bow + clear
 
 **Usage UI (FR-14 – FR-16)**
 - [ ] Build `TimeCardView` (5-hour + weekly bars, reset countdowns, "as of" staleness, Enhanced-off CTA) + snapshot tests

@@ -89,7 +89,7 @@ public enum Activity: Sendable, Equatable, Hashable {
         case .delegating(let count): count > 1 ? "Delegating to \(count) helpers" : "Delegating"
         case .needsPermission(let tool): tool.map { "Needs your OK for \($0)" } ?? "Needs your OK"
         case .needsAnswer: "Has a question for you"
-        case .waitingOnPR(let pr): "Waiting on PR #\(pr.number)"
+        case .waitingOnPR(let pr): "Waiting on PR #\(pr.number)" + pr.badgeSuffix
         case .idle: "Idle"
         case .napping: "Napping"
         case .done: "Done"
