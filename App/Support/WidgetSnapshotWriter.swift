@@ -10,8 +10,16 @@ final class WidgetSnapshotWriter {
     private var lastWritten: WidgetSnapshot?
     private var lastReload: Date = .distantPast
     private let reloadInterval: TimeInterval = 60
+    private let reloadsWidget: Bool
 
-    init() {
+    init(environment: [String: String] = ProcessInfo.processInfo.environment) {
+        // Isolated dev/test runs (KAISHA_HOME set) must never overwrite the real widget's data.
+        if let isolated = environment["KAISHA_HOME"], !isolated.isEmpty {
+            fileURL = URL(fileURLWithPath: isolated).appending(path: "AppSupport/\(WidgetSnapshot.fileName)")
+            reloadsWidget = false
+            return
+        }
+        reloadsWidget = true
         let group = Bundle.main.object(forInfoDictionaryKey: "KaishaAppGroup") as? String
         let container = group.flatMap {
             FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: $0)
@@ -39,7 +47,7 @@ final class WidgetSnapshotWriter {
         }
         let needsYouChanged = snapshot.needsYou != lastWritten?.needsYou
         lastWritten = snapshot
-        if needsYouChanged, Date().timeIntervalSince(lastReload) >= reloadInterval {
+        if reloadsWidget, needsYouChanged, Date().timeIntervalSince(lastReload) >= reloadInterval {
             lastReload = Date()
             WidgetCenter.shared.reloadAllTimelines()
         }

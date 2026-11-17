@@ -60,7 +60,7 @@
 - [~] MANUAL: needs a VS Code extension session (instructions in progress log, "Needs Ian") — [SPIKE] S4 (deferred from Phase 0): start a Claude Code session from the VS Code extension; check `~/.claude/sessions` + `claude agents --json` for it and record its `entrypoint`
 - [x] ✓ completed 2026-11-16 Implement `EnhancedModeInstaller` + `BackupStore` (copy the bridge + wrapper to `~/.kaisha/bin/`, timestamped backup, atomic write, re-parse validation, auto-restore on failure, symlink/managed-policy refusal) + idempotence tests
 - [x] ✓ completed 2026-11-16 Implement uninstall (in-app + `kaisha-bridge uninstall`), restoring the original `statusLine`; test that install → uninstall leaves settings semantically equal to the original
-- [ ] Build `EnhancedModeView` (explanation, exact diff preview, Enable/Disable, backup path, "restart running sessions" note)
+- [x] ✓ completed 2026-11-16 Build `EnhancedModeView` (explanation, exact diff preview, Enable/Disable, backup path, "restart running sessions" note)
 - [x] ✓ completed 2026-11-16 Map hook events → activities in `ActivityClassifier` (full PRD §9.4 table incl. `AskUserQuestion`, `ExitPlanMode`, compaction, subagents, `StopFailure`, quota notifications) + table-driven tests
 - [x] ✓ completed 2026-11-16 Implement `Redactor` (basename for files, program name for Bash, host for URLs; privacy setting `off`/`redacted`/`full`) + tests with secret-looking inputs
 

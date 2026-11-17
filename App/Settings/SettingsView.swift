@@ -1,8 +1,26 @@
 import KaishaCore
 import SwiftUI
 
-/// Phase 0 settings: panel behavior plus read-only source health. Full settings land in Phase 1 (FR-28).
+/// Settings window: General and Enhanced Mode tabs (FR-28; General grows in a later step).
 struct SettingsView: View {
+    let store: Store
+    let panel: OfficePanelController
+
+    var body: some View {
+        TabView {
+            GeneralSettingsView(store: store, panel: panel)
+                .tabItem { Label("General", systemImage: "gearshape") }
+            EnhancedModeView(
+                model: EnhancedModeModel(paths: store.paths), health: store.snapshot.health, paths: store.paths
+            )
+            .tabItem { Label("Enhanced Mode", systemImage: "bolt.horizontal.circle") }
+        }
+        .frame(width: 520, height: 560)
+    }
+}
+
+/// Panel behavior plus read-only source health.
+struct GeneralSettingsView: View {
     let store: Store
     let panel: OfficePanelController
 
@@ -28,7 +46,5 @@ struct SettingsView: View {
             }
         }
         .formStyle(.grouped)
-        .frame(width: 420)
-        .padding(.vertical, 8)
     }
 }

@@ -118,3 +118,39 @@
   2. Utility-QoS sleeps stretched ticks, so the scan ran at ~0.8 MB/s. The budget is now time-based.
   3. 512 raw dedup keys per file made `cursors.json` ~4 MB. Keys are now 64-bit FNV hashes, capped at 128 per file (live data showed a response's repeated records are always adjacent, and no response repeats across files).
 - **Fixture capture:** `scripts/capture-fixtures.sh` now keeps the usage `cache_creation` TTL breakdown and `speed`.
+- **Live cross-check (after the first full scan):** Kaisha's totals matched an independent recomputation of the raw transcripts exactly: today 304,355,484 tokens / $195.4844, last 7 days 789,425,294 tokens / $559.6811. Shipped in PR #5.
+
+## 2026-11-16 — Phase 1 · B: Enhanced Mode
+- **IPC (KaishaCore/IPC):**
+  - `Frame`: 4-byte big-endian length, ≤ 256 KB.
+  - `IngestEnvelope`: v1, validated version, kind and payload.
+  - `UnixSocketServer`: `~/.kaisha/run/ingest.sock`. The directory must be ours and is forced to `0700`; the socket is bound under `umask 077`. Every peer's uid is checked with `getpeereid`. One frame per connection, read with a 250 ms timeout; nothing is ever written back.
+  - `IngestQueue`: bounded at 10,000. The oldest non-critical events are dropped first; PermissionRequest, Notification and Stop are never dropped.
+  - `UnixSocketClient`: a one-shot sender with a deadline and no SIGPIPE.
+- **Data minimization:** `PayloadMinimizer` runs inside the bridge, so only allow-listed fields ever cross the socket. Tool inputs shrink to path/command/url/pattern/subagent type (each ≤ 2 KB). Prompts, file contents, tool responses, messages and free-text errors are dropped. Oversized payloads (e.g. a 3 MB `Write`) still fit one frame, so a big write's permission request is never lost.
+- **Bridge:**
+  - `hook` and `statusline` forward minimized frames within 150 ms (hard stop at 140 ms), never print and always exit 0. `doctor` (`--json`) and `uninstall` share the in-app code.
+  - **Contract test** (`scripts/test-bridge-contract.sh`, now in CI): empty stdout and exit 0 for all 21 fixtures plus empty, garbage, binary and 9 MB input, with and without a listener. 42 frames delivered with no fixture secret on the socket. Slowest run 23–27 ms including process start.
+  - **Wrapper test** (`scripts/test-statusline-wrapper.sh`, in CI): byte-identical output and exit code with the bridge present, with it missing, and with no original command.
+- **Installer:**
+  - `SettingsMerger` is order-preserving (`OrderedJSON`, strict — JSONC is refused). It adds one async command hook per FR-9 event (matcher `*` on tool events) and wraps the status line, owning only entries under `~/.kaisha/bin/`. Golden files cover: empty, existing hooks, status line with padding, idempotence and the round trip, plus refusals.
+  - `EnhancedModeInstaller` order: back up (`backups/settings.<UTC>.json`, newest 20), install the binaries atomically, write via `rename` keeping permissions (new files `0600`), re-parse, restore on failure.
+  - It refuses symlinks that leave `$HOME` (in-home links are followed and preserved), non-regular files, invalid JSON, and managed policies with `allowManagedHooksOnly`/`disableAllHooks`.
+  - **Uninstall** restores the original status line object. Without saved state, it falls back to the wrapper's command file.
+- **State engine:**
+  - Every hook event maps per PRD §9.4. Fixture tests cover permission, question, tool with redacted target, subagent count, compaction, Stop → bow → idle, StopFailure(rate_limit), SessionEnd and early hooks.
+  - Hooks win while fresh (120 s), and needs-you is never hidden. A tier-0 reading more than 3 s newer that contradicts the hook clears it (a denied prompt, an Esc'd turn).
+  - The status line feeds plan limits (persisted in `limits.json`), session cost (overrides the estimate), context % and model name. Agents polling relaxes to 30 s while hooks flow.
+- **Redactor:** basename for files, program name for commands (skips `VAR=x`, `sudo`, `env`…), host only for URLs, the MCP server name, nothing for search patterns. `full` shows home-abbreviated paths and clamped commands; `off` shows nothing. Control characters are stripped.
+- **UI:** Settings gains an Enhanced Mode tab. It explains what changes, shows the exact `settings.json` diff, and has Enable (prominent) / Disable / Repair, the backup link (reveal in Finder), last hook and status line times, and the restart note.
+  - Reviewed via a new Debug gallery renderer (`KAISHA_DEBUG_GALLERY=dir` renders SwiftUI surfaces offscreen, light and dark) against an isolated sandbox.
+  - Isolated runs (`KAISHA_HOME` set) now write the widget snapshot under `KAISHA_HOME`, never to the real App Group.
+- **End to end (Core test):** registry session → real socket → `PermissionRequest` → snapshot shows `needsPermission(Write)` in milliseconds (the test takes 9 ms). A status line frame then shows 63% of the 5-hour limit.
+- **Tests:** 145 passing.
+- **Needs Ian:**
+  1. **S4 — IDE sessions:** start a Claude Code session from the VS Code extension, then run `ls ~/.claude/sessions` and `claude agents --json | head -40` and paste me the new entry's `entrypoint` and `kind`. Kaisha will show it either way; this tells us whether click-to-focus can target VS Code.
+  2. **Enable Enhanced Mode (when you're ready to dogfood):**
+     1. Kaisha → Settings… → Enhanced Mode.
+     2. Read the diff and click **Enable Enhanced Mode**.
+     3. Restart your running sessions.
+     4. To undo: click **Disable**, or run `~/.kaisha/bin/kaisha-bridge uninstall`.
