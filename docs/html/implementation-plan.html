@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Implementation plan — Kaisha docs</title>
+<style>
+/* Kaisha docs — design-profile palette (washi paper / night office), no external resources. */
+:root {
+  --page: #F3EAD8; --surface: #FBF6EC; --text: #2B2622; --muted: #6E6357; --border: #D8CBB3;
+  --accent: #C8372D; --warning: #A86F12; --done: #2F7D49; --glow: #1F7F8C; --code: #EFE4CF;
+  --row: rgba(43, 38, 34, 0.035);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #2B2622; --surface: #342E29; --text: #F3EAD8; --muted: #B3A796; --border: #4A4139;
+    --accent: #E0574C; --warning: #F0B848; --done: #62C47F; --glow: #5FD0E0; --code: #3F3832;
+    --row: rgba(243, 234, 216, 0.04);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+code, pre { font-family: var(--mono); font-size: 0.88em; }
+.muted { color: var(--muted); font-weight: 400; }
+.small { font-size: 0.85em; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 6px 10px; z-index: 10; }
+
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: 48px; padding: 0 20px;
+  background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { color: var(--text); text-decoration: none; font-weight: 650; letter-spacing: 0.01em; }
+.brand .kanji { color: var(--accent); margin-right: 4px; }
+
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0; max-width: 1360px; margin: 0 auto; }
+.layout.with-toc { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+.sidebar, .toc { position: sticky; top: 48px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
+  padding: 20px 16px; font-size: 13.5px; }
+.sidebar ul, .toc ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.sidebar li a, .toc li a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--text); text-decoration: none; }
+.sidebar li a:hover, .toc li a:hover { background: var(--row); }
+.sidebar a[aria-current="page"] { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
+.nav-group, .toc-title { margin: 0 0 6px 8px; color: var(--muted); font-size: 11.5px; font-weight: 650;
+  letter-spacing: 0.06em; text-transform: uppercase; }
+.toc li.toc-3 a { padding-left: 20px; color: var(--muted); }
+
+.doc { min-width: 0; padding: 24px 28px 48px; }
+article { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 28px 36px; }
+article > :first-child { margin-top: 0; }
+h1, h2, h3, h4 { line-height: 1.25; scroll-margin-top: 64px; }
+h1 { font-size: 1.85em; margin: 0 0 0.6em; }
+h2 { font-size: 1.4em; margin: 1.8em 0 0.6em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.15em; margin: 1.5em 0 0.5em; }
+h4 { font-size: 1em; margin: 1.3em 0 0.4em; }
+.anchor { margin-left: 8px; color: var(--muted); text-decoration: none; opacity: 0; font-weight: 400; }
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+p, ul, ol, blockquote, .table, .code { margin: 0 0 1em; }
+ul, ol { padding-left: 1.5em; }
+li { margin: 0.2em 0; }
+li > ul, li > ol { margin: 0.2em 0 0.3em; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+blockquote { margin-left: 0; padding: 0.4em 1em; border-left: 3px solid var(--border); color: var(--muted); }
+:not(pre) > code { background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.code { position: relative; }
+.code pre { margin: 0; padding: 14px 16px; background: var(--code); border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+.code-lang { position: absolute; top: 6px; right: 10px; color: var(--muted); font: 600 10.5px var(--sans);
+  letter-spacing: 0.06em; text-transform: uppercase; }
+
+.table { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { background: var(--row); font-weight: 650; white-space: nowrap; }
+tbody tr:nth-child(even) td { background: var(--row); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+ul.tasks { list-style: none; padding-left: 0.2em; }
+ul.tasks ul { list-style: disc; padding-left: 1.5em; }
+li.task { position: relative; padding-left: 1.75em; }
+.checkbox { position: absolute; left: 0; top: 0.2em; width: 1.15em; height: 1.15em; border: 1.5px solid var(--muted);
+  border-radius: 3px; font: 700 0.75em/1.35 var(--sans); text-align: center; }
+.task-done .checkbox { border-color: var(--done); background: var(--done); color: var(--surface); }
+.task-manual .checkbox { border-color: var(--warning); color: var(--warning); }
+.task-done { color: var(--muted); }
+
+.lede { font-size: 1.08em; color: var(--muted); max-width: 46em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 1em; }
+.card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--page);
+  color: var(--text); text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card-title { display: block; font-weight: 650; margin-bottom: 4px; }
+.card-blurb { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.bar { display: inline-block; width: 140px; height: 8px; border-radius: 4px; background: var(--border); vertical-align: middle; }
+.bar span { display: block; height: 100%; border-radius: 4px; background: var(--done); }
+.page-footer { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  .layout.with-toc { grid-template-columns: 230px minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 760px) {
+  .layout, .layout.with-toc { display: block; }
+  .sidebar { position: static; max-height: none; border-bottom: 1px solid var(--border); }
+  .sidebar ul { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  .doc { padding: 16px; }
+  article { padding: 20px 16px; }
+}
+@media print {
+  .topbar, .sidebar, .toc, .anchor, .skip { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout, .layout.with-toc { display: block; }
+  article { border: 0; padding: 0; background: none; }
+  a { color: inherit; }
+  .table { overflow: visible; }
+  h2, h3 { break-after: avoid; }
+  tr, .code { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><a class="brand" href="index.html"><span class="kanji">会社</span> Kaisha <span class="muted">docs</span></a></header>
+<div class="layout with-toc">
+<nav class="sidebar" aria-label="Documents"><p class="nav-group">Overview</p><ul><li><a href="readme.html">README</a></li></ul><p class="nav-group">Product</p><ul><li><a href="prd.html">Product requirements</a></li></ul><p class="nav-group">Delivery</p><ul><li><a href="implementation-plan.html" aria-current="page">Implementation plan</a></li><li><a href="progress-log.html">Progress log</a></li><li><a href="compliance-roadmap.html">Compliance roadmap</a></li></ul><p class="nav-group">Design</p><ul><li><a href="art-prompt-guide.html">Art prompt guide</a></li><li><a href="art-references.html">Art references</a></li><li><a href="design-profile.html">Design profile</a></li></ul><p class="nav-group">Decisions</p><ul><li><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a></li><li><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a></li><li><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a></li><li><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a></li></ul><p class="nav-group">Engineering</p><ul><li><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></li></ul></nav>
+<main id="content" class="doc">
+<article>
+<h1 id="kaisha--implementation-plan">Kaisha — Implementation Plan<a class="anchor" href="#kaisha--implementation-plan" aria-label="Link to this section">#</a></h1>
+<blockquote>
+<p>Auto-generated from PRD.md on 2026-11-16.
+Run <code>/build</code> in Claude Code to implement steps automatically.
+The <code>/build</code> skill reads these checkboxes to track progress and resumes from the first <code>[ ]</code>.
+Steps prefixed <code>[MANUAL]</code> need Ian; <code>[SPIKE]</code> steps produce a short finding in <code>docs/progress-log.md</code> and may update the PRD's Open Questions.
+Rule for every step: tests must never touch the real <code>~/.claude</code> — use the <code>KAISHA_CLAUDE_ROOT</code> and <code>KAISHA_HOME</code> overrides with temp dirs.</p>
+</blockquote>
+<hr>
+<h2 id="progress-tracking">Progress Tracking<a class="anchor" href="#progress-tracking" aria-label="Link to this section">#</a></h2>
+<h3 id="phase-0--foundation">Phase 0 — Foundation<a class="anchor" href="#phase-0--foundation" aria-label="Link to this section">#</a></h3>
+<p><strong>Exit criteria:</strong> A user can launch Kaisha and, within 3 seconds, see every live local Claude Code session at its own desk with a correct busy/waiting/idle state, and the menu bar shows how many need them. ✓ Complete (2026-11-16; manual spike follow-ups in progress log "Needs Ian")</p>
+<ul class="tasks">
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>[MANUAL] Create GitHub repository and clone locally (<code>denismapa/kaisha</code>, private — done 2026-11-16)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 [MANUAL] Install tooling: <code>brew install xcodegen swiftlint gitleaks pre-commit create-dmg</code> (or <code>brew bundle</code> once the Brewfile exists); open Xcode 27.2 once to accept the license</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add <code>Brewfile</code>, <code>.editorconfig</code>, <code>.gitattributes</code>, <code>.swiftlint.yml</code>, <code>.swift-format</code>, <code>.pre-commit-config.yaml</code> (gitleaks, swift format, SwiftLint, commitlint) and <code>scripts/bootstrap.sh</code>; run <code>pre-commit install</code></li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Create the <code>Packages/KaishaCore</code> Swift package (Swift 6 language mode, strict concurrency) with the empty module layout from PRD §10 and one passing Swift Testing test</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Write <code>project.yml</code> (XcodeGen 2.46.0) with targets: <code>Kaisha</code> (macOS 15, LSUIElement, hardened runtime), <code>KaishaWidget</code> (WidgetKit extension stub), <code>kaisha-bridge</code> (command-line tool), linked to <code>KaishaCore</code>; App Group <code>$(TeamIdentifierPrefix)com.ianmapa.kaisha</code>; add the generated <code>.xcodeproj</code> to <code>.gitignore</code></li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add Claude Code project tooling per PRD §18: <code>.claude/agents/</code> (security-reviewer, swift-test-writer, sprite-integrator), <code>.claude/commands/</code> (simulate, capture-fixtures, release-check), and a <code>PostToolUse</code> hook that runs <code>swift format --in-place</code> on edited <code>*.swift</code> files</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add <code>.github/workflows/ci.yml</code> (lint on ubuntu; <code>core-tests</code> + <code>app-build</code> on macos-26 with path filters, cancel-in-progress), <code>.github/dependabot.yml</code> (swift + github-actions, weekly), <code>CODEOWNERS</code></li>
+<li class="task task-manual"><span class="checkbox" role="img" aria-label="manual">~</span>MANUAL: widget-on-desktop check needs Ian (app→App Group write verified; see progress log) — [SPIKE] S5: verify the App Group container is readable by the widget with the local dev signing identity on macOS 15+ without a prompt; record the result</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>Paths</code> + <code>ClaudeRoot</code> (default <code>~/.claude</code>, <code>CLAUDE_CONFIG_DIR</code>, <code>KAISHA_CLAUDE_ROOT</code> override) with tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 [MANUAL] Run <code>scripts/capture-fixtures.sh</code> (written in the next step) once while 3+ sessions run, including one waiting on a permission prompt</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Write <code>scripts/capture-fixtures.sh</code>: copy <code>sessions/*.json</code> (excluding <code>*.key</code>), <code>claude agents --json</code> output and transcript slices into <code>Packages/KaishaCore/Tests/KaishaCoreTests/Fixtures/</code>, redacting paths, names, commands and content</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement the <code>RegistryEntry</code> tolerant decoder + <code>RegistryWatcher</code> (FSEvents on <code>sessions/</code>, liveness via <code>kill(pid,0)</code> + <code>procStart</code>) with fixture tests (create, update, delete, dead pid, unknown fields)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement the <code>AgentsSnapshot</code> decoder + <code>AgentsPoller</code> (<code>ProcessRunner</code> with argv, 10 s interval, debounced trigger on registry change, CLI-missing fallback) with fixture tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement the <code>Activity</code> enum, <code>ActivityClassifier</code> (agents/registry mapping per PRD §9.4) and the v0 <code>StateEngine</code> actor (precedence + freshness windows + transient expiry) with table-driven tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>DeskAllocator</code> (stable desk per session, front-first fill, 12 desks, overflow count, persisted <code>desks.json</code>) with tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>Store</code> (<code>@MainActor @Observable</code>) wiring sources → engine → store diffs</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>MenuBarExtra</code> with a template icon, needs-you badge, and dropdown session list (state glyph, name, project, time in state) + Open Office / Settings / Quit</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>OfficePanel</code> (non-activating <code>NSPanel</code>, always-on-top toggle, all Spaces, draggable, position persisted per display, scale 1×/2×/3×)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>OfficeScene</code> + <code>IsoGrid</code> (64×32 tiles, 480×320 canvas, nearest-neighbor) with <code>PlaceholderArt</code>: floor, walls, bucho desk, 12 desks</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>SalarymanNode</code> placeholder (colored block figure, tie color hashed from project) + <code>BubbleNode</code> ("!", "?", "…", Zzz) + name plate; animate desk ↔ bucho-desk walks for <code>needsPermission</code></li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add empty-office state ("No one's at work yet") and a <code>~/.claude</code> missing hint</li>
+<li class="task task-manual"><span class="checkbox" role="img" aria-label="manual">~</span>MANUAL: needs Ian to test claude:// (Kaisha must not open URLs in live sessions) — [SPIKE] S1: test whether <code>claude://</code> can open a specific desktop Code session; record findings + decision</li>
+<li class="task task-manual"><span class="checkbox" role="img" aria-label="manual">~</span>MANUAL: bridge latency measured (p95 4.6 ms); live-hook checks need Ian — [SPIKE] S2: hook config — <code>~</code> expansion in <code>command</code>, <code>async</code> support, confirm that empty stdout from <code>PermissionRequest</code>/<code>PreToolUse</code> command hooks is a no-op, measure the cost of spawning a minimal Swift binary (p95); record findings</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 [SPIKE] S3: prototype <code>kaisha-statusline.sh</code> against Ian's current <code>statusline-command.sh</code>; confirm byte-identical output and measure added latency</li>
+<li class="task task-manual"><span class="checkbox" role="img" aria-label="manual">~</span>MANUAL: needs Ian to start an IDE-extension session — [SPIKE] S4: start a session from the VS Code / JetBrains extension; check whether it appears in <code>~/.claude/sessions</code> and <code>claude agents --json</code></li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Verify the Phase 0 exit criteria manually with 3+ real sessions; log the result in <code>docs/progress-log.md</code></li>
+</ul>
+<h3 id="phase-1--core-features">Phase 1 — Core Features<a class="anchor" href="#phase-1--core-features" aria-label="Link to this section">#</a></h3>
+<p><strong>Exit criteria:</strong> The end-to-end primary journey works on Ian's Mac in daily use: an agent asks for permission → Kaisha shows it within 1 s (Enhanced) → one click focuses that session; plan limits, tokens/cost and PR status are visible. ✓ Built and verified end-to-end on Ian's Mac (2026-11-16, <code>scripts/e2e-check.sh</code>: needs-you in 108 ms; limits, tokens/cost and PR status shown). Remaining: Ian's own daily-use dogfooding with Enhanced Mode enabled and the live click-to-focus check (<code>[~]</code> below).</p>
+<p><strong>Transcripts &amp; usage (FR-3, FR-15)</strong></p>
+<ul class="tasks">
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>TranscriptTailer</code> (per-session cursor: path + inode + offset, <code>cursors.json</code>, rotation/truncation handling, 2 MB/s first-scan cap, utility QoS)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Parse assistant records → <code>UsageDelta</code> (dedupe by <code>message.id</code> + <code>requestId</code>, <code>isSidechain</code> aware) and the in-flight <code>tool_use</code> → best-effort activity; fixture tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add <code>PriceTable.json</code> (per-model input/output/cache-write/cache-read per MTok) + <code>PriceTable</code> loader with an unknown-model fallback (tokens only)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement the <code>UsageEngine</code> actor: per-session totals, <code>DailyUsage</code> ledger (<code>usage-ledger.json</code>, 400-day retention), today + 7-day aggregates; tests for cost math and dedup</li>
+</ul>
+<p><strong>Enhanced Mode (FR-6 – FR-11)</strong></p>
+<ul class="tasks">
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>Frame</code> codec (length-prefixed JSON, 256 KB cap, envelope v1) + tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>UnixSocketServer</code> (<code>~/.kaisha/run/ingest.sock</code>, dir <code>0700</code>, <code>umask 077</code>, <code>getpeereid</code> uid check, bounded queue with critical-event priority, write-only) + tests (wrong uid, oversized, malformed, flood)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>kaisha-bridge hook</code> (read ≤ 256 KB stdin, send a frame within a 150 ms budget, <strong>no stdout</strong>, exit 0 always) + contract test asserting empty stdout for every hook fixture</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>kaisha-bridge statusline</code>, <code>doctor</code>, <code>version</code></li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Write <code>Bridge/kaisha-statusline.sh</code> (POSIX sh: buffer stdin, background-send to the bridge, run the original command with identical stdin, pass stdout/exit code through; works if the bridge is missing) + integration test comparing output to the original byte for byte</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>SettingsMerger</code> (owned-entry tagging by <code>~/.kaisha/bin/</code> path, preserve all other keys/hooks, wrap/unwrap <code>statusLine</code>) with golden-file tests (empty file, existing hooks, existing statusLine with padding, JSONC/invalid → refuse)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 [SPIKE] S2 (deferred from Phase 0): in the staged sandbox, run <code>claude --permission-mode default</code>, trigger a permission prompt, and confirm <code>~/.kaisha/spike/hooks.log</code> records SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse and Stop with <code>async: true</code> hooks, and that the prompt behaves normally</li>
+<li class="task task-manual"><span class="checkbox" role="img" aria-label="manual">~</span>MANUAL: needs a VS Code extension session (instructions in progress log, "Needs Ian") — [SPIKE] S4 (deferred from Phase 0): start a Claude Code session from the VS Code extension; check <code>~/.claude/sessions</code> + <code>claude agents --json</code> for it and record its <code>entrypoint</code></li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>EnhancedModeInstaller</code> + <code>BackupStore</code> (copy the bridge + wrapper to <code>~/.kaisha/bin/</code>, timestamped backup, atomic write, re-parse validation, auto-restore on failure, symlink/managed-policy refusal) + idempotence tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement uninstall (in-app + <code>kaisha-bridge uninstall</code>), restoring the original <code>statusLine</code>; test that install → uninstall leaves settings semantically equal to the original</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>EnhancedModeView</code> (explanation, exact diff preview, Enable/Disable, backup path, "restart running sessions" note)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Map hook events → activities in <code>ActivityClassifier</code> (full PRD §9.4 table incl. <code>AskUserQuestion</code>, <code>ExitPlanMode</code>, compaction, subagents, <code>StopFailure</code>, quota notifications) + table-driven tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>Redactor</code> (basename for files, program name for Bash, host for URLs; privacy setting <code>off</code>/<code>redacted</code>/<code>full</code>) + tests with secret-looking inputs</li>
+</ul>
+<p><strong>Waiting on PR (FR-12, FR-13)</strong></p>
+<ul class="tasks">
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>PRWatcher</code> (status line <code>pr</code> first, else <code>gh pr list --head &lt;branch&gt;</code> in cwd; <code>gh pr view</code> every 60 s while idle; global 1 call per 10 s; <code>gh</code> missing/unauthenticated → disabled + hint) with a fake <code>gh</code> on <code>PATH</code> in tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add the <code>waitingOnPR</code> activity with CI/review badges; merge → bow + clear</li>
+</ul>
+<p><strong>Usage UI (FR-14 – FR-16)</strong></p>
+<ul class="tasks">
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>TimeCardView</code> (5-hour + weekly bars, reset countdowns, "as of" staleness, Enhanced-off CTA) + snapshot tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>ExpenseSlipView</code> (today / 7 days / per session / per model, "API-equivalent estimate" label) + snapshot tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add 80%/95% threshold notifications (once per limit window, opt-in)</li>
+</ul>
+<p><strong>Office &amp; interaction (FR-17 – FR-26)</strong></p>
+<ul class="tasks">
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>AnimationCatalog</code> (Activity → atlas frame names per the art spec, fps, loop/once, fallback to placeholder) so final art drops in without code changes</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Animate every activity with placeholder art per PRD §9.5 (copier, filing cabinet, tea, nap, bow, sweat, shredder, clock, elevator walk-in/out)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Pause rendering when the panel is hidden/occluded; cap at 30 fps; Reduce Motion → static poses</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>SessionCardView</code> hover card (FR-22) + keyboard Space to show</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Decode <code>hostSessionId</code> in <code>RegistryEntry</code> (validate <code>^local_[A-Za-z0-9-]{1,64}$</code>) + fixture test</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>SessionFocuser</code> + <code>TerminalFocusers</code>: tmux (argv), Terminal.app + iTerm2 by TTY via <code>NSAppleEventDescriptor</code> parameters, parent-PID app activation, desktop sessions via <code>claude://code/continue?session=&lt;hostSessionId&gt;</code> (confirmed by Spike S1) with Claude.app activation as fallback, fallback toast + copy session id</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add the right-click menu (Focus, Open PR, Reveal Project, Copy Session ID, Rename Label, Pin Desk)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>AlertCenter</code>: desk lamp + bubble immediately, badge, optional notification after a 3 s debounce with a Focus action, optional sound, CI-failed alerts (FR-25, FR-26)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add VoiceOver labels per desk and arrow-key navigation (FR-19)</li>
+</ul>
+<p><strong>Widget (FR-27)</strong></p>
+<ul class="tasks">
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>SnapshotWriter</code> (debounced 2 s, App Group <code>snapshot.json</code>, schema v1, no paths/targets) + throttled <code>WidgetCenter.reloadTimelines</code></li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build widget Small / Medium / Large views + <code>Provider</code> (15 min timeline, "as of" label) + snapshot tests</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Implement <code>kaisha://focus|open|settings</code> URL handling with validation</li>
+</ul>
+<p><strong>Settings, diagnostics, simulator (FR-28 – FR-30)</strong></p>
+<ul class="tasks">
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>SettingsView</code> (launch at login via <code>SMAppService</code>, Claude roots, notifications/sound, panel behavior, nap threshold, privacy)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build <code>DiagnosticsView</code> (per-source health, last 200 events metadata, time-to-notice histogram, Copy diagnostics redacted)</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Build the office simulator: <code>Simulator/all-states.json</code>, <code>Simulator/busy-morning.json</code> + <code>SimulatorController</code> (Debug + ⌥-click) + <code>/simulate</code> command</li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Add <code>Tests/Accuracy</code> scripted 50-transition timeline (zero-config ≥ 85%, Enhanced ≥ 95%)</li>
+<li class="task task-manual"><span class="checkbox" role="img" aria-label="manual">~</span>MANUAL: Ian enables Enhanced Mode and dogfoods 3 days (see progress log, Needs Ian) — [MANUAL] Enable Enhanced Mode on Ian's machine, dogfood for 3 days, log issues in <code>docs/progress-log.md</code></li>
+<li class="task task-done"><span class="checkbox" role="img" aria-label="done">✓</span>✓ completed 2026-11-16 Verify the Phase 1 exit criteria; update the README with setup, Enhanced Mode, and uninstall instructions</li>
+</ul>
+<h3 id="phase-11--polish">Phase 1.1 — Polish<a class="anchor" href="#phase-11--polish" aria-label="Link to this section">#</a></h3>
+<p><strong>Exit criteria:</strong> Kaisha is stable, tested, and usable daily without frustration, installed from a notarized DMG with auto-updates. ✗ Not complete</p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>[MANUAL] Produce final art with <code>docs/art/prompt-guide.md</code> (tileset, props, salaryman base + all animations, UI overlays, app icon, menu bar icon)</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Write <code>scripts/check-sprites.sh</code> (names, frame sizes, anchor, palette indices vs. the art spec) + run it in CI when <code>App/Resources/Sprites/**</code> changes</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Import the atlases; implement the palette-swap shader (hair/suit/tie indices) for per-project ties</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Day/dusk/night skyline following the local clock</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Onboarding flow (what Kaisha reads, Enhanced Mode offer, permissions explained lazily)</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Sounds (hanko thump, chime) behind a setting</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Daily office report export (CSV + Markdown: sessions, hours per state, tokens, cost)</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Performance audit: 16 synthetic sessions × 50 events/s for 10 min within the PRD §7 budgets; fix regressions</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Accessibility audit: VoiceOver walk-through, keyboard-only, Reduce Motion/Transparency, contrast</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Complete snapshot + XCUITest smoke suites; audit all empty/error states</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>[MANUAL] Enroll in the Apple Developer Program; create a Developer ID Application certificate and an App Store Connect API key for notarytool</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>[MANUAL] Generate the Sparkle EdDSA key pair; store the private key in the Keychain + GitHub <code>release</code> environment secrets</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Add <code>.github/workflows/release.yml</code> (release-please, archive, sign, notarize, staple, create-dmg, <code>generate_appcast</code>, GitHub Release) + <code>scripts/release.sh</code></li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Integrate Sparkle 2.10.1 (beta + stable channels)</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>[MANUAL] Install the notarized DMG on a clean macOS user account; verify Gatekeeper, App Group, Enhanced Mode, uninstall</li>
+</ul>
+<h3 id="phase-2--scale--sell">Phase 2 — Scale / Sell<a class="anchor" href="#phase-2--scale--sell" aria-label="Link to this section">#</a></h3>
+<p><strong>Exit criteria:</strong> Kaisha can be sold to paying customers with license activation, auto-updates, a support policy and documented privacy/EULA terms. ✗ Not started</p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>[MANUAL] Decide pricing (PRD Open Question 5) and create a Lemon Squeezy store + product</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Implement license activation + 14-day trial (key in Keychain, offline grace period)</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Write the EULA and privacy policy (per <code>docs/compliance-roadmap.md</code>)</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Landing page + demo GIF/video from the simulator</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Homebrew cask</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Japanese localization (<code>Localizable.xcstrings</code>)</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Kōhai subagent sprites (<code>SubagentStart</code>/<code>SubagentStop</code>)</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Skins / sprite packs + per-project character selection</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Global hotkey to toggle the panel</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span><code>SessionSource</code> protocol + adapters for other coding agents (decision: PRD Open Question 7)</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Approve/deny from Kaisha — dedicated security review + ADR first</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Opt-in multi-Mac team office (CloudKit) using <code>machineId</code>/<code>rootId</code> scoping</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Opt-in crash reporting</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Support policy + incident response runbook for paying users</li>
+</ul>
+</article>
+<footer class="page-footer">Generated from <code>docs/implementation-plan.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#progress-tracking">Progress Tracking</a></li><li class="toc-3"><a href="#phase-0--foundation">Phase 0 — Foundation</a></li><li class="toc-3"><a href="#phase-1--core-features">Phase 1 — Core Features</a></li><li class="toc-3"><a href="#phase-11--polish">Phase 1.1 — Polish</a></li><li class="toc-3"><a href="#phase-2--scale--sell">Phase 2 — Scale / Sell</a></li></ul></aside>
+</div>
+</body>
+</html>

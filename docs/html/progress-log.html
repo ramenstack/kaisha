@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Progress log — Kaisha docs</title>
+<style>
+/* Kaisha docs — design-profile palette (washi paper / night office), no external resources. */
+:root {
+  --page: #F3EAD8; --surface: #FBF6EC; --text: #2B2622; --muted: #6E6357; --border: #D8CBB3;
+  --accent: #C8372D; --warning: #A86F12; --done: #2F7D49; --glow: #1F7F8C; --code: #EFE4CF;
+  --row: rgba(43, 38, 34, 0.035);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #2B2622; --surface: #342E29; --text: #F3EAD8; --muted: #B3A796; --border: #4A4139;
+    --accent: #E0574C; --warning: #F0B848; --done: #62C47F; --glow: #5FD0E0; --code: #3F3832;
+    --row: rgba(243, 234, 216, 0.04);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+code, pre { font-family: var(--mono); font-size: 0.88em; }
+.muted { color: var(--muted); font-weight: 400; }
+.small { font-size: 0.85em; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 6px 10px; z-index: 10; }
+
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: 48px; padding: 0 20px;
+  background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { color: var(--text); text-decoration: none; font-weight: 650; letter-spacing: 0.01em; }
+.brand .kanji { color: var(--accent); margin-right: 4px; }
+
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0; max-width: 1360px; margin: 0 auto; }
+.layout.with-toc { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+.sidebar, .toc { position: sticky; top: 48px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
+  padding: 20px 16px; font-size: 13.5px; }
+.sidebar ul, .toc ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.sidebar li a, .toc li a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--text); text-decoration: none; }
+.sidebar li a:hover, .toc li a:hover { background: var(--row); }
+.sidebar a[aria-current="page"] { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
+.nav-group, .toc-title { margin: 0 0 6px 8px; color: var(--muted); font-size: 11.5px; font-weight: 650;
+  letter-spacing: 0.06em; text-transform: uppercase; }
+.toc li.toc-3 a { padding-left: 20px; color: var(--muted); }
+
+.doc { min-width: 0; padding: 24px 28px 48px; }
+article { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 28px 36px; }
+article > :first-child { margin-top: 0; }
+h1, h2, h3, h4 { line-height: 1.25; scroll-margin-top: 64px; }
+h1 { font-size: 1.85em; margin: 0 0 0.6em; }
+h2 { font-size: 1.4em; margin: 1.8em 0 0.6em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.15em; margin: 1.5em 0 0.5em; }
+h4 { font-size: 1em; margin: 1.3em 0 0.4em; }
+.anchor { margin-left: 8px; color: var(--muted); text-decoration: none; opacity: 0; font-weight: 400; }
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+p, ul, ol, blockquote, .table, .code { margin: 0 0 1em; }
+ul, ol { padding-left: 1.5em; }
+li { margin: 0.2em 0; }
+li > ul, li > ol { margin: 0.2em 0 0.3em; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+blockquote { margin-left: 0; padding: 0.4em 1em; border-left: 3px solid var(--border); color: var(--muted); }
+:not(pre) > code { background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.code { position: relative; }
+.code pre { margin: 0; padding: 14px 16px; background: var(--code); border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+.code-lang { position: absolute; top: 6px; right: 10px; color: var(--muted); font: 600 10.5px var(--sans);
+  letter-spacing: 0.06em; text-transform: uppercase; }
+
+.table { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { background: var(--row); font-weight: 650; white-space: nowrap; }
+tbody tr:nth-child(even) td { background: var(--row); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+ul.tasks { list-style: none; padding-left: 0.2em; }
+ul.tasks ul { list-style: disc; padding-left: 1.5em; }
+li.task { position: relative; padding-left: 1.75em; }
+.checkbox { position: absolute; left: 0; top: 0.2em; width: 1.15em; height: 1.15em; border: 1.5px solid var(--muted);
+  border-radius: 3px; font: 700 0.75em/1.35 var(--sans); text-align: center; }
+.task-done .checkbox { border-color: var(--done); background: var(--done); color: var(--surface); }
+.task-manual .checkbox { border-color: var(--warning); color: var(--warning); }
+.task-done { color: var(--muted); }
+
+.lede { font-size: 1.08em; color: var(--muted); max-width: 46em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 1em; }
+.card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--page);
+  color: var(--text); text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card-title { display: block; font-weight: 650; margin-bottom: 4px; }
+.card-blurb { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.bar { display: inline-block; width: 140px; height: 8px; border-radius: 4px; background: var(--border); vertical-align: middle; }
+.bar span { display: block; height: 100%; border-radius: 4px; background: var(--done); }
+.page-footer { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  .layout.with-toc { grid-template-columns: 230px minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 760px) {
+  .layout, .layout.with-toc { display: block; }
+  .sidebar { position: static; max-height: none; border-bottom: 1px solid var(--border); }
+  .sidebar ul { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  .doc { padding: 16px; }
+  article { padding: 20px 16px; }
+}
+@media print {
+  .topbar, .sidebar, .toc, .anchor, .skip { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout, .layout.with-toc { display: block; }
+  article { border: 0; padding: 0; background: none; }
+  a { color: inherit; }
+  .table { overflow: visible; }
+  h2, h3 { break-after: avoid; }
+  tr, .code { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><a class="brand" href="index.html"><span class="kanji">会社</span> Kaisha <span class="muted">docs</span></a></header>
+<div class="layout with-toc">
+<nav class="sidebar" aria-label="Documents"><p class="nav-group">Overview</p><ul><li><a href="readme.html">README</a></li></ul><p class="nav-group">Product</p><ul><li><a href="prd.html">Product requirements</a></li></ul><p class="nav-group">Delivery</p><ul><li><a href="implementation-plan.html">Implementation plan</a></li><li><a href="progress-log.html" aria-current="page">Progress log</a></li><li><a href="compliance-roadmap.html">Compliance roadmap</a></li></ul><p class="nav-group">Design</p><ul><li><a href="art-prompt-guide.html">Art prompt guide</a></li><li><a href="art-references.html">Art references</a></li><li><a href="design-profile.html">Design profile</a></li></ul><p class="nav-group">Decisions</p><ul><li><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a></li><li><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a></li><li><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a></li><li><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a></li></ul><p class="nav-group">Engineering</p><ul><li><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></li></ul></nav>
+<main id="content" class="doc">
+<article>
+<h1 id="progress-log">Progress Log<a class="anchor" href="#progress-log" aria-label="Link to this section">#</a></h1>
+<h2 id="2026-11-16--prd-and-repo">2026-11-16 — PRD and repo<a class="anchor" href="#2026-11-16--prd-and-repo" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>What:</strong> Created the private repo <code>denismapa/kaisha</code>. Wrote the PRD (v0.1), implementation plan, art prompt guide, ADRs 0001–0004, compliance roadmap, CLAUDE.md, and README.</li>
+<li><strong>Decisions:</strong>
+<ul>
+<li>Product name and theme:
+<ul>
+<li>Brand "Kaisha" (avoids the Claude trademark); Japanese salaryman office in isometric pixel art.</li>
+<li>Surfaces: menu bar + floating SpriteKit panel + WidgetKit widget.</li>
+</ul></li>
+<li>Platform and distribution:
+<ul>
+<li>Native Swift 6 / SwiftUI / SpriteKit, macOS 15+.</li>
+<li>Notarized DMG + Sparkle; no App Store; built for personal use now, sellable later.</li>
+</ul></li>
+<li>Data and integration:
+<ul>
+<li>Zero-config data from <code>~/.claude/sessions/*.json</code> + <code>claude agents --json</code> + transcripts.</li>
+<li>Opt-in Enhanced Mode via a command-hook bridge over a Unix socket.</li>
+<li>Plan limits only from the status line <code>rate_limits</code>.</li>
+</ul></li>
+<li>Art: placeholder first; Ian produces the final art with Claude Design and image tools using <code>docs/art/prompt-guide.md</code>.</li>
+</ul></li>
+<li><strong>Findings:</strong>
+<ul>
+<li>Claude Code 2.1.325 keeps a live registry in <code>~/.claude/sessions/&lt;pid&gt;.json</code>. <code>status</code> is <code>busy</code>/<code>idle</code>; <code>entrypoint</code> is <code>cli</code>/<code>claude-desktop</code>.</li>
+<li><code>claude agents --json</code> works (6 sessions listed) and costs ~0.1 s CPU per call.</li>
+<li>The Claude desktop app registers the <code>claude://</code> URL scheme; session deep-linking is unverified (Spike S1).</li>
+<li>Transcript assistant records carry <code>message.usage</code> with input/output/cache tokens.</li>
+</ul></li>
+<li><strong>Next:</strong> Run <code>/build</code> → Phase 0 (tooling, XcodeGen project, KaishaCore, registry + agents sources, placeholder office, spikes S1–S5).</li>
+</ul>
+<h2 id="2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation<a class="anchor" href="#2026-11-16--phase-0-foundation" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>What:</strong> Phase 0 built on <code>feat/phase-0-foundation</code>.
+<ul>
+<li>Tooling: Brewfile, SwiftLint/swift-format configs, and local pre-commit hooks (gitleaks, format, lint, and a commit-message check that rejects AI-attribution text).</li>
+<li>Agent tooling: project subagents and commands, plus a format-on-edit hook.</li>
+<li><code>KaishaCore</code> (Swift 6, 51 tests):
+<ul>
+<li>Tolerant registry and <code>claude agents</code> decoders.</li>
+<li>FSEvents registry watcher with PID-reuse-safe liveness (<code>procStart</code> vs kernel start time).</li>
+<li>Adaptive agents poller: 10 s normally, 2 s while someone needs you.</li>
+<li>State reducer with precedence, freshness and transient states (arriving, done, leaving, napping).</li>
+<li>Stable desk allocation and a pipeline actor.</li>
+</ul></li>
+<li>App: menu bar badge and session list; always-on-top non-activating office panel (1×/2×/3×); placeholder isometric office with two desk islands, the bucho's desk at the head, walking salarymen, name tags and bubbles; empty state; minimal widget plus App Group snapshot; bridge stub.</li>
+<li>CI workflow (lint on Linux; core tests and app build on macOS, path-filtered), Dependabot, CODEOWNERS.</li>
+</ul></li>
+<li><strong>Exit criteria — met (verified 2026-11-16, Claude Code 2.1.325):</strong>
+<ul>
+<li>The Debug build, launched against the real read-only <code>~/.claude</code>, showed all 7 live sessions at their own desks within <strong>0.33 s</strong>.</li>
+<li>States matched <code>claude agents --json</code> exactly: 5 idle, 1 busy shown as thinking, 1 blocked background job shown as needs-you.</li>
+<li>The menu bar badge showed <code>1</code>.</li>
+<li>Evidence comes from a Debug offscreen render (<code>KAISHA_DEBUG_RENDER</code>) and <code>debug-state.json</code>. The shell lacks Screen Recording permission, so <code>screencapture</code> can't capture the window.</li>
+</ul></li>
+<li><strong>Measurements:</strong> CPU 4–6% with the panel visible at 30 fps (7 sessions); RSS 97–179 MB (budget: &lt; 150 MB).</li>
+<li><strong>Spikes:</strong>
+<ul>
+<li><strong>S2 (partial):</strong> <code>kaisha-bridge hook</code> spawn plus stdin drain takes <strong>p50 4.0 ms / p95 4.6 ms</strong> (budget p95 ≤ 25 ms). It always exits 0 with empty stdout. The live-hook items are under "Needs Ian".</li>
+<li><strong>S3 (done):</strong> <code>Bridge/kaisha-statusline.sh</code> wrapping Ian's real status line produced <strong>byte-identical output</strong>. It adds p50 10.4 ms / p95 ~9 ms (budget ≤ 30 ms). The bridge input file descriptor is opened before backgrounding, to avoid a race with the cleanup trap.</li>
+<li><strong>S5 (partial):</strong>
+<ul>
+<li>The signed Debug app (team-prefixed App Group) wrote <code>snapshot.json</code> to <code>~/Library/Group Containers/&lt;TEAM&gt;.com.ianmapa.kaisha/</code> within 0.6 s of launch, with no blocking prompt.</li>
+<li>macOS blocks other processes (the shell) from reading that container, which is the expected macOS 15+ protection.</li>
+<li>Whether the widget renders on the desktop needs Ian (below).</li>
+</ul></li>
+</ul></li>
+<li><strong>Bugs found and fixed:</strong> a test-override root (<code>KAISHA_CLAUDE_ROOT</code>) still ran <code>claude agents</code> against the real <code>~/.claude</code>, because only non-default root ids got <code>CLAUDE_CONFIG_DIR</code>. Every root other than the standard <code>~/.claude</code> now gets it; regression tests added.</li>
+<li><strong>Observations for Phase 1:</strong>
+<ul>
+<li><strong>Stale blocked jobs:</strong> a background job blocked since ~2026-11-11 counts as needs-you. Consider de-emphasizing blocked background sessions older than 24 h.</li>
+<li><strong>PR links in transcripts:</strong> they contain a <code>pr-link</code> record type, a possible zero-config PR source for FR-12 (verify the schema).</li>
+<li><strong>Art facing:</strong> in the desk-island layout, requesters face the bucho's desk toward the SE, so the art guide now asks for <code>stand_hanko_request</code> drawn facing SW and mirrored in code.</li>
+<li><strong>Memory:</strong> RSS peaked at 179 MB at 2× scale, above the 150 MB budget. Profile shape-node counts and switch to texture atlases (Phase 1.1) before the performance audit.</li>
+</ul></li>
+</ul>
+<h3 id="needs-ian">Needs Ian<a class="anchor" href="#needs-ian" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>S1 — <code>claude://</code> deep link:</strong>
+<ul>
+<li>Run <code>open &quot;claude://&quot;</code> in Terminal and note what the Claude app does.</li>
+<li>If you can find a session link (e.g. a "Copy link" option in the desktop app), share its format so click-to-focus can open the exact session.</li>
+<li>Until then Kaisha only activates the Claude app.</li>
+</ul></li>
+<li><strong>S2 — live hooks (do this in a throwaway folder, not your real settings):</strong>
+<ol>
+<li><code>mkdir -p /tmp/hooktest/.claude</code></li>
+<li>Create <code>/tmp/hooktest/.claude/settings.json</code> with a <code>PreToolUse</code> and a <code>PermissionRequest</code> command hook running <code>~/.kaisha/bin/kaisha-bridge hook</code>. Put a copy of the bridge there first, from <code>Kaisha.app/Contents/Helpers</code>.</li>
+<li>Start <code>claude</code> in <code>/tmp/hooktest</code> and ask it to edit a file.</li>
+<li>Confirm the hook runs (no "command not found", so <code>~</code> expanded) and the permission prompt still appears normally (empty output is a no-op).</li>
+<li>Check <code>/hooks</code> for any <code>async</code> option.</li>
+</ol></li>
+<li><strong>S4 — IDE sessions:</strong> start a Claude Code session from the VS Code extension, then check <code>ls ~/.claude/sessions</code> and <code>claude agents --json</code> for it.</li>
+<li><strong>S5 — widget:</strong>
+<ol>
+<li>Run Kaisha from Xcode (scheme <code>Kaisha</code>).</li>
+<li>Right-click the desktop, choose Edit Widgets, and add "Kaisha Office".</li>
+<li>Confirm it shows the needs-you count and an "as of" time, and that no "Kaisha would like to access data from other apps" prompt appears.</li>
+</ol></li>
+</ol>
+<h2 id="2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)<a class="anchor" href="#2026-11-16--spike-follow-ups-with-ian" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>S1 (done):</strong>
+<ul>
+<li><strong>How I found it:</strong> Claude.app's bundled code has a <code>claude://code/...</code> handler. <code>claude://code/continue?session=&lt;id&gt;</code> accepts ids matching <code>^local_[A-Za-z0-9-]{1,64}$</code>, and every desktop session's registry file carries exactly such an id as <code>hostSessionId</code>.</li>
+<li><strong>Result:</strong> Ian ran <code>open &quot;claude://code/continue?session=&lt;IBCF-APP hostSessionId&gt;&quot;</code>, and the app opened <strong>exactly that session</strong>. FR-23 now uses this for desktop sessions, with app activation as the fallback.</li>
+<li><strong>Other routes seen:</strong> <code>claude://code/needs-input</code> (the "Sessions Waiting for You" view) and <code>claude://code/session_&lt;bridgeId&gt;</code> (bridge sessions).</li>
+<li><strong>Caveat:</strong> these routes are undocumented. That's logged as a PRD risk, with validation and a fallback.</li>
+</ul></li>
+<li><strong>S2 (docs answered; live check deferred to Phase 1):</strong>
+<ul>
+<li>Hook <code>command</code> strings run via <code>sh -c</code>, so <code>~</code> expands.</li>
+<li><strong><code>&quot;async&quot;: true</code></strong> hooks run in the background, and Claude Code ignores their output. ADR-0002 and PRD §12.4 now install every Kaisha hook as async, so Kaisha can't block or influence a session at all. The "bridge never prints" contract stays as defense in depth.</li>
+<li>For a synchronous <code>PreToolUse</code> hook, exit 0 with no output is documented as no decision, which keeps the normal permission flow.</li>
+<li>The sandbox (<code>scratchpad/kaisha-hooktest</code>) and probe (<code>~/.kaisha/bin/kaisha-hook-probe.sh</code>, logging to <code>~/.kaisha/spike/hooks.log</code>) stay staged for the Phase 1 confirmation step.</li>
+</ul></li>
+<li><strong>S4 (deferred to Phase 1):</strong> the VS Code extension (2.1.317) is installed, but no IDE session has run yet. The check is now a Phase 1 plan step.</li>
+<li><strong>S5 (done):</strong>
+<ul>
+<li>Ian added the small and medium "Kaisha Office" widgets. Both render the App Group snapshot ("1 needs you", 1:52 PM) with <strong>no permission prompt</strong>.</li>
+<li><strong>Fix shipped with these notes:</strong> the medium widget listed desks in seat order, so the session that needed Ian (a break-room/background job) wasn't visible. The snapshot now lists needs-you sessions first, includes break-room sessions, and carries readable activity labels. Those rows get a red seal. Two tests added, and older snapshots still decode.</li>
+</ul></li>
+<li><strong>Needs Ian (Phase 0 list):</strong> S1 and S5 resolved; S2 and S4 moved into the Phase 1 plan.</li>
+<li><strong>S2 (done, live, later the same evening):</strong> Ian ran the sandbox session (<code>claude --permission-mode default</code>, "create hello.txt containing hi", approved, <code>/exit</code>).
+<ul>
+<li><strong>Events:</strong> with <code>&quot;async&quot;: true</code> command hooks pointing at <code>~/.kaisha/bin/…</code>, the probe logged SessionStart → UserPromptSubmit → PreToolUse(Write) → PermissionRequest(Write) → PostToolUse(Write) → Stop → SessionEnd. Each was logged within the same second as the action.</li>
+<li><strong>Behavior:</strong> <code>~</code> expanded, the permission prompt waited for Ian's approval (about 3 s), and <code>hello.txt</code> was written normally.</li>
+<li><strong>Not seen:</strong> <code>Notification(permission_prompt)</code> fires only after about 6 s without input, and Ian approved sooner. Consistent with the docs.</li>
+<li><strong>Takeaway:</strong> zero-config polling (every 10 s) can miss a short permission wait entirely, while the hook reported it instantly. This is the core argument for Enhanced Mode in Phase 1.</li>
+</ul></li>
+<li><strong>Reopen fix:</strong> relaunching Kaisha (<code>open</code>, Finder, Spotlight) now brings back a closed office panel (<code>applicationShouldHandleReopen</code>). Shipped in PR #3.</li>
+</ul>
+<h2 id="2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge<a class="anchor" href="#2026-11-16--merge-rule-ci-must-pass-before-merge" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>What:</strong> CI now runs on every PR. A new <code>ci-ok</code> aggregate job is green only when every job that ran passed; the macOS job still runs only for code changes. The rule is written into CLAUDE.md ("Merge rule") and the PR template.</li>
+<li><strong>Why:</strong> the Phase 0 PR was merged while its first CI run was still pending, and <code>main</code> went red. GitHub's Free plan can't enforce required checks on private repos (API returns 403), so the rule is procedural until the repo is on GitHub Pro; then <code>ci-ok</code> becomes a required status check.</li>
+</ul>
+<h2 id="2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage<a class="anchor" href="#2026-11-16--phase-1--a-transcripts--usage" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Built (KaishaCore):</strong>
+<ul>
+<li><code>TranscriptRecord</code> decodes only type, timestamp, branch, sidechain flag, model, <code>message.id</code> + <code>requestId</code>, usage (with the 5-minute/1-hour cache-write split) and tool-use/tool-result ids. Text, tool inputs and results are never decoded.</li>
+<li><code>TranscriptReader</code> reads complete lines from a byte offset. It leaves a partial last line for later and skips lines over 8 MB. A rotated or truncated file restarts at 0 but keeps its dedup keys.</li>
+<li><code>TranscriptTailer</code> (actor, utility priority):
+<ul>
+<li><strong>Discovery:</strong> every 60 s, finds transcripts under each root's <code>projects/</code> modified within 8 days, including <code>subagents/</code> files (counted toward the parent session as sidechain usage).</li>
+<li><strong>Live sessions:</strong> reads the last 256 KB of each live transcript first, for branch, model and the in-flight tool.</li>
+<li><strong>Backlog:</strong> ingests the rest newest-first under a 2 MB/s budget measured by elapsed time.</li>
+</ul></li>
+<li><code>PriceTable</code> plus a bundled <code>App/Resources/PriceTable.json</code> (first-party list prices, both cache-write TTLs, fast-mode multiplier). A user copy in Application Support overrides it. Lookup tolerates date suffixes and provider ids, and never lets an unknown model borrow a sibling's price; unknown models count tokens only.</li>
+<li><code>UsageLedger</code> / <code>UsageEngine</code> keep per-(root, local day, model) totals (400-day retention), per-session totals (status line cost wins later) and the today/7-day/per-model summary. The ledger and cursors are written together, ledger first. If one of the two files is missing, the engine rescans the window instead of double counting.</li>
+<li><strong>Pipeline:</strong> transcript info refines a busy session's activity (<code>coding</code>/<code>running</code>/<code>reading</code>/<code>delegating</code>/<code>needsAnswer</code>, for at most 10 min). <code>OfficeSnapshot</code> now carries usage, and each session carries branch, model and usage.</li>
+</ul></li>
+<li><strong>Tests:</strong> 86 passing (33 new): parsing incl. hostile lines, reader edge cases (partial, long, oversized, rotation), tailer (dedup, restart, subagents, budget, window, real-shaped fixture), price math, ledger aggregates/days/retention/round-trip, engine persistence and resync, reducer refinement and tool mapping.</li>
+<li><strong>Measured on Ian's Mac:</strong>
+<ul>
+<li>Live sessions show their model and tokens within the first second.</li>
+<li>The 8-day window held ~1.05 GB of transcripts, so the first full scan takes ~9 min at the PRD's 2 MB/s cap. Later launches resume from cursors.</li>
+<li>CPU during the first scan is ~5–11%.</li>
+</ul></li>
+<li><strong>Found and fixed while verifying live:</strong>
+<ol>
+<li>Unread files reported size 0, so backlog and newest-first ordering were wrong. Size and date now come from discovery.</li>
+<li>Utility-QoS sleeps stretched ticks, so the scan ran at ~0.8 MB/s. The budget is now time-based.</li>
+<li>512 raw dedup keys per file made <code>cursors.json</code> ~4 MB. Keys are now 64-bit FNV hashes, capped at 128 per file (live data showed a response's repeated records are always adjacent, and no response repeats across files).</li>
+</ol></li>
+<li><strong>Fixture capture:</strong> <code>scripts/capture-fixtures.sh</code> now keeps the usage <code>cache_creation</code> TTL breakdown and <code>speed</code>.</li>
+<li><strong>Live cross-check (after the first full scan):</strong> Kaisha's totals matched an independent recomputation of the raw transcripts exactly: today 304,355,484 tokens / $195.4844, last 7 days 789,425,294 tokens / $559.6811. Shipped in PR #5.</li>
+</ul>
+<h2 id="2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode<a class="anchor" href="#2026-11-16--phase-1--b-enhanced-mode" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>IPC (KaishaCore/IPC):</strong>
+<ul>
+<li><code>Frame</code>: 4-byte big-endian length, ≤ 256 KB.</li>
+<li><code>IngestEnvelope</code>: v1, validated version, kind and payload.</li>
+<li><code>UnixSocketServer</code>: <code>~/.kaisha/run/ingest.sock</code>. The directory must be ours and is forced to <code>0700</code>; the socket is bound under <code>umask 077</code>. Every peer's uid is checked with <code>getpeereid</code>. One frame per connection, read with a 250 ms timeout; nothing is ever written back.</li>
+<li><code>IngestQueue</code>: bounded at 10,000. The oldest non-critical events are dropped first; PermissionRequest, Notification and Stop are never dropped.</li>
+<li><code>UnixSocketClient</code>: a one-shot sender with a deadline and no SIGPIPE.</li>
+</ul></li>
+<li><strong>Data minimization:</strong> <code>PayloadMinimizer</code> runs inside the bridge, so only allow-listed fields ever cross the socket. Tool inputs shrink to path/command/url/pattern/subagent type (each ≤ 2 KB). Prompts, file contents, tool responses, messages and free-text errors are dropped. Oversized payloads (e.g. a 3 MB <code>Write</code>) still fit one frame, so a big write's permission request is never lost.</li>
+<li><strong>Bridge:</strong>
+<ul>
+<li><code>hook</code> and <code>statusline</code> forward minimized frames within 150 ms (hard stop at 140 ms), never print and always exit 0. <code>doctor</code> (<code>--json</code>) and <code>uninstall</code> share the in-app code.</li>
+<li><strong>Contract test</strong> (<code>scripts/test-bridge-contract.sh</code>, now in CI): empty stdout and exit 0 for all 21 fixtures plus empty, garbage, binary and 9 MB input, with and without a listener. 42 frames delivered with no fixture secret on the socket. Slowest run 23–27 ms including process start.</li>
+<li><strong>Wrapper test</strong> (<code>scripts/test-statusline-wrapper.sh</code>, in CI): byte-identical output and exit code with the bridge present, with it missing, and with no original command.</li>
+</ul></li>
+<li><strong>Installer:</strong>
+<ul>
+<li><code>SettingsMerger</code> is order-preserving (<code>OrderedJSON</code>, strict — JSONC is refused). It adds one async command hook per FR-9 event (matcher <code>*</code> on tool events) and wraps the status line, owning only entries under <code>~/.kaisha/bin/</code>. Golden files cover: empty, existing hooks, status line with padding, idempotence and the round trip, plus refusals.</li>
+<li><code>EnhancedModeInstaller</code> order: back up (<code>backups/settings.&lt;UTC&gt;.json</code>, newest 20), install the binaries atomically, write via <code>rename</code> keeping permissions (new files <code>0600</code>), re-parse, restore on failure.</li>
+<li>It refuses symlinks that leave <code>$HOME</code> (in-home links are followed and preserved), non-regular files, invalid JSON, and managed policies with <code>allowManagedHooksOnly</code>/<code>disableAllHooks</code>.</li>
+<li><strong>Uninstall</strong> restores the original status line object. Without saved state, it falls back to the wrapper's command file.</li>
+</ul></li>
+<li><strong>State engine:</strong>
+<ul>
+<li>Every hook event maps per PRD §9.4. Fixture tests cover permission, question, tool with redacted target, subagent count, compaction, Stop → bow → idle, StopFailure(rate_limit), SessionEnd and early hooks.</li>
+<li>Hooks win while fresh (120 s), and needs-you is never hidden. A tier-0 reading more than 3 s newer that contradicts the hook clears it (a denied prompt, an Esc'd turn).</li>
+<li>The status line feeds plan limits (persisted in <code>limits.json</code>), session cost (overrides the estimate), context % and model name. Agents polling relaxes to 30 s while hooks flow.</li>
+</ul></li>
+<li><strong>Redactor:</strong> basename for files, program name for commands (skips <code>VAR=x</code>, <code>sudo</code>, <code>env</code>…), host only for URLs, the MCP server name, nothing for search patterns. <code>full</code> shows home-abbreviated paths and clamped commands; <code>off</code> shows nothing. Control characters are stripped.</li>
+<li><strong>UI:</strong> Settings gains an Enhanced Mode tab. It explains what changes, shows the exact <code>settings.json</code> diff, and has Enable (prominent) / Disable / Repair, the backup link (reveal in Finder), last hook and status line times, and the restart note.
+<ul>
+<li>Reviewed via a new Debug gallery renderer (<code>KAISHA_DEBUG_GALLERY=dir</code> renders SwiftUI surfaces offscreen, light and dark) against an isolated sandbox.</li>
+<li>Isolated runs (<code>KAISHA_HOME</code> set) now write the widget snapshot under <code>KAISHA_HOME</code>, never to the real App Group.</li>
+</ul></li>
+<li><strong>End to end (Core test):</strong> registry session → real socket → <code>PermissionRequest</code> → snapshot shows <code>needsPermission(Write)</code> in milliseconds (the test takes 9 ms). A status line frame then shows 63% of the 5-hour limit.</li>
+<li><strong>Tests:</strong> 145 passing.</li>
+<li><strong>Needs Ian:</strong>
+<ol>
+<li><strong>S4 — IDE sessions:</strong> start a Claude Code session from the VS Code extension, then run <code>ls ~/.claude/sessions</code> and <code>claude agents --json | head -40</code> and paste me the new entry's <code>entrypoint</code> and <code>kind</code>. Kaisha will show it either way; this tells us whether click-to-focus can target VS Code.</li>
+<li><strong>Enable Enhanced Mode (when you're ready to dogfood):</strong>
+<ol>
+<li>Kaisha → Settings… → Enhanced Mode.</li>
+<li>Read the diff and click <strong>Enable Enhanced Mode</strong>.</li>
+<li>Restart your running sessions.</li>
+<li>To undo: click <strong>Disable</strong>, or run <code>~/.kaisha/bin/kaisha-bridge uninstall</code>.</li>
+</ol></li>
+</ol></li>
+</ul>
+<h2 id="2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR<a class="anchor" href="#2026-11-16--phase-1--c-waiting-on-pr" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong><code>PRWatcher</code> (actor):</strong>
+<ul>
+<li><strong>PR number:</strong> the status line's <code>pr</code> seeds it when Enhanced Mode is on (no lookup). Otherwise <code>gh pr list --head &lt;branch&gt; --state open</code> runs in the session's folder, retried every 5 min while nothing is found.</li>
+<li><strong>Refresh:</strong> while the session is idle, <code>gh pr view &lt;n&gt; --json …statusCheckRollup,reviewDecision</code> runs every 60 s, with at most one <code>gh</code> call per 10 s overall.</li>
+<li><strong>Mapping:</strong> CI from CheckRuns (<code>status</code>/<code>conclusion</code>) and status contexts (<code>state</code>); review from <code>reviewDecision</code>, with the status line's <code>review_state</code> as a fallback.</li>
+<li><strong>Merged or closed:</strong> a merge clears the PR and the session bows. Closed just clears it.</li>
+<li><strong>Failures:</strong> a missing <code>gh</code> disables PR features and reports <code>ghMissing</code> in health. An unauthenticated <code>gh</code> backs off for 10 min. Other failures (not a repo, no remote) are normal and silent.</li>
+<li>Branch names that could read as flags (<code>-…</code>), default branches and odd characters are never passed to <code>gh</code> (argv only, never a shell). Kaisha never reads GitHub tokens.</li>
+</ul></li>
+<li><strong>State:</strong> an idle or napping session with an open PR shows <code>waitingOnPR</code>. Its label carries the badge ("· CI failing", "· changes requested", "· approved, CI passing"…), and <code>PRStatus.needsAttention</code> flags failing CI or requested changes for alerts (section E).</li>
+<li><strong>Office:</strong> the ringi-sho bubble shows "PR ✓" (green), "PR ✗" (red), "PR .." (amber) or red for changes requested. Fixed while verifying: salarymen redrew only when the activity <em>kind</em> changed, so a CI update on the same PR never showed. The scene now keys redraws on PR CI/attention and the helper count.</li>
+<li><strong>Tests:</strong> 155 passing (10 new). Uses a fake <code>gh</code> on PATH with an explicit path, so tests never run the real one. Covers lookup → view, the 10 s global cap, idle-only 60 s refresh, merge, status line seeding, missing and unauthenticated <code>gh</code>, unsafe branches, CI rollup mapping and the waiting/merge/bow transitions.</li>
+<li><strong>Live check (real sessions, read-only <code>gh</code>):</strong> IBCF-APP showed "Waiting on PR #5 · approved, CI passing", and the office rendered a green "PR ✓". The ingest socket is live at <code>~/.kaisha/run/ingest.sock</code> (directory <code>0700</code>, socket <code>0600</code>), and nothing is sent to it until Enhanced Mode is enabled.</li>
+</ul>
+<h2 id="2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI<a class="anchor" href="#2026-11-16--phase-1--d-usage-ui" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Models in Core</strong> (<code>Presentation/UsagePresentation.swift</code>), so the formatting is unit-tested:
+<ul>
+<li><strong><code>TimeCard</code>:</strong> 5-hour and weekly bars, warning at 80% and critical at 95%, reset countdowns ("resets in 2h 14m", or a weekday and time in the user's own 12/24-hour style), "as of HH:mm" when older than 15 min, and "reset" once a window has passed.</li>
+<li><strong>Time card states:</strong> Enhanced Mode off (call to action) or waiting for the first reading.</li>
+<li><strong><code>ExpenseSlip</code>:</strong> today, 7 days, the top 4 models and live sessions by cost, with "API-equivalent estimate" plus "still counting" and unpriced-model notes. Money is <code>$195.48</code> or <code>&lt;$0.01</code>; tokens are <code>304M</code>; model names are "Opus 5.5" / "Haiku 4.5".</li>
+</ul></li>
+<li><strong><code>LimitThresholds</code>:</strong> 80% and 95% fire at most once per limit window (keyed by reset time); jumping past both announces only 95. State persists (<code>limit-alerts.json</code>).</li>
+<li><strong>App:</strong>
+<ul>
+<li><code>TimeCardView</code> and <code>ExpenseSlipView</code> sit in the menu bar dropdown. Glyph + color for warning/critical (never color alone); VoiceOver labels per bar.</li>
+<li>Settings → General gains "Notify at 80% and 95% of plan limits" (off by default). Notification permission is requested only when it's turned on.</li>
+<li>The time card knows whether Enhanced Mode is installed (<code>Store.enhancedModeInstalled</code>, refreshed after Enable/Disable).</li>
+</ul></li>
+<li><strong>Deviation from the plan:</strong> "snapshot tests" are model snapshot tests in Core plus a light/dark visual review through the Debug gallery. There's no app UI test target yet, and macOS CI minutes are costly. Image snapshots stay a Phase 1.1 item ("Complete snapshot + XCUITest smoke suites").</li>
+<li><strong>Tests:</strong> 164 passing (9 new).</li>
+<li><strong>Live check:</strong> the menu showed today $208.29 / 7 days $572.49 by model (Fable 5.2, Opus 5.5, Haiku 5.5) and by session, plus the time card's Enhanced Mode call to action (limits need the status line).</li>
+</ul>
+<h2 id="2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction<a class="anchor" href="#2026-11-16--phase-1--e-office--interaction" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong><code>AnimationCatalog</code> (Core):</strong> every activity maps to its art-spec clip: name, SW/NE facing, frame count, 10 fps, loop or once (bow), place (desk, bucho, copier, filing, shredder, time clock, elevator) and overlay (alert, question, thinking, Zzz, sweat, clock, PR CI badge, ×N helpers).
+<ul>
+<li>A test parses <code>docs/art/prompt-guide.md</code> and checks that every clip's frame names match the spec's file list exactly. Art and code can't drift apart.</li>
+<li><code>SpriteLibrary</code> plays <code>Characters</code> atlas frames when present (nearest-neighbor, feet anchor (16, 4), hanko request mirrored to face the bucho). Otherwise the placeholder figure plays the same clip, so final art needs no code changes.</li>
+</ul></li>
+<li><strong>Office:</strong>
+<ul>
+<li>Placeholder props: filing cabinet, copier (scan light sweeps while in use), shredder (paper strips fall while compacting) and a time clock under the wall clock.</li>
+<li>Sessions walk to their clip's place, queue in staggered spots, and face NE at props. Idle salarymen sip tea; waiting-on-PR ones check their watch.</li>
+<li>Reduce Motion stills every loop, bob and walk. Bubbles stop bobbing too (they didn't before). The 30 fps cap and pause-when-occluded already existed.</li>
+</ul></li>
+<li><strong>Interaction (invisible SwiftUI hotspot layer over the SpriteKit scene):</strong>
+<ul>
+<li>Hover shows the session card (FR-22): name, entrypoint, <code>~</code> project, branch, activity + redacted target + time in state, model, context %, tokens, cost, PR + badge.</li>
+<li>Click focuses the session.</li>
+<li>Right-click: Focus, Open PR (https only), Reveal Project in Finder, Copy Session ID, Rename Label… (local alias on the name plate), Pin/Unpin Desk (by session name, honored by <code>DeskAllocator</code> preferred desks; other new sessions avoid pinned desks while any desk is free).</li>
+<li>VoiceOver: each desk is a button labeled "&lt;name&gt;, &lt;activity&gt;, &lt;elapsed&gt;" (never paths or targets), with Show details / Copy session ID actions.</li>
+<li>Keyboard: clicking the office makes the non-activating panel key; arrows move between desks, Return focuses, Space toggles the card, Esc hides it.</li>
+</ul></li>
+<li><strong>Click to focus:</strong>
+<ul>
+<li><code>FocusRouter</code> (Core, tested with a fake process tree) picks a route:
+<ul>
+<li>desktop → <code>claude://code/continue?session=&lt;hostSessionId&gt;</code> (validated <code>^local_…</code>);</li>
+<li>tmux → pane by pid ancestry, then <code>select-window</code> / <code>select-pane</code> / <code>switch-client</code>, all argv, then the terminal hosting the tmux client is raised;</li>
+<li>Terminal.app / iTerm2 → tab by TTY;</li>
+<li>other terminals → activate the owning app;</li>
+<li>else → unavailable.</li>
+</ul></li>
+<li>The tab is selected by an AppleScript handler with the TTY passed as an <code>NSAppleEventDescriptor</code> parameter (no script building). On failure: a toast, with the session id copied.</li>
+<li><code>hostSessionId</code> is now decoded from the registry, validated.</li>
+</ul></li>
+<li><strong>Alerts:</strong>
+<ul>
+<li>The desk lamp, bubble and badge update immediately (already the case).</li>
+<li><code>AlertCenter</code> adds three opt-ins, all off by default: a needs-you notification after a 3 s debounce with a <strong>Focus</strong> action (withdrawn if it's resolved first), a sound, and a notification when a session's PR has failing CI or requested changes (once per PR state).</li>
+<li>What's already waiting at launch doesn't alert.</li>
+</ul></li>
+<li><strong>Tests:</strong> 175 passing (catalog vs. art spec, focus routing, host id validation, pinned desks, the real process table).</li>
+<li><strong>Not verified here (by design):</strong> clicking a real session sends Apple Events to Ian's terminals or opens the desktop app, so the live click check is Ian's (dogfood). The deep link itself was confirmed in Spike S1.</li>
+<li><strong>CI found a real ingest bug while merging E:</strong>
+<ul>
+<li><strong>What failed:</strong> the flood test failed on the slower CI runner. Under load the server closed connections unread when all 16 reader slots were busy, so a critical <code>PermissionRequest</code> could be dropped before its priority was known.</li>
+<li><strong>Root causes:</strong>
+<ol>
+<li>On macOS a full Unix-socket listen backlog makes <code>connect()</code> fail with <code>ECONNREFUSED</code> (not <code>EAGAIN</code>), so the client never retried.</li>
+<li>Retrying <code>connect()</code> on the same descriptor fails (its state after a failed connect is unspecified).</li>
+</ol></li>
+<li><strong>Fixes:</strong>
+<ul>
+<li>The server waits up to 500 ms for a reader instead of dropping, and listens with <code>SOMAXCONN</code>.</li>
+<li>The client retries <code>EAGAIN</code>/<code>ECONNREFUSED</code> on a fresh socket each time, within its deadline. <code>ENOENT</code> (no socket file) still means "Kaisha isn't running" and gives up at once.</li>
+<li>A new regression test fills a real listen backlog, then accepts after 100 ms, and requires the frame to get through.</li>
+</ul></li>
+<li>CI green after the fix; merged as PR #9.</li>
+</ul></li>
+</ul>
+<h2 id="2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget<a class="anchor" href="#2026-11-16--phase-1--f-widget" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Snapshot (schema 1, backward compatible):</strong>
+<ul>
+<li>Each desk gains <code>sessionId</code>, for tap-to-focus.</li>
+<li>New <code>usage</code> block: 5-hour and weekly %, reset times, limits time, today's cost and tokens.</li>
+<li><strong>Privacy fix:</strong> desks now carry a <em>target-free</em> activity label. Hooks can put a file or program name in the full label, and the widget must never show targets (PRD §13.5). A test asserts that no path or target text reaches the snapshot.</li>
+</ul></li>
+<li><strong>Writer:</strong> debounced 2 s (coalesces bursts). Timelines reload when the needs-you count changes, at most once per 60 s; otherwise the widget's own 15-minute timeline applies. Isolated runs write under <code>KAISHA_HOME</code>.</li>
+<li><strong>Widget views</strong> (<code>Widget/Provider.swift</code>, <code>WidgetStyle.swift</code>, <code>OfficeWidgetViews.swift</code>):
+<ul>
+<li><strong>Small:</strong> needs-you count + 3 mini desks; tapping opens the first session that needs you, else the office.</li>
+<li><strong>Medium:</strong> 6 desks with activity + needs-you badge + 5-hour/weekly bars.</li>
+<li><strong>Large:</strong> a 3-column grid of up to 12 state-tinted desk tiles with time in state, plus the time card and today's cost.</li>
+<li>Every desk is a <code>kaisha://focus</code> link. "as of HH:mm" on every size. Without plan limits it says "Plan limits need Enhanced Mode". Placeholder content for the widget gallery.</li>
+</ul></li>
+<li><strong><code>kaisha://</code> URLs</strong> (<code>KaishaURL</code>, Core, tested): <code>focus?session=&lt;id&gt;</code> (validated id; unknown or ended sessions just open the office), <code>open</code>, <code>settings/enhanced|general</code> (allow-listed tabs, opens Settings on that tab). Anything else is ignored and logged without the URL.</li>
+<li><strong>Review:</strong> the widget views also build into the app so the Debug gallery renders all three sizes from live data (light/dark). In the app-hosted render, <code>Link</code> text uses the system link color; WidgetKit doesn't apply that tint.</li>
+<li><strong>Tests:</strong> 179 passing (URL parsing and round trip, widget snapshot extras).</li>
+</ul>
+<h2 id="2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check<a class="anchor" href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Settings → General:</strong>
+<ul>
+<li>Panel: scale, always on top, opacity (0.4–1), click-through.</li>
+<li>Office: nap threshold (5–120 min) and tool details (hidden / redacted / full), both applied live to the pipeline.</li>
+<li>Launch at login (<code>SMAppService</code>), all four alert opt-ins, and Claude roots / CLI path (read-only).</li>
+</ul></li>
+<li><strong>Diagnostics window</strong> (menu → Diagnostics…):
+<ul>
+<li>Per-source health with last success/error and plain hints: registry, agents CLI, transcripts with backlog, hooks, status line, <code>gh</code> (missing → <code>brew install gh</code>, signed out → <code>gh auth login</code>).</li>
+<li>A time-to-notice histogram, from the bridge's <code>sentAt</code> to the office (&lt; 100 ms … ≥ 2 s).</li>
+<li>The last 200 events, metadata only: source, event, tool, 8-character session prefix.</li>
+<li><strong>Copy diagnostics:</strong> a report with counts, versions and health; a test asserts it has no names, paths or targets.</li>
+</ul></li>
+<li><strong>Office simulator (FR-30):</strong>
+<ul>
+<li><code>SimulatorTimeline</code> (Core) replays <code>Simulator/all-states.json</code> (12 desks rotating through all 16 states every 8 s) and <code>busy-morning.json</code> (a 60-second story: arrivals, a permission walk to the bucho, a question, CI failing then passing, a merge bow, compaction, a rate limit, a departure).</li>
+<li>Debug builds start it from <code>KAISHA_SIMULATOR_TIMELINE</code> (the <code>/simulate</code> contract), or from the menu's Simulator row (any build with ⌥ held).</li>
+<li>While simulating, nothing reaches the widget and no alerts fire.</li>
+<li>Render check: with <code>KAISHA_DEBUG_REDUCE_MOTION=1</code> every place and overlay showed correctly — bucho queue, copier, filing cabinet, Zzz, ?, PR ✓/✗, ×3, !!.</li>
+<li>Found while checking: the debug renderer debounced and never fired under the simulator's 0.5 s updates; it now throttles. With the display asleep SpriteKit draws no frames, so walks only progress on screen. That's expected; the override exists for offscreen checks.</li>
+</ul></li>
+<li><strong>Accuracy (PRD §3):</strong>
+<ul>
+<li>A scripted 50-transition day (<code>Fixtures/accuracy/timeline.json</code>) is replayed through the real reducer. Each source behaves as it does live: registry ~0.3 s, <code>claude agents</code> every 10 s (2 s while needs-you), transcript tool_use ~1 s, hooks ~50 ms. Approving a permission fires no hook.</li>
+<li><strong>Zero-config:</strong> 50/50 transitions correct within 12 s (busy/idle/needs-you level); strict time-weighted 98.1%.</li>
+<li><strong>Enhanced:</strong> 50/50 within 3 s (exact activity); strict time-weighted 98.5%.</li>
+<li>Thresholds asserted: ≥ 85% and ≥ 95%. The budget for Enhanced is 3 s, not 1 s: approving a prompt fires no hook, so the office returns to "running" on the next fast agents poll (~2 s).</li>
+<li><strong>Location:</strong> the test lives with the Core tests (<code>AccuracyTests.swift</code>) rather than a separate <code>Tests/Accuracy</code> target, so CI runs it with no extra target.</li>
+</ul></li>
+<li><strong>Exit-criteria check (<code>scripts/e2e-check.sh</code>, isolated <code>KAISHA_HOME</code>/<code>KAISHA_CLAUDE_ROOT</code>, real built app and bridge, fake live <code>sleep</code> session, fake <code>gh</code>):</strong>
+<ol>
+<li>The session takes a desk.</li>
+<li>A <code>PermissionRequest</code> piped through <code>kaisha-bridge hook</code> shows as needs-you <strong>108 ms</strong> after the call (budget 1 s). Bridge stdout empty, exit 0.</li>
+<li>The status line gives 5-hour 63% / weekly 21.5%. Transcript tokens 1,429,798 exactly match the fixture, and the session cost $1.2345 comes from the status line.</li>
+<li>The fake <code>gh</code> gives the PR: "#42 · CI failing · changes requested".</li>
+</ol></li>
+<li><strong>Live, read-only, earlier in Phase 1:</strong>
+<ul>
+<li>Real sessions seated with models and tokens.</li>
+<li>Today and 7-day cost matched an independent recomputation exactly.</li>
+<li>A real PR showed as "Waiting on PR #5 · approved, CI passing".</li>
+<li>The PRD now states the bridge reads up to 8 MB of stdin and minimizes it into a ≤ 256 KB frame (FR-9).</li>
+</ul></li>
+<li><strong>Needs Ian (to close Phase 1 in daily use):</strong>
+<ol>
+<li><strong>Enable Enhanced Mode:</strong> Settings… → Enhanced Mode, review the diff, click Enable, then restart your sessions.</li>
+<li><strong>Dogfood for 3 days:</strong> note anything that looks wrong — Diagnostics → Copy diagnostics gives a safe report.</li>
+<li><strong>Click-to-focus check:</strong> click a Terminal/tmux session and a desktop-app session. The first Terminal click shows macOS's Automation prompt for Terminal; allow it.</li>
+<li><strong>S4:</strong> start a session from the VS Code extension and tell me its <code>entrypoint</code> from <code>claude agents --json</code>.</li>
+<li><strong>Optional:</strong> turn on the alerts you want (Settings → General → Alerts).</li>
+</ol></li>
+</ul>
+<h2 id="2026-11-17--docs-as-html">2026-11-17 — Docs as HTML<a class="anchor" href="#2026-11-17--docs-as-html" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>What:</strong> every doc is now also a static HTML page in <code>docs/html/</code>. Open <code>docs/html/index.html</code> for the docs home: a phase progress table read from the plan's checkboxes, plus cards for every doc.
+<ul>
+<li><strong>Docs covered:</strong> README, PRD, implementation plan, progress log, compliance roadmap, art prompt guide, art references, design profile, the four ADRs, and the agent guide (<code>CLAUDE.md</code>).</li>
+<li><strong>Each page has:</strong> a sidebar of all docs, an "On this page" outline, the design-profile palette with automatic dark mode, print styles (no navigation, page-break rules), and heading anchors.</li>
+<li><strong>Rendering:</strong> task lists render as ✓ (done), ~ (manual) and empty boxes. Cross-doc <code>.md</code> links point at the HTML pages.</li>
+<li><strong>Privacy:</strong> pages inline their CSS and load nothing from the network.</li>
+</ul></li>
+<li><strong>How:</strong>
+<ul>
+<li><code>scripts/docs/markdown.py</code> is a small stdlib-only GFM converter (no new dependencies): headings with GitHub ids, nested and ordered lists, task lists, aligned tables, fenced code, blockquotes, rules, inline formatting, links. Raw HTML is escaped.</li>
+<li><code>scripts/docs/build.py</code> builds the site; <code>scripts/build-docs.sh</code> wraps it, and <code>--check</code> reports drift.</li>
+</ul></li>
+<li><strong>Kept in sync:</strong> a pre-commit hook regenerates <code>docs/html/</code> whenever Markdown changes (re-stage if it did). CI's lint job runs the converter tests and <code>--check</code>. Output has no timestamps, so rebuilding unchanged docs changes nothing.</li>
+<li><strong>Verified:</strong>
+<ul>
+<li>12 converter unit tests pass.</li>
+<li>Every page scanned for unconverted Markdown: none.</li>
+<li>Source vs. HTML counts match: 23/23 PRD tables, 15/15 and 21/21 tables and code blocks in the art guide, and 95 plan checkboxes (6 manual).</li>
+<li>Visual check in the in-app browser: index, PRD, plan, progress log, and a forced-dark copy of the PRD.</li>
+</ul></li>
+</ul>
+</article>
+<footer class="page-footer">Generated from <code>docs/progress-log.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a></li><li class="toc-2"><a href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a></li><li class="toc-3"><a href="#needs-ian">Needs Ian</a></li><li class="toc-2"><a href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a></li><li class="toc-2"><a href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a></li><li class="toc-2"><a href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a></li></ul></aside>
+</div>
+</body>
+</html>
