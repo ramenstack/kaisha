@@ -32,10 +32,12 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
     let store: Store
     let scene = OfficeScene()
     let settings = PanelSettings()
+    let interaction: OfficeInteraction
     private var panel: OfficePanel?
 
     init(store: Store) {
         self.store = store
+        interaction = OfficeInteraction(store: store)
         super.init()
         observeSettings()
     }
@@ -49,6 +51,11 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
         scene.isPaused = false
     }
 
+    /// Key without activating the app (non-activating panel), so the office gets keyboard input.
+    func makeKey() {
+        panel?.makeKey()
+    }
+
     func toggle() {
         if isVisible { panel?.orderOut(nil) } else { show() }
     }
@@ -60,7 +67,8 @@ final class OfficePanelController: NSObject, NSWindowDelegate {
     private func makePanel() -> OfficePanel {
         let panel = OfficePanel(contentRect: NSRect(origin: .zero, size: Self.contentSize(scale: settings.scale)))
         panel.contentView = NSHostingView(
-            rootView: OfficeView(store: store, scene: scene, settings: settings, controller: self))
+            rootView: OfficeView(
+                store: store, scene: scene, settings: settings, controller: self, interaction: interaction))
         panel.delegate = self
         panel.level = settings.alwaysOnTop ? .floating : .normal
         if !panel.setFrameUsingName("KaishaOfficePanel") {

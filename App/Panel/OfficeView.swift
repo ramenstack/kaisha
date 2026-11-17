@@ -8,22 +8,74 @@ struct OfficeView: View {
     let scene: OfficeScene
     @Bindable var settings: PanelSettings
     let controller: OfficePanelController
+    let interaction: OfficeInteraction
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var points: [String: CGPoint] = [:]
+    @FocusState private var focused: Bool
 
     var body: some View {
         let size = OfficePanelController.contentSize(scale: settings.scale)
+        let seated = store.snapshot.seated
         ZStack(alignment: .topTrailing) {
             SpriteView(scene: scene, preferredFramesPerSecond: 30, options: [.ignoresSiblingOrder])
                 .frame(width: size.width, height: size.height)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(accessibilitySummary)
+                .accessibilityHidden(true)
+                .onTapGesture {
+                    // Take keyboard focus (arrow keys, Return, Space) without activating the app.
+                    controller.makeKey()
+                    focused = true
+                }
+            HotspotLayer(
+                sessions: seated, points: points, scale: CGFloat(settings.scale), interaction: interaction,
+                paths: store.paths
+            ) {
+                controller.makeKey()
+                focused = true
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(accessibilitySummary)
             toolbar
                 .padding(6)
+            if let toast = interaction.toast {
+                Text(toast)
+                    .font(.caption.weight(.medium))
+                    .padding(.horizontal, 10).padding(.vertical, 6)
+                    .background(Capsule().fill(Theme.surfaceRaised))
+                    .overlay(Capsule().stroke(Theme.border))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 10)
+                    .transition(.opacity)
+            }
         }
         .frame(width: size.width, height: size.height)
         .background(Theme.surface)
+        .focusable()
+        .focused($focused)
+        .focusEffectDisabled()
+        .onKeyPress(keys: [.leftArrow, .upArrow]) { _ in
+            interaction.moveSelection(by: -1, in: seated)
+            return .handled
+        }
+        .onKeyPress(keys: [.rightArrow, .downArrow]) { _ in
+            interaction.moveSelection(by: 1, in: seated)
+            return .handled
+        }
+        .onKeyPress(.return) {
+            guard let session = seated.first(where: { $0.id == interaction.selectedId }) else { return .ignored }
+            interaction.focus(session)
+            return .handled
+        }
+        .onKeyPress(.space) {
+            interaction.cardId = interaction.cardId == nil ? interaction.selectedId : nil
+            return .handled
+        }
+        .onKeyPress(.escape) {
+            interaction.cardId = nil
+            return .handled
+        }
         .onChange(of: store.snapshot, initial: true) { _, snapshot in
-            scene.apply(snapshot, reduceMotion: reduceMotion)
+            scene.apply(snapshot, reduceMotion: reduceMotion, displayName: interaction.displayName)
+            points = Dictionary(uniqueKeysWithValues: scene.hotspots().map { ($0.id, $0.point) })
             #if DEBUG
                 DebugRender.scheduleRender(of: scene)
             #endif

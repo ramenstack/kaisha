@@ -5,11 +5,13 @@ import SpriteKit
 /// Placeholder salaryman built from shapes. Poses and overlays follow PRD §9.5;
 /// real sprite frames replace the shapes in Phase 1.1.
 final class SalarymanNode: SKNode {
-    private let figure = SKNode()
-    private let body: SKShapeNode
-    private let head: SKShapeNode
-    private let arm: SKShapeNode
-    private let document: SKShapeNode
+    let figure = SKNode()
+    let body: SKShapeNode
+    let head: SKShapeNode
+    let arm: SKShapeNode
+    let document: SKShapeNode
+    let cup = SKShapeNode(rectOf: CGSize(width: 4, height: 4), cornerRadius: 1)
+    let sprite = SKSpriteNode()
     private let shirt: SKShapeNode
     private let tie: SKShapeNode
     private let nameLabel: SKLabelNode
@@ -67,11 +69,20 @@ final class SalarymanNode: SKNode {
         document.position = CGPoint(x: 7, y: 13)
         document.isHidden = true
 
+        cup.fillColor = .white
+        cup.strokeColor = PlaceholderArt.outline
+        cup.position = CGPoint(x: 7, y: 14)
+        cup.isHidden = true
+
         figure.addChild(body)
         figure.addChild(head)
         figure.addChild(arm)
         figure.addChild(document)
+        figure.addChild(cup)
         addChild(figure)
+        sprite.anchorPoint = CGPoint(x: 0.5, y: 4.0 / 48.0)  // art spec: feet anchor at (16, 4)
+        sprite.isHidden = true
+        addChild(sprite)
 
         nameTag.fillColor = NSColor.black.withAlphaComponent(0.55)
         nameTag.strokeColor = .clear
@@ -103,56 +114,28 @@ final class SalarymanNode: SKNode {
         tie.isHidden = away
     }
 
-    /// Applies an activity: pose, overlay and idle motion.
+    /// Applies an activity: the catalog clip's pose, overlay and motion (PRD §9.5).
     func apply(_ activity: Activity, reduceMotion: Bool) {
         guard activity.visualKey != activityCode else { return }
         activityCode = activity.visualKey
+        let clip = AnimationCatalog.clip(for: activity)
         figure.removeAllActions()
         figure.zRotation = 0
         figure.position = .zero
         head.zRotation = 0
         arm.isHidden = true
+        arm.zRotation = 0
         document.isHidden = true
-        setBubble(nil)
+        cup.isHidden = true
+        setBubble(clip.overlay.map(BubbleNode.Kind.init(overlay:)), reduceMotion: reduceMotion)
 
-        switch activity {
-        case .needsPermission:
-            document.isHidden = false
-            setBubble(.alert)
-        case .needsAnswer:
-            arm.isHidden = false
-            setBubble(.question)
-        case .thinking:
-            setBubble(.thinking)
-            loop(bobHeight: 1, period: 1.2, reduceMotion: reduceMotion)
-        case .coding, .running, .reading, .delegating, .compacting:
-            loop(bobHeight: 1, period: 0.3, reduceMotion: reduceMotion)
-        case .napping:
-            setBubble(.sleeping)
-            if !reduceMotion {
-                head.run(
-                    .repeatForever(
-                        .sequence([.rotate(toAngle: -0.25, duration: 1.2), .rotate(toAngle: 0, duration: 1.2)])))
-            }
-        case .done:
-            if !reduceMotion {
-                figure.run(
-                    .sequence([
-                        .rotate(toAngle: -0.35, duration: 0.25), .wait(forDuration: 0.4),
-                        .rotate(toAngle: 0, duration: 0.25),
-                    ]))
-            }
-        case .error:
-            setBubble(.error)
-        case .waitingOnPR(let pr):
-            setBubble(.pullRequest(pr.ci, needsAttention: pr.needsAttention))
-        case .rateLimited:
-            setBubble(.clock)
-        case .unknown:
-            setBubble(.unknown)
-        case .idle, .arriving, .leaving:
-            loop(bobHeight: 0.5, period: 2.4, reduceMotion: reduceMotion)
+        if let frames = SpriteLibrary.shared.frames(for: clip) {
+            playSprite(frames, clip: clip, reduceMotion: reduceMotion)
+            return
         }
+        sprite.isHidden = true
+        figure.isHidden = false
+        placeholderPose(clip.name, reduceMotion: reduceMotion)
     }
 
     /// Walks (or jumps, with Reduce Motion) to `point`, then runs `completion`.
@@ -191,7 +174,7 @@ final class SalarymanNode: SKNode {
         zPosition = IsoGrid.depth(point) + 0.5
     }
 
-    private func loop(bobHeight: CGFloat, period: TimeInterval, reduceMotion: Bool) {
+    func loop(bobHeight: CGFloat, period: TimeInterval, reduceMotion: Bool) {
         guard !reduceMotion else { return }
         figure.run(
             .repeatForever(
@@ -201,11 +184,11 @@ final class SalarymanNode: SKNode {
                 ])))
     }
 
-    private func setBubble(_ kind: BubbleNode.Kind?) {
+    private func setBubble(_ kind: BubbleNode.Kind?, reduceMotion: Bool) {
         bubble?.removeFromParent()
         bubble = nil
         guard let kind else { return }
-        let node = BubbleNode(kind: kind)
+        let node = BubbleNode(kind: kind, reduceMotion: reduceMotion)
         node.position = CGPoint(x: 0, y: 51)
         node.zPosition = 10
         addChild(node)

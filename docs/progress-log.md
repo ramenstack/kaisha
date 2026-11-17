@@ -181,3 +181,33 @@
 - **Deviation from the plan:** "snapshot tests" are model snapshot tests in Core plus a light/dark visual review through the Debug gallery. There's no app UI test target yet, and macOS CI minutes are costly. Image snapshots stay a Phase 1.1 item ("Complete snapshot + XCUITest smoke suites").
 - **Tests:** 164 passing (9 new).
 - **Live check:** the menu showed today $208.29 / 7 days $572.49 by model (Fable 5.2, Opus 5.5, Haiku 5.5) and by session, plus the time card's Enhanced Mode call to action (limits need the status line).
+
+## 2026-11-16 — Phase 1 · E: Office & interaction
+- **`AnimationCatalog` (Core):** every activity maps to its art-spec clip: name, SW/NE facing, frame count, 10 fps, loop or once (bow), place (desk, bucho, copier, filing, shredder, time clock, elevator) and overlay (alert, question, thinking, Zzz, sweat, clock, PR CI badge, ×N helpers).
+  - A test parses `docs/art/prompt-guide.md` and checks that every clip's frame names match the spec's file list exactly. Art and code can't drift apart.
+  - `SpriteLibrary` plays `Characters` atlas frames when present (nearest-neighbor, feet anchor (16, 4), hanko request mirrored to face the bucho). Otherwise the placeholder figure plays the same clip, so final art needs no code changes.
+- **Office:**
+  - Placeholder props: filing cabinet, copier (scan light sweeps while in use), shredder (paper strips fall while compacting) and a time clock under the wall clock.
+  - Sessions walk to their clip's place, queue in staggered spots, and face NE at props. Idle salarymen sip tea; waiting-on-PR ones check their watch.
+  - Reduce Motion stills every loop, bob and walk. Bubbles stop bobbing too (they didn't before). The 30 fps cap and pause-when-occluded already existed.
+- **Interaction (invisible SwiftUI hotspot layer over the SpriteKit scene):**
+  - Hover shows the session card (FR-22): name, entrypoint, `~` project, branch, activity + redacted target + time in state, model, context %, tokens, cost, PR + badge.
+  - Click focuses the session.
+  - Right-click: Focus, Open PR (https only), Reveal Project in Finder, Copy Session ID, Rename Label… (local alias on the name plate), Pin/Unpin Desk (by session name, honored by `DeskAllocator` preferred desks; other new sessions avoid pinned desks while any desk is free).
+  - VoiceOver: each desk is a button labeled "<name>, <activity>, <elapsed>" (never paths or targets), with Show details / Copy session ID actions.
+  - Keyboard: clicking the office makes the non-activating panel key; arrows move between desks, Return focuses, Space toggles the card, Esc hides it.
+- **Click to focus:**
+  - `FocusRouter` (Core, tested with a fake process tree) picks a route:
+    - desktop → `claude://code/continue?session=<hostSessionId>` (validated `^local_…`);
+    - tmux → pane by pid ancestry, then `select-window` / `select-pane` / `switch-client`, all argv, then the terminal hosting the tmux client is raised;
+    - Terminal.app / iTerm2 → tab by TTY;
+    - other terminals → activate the owning app;
+    - else → unavailable.
+  - The tab is selected by an AppleScript handler with the TTY passed as an `NSAppleEventDescriptor` parameter (no script building). On failure: a toast, with the session id copied.
+  - `hostSessionId` is now decoded from the registry, validated.
+- **Alerts:**
+  - The desk lamp, bubble and badge update immediately (already the case).
+  - `AlertCenter` adds three opt-ins, all off by default: a needs-you notification after a 3 s debounce with a **Focus** action (withdrawn if it's resolved first), a sound, and a notification when a session's PR has failing CI or requested changes (once per PR state).
+  - What's already waiting at launch doesn't alert.
+- **Tests:** 175 passing (catalog vs. art spec, focus routing, host id validation, pinned desks, the real process table).
+- **Not verified here (by design):** clicking a real session sends Apple Events to Ian's terminals or opens the desktop app, so the live click check is Ian's (dogfood). The deep link itself was confirmed in Spike S1.

@@ -1,4 +1,5 @@
 import CoreGraphics
+import KaishaCore
 
 /// 2:1 dimetric grid: 64×32 floor tiles (art spec). `point(c, r)` maps grid coordinates
 /// (c grows down-right, r grows down-left) to scene points; (0, 0) is the back corner.
@@ -96,6 +97,27 @@ enum OfficeLayout {
 
     /// Elevator doorway on the left wall, where sessions arrive and leave.
     static let elevator = CGPoint(x: 0.35, y: 4.3)
+
+    // Props along the back-right wall and the left wall (grid coordinates of their centers).
+    static let filingCabinet = CGPoint(x: 4.15, y: 0.35)
+    static let copier = CGPoint(x: 5.05, y: 0.35)
+    static let shredder = CGPoint(x: 6.35, y: 0.4)
+    static let timeClock = CGPoint(x: 0.15, y: 1.6)
+
+    /// Where a session stands for an activity that leaves the desk (PRD §9.5), staggered so a
+    /// crowd doesn't stack on one tile. Desk activities use the seat instead.
+    static func standSpot(_ place: AnimationClip.Place, index: Int) -> CGPoint? {
+        let step = CGFloat(index % 3) * 0.32
+        switch place {
+        case .desk: return nil
+        case .bucho: return buchoQueueSpot(index)
+        case .copier: return grid.point(copier.x + step * 0.6, copier.y + 0.6 + step)
+        case .filing: return grid.point(filingCabinet.x - step * 0.6, filingCabinet.y + 0.6 + step)
+        case .shredder: return grid.point(shredder.x, shredder.y + 0.6 + step)
+        case .timeClock: return grid.point(timeClock.x + 0.45 + step, timeClock.y + step * 0.5)
+        case .elevator: return grid.point(elevator.x, elevator.y)
+        }
+    }
 
     /// Grid rows of one desk island: back-row seats, the two desk rows, front-row seats.
     private struct IslandRows {

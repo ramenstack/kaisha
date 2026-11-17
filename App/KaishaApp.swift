@@ -25,6 +25,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private(set) lazy var panelController = OfficePanelController(store: store)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        store.alerts.register()
+        store.alerts.onFocus = { [weak self] id in
+            guard let self, let session = self.store.snapshot.allSessions.first(where: { $0.id == id }) else { return }
+            self.panelController.interaction.focus(session)
+        }
         store.start()
         panelController.show()
         #if DEBUG
@@ -46,6 +51,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             DebugGallery.render("time-card-off", size: CGSize(width: 340, height: 90)) {
                 TimeCardView(card: TimeCard.make(limits: nil, enhancedModeOn: false, now: now)).padding(10)
+            }
+            DebugGallery.render("session-card", size: CGSize(width: 300, height: 190), delay: .seconds(10)) {
+                if let session = store.snapshot.allSessions.first(where: { $0.usage != nil })
+                    ?? store.snapshot.allSessions.first
+                {
+                    SessionCardView(session: session, displayName: session.plateLabel, paths: store.paths).padding(10)
+                }
             }
             DebugGallery.render("menu", size: CGSize(width: 340, height: 820), delay: .seconds(12)) {
                 MenuBarContent(store: store, panel: self.panelController)

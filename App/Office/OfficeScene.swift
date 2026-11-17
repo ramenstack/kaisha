@@ -5,6 +5,7 @@ import SpriteKit
 /// The isometric office (480×320 canvas, integer-scaled by the panel). PRD FR-18, §9.5.
 final class OfficeScene: SKScene {
     private var deskNodes: [DeskNode] = []
+    private var props: [AnimationClip.Place: PropNode] = [:]
     private var characters: [String: SalarymanNode] = [:]
     private let dimmer = SKShapeNode(rectOf: OfficeLayout.canvas)
     private let emptyLabel = PlaceholderArt.label("No one's at work yet", size: 11, color: .white, bold: true)
@@ -28,7 +29,14 @@ final class OfficeScene: SKScene {
 
     // MARK: Updates
 
-    func apply(_ snapshot: OfficeSnapshot, reduceMotion: Bool) {
+    /// Where each seated session will be (scene coordinates, feet), for the SwiftUI hit layer.
+    func hotspots() -> [(id: String, point: CGPoint)] {
+        characters.map { ($0.key, $0.value.target ?? $0.value.position) }
+    }
+
+    func apply(
+        _ snapshot: OfficeSnapshot, reduceMotion: Bool, displayName: (SessionState) -> String = { $0.plateLabel }
+    ) {
         let seated = snapshot.seated.filter { $0.deskIndex != nil }
         let liveIds = Set(seated.map(\.id))
         for (id, node) in characters where !liveIds.contains(id) {
@@ -44,11 +52,11 @@ final class OfficeScene: SKScene {
             desk.update(occupant: occupants[index])
         }
 
-        let requesters =
-            seated
-            .filter { if case .needsPermission = $0.activity { true } else { false } }
-            .sorted { $0.activitySince < $1.activitySince }
-            .map(\.id)
+        // Sessions sharing a place (bucho queue, copier, …) line up by how long they've waited.
+        var queues: [AnimationClip.Place: [String]] = [:]
+        for session in seated.sorted(by: { $0.activitySince < $1.activitySince }) {
+            queues[AnimationCatalog.clip(for: session.activity).place, default: []].append(session.id)
+        }
         let elevator = OfficeLayout.grid.point(OfficeLayout.elevator.x, OfficeLayout.elevator.y)
 
         for session in seated {
@@ -56,23 +64,35 @@ final class OfficeScene: SKScene {
             let slot = OfficeLayout.slots[desk]
             let seat = OfficeLayout.seat(forDesk: desk)
             let node = character(for: session, seat: seat, elevator: elevator)
-            node.setName(session.plateLabel)
+            node.setName(displayName(session))
             node.apply(session.activity, reduceMotion: reduceMotion)
-            switch session.activity {
-            case .needsPermission:
-                let spot = requesters.firstIndex(of: session.id) ?? 0
-                node.setFacingAway(false)
-                node.move(to: OfficeLayout.buchoQueueSpot(spot), reduceMotion: reduceMotion)
-            case .leaving:
+            let clip = AnimationCatalog.clip(for: session.activity)
+            let index = queues[clip.place]?.firstIndex(of: session.id) ?? 0
+            switch clip.place {
+            case .desk:
+                node.move(to: seat, reduceMotion: reduceMotion) { [weak node] in
+                    node?.setFacingAway(slot.facingAway)
+                }
+            case .elevator where session.activity == .leaving:
                 node.setFacingAway(false)
                 node.move(to: elevator, reduceMotion: reduceMotion) { [weak node] in
                     node?.run(.fadeOut(withDuration: 0.3))
                 }
-            default:
+            case .elevator:
+                // Arriving: walk from the elevator to the desk.
+                node.setFacingAway(false)
                 node.move(to: seat, reduceMotion: reduceMotion) { [weak node] in
                     node?.setFacingAway(slot.facingAway)
                 }
+            default:
+                guard let spot = OfficeLayout.standSpot(clip.place, index: index) else { continue }
+                node.setFacingAway(clip.facing == .northEast)
+                node.move(to: spot, reduceMotion: reduceMotion)
             }
+        }
+
+        for (place, prop) in props {
+            prop.setRunning(!(queues[place]?.isEmpty ?? true), reduceMotion: reduceMotion)
         }
 
         updateOverlays(snapshot)
@@ -119,6 +139,11 @@ final class OfficeScene: SKScene {
         buildWalls(grid)
 
         addChild(BuchoDeskNode())
+        props = [
+            .copier: PropNode(kind: .copier), .filing: PropNode(kind: .filingCabinet),
+            .shredder: PropNode(kind: .shredder), .timeClock: PropNode(kind: .timeClock),
+        ]
+        props.values.forEach(addChild)
         deskNodes = OfficeLayout.slots.map { DeskNode(slot: $0) }
         deskNodes.forEach(addChild)
 

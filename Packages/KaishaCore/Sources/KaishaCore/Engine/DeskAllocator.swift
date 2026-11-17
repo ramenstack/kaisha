@@ -33,7 +33,9 @@ public struct DeskAllocator: Sendable, Equatable {
     }
 
     /// Assigns desks to `sessionIds` (in arrival order). Sessions without a free desk map to `nil`.
-    public mutating func assign(_ sessionIds: [String], now: Date) -> [String: Int?] {
+    /// `preferred` (from Pin Desk) gives a new session its pinned desk when free; other new
+    /// sessions avoid pinned desks while any other desk is free.
+    public mutating func assign(_ sessionIds: [String], now: Date, preferred: [String: Int] = [:]) -> [String: Int?] {
         var taken = Set<Int>()
         var result: [String: Int?] = [:]
 
@@ -46,8 +48,11 @@ public struct DeskAllocator: Sendable, Equatable {
             records[id]?.lastSeenAt = now
         }
 
+        let reserved = Set(preferred.values)
         for id in sessionIds where result[id] == nil {
-            if let desk = (0..<deskCount).first(where: { !taken.contains($0) }) {
+            let pinned = preferred[id].flatMap { $0 < deskCount && !taken.contains($0) ? $0 : nil }
+            let unreserved = (0..<deskCount).first { !taken.contains($0) && !reserved.contains($0) }
+            if let desk = pinned ?? unreserved ?? (0..<deskCount).first(where: { !taken.contains($0) }) {
                 taken.insert(desk)
                 result[id] = desk
                 records[id] = DeskRecord(deskIndex: desk, assignedAt: now, lastSeenAt: now)

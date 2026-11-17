@@ -10,6 +10,7 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     public internal(set) var entrypoint: Entrypoint
     public internal(set) var kind: String?
     public internal(set) var tmux: String?
+    public internal(set) var hostSessionId: String?
     public internal(set) var startedAt: Date?
     public internal(set) var activity: Activity
     public internal(set) var activitySince: Date

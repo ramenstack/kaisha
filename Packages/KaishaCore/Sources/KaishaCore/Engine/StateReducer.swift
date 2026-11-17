@@ -54,6 +54,7 @@ public struct StateReducer: Sendable {
                 session.entrypoint = entry.entrypoint
                 session.kind = entry.kind ?? session.kind
                 session.tmux = entry.tmux
+                session.hostSessionId = entry.hostSessionId ?? session.hostSessionId
                 session.startedAt = entry.startedAt ?? session.startedAt
                 session.inRegistry = true
                 session.registryStatus = entry.status
