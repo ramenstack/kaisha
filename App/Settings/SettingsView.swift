@@ -25,6 +25,18 @@ struct GeneralSettingsView: View {
     let store: Store
     let panel: OfficePanelController
     @AppStorage(LimitAlerts.enabledKey) private var limitAlerts = false
+    @AppStorage(AlertCenter.Keys.notifyNeedsYou) private var notifyNeedsYou = false
+    @AppStorage(AlertCenter.Keys.notifyPR) private var notifyPR = false
+    @AppStorage(AlertCenter.Keys.sound) private var sound = false
+
+    private func alertBinding(_ key: String) -> Binding<Bool> {
+        Binding(
+            get: { key == AlertCenter.Keys.notifyNeedsYou ? notifyNeedsYou : notifyPR },
+            set: { enabled in
+                if key == AlertCenter.Keys.notifyNeedsYou { notifyNeedsYou = enabled } else { notifyPR = enabled }
+                if enabled { AlertCenter.requestPermission() }
+            })
+    }
 
     private var limitAlertsBinding: Binding<Bool> {
         Binding(
@@ -49,9 +61,14 @@ struct GeneralSettingsView: View {
                 Toggle("Always on top", isOn: $settings.alwaysOnTop)
             }
             Section("Alerts") {
+                Toggle("Notify when a session needs you", isOn: alertBinding(AlertCenter.Keys.notifyNeedsYou))
+                Toggle("Play a sound when a session needs you", isOn: $sound)
+                Toggle("Notify when CI fails or changes are requested", isOn: alertBinding(AlertCenter.Keys.notifyPR))
                 Toggle("Notify at 80% and 95% of plan limits", isOn: limitAlertsBinding)
-                Text("Once per limit window. Needs Enhanced Mode for plan limits.")
-                    .font(.caption).foregroundStyle(Theme.textMuted)
+                Text(
+                    "Off by default — the agent CLI sends its own notifications too. Notifications wait 3 s and respect Focus modes."
+                )
+                .font(.caption).foregroundStyle(Theme.textMuted)
             }
             Section("Claude Code") {
                 ForEach(store.paths.claudeRoots) { root in

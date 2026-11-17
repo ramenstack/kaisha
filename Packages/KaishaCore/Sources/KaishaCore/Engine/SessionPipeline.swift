@@ -11,6 +11,8 @@ public actor SessionPipeline {
     let limitsStore: PlanLimitsStore
     var limits: [String: PlanLimits]
     var privacy: ToolTargetPrivacy = .redacted
+    /// Pin Desk: session name → desk index.
+    var deskPins: [String: Int] = [:]
     let homePath: String
     var transcriptHints: [String: String] = [:]
     let usage: UsageEngine
@@ -194,7 +196,10 @@ public actor SessionPipeline {
 
         let ordered = reducer.orderedSessions
         await updatePRCandidates(ordered)
-        let assignment = desks.assign(ordered.map(\.id), now: now)
+        let preferred = Dictionary(
+            ordered.compactMap { session in deskPins[session.name].map { (session.id, $0) } },
+            uniquingKeysWith: { first, _ in first })
+        let assignment = desks.assign(ordered.map(\.id), now: now, preferred: preferred)
         var seated: [SessionState] = []
         var overflow: [SessionState] = []
         for var session in ordered {

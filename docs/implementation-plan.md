@@ -74,15 +74,15 @@
 - [x] ✓ completed 2026-11-16 Add 80%/95% threshold notifications (once per limit window, opt-in)
 
 **Office & interaction (FR-17 – FR-26)**
-- [ ] Implement `AnimationCatalog` (Activity → atlas frame names per the art spec, fps, loop/once, fallback to placeholder) so final art drops in without code changes
-- [ ] Animate every activity with placeholder art per PRD §9.5 (copier, filing cabinet, tea, nap, bow, sweat, shredder, clock, elevator walk-in/out)
-- [ ] Pause rendering when the panel is hidden/occluded; cap at 30 fps; Reduce Motion → static poses
-- [ ] Build `SessionCardView` hover card (FR-22) + keyboard Space to show
-- [ ] Decode `hostSessionId` in `RegistryEntry` (validate `^local_[A-Za-z0-9-]{1,64}$`) + fixture test
-- [ ] Implement `SessionFocuser` + `TerminalFocusers`: tmux (argv), Terminal.app + iTerm2 by TTY via `NSAppleEventDescriptor` parameters, parent-PID app activation, desktop sessions via `claude://code/continue?session=<hostSessionId>` (confirmed by Spike S1) with Claude.app activation as fallback, fallback toast + copy session id
-- [ ] Add the right-click menu (Focus, Open PR, Reveal Project, Copy Session ID, Rename Label, Pin Desk)
-- [ ] Implement `AlertCenter`: desk lamp + bubble immediately, badge, optional notification after a 3 s debounce with a Focus action, optional sound, CI-failed alerts (FR-25, FR-26)
-- [ ] Add VoiceOver labels per desk and arrow-key navigation (FR-19)
+- [x] ✓ completed 2026-11-16 Implement `AnimationCatalog` (Activity → atlas frame names per the art spec, fps, loop/once, fallback to placeholder) so final art drops in without code changes
+- [x] ✓ completed 2026-11-16 Animate every activity with placeholder art per PRD §9.5 (copier, filing cabinet, tea, nap, bow, sweat, shredder, clock, elevator walk-in/out)
+- [x] ✓ completed 2026-11-16 Pause rendering when the panel is hidden/occluded; cap at 30 fps; Reduce Motion → static poses
+- [x] ✓ completed 2026-11-16 Build `SessionCardView` hover card (FR-22) + keyboard Space to show
+- [x] ✓ completed 2026-11-16 Decode `hostSessionId` in `RegistryEntry` (validate `^local_[A-Za-z0-9-]{1,64}$`) + fixture test
+- [x] ✓ completed 2026-11-16 Implement `SessionFocuser` + `TerminalFocusers`: tmux (argv), Terminal.app + iTerm2 by TTY via `NSAppleEventDescriptor` parameters, parent-PID app activation, desktop sessions via `claude://code/continue?session=<hostSessionId>` (confirmed by Spike S1) with Claude.app activation as fallback, fallback toast + copy session id
+- [x] ✓ completed 2026-11-16 Add the right-click menu (Focus, Open PR, Reveal Project, Copy Session ID, Rename Label, Pin Desk)
+- [x] ✓ completed 2026-11-16 Implement `AlertCenter`: desk lamp + bubble immediately, badge, optional notification after a 3 s debounce with a Focus action, optional sound, CI-failed alerts (FR-25, FR-26)
+- [x] ✓ completed 2026-11-16 Add VoiceOver labels per desk and arrow-key navigation (FR-19)
 
 **Widget (FR-27)**
 - [ ] Implement `SnapshotWriter` (debounced 2 s, App Group `snapshot.json`, schema v1, no paths/targets) + throttled `WidgetCenter.reloadTimelines`

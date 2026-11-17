@@ -50,23 +50,25 @@
         static let directory: URL? = ProcessInfo.processInfo.environment["KAISHA_DEBUG_GALLERY"]
             .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0, isDirectory: true) }
 
-        static func render(
-            _ name: String, size: CGSize, delay: Duration = .seconds(3), @ViewBuilder _ view: () -> some View
+        /// Builds the view after `delay` (so live data has arrived), then snapshots it light and dark.
+        static func render<Content: View>(
+            _ name: String, size: CGSize, delay: Duration = .seconds(3),
+            @ViewBuilder _ view: @escaping @MainActor () -> Content
         ) {
             guard let directory else { return }
-            let content = AnyView(view())
             Task { @MainActor in
+                try? await Task.sleep(for: delay)
+                let content = AnyView(view())
                 for (suffix, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                     let window = NSWindow(
                         contentRect: NSRect(origin: CGPoint(x: -20_000, y: -20_000), size: size),
-                        styleMask: [.borderless],
-                        backing: .buffered, defer: false)
+                        styleMask: [.borderless], backing: .buffered, defer: false)
                     window.appearance = NSAppearance(named: appearance)
                     let host = NSHostingView(rootView: content.background(Theme.surface))
                     host.frame = NSRect(origin: .zero, size: size)
                     window.contentView = host
                     window.orderFrontRegardless()
-                    try? await Task.sleep(for: delay)
+                    try? await Task.sleep(for: .seconds(1))
                     host.layoutSubtreeIfNeeded()
                     guard let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) else { continue }
                     host.cacheDisplay(in: host.bounds, to: rep)

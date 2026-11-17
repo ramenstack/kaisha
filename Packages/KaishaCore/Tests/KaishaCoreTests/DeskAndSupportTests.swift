@@ -211,3 +211,22 @@ struct MiscTests {
     @Test("validators reject injection", arguments: ["/dev/ttys003; rm -rf ~", "/dev/tty", "ttys001", "/dev/ttys"])
     func ttyInvalid(value: String) { #expect(!Validate.isTTYPath(value)) }
 }
+
+@Suite("Pinned desks")
+struct PinnedDeskTests {
+    @Test("a pinned session gets its desk; others avoid it while other desks are free")
+    func pins() {
+        var desks = DeskAllocator(deskCount: 3)
+        let first = desks.assign(["other"], now: .t0, preferred: ["kaisha": 0])
+        #expect(first["other"] == 1)
+        let second = desks.assign(["other", "kaisha"], now: .t0.plus(1), preferred: ["kaisha": 0])
+        #expect(second["kaisha"] == 0)
+    }
+
+    @Test("pinned desks are still used when nothing else is free")
+    func full() {
+        var desks = DeskAllocator(deskCount: 2)
+        let result = desks.assign(["a", "b"], now: .t0, preferred: ["absent": 0])
+        #expect(Set(result.values.compactMap { $0 }) == [0, 1])
+    }
+}

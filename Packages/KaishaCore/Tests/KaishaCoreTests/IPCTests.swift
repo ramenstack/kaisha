@@ -253,8 +253,16 @@ struct SocketTests {
         defer { server.stop() }
         let noise = try frame("PostToolUse.json")
         let critical = try frame("PermissionRequest.json")
-        for index in 0..<400 { _ = UnixSocketClient.send(index == 200 ? critical : noise, to: server.socketURL.path) }
-        await waitFor { server.stats.accepted + server.stats.socket.incomplete >= 400 }
+        var sent = 0
+        for index in 0..<400
+        where UnixSocketClient.send(index == 200 ? critical : noise, to: server.socketURL.path, deadline: .seconds(2)) {
+            sent += 1
+        }
+        #expect(sent == 400)
+        for _ in 0..<1000 where server.stats.accepted + server.stats.socket.incomplete < 400 {
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(server.stats.accepted == 400)
 
         var events: [IngestEvent] = []
         var iterator = server.events().makeAsyncIterator()
@@ -277,5 +285,57 @@ struct SocketTests {
         let server = IngestServer(kaishaHome: temp.url)
         #expect(!server.start())
         #expect(server.stats.lastError != nil)
+    }
+
+    @Test("the client retries while the listen backlog is full, then gets through")
+    func fullBacklog() async throws {
+        let temp = try ShortTempDirectory()
+        let path = temp.url.appending(path: "s.sock").path
+        let listener = socket(AF_UNIX, SOCK_STREAM, 0)
+        defer { close(listener) }
+        var address = sockaddr_un()
+        address.sun_family = sa_family_t(AF_UNIX)
+        withUnsafeMutableBytes(of: &address.sun_path) { buffer in
+            buffer.copyBytes(from: Array(path.utf8))
+            buffer[path.utf8.count] = 0
+        }
+        address.sun_len = UInt8(MemoryLayout<sockaddr_un>.size)
+        let bound = withUnsafePointer(to: &address) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                bind(listener, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
+            }
+        }
+        #expect(bound == 0)
+        #expect(listen(listener, 1) == 0)
+
+        // Fill the backlog with connections nobody accepts yet.
+        var fillers: [Int32] = []
+        for _ in 0..<8 {
+            let fd = socket(AF_UNIX, SOCK_STREAM, 0)
+            _ = fcntl(fd, F_SETFL, O_NONBLOCK)
+            let result = withUnsafePointer(to: &address) {
+                $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                    connect(fd, $0, socklen_t(MemoryLayout<sockaddr_un>.size))
+                }
+            }
+            fillers.append(fd)
+            if result != 0 { break }  // backlog full
+        }
+        defer { fillers.forEach { close($0) } }
+
+        // Start draining after 100 ms.
+        let drain = Task.detached {
+            try? await Task.sleep(for: .milliseconds(100))
+            for _ in 0..<20 {
+                let client = accept(listener, nil, nil)
+                guard client >= 0 else { continue }
+                var buffer = [UInt8](repeating: 0, count: 64)
+                _ = read(client, &buffer, buffer.count)
+                close(client)
+            }
+        }
+        let frame = try #require(Frame.encode(Data("{}".utf8)))
+        #expect(UnixSocketClient.send(frame, to: path, deadline: .seconds(1)))
+        drain.cancel()
     }
 }

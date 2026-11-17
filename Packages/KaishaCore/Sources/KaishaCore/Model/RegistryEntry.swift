@@ -54,6 +54,8 @@ public struct RegistryEntry: Sendable, Equatable {
     public let kind: String?
     public let entrypoint: Entrypoint
     public let tmux: String?
+    /// Desktop app sessions: `local_<uuid>`, used for the `claude://code/continue` deep link (FR-23).
+    public let hostSessionId: String?
     public let startedAt: Date?
     public let statusUpdatedAt: Date?
     public let procStart: String?
@@ -73,6 +75,7 @@ public struct RegistryEntry: Sendable, Equatable {
         self.kind = json["kind"]?.nonEmptyString
         self.entrypoint = Entrypoint(raw: json["entrypoint"]?.nonEmptyString)
         self.tmux = json["tmux"]?.nonEmptyString.map { Validate.clamp($0, maxLength: 256) }
+        self.hostSessionId = json["hostSessionId"]?.nonEmptyString.flatMap { Validate.isHostSessionId($0) ? $0 : nil }
         self.startedAt = json["startedAt"]?.epochMillisecondsDate
         self.statusUpdatedAt = json["statusUpdatedAt"]?.epochMillisecondsDate
         self.procStart = json["procStart"]?.nonEmptyString

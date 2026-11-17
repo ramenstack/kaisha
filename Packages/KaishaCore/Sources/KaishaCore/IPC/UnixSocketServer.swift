@@ -83,7 +83,7 @@ public final class UnixSocketServer: Sendable {
             throw ServerError.system("bind", code)
         }
         chmod(socketURL.path, 0o600)
-        guard listen(fd, 64) == 0 else {
+        guard listen(fd, SOMAXCONN) == 0 else {
             let code = errno
             close(fd)
             throw ServerError.system("listen", code)
@@ -127,8 +127,11 @@ public final class UnixSocketServer: Sendable {
                 state.withLock { $0.stats.rejectedPeers += 1 }
                 continue
             }
-            guard connectionSlots.wait(timeout: .now()) == .success else {
-                close(client)  // too many concurrent writers: drop (bounded)
+            // Backpressure, not drops: a frame's priority is only known once it's read, so a busy
+            // server waits briefly for a reader instead of closing a possibly critical event unread.
+            // Only a reader stalled past the wait (e.g. a hostile slow writer) costs a connection.
+            guard connectionSlots.wait(timeout: .now() + .milliseconds(500)) == .success else {
+                close(client)
                 state.withLock { $0.stats.incomplete += 1 }
                 continue
             }

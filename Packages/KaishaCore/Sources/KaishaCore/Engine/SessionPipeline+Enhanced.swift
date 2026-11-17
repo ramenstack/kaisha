@@ -62,6 +62,12 @@ extension SessionPipeline {
         prCandidates = candidates
         await prWatcher.update(candidates)
     }
+    /// Pin Desk (FR-24): sessions with these names take these desks when free.
+    public func setDeskPins(_ pins: [String: Int]) async {
+        deskPins = pins
+        await publish(now: Date())
+    }
+
     public func setPrivacy(_ privacy: ToolTargetPrivacy) {
         self.privacy = privacy
     }

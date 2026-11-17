@@ -15,9 +15,19 @@ final class Store {
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private let widgetWriter = WidgetSnapshotWriter()
     @ObservationIgnored private lazy var limitAlerts = LimitAlerts(appSupport: paths.appSupport)
+    @ObservationIgnored let alerts = AlertCenter()
 
     init(paths: Paths = .resolve()) {
         self.paths = paths
+    }
+
+    @ObservationIgnored private var deskPins: [String: Int] = [:]
+
+    /// Pin Desk (FR-24), forwarded to the pipeline (applied on start if it isn't running yet).
+    func setDeskPins(_ pins: [String: Int]) {
+        deskPins = pins
+        guard let pipeline else { return }
+        Task { await pipeline.setDeskPins(pins) }
     }
 
     func refreshEnhancedMode() {
@@ -34,8 +44,10 @@ final class Store {
         let pipeline = SessionPipeline(
             paths: paths, priceTableURL: Bundle.main.url(forResource: "PriceTable", withExtension: "json"))
         self.pipeline = pipeline
+        let pins = deskPins
         task = Task { [weak self] in
             let stream = await pipeline.snapshots()
+            if !pins.isEmpty { await pipeline.setDeskPins(pins) }
             for await snapshot in stream {
                 self?.apply(snapshot)
             }
@@ -46,6 +58,7 @@ final class Store {
         self.snapshot = snapshot
         widgetWriter.write(snapshot)
         limitAlerts.evaluate(snapshot.limits)
+        alerts.process(snapshot)
         #if DEBUG
             writeDebugState(snapshot)
         #endif

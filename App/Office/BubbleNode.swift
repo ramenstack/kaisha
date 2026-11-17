@@ -13,7 +13,22 @@ final class BubbleNode: SKNode {
         /// Ringi-sho in the tray: CI badge per FR-12.
         case pullRequest(PRStatus.CI, needsAttention: Bool)
         case clock
+        case helpers(Int)
         case unknown
+
+        init(overlay: AnimationClip.Overlay) {
+            switch overlay {
+            case .alert: self = .alert
+            case .question: self = .question
+            case .thinking: self = .thinking
+            case .sleeping: self = .sleeping
+            case .sweat: self = .error
+            case .clock: self = .clock
+            case .unknown: self = .unknown
+            case .pullRequest(let ci, let attention): self = .pullRequest(ci, needsAttention: attention)
+            case .helpers(let count): self = .helpers(count)
+            }
+        }
 
         var text: String {
             switch self {
@@ -30,6 +45,7 @@ final class BubbleNode: SKNode {
                 case .none: "PR"
                 }
             case .clock: "⏱"
+            case .helpers(let count): "×\(count)"
             case .unknown: "?"
             }
         }
@@ -40,14 +56,14 @@ final class BubbleNode: SKNode {
             case .pullRequest(_, let attention) where attention: PlaceholderArt.hankoRed
             case .pullRequest(.passing, _): PlaceholderArt.doneGreen
             case .pullRequest, .clock: PlaceholderArt.amber
-            case .thinking, .sleeping, .unknown: PlaceholderArt.ink
+            case .thinking, .sleeping, .unknown, .helpers: PlaceholderArt.ink
             }
         }
     }
 
     let kind: Kind
 
-    init(kind: Kind) {
+    init(kind: Kind, reduceMotion: Bool = false) {
         self.kind = kind
         super.init()
         let label = PlaceholderArt.label(kind.text, size: 9, color: kind.color, bold: true)
@@ -64,7 +80,7 @@ final class BubbleNode: SKNode {
         let bob = SKAction.sequence([
             .moveBy(x: 0, y: 1.5, duration: 0.5), .moveBy(x: 0, y: -1.5, duration: 0.5),
         ])
-        run(.repeatForever(bob), withKey: "bob")
+        if !reduceMotion { run(.repeatForever(bob), withKey: "bob") }
     }
 
     @available(*, unavailable)
