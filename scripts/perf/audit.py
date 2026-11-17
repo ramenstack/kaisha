@@ -106,9 +106,10 @@ class World:
         for path in (self.home, os.path.join(self.claude, "sessions"), os.path.join(self.claude, "projects"),
                      self.bin):
             os.makedirs(path)
-        with open(os.path.join(self.bin, "gh"), "w", encoding="utf-8") as handle:
+        # A fake gh (no network): created executable for the owner only, just this audit runs it.
+        descriptor = os.open(os.path.join(self.bin, "gh"), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o700)
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
             handle.write("#!/bin/sh\necho '[]'\n")
-        os.chmod(os.path.join(self.bin, "gh"), 0o700)  # owner-only: just this audit runs it
         # Skip the first-run welcome (any version at or above the app's counts as done).
         os.makedirs(os.path.join(self.home, "AppSupport"))
         with open(os.path.join(self.home, "AppSupport", "onboarding.json"), "w", encoding="utf-8") as handle:
