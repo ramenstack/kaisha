@@ -9,7 +9,7 @@ struct KaishaBridge: ParsableCommand {
         commandName: "kaisha-bridge",
         abstract: "Forwards Claude Code hook and status line events to Kaisha.",
         version: version,
-        subcommands: [StatusLine.self, Version.self]
+        subcommands: [StatusLine.self, Doctor.self, Uninstall.self, Version.self]
     )
 }
 

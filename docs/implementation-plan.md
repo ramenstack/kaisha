@@ -53,13 +53,13 @@
 - [x] ✓ completed 2026-11-16 Implement `Frame` codec (length-prefixed JSON, 256 KB cap, envelope v1) + tests
 - [x] ✓ completed 2026-11-16 Implement `UnixSocketServer` (`~/.kaisha/run/ingest.sock`, dir `0700`, `umask 077`, `getpeereid` uid check, bounded queue with critical-event priority, write-only) + tests (wrong uid, oversized, malformed, flood)
 - [x] ✓ completed 2026-11-16 Implement `kaisha-bridge hook` (read ≤ 256 KB stdin, send a frame within a 150 ms budget, **no stdout**, exit 0 always) + contract test asserting empty stdout for every hook fixture
-- [ ] Implement `kaisha-bridge statusline`, `doctor`, `version`
+- [x] ✓ completed 2026-11-16 Implement `kaisha-bridge statusline`, `doctor`, `version`
 - [x] ✓ completed 2026-11-16 Write `Bridge/kaisha-statusline.sh` (POSIX sh: buffer stdin, background-send to the bridge, run the original command with identical stdin, pass stdout/exit code through; works if the bridge is missing) + integration test comparing output to the original byte for byte
 - [x] ✓ completed 2026-11-16 Implement `SettingsMerger` (owned-entry tagging by `~/.kaisha/bin/` path, preserve all other keys/hooks, wrap/unwrap `statusLine`) with golden-file tests (empty file, existing hooks, existing statusLine with padding, JSONC/invalid → refuse)
 - [x] ✓ completed 2026-11-16 [SPIKE] S2 (deferred from Phase 0): in the staged sandbox, run `claude --permission-mode default`, trigger a permission prompt, and confirm `~/.kaisha/spike/hooks.log` records SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse and Stop with `async: true` hooks, and that the prompt behaves normally
-- [ ] [SPIKE] S4 (deferred from Phase 0): start a Claude Code session from the VS Code extension; check `~/.claude/sessions` + `claude agents --json` for it and record its `entrypoint`
-- [ ] Implement `EnhancedModeInstaller` + `BackupStore` (copy the bridge + wrapper to `~/.kaisha/bin/`, timestamped backup, atomic write, re-parse validation, auto-restore on failure, symlink/managed-policy refusal) + idempotence tests
-- [ ] Implement uninstall (in-app + `kaisha-bridge uninstall`), restoring the original `statusLine`; test that install → uninstall leaves settings semantically equal to the original
+- [~] MANUAL: needs a VS Code extension session (instructions in progress log, "Needs Ian") — [SPIKE] S4 (deferred from Phase 0): start a Claude Code session from the VS Code extension; check `~/.claude/sessions` + `claude agents --json` for it and record its `entrypoint`
+- [x] ✓ completed 2026-11-16 Implement `EnhancedModeInstaller` + `BackupStore` (copy the bridge + wrapper to `~/.kaisha/bin/`, timestamped backup, atomic write, re-parse validation, auto-restore on failure, symlink/managed-policy refusal) + idempotence tests
+- [x] ✓ completed 2026-11-16 Implement uninstall (in-app + `kaisha-bridge uninstall`), restoring the original `statusLine`; test that install → uninstall leaves settings semantically equal to the original
 - [ ] Build `EnhancedModeView` (explanation, exact diff preview, Enable/Disable, backup path, "restart running sessions" note)
 - [ ] Map hook events → activities in `ActivityClassifier` (full PRD §9.4 table incl. `AskUserQuestion`, `ExitPlanMode`, compaction, subagents, `StopFailure`, quota notifications) + table-driven tests
 - [ ] Implement `Redactor` (basename for files, program name for Bash, host for URLs; privacy setting `off`/`redacted`/`full`) + tests with secret-looking inputs

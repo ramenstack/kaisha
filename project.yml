@@ -35,6 +35,9 @@ targets:
     platform: macOS
     sources:
       - path: App
+      # Installed to ~/.kaisha/bin/ by Enhanced Mode, next to the embedded bridge.
+      - path: Bridge/kaisha-statusline.sh
+        buildPhase: resources
     dependencies:
       - package: KaishaCore
       - target: KaishaWidget
