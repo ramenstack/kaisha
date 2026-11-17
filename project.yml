@@ -4,6 +4,8 @@ options:
   deploymentTarget:
     macOS: "15.0"
   createIntermediateGroups: true
+  # Committed package pins (Config/Package.resolved) go into every generated project.
+  postGenCommand: scripts/pin-packages.sh
   developmentLanguage: en
 
 configFiles:
@@ -14,7 +16,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "15.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "0.1.0" # x-release-please-version
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_HARDENED_RUNTIME: YES
     ENABLE_USER_SCRIPT_SANDBOXING: YES
@@ -28,6 +30,10 @@ packages:
   ArgumentParser:
     url: https://github.com/apple/swift-argument-parser
     exactVersion: 1.8.2
+  # Auto-updates (PRD §8): EdDSA-signed appcast over HTTPS.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    exactVersion: 2.10.1
 
 targets:
   Kaisha:
@@ -47,6 +53,7 @@ targets:
       - path: Widget/WidgetStyle.swift
     dependencies:
       - package: KaishaCore
+      - package: Sparkle
       - target: KaishaWidget
       - target: kaisha-bridge
         embed: true
@@ -67,6 +74,11 @@ targets:
         NSHumanReadableCopyright: "© 2026 Denis Ian Mapa. All rights reserved."
         NSAppleEventsUsageDescription: Kaisha uses Apple Events to bring the right Terminal or iTerm2 tab to the front when you click a session.
         KaishaAppGroup: $(KAISHA_APP_GROUP)
+        # Sparkle: empty in dev builds (updates off); release.yml / release.sh fill them in.
+        SUFeedURL: $(KAISHA_APPCAST_URL)
+        SUPublicEDKey: $(KAISHA_SPARKLE_PUBLIC_KEY)
+        # Check the EdDSA signature before extracting a downloaded update.
+        SUVerifyUpdateBeforeExtraction: true
         CFBundleURLTypes:
           - CFBundleURLName: com.ianmapa.kaisha
             CFBundleURLSchemes: [kaisha]

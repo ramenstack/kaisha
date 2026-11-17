@@ -984,6 +984,12 @@ li.task { position: relative; padding-left: 1.75em; }
 </table></div>
 <ul>
 <li><strong>Environments:</strong> <code>dev</code> (local Debug), <code>beta</code> (Sparkle beta channel, v1.1), <code>release</code> (stable channel; manual approval).</li>
+<li><strong>As built (Phase 1.1):</strong>
+<ul>
+<li>release-please runs by hand; when its PR merges it dispatches <code>release.yml</code> on the new tag.</li>
+<li><code>scripts/release.sh</code> does the packaging; <code>scripts/release/appcast.py</code> signs the appcast with OpenSSL ed25519, so Sparkle's own tools aren't needed.</li>
+<li>The appcast and DMGs must be served from a public HTTPS host (the repository is private); see the progress log.</li>
+</ul></li>
 <li><strong>Cost control:</strong> macOS minutes cost 10× on private repos. macOS jobs run only when <code>**/*.swift</code>, <code>project.yml</code> or <code>Packages/**</code> change (<code>paths</code> filter), with <code>concurrency: cancel-in-progress</code>, and the SPM cache is keyed on <code>Package.resolved</code>.</li>
 <li><strong>No long-lived cloud credentials:</strong> there is no cloud. Signing secrets are scoped to the <code>release</code> environment.</li>
 </ul>

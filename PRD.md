@@ -795,6 +795,10 @@ Deny-by-default capabilities:
 | 9. Publish | ubuntu | Manual approval (env `release`) | GitHub Release + appcast upload |
 
 - **Environments:** `dev` (local Debug), `beta` (Sparkle beta channel, v1.1), `release` (stable channel; manual approval).
+- **As built (Phase 1.1):**
+  - release-please runs by hand; when its PR merges it dispatches `release.yml` on the new tag.
+  - `scripts/release.sh` does the packaging; `scripts/release/appcast.py` signs the appcast with OpenSSL ed25519, so Sparkle's own tools aren't needed.
+  - The appcast and DMGs must be served from a public HTTPS host (the repository is private); see the progress log.
 - **Cost control:** macOS minutes cost 10× on private repos. macOS jobs run only when `**/*.swift`, `project.yml` or `Packages/**` change (`paths` filter), with `concurrency: cancel-in-progress`, and the SPM cache is keyed on `Package.resolved`.
 - **No long-lived cloud credentials:** there is no cloud. Signing secrets are scoped to the `release` environment.
 

@@ -64,9 +64,22 @@ final class Store {
     }
 
     func refreshEnhancedMode() {
-        let installer = EnhancedModeInstaller(locations: .init(paths: paths))
+        let installer = EnhancedModeInstaller(locations: .init(paths: paths, bundle: .main))
+        let bundleVersion = Int(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "") ?? 0
         Task {
-            let installed = await Task.detached { installer.status().inspection?.isFullyInstalled ?? false }.value
+            let installed = await Task.detached {
+                // After an app update, keep ~/.kaisha/bin's bridge and status line wrapper current.
+                // Release builds only: a Debug build must never swap in a work-in-progress bridge.
+                #if !DEBUG
+                    do {
+                        try installer.refreshHelpers(bundleVersion: bundleVersion)
+                    } catch {
+                        Log.installer.error(
+                            "Refreshing helpers failed: \(String(describing: error), privacy: .private)")
+                    }
+                #endif
+                return installer.status().inspection?.isFullyInstalled ?? false
+            }.value
             enhancedModeInstalled = installed
         }
     }

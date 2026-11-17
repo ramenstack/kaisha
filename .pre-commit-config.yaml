@@ -61,6 +61,12 @@ repos:
         language: system
         files: '^scripts/perf/'
         pass_filenames: false
+      - id: appcast-tests
+        name: release appcast tool
+        entry: python3 -I -B scripts/release/test_appcast.py
+        language: system
+        files: '^scripts/release'
+        pass_filenames: false
       - id: commit-msg-check
         name: conventional commit + no AI attribution
         entry: scripts/commit-msg-check.sh

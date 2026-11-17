@@ -309,3 +309,40 @@ public struct EnhancedModeInstaller: Sendable {
         return decoder
     }()
 }
+
+extension EnhancedModeInstaller {
+    // MARK: Helpers after an app update
+
+    var helpersVersionURL: URL { binDirectory.appending(path: ".helpers-version", directoryHint: .notDirectory) }
+
+    /// After an app update, replaces the installed bridge and status line wrapper in
+    /// `~/.kaisha/bin` with the app's bundled copies when they differ. Only while Enhanced Mode
+    /// is on (install state present), only helpers that are installed, and only from a build
+    /// newer than the one that last wrote them (`bundleVersion`, CFBundleVersion) — an older copy
+    /// of the app never downgrades them. Never touches settings.json. Returns what changed.
+    @discardableResult
+    public func refreshHelpers(bundleVersion: Int) throws -> [String] {
+        guard loadState() != nil, let bridge = locations.bridgeSource, let wrapper = locations.wrapperSource
+        else { return [] }
+        let recorded =
+            (try? String(contentsOf: helpersVersionURL, encoding: .utf8))
+            .flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? 0
+        guard bundleVersion > recorded else { return [] }
+        var refreshed: [String] = []
+        for (source, name) in [(bridge, "kaisha-bridge"), (wrapper, "kaisha-statusline.sh")] {
+            let installed = binDirectory.appending(path: name)
+            guard FileManager.default.fileExists(atPath: installed.path),
+                FileManager.default.fileExists(atPath: source.path),
+                !FileManager.default.contentsEqual(atPath: source.path, andPath: installed.path)
+            else { continue }
+            try io { try installExecutable(source, as: name) }
+            refreshed.append(name)
+        }
+        try io { try SecureFile.write(Data("\(bundleVersion)\n".utf8), to: helpersVersionURL) }
+        if !refreshed.isEmpty {
+            Log.installer.notice(
+                "Refreshed Enhanced Mode helpers: \(refreshed.joined(separator: ", "), privacy: .public)")
+        }
+        return refreshed
+    }
+}

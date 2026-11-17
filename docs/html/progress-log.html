@@ -733,10 +733,122 @@ li.task { position: relative; padding-left: 1.75em; }
 <li><strong>Run the UI tests locally:</strong> <code>sudo automationmodetool enable-automationmode-without-authentication</code> once, then <code>xcodebuild -project Kaisha.xcodeproj -scheme Kaisha -destination &#x27;platform=macOS&#x27; test -only-testing:KaishaUITests CODE_SIGNING_ALLOWED=NO</code>.</li>
 </ol></li>
 </ul>
+<h2 id="2026-11-17--phase-11--d-release-pipeline-and-sparkle">2026-11-17 — Phase 1.1 · D: Release pipeline and Sparkle<a class="anchor" href="#2026-11-17--phase-11--d-release-pipeline-and-sparkle" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><p><strong>What:</strong></p>
+<ul>
+<li><strong><code>scripts/release.sh</code>:</strong> a universal (arm64 + x86_64) Release archive, then a DMG (create-dmg 1.3.0 with <code>--skip-jenkins</code>, so no AppleScript to Finder; plain <code>hdiutil</code> if create-dmg is missing), then a Sparkle appcast entry. It checks the architectures of the app, bridge and widget, and the compiled-in version, <code>SUFeedURL</code> and <code>SUPublicEDKey</code>. It then verifies the appcast signature against that key.
+<ul>
+<li><code>--unsigned</code>: a local dry run. The app is unsigned and nothing is notarized; the appcast is signed with a throwaway EdDSA key made for the run (a temp file, never the Keychain).</li>
+<li>Signed mode (CI): Developer ID signing with <code>--timestamp</code>, notarization with <code>notarytool</code> (App Store Connect API key) for the app and the DMG, stapling, and <code>spctl</code> on the DMG.</li>
+</ul></li>
+<li><strong><code>scripts/release/appcast.py</code>:</strong> builds Sparkle items and feeds, signs them EdDSA (ed25519) through <code>openssl pkeyutl -rawin</code> (Sparkle-compatible, so no Sparkle binaries are downloaded), verifies, and derives the public key.
+<ul>
+<li>Merging into an existing feed is text-based: DOCTYPEs and entities are refused, so no XML parser ever reads a feed that came back from a web host (Semgrep's XXE rule).</li>
+<li>6 tests, run in CI and pre-commit.</li>
+</ul></li>
+<li><strong><code>.github/workflows/release.yml</code>:</strong> runs only on <code>vX.Y.Z</code> tags or by hand (<code>workflow_dispatch</code>).
+<ul>
+<li><strong>Tag runs:</strong> the <code>package</code> job runs behind the <code>release</code> environment (Ian approves; tag rule <code>v*</code>). The version comes from the tag, and an input version must match it. Secrets are written only after every third-party tool is installed. The Developer ID <code>.p12</code> goes into a temporary runner keychain. The job packages and attaches the DMG and appcast to the GitHub Release, uploading to the release release-please made if it exists, else creating it. All signing material is removed on exit.</li>
+<li><strong>Manual runs from a branch:</strong> a <code>dry-run</code> job with no environment and no secrets.</li>
+<li>Checkout doesn't keep credentials.</li>
+</ul></li>
+<li><strong><code>.github/workflows/release-please.yml</code></strong> (manual dispatch, release-please-action v5.0.0 pinned by SHA): opens the release PR (<code>CHANGELOG.md</code> + the version in <code>project.yml</code>). When that PR merges, it starts <code>release.yml</code> on the new tag via <code>workflow_dispatch</code>, since a tag pushed by <code>GITHUB_TOKEN</code> can't trigger workflows. Config: <code>release-please-config.json</code>, <code>.release-please-manifest.json</code>.</li>
+<li><strong>Sparkle 2.10.1</strong> (SPM, <code>exactVersion</code>):
+<ul>
+<li>Sparkle and ArgumentParser are pinned to their release-tag commits in <code>Config/Package.resolved</code>. I checked them against upstream. XcodeGen's <code>postGenCommand</code> (<code>scripts/pin-packages.sh</code>) copies the file into every generated project, and CI and release builds pass <code>-onlyUsePackageVersionsFromResolvedFile</code>.</li>
+<li><code>Updater</code> starts Sparkle only when the build has an https <code>SUFeedURL</code> and an <code>SUPublicEDKey</code>. They come from <code>KAISHA_APPCAST_URL</code> / <code>KAISHA_SPARKLE_PUBLIC_KEY</code>, empty in dev builds. It never runs in isolated runs (<code>KAISHA_HOME</code> or <code>KAISHA_CLAUDE_ROOT</code> set).</li>
+<li><code>SUVerifyUpdateBeforeExtraction</code> is on.</li>
+<li>Sparkle asks before its first automatic check.</li>
+<li>Settings → General → Updates: automatic checks, "Get beta updates" (Sparkle's <code>beta</code> channel via <code>allowedChannels</code>), and Check for Updates….</li>
+</ul></li>
+<li><p><strong>Helpers stay current after updates:</strong> <code>EnhancedModeInstaller.refreshHelpers(bundleVersion:)</code> replaces <code>~/.kaisha/bin/kaisha-bridge</code> and <code>kaisha-statusline.sh</code> with the app's bundled copies when they differ. Before this, an updated app kept running the old bridge and wrapper. Guards:</p>
+<ul>
+<li>only while Enhanced Mode is on, and only for helpers that are installed;</li>
+<li>only from a build newer than the one that last wrote them (<code>.helpers-version</code>), so an older copy never downgrades them;</li>
+<li>only in Release builds (a Debug build must never swap in a work-in-progress bridge);</li>
+<li>it never touches <code>settings.json</code>, and a symlink at the destination is replaced, not followed.</li>
+</ul>
+<p>The app runs it at launch.</p></li>
+</ul></li>
+<li><strong>Security review</strong> (security-reviewer agent; nothing blocking on security):
+<ul>
+<li><strong>Fixed:</strong>
+<ul>
+<li>the helper refresh was dead code: <code>Store</code> built the installer without the app bundle;</li>
+<li>refresh guards (version, Release only, Enhanced Mode on);</li>
+<li>strict <code>X.Y.Z</code> validation, since the old pattern let newlines through into <code>$GITHUB_ENV</code>;</li>
+<li>secrets only on tag runs;</li>
+<li>checkout no longer keeps credentials;</li>
+<li>pinned package revisions;</li>
+<li>https checks for the feed, download and release-notes URLs;</li>
+<li>the private key must match <code>KAISHA_SPARKLE_PUBLIC_KEY</code>;</li>
+<li>only 32-byte seeds accepted;</li>
+<li>kept appcast items must be signed and https;</li>
+<li>temp-key cleanup on errors;</li>
+<li>a private log of error descriptions;</li>
+<li>publishing to a release release-please already made.</li>
+</ul></li>
+<li><strong>Also fixed, on the section C branch:</strong> the status line wrapper's faster temp file is reverted to <code>mktemp</code> (noclobber isn't O_EXCL for FIFOs or symlinks).</li>
+<li><strong>Left as notes:</strong> Homebrew's <code>xcodegen</code> and <code>create-dmg</code> aren't version-pinned on CI; signed appcast feeds (<code>SURequireSignedFeed</code>) can come later.</li>
+</ul></li>
+<li><strong>Verified:</strong>
+<ul>
+<li><strong>Dry run:</strong> <code>scripts/release.sh --unsigned</code> produced:
+<ul>
+<li>a universal <code>Kaisha.app</code> (app and bridge are <code>x86_64 arm64</code>, Sparkle.framework embedded);</li>
+<li><code>Kaisha-0.1.0.dmg</code> (5.9 MB, with <code>Kaisha.app</code> and an Applications link);</li>
+<li><code>appcast.xml</code> with a signed item whose signature verifies against the key compiled into <code>Info.plist</code>.</li>
+</ul></li>
+<li>Tests: 8 appcast tool tests, and an installer test covering refresh only while on, newer and different; no downgrade; symlinks replaced; <code>settings.json</code> untouched; nothing after Disable.</li>
+<li>Semgrep (<code>p/default</code>) is clean on the new files.</li>
+</ul></li>
+<li><strong>Decisions:</strong>
+<ul>
+<li>The appcast must be served from a <strong>public</strong> HTTPS host. This repository is private, so its release assets aren't publicly downloadable. The workflow builds everything and attaches it to a GitHub Release here, and <code>KAISHA_APPCAST_URL</code> / <code>KAISHA_DOWNLOAD_BASE</code> point wherever Ian decides to host. The upload step to that host gets added once it's chosen.</li>
+<li>release-please runs by hand, not on every push to <code>main</code>, so CI on <code>main</code> never depends on Actions being allowed to open PRs.</li>
+</ul></li>
+<li><strong>Needs Ian:</strong>
+<ol>
+<li><strong>Apple Developer Program + certificates</strong> (the plan's first manual signing step):
+<ol>
+<li>Enroll at <a href="https://developer.apple.com/programs/enroll/" rel="noopener noreferrer">https://developer.apple.com/programs/enroll/</a> (Individual) and wait for approval.</li>
+<li>Xcode → Settings → Accounts → your team → <strong>Manage Certificates…</strong> → <strong>+</strong> → <strong>Developer ID Application</strong>.</li>
+<li>Keychain Access → My Certificates → "Developer ID Application: … (TEAMID)" → right-click → <strong>Export…</strong> → <code>.p12</code> with a strong password. Then run <code>base64 -i DeveloperID.p12 | pbcopy</code> and delete the <code>.p12</code>.</li>
+<li><a href="https://appstoreconnect.apple.com/access/integrations/api" rel="noopener noreferrer">https://appstoreconnect.apple.com/access/integrations/api</a> → <strong>Team Keys</strong> → <strong>+</strong> → name "Kaisha notarization", access <strong>Developer</strong> → <strong>Generate</strong> → download <code>AuthKey_&lt;ID&gt;.p8</code> (one-time). Note the <strong>Key ID</strong> and the <strong>Issuer ID</strong> at the top. Then run <code>base64 -i AuthKey_&lt;ID&gt;.p8 | pbcopy</code>.</li>
+</ol></li>
+<li><strong>Sparkle keys</strong> (the second manual signing step):
+<ol>
+<li>Download <code>Sparkle-2.10.1.tar.xz</code> from <a href="https://github.com/sparkle-project/Sparkle/releases/tag/2.10.1" rel="noopener noreferrer">https://github.com/sparkle-project/Sparkle/releases/tag/2.10.1</a> and extract it.</li>
+<li>Run <code>./bin/generate_keys</code>. The private key goes to your login Keychain; it prints the public key. Save that as the <code>KAISHA_SPARKLE_PUBLIC_KEY</code> variable below.</li>
+<li>Run <code>./bin/generate_keys -x sparkle_private_key.txt</code>, copy the file's contents into the GitHub secret below, then delete the file. Never rotate this key casually: installed copies only accept updates signed by it.</li>
+</ol></li>
+<li><strong>GitHub</strong> (github.com/denismapa/kaisha → Settings):
+<ul>
+<li><strong>Environments → New environment <code>release</code>:</strong> Required reviewers = you; Deployment branches and tags = Selected, add only the tag rule <code>v*</code>. Manual dry runs from <code>main</code> don't use the environment or any secret.
+<ul>
+<li>Environment <strong>secrets</strong>: <code>DEVELOPER_ID_P12_BASE64</code>, <code>DEVELOPER_ID_P12_PASSWORD</code>, <code>NOTARY_KEY_P8_BASE64</code>, <code>NOTARY_KEY_ID</code>, <code>NOTARY_ISSUER_ID</code>, <code>SPARKLE_ED_PRIVATE_KEY</code>.</li>
+<li>Environment <strong>variables</strong>: <code>DEVELOPMENT_TEAM</code> (your Team ID), <code>KAISHA_SPARKLE_PUBLIC_KEY</code>, <code>KAISHA_APPCAST_URL</code>, <code>KAISHA_DOWNLOAD_BASE</code> (both <code>https://</code>).</li>
+</ul></li>
+<li><strong>Pick the public host</strong> for <code>appcast.xml</code> and the DMGs. One option: a small public repo <code>denismapa/kaisha-releases</code> with GitHub Pages; <code>KAISHA_APPCAST_URL</code> = <code>https://denismapa.github.io/kaisha-releases/appcast.xml</code>. Tell me which and I'll add the upload step.</li>
+<li><strong>Actions → General → Workflow permissions:</strong> tick "Allow GitHub Actions to create and approve pull requests" (for release-please).</li>
+</ul></li>
+<li><strong>First release:</strong> Actions → <strong>release-please</strong> → Run workflow. Review and merge its PR, approve the <code>release</code> run, then check the GitHub Release (DMG + <code>appcast.xml</code>).</li>
+<li><strong>Clean-account install</strong> (the plan's third manual step):
+<ol>
+<li>System Settings → Users &amp; Groups → <strong>Add User…</strong> (Standard), then log in to it.</li>
+<li>Open the DMG, drag Kaisha to Applications and launch it. Expect only the normal "downloaded from the internet" prompt.</li>
+<li><code>spctl -a -vv /Applications/Kaisha.app</code> → "source=Notarized Developer ID". Then check the menu bar icon, onboarding, the widget in the gallery, and that there's no App Group prompt.</li>
+<li>With Claude Code installed there: Settings → Enhanced Mode → Enable, start a session (the office reacts live), then Disable. <code>~/.claude/settings.json</code> should match the backup.</li>
+<li>Quit and delete <code>/Applications/Kaisha.app</code>, <code>~/Library/Application Support/Kaisha</code> and <code>~/.kaisha</code>. Nothing of Kaisha should remain in <code>~/.claude/settings.json</code>.</li>
+<li>After a second release, Settings → Updates → <strong>Check for Updates…</strong> should install it. Then delete the test user.</li>
+</ol></li>
+</ol></li>
+</ul>
 </article>
 <footer class="page-footer">Generated from <code>docs/progress-log.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
 </main>
-<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a></li><li class="toc-2"><a href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a></li><li class="toc-3"><a href="#needs-ian">Needs Ian</a></li><li class="toc-2"><a href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a></li><li class="toc-2"><a href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a></li><li class="toc-2"><a href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--b-onboarding-sounds-office-report">2026-11-17 — Phase 1.1 · B: Onboarding, sounds, office report</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--c-performance-accessibility-test-suites">2026-11-17 — Phase 1.1 · C: Performance, accessibility, test suites</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a></li><li class="toc-2"><a href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a></li><li class="toc-3"><a href="#needs-ian">Needs Ian</a></li><li class="toc-2"><a href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a></li><li class="toc-2"><a href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a></li><li class="toc-2"><a href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a></li><li class="toc-2"><a href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--b-onboarding-sounds-office-report">2026-11-17 — Phase 1.1 · B: Onboarding, sounds, office report</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--c-performance-accessibility-test-suites">2026-11-17 — Phase 1.1 · C: Performance, accessibility, test suites</a></li><li class="toc-2"><a href="#2026-11-17--phase-11--d-release-pipeline-and-sparkle">2026-11-17 — Phase 1.1 · D: Release pipeline and Sparkle</a></li></ul></aside>
 </div>
 </body>
 </html>

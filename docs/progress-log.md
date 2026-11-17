@@ -427,3 +427,81 @@
 - **Needs Ian (optional):**
   1. **Live VoiceOver listen-through:** turn on VoiceOver (⌘F5), Tab into the office panel, and move with the arrow keys. Each salaryman should read as "name, activity, time" with no file names or commands.
   2. **Run the UI tests locally:** `sudo automationmodetool enable-automationmode-without-authentication` once, then `xcodebuild -project Kaisha.xcodeproj -scheme Kaisha -destination 'platform=macOS' test -only-testing:KaishaUITests CODE_SIGNING_ALLOWED=NO`.
+
+## 2026-11-17 — Phase 1.1 · D: Release pipeline and Sparkle
+- **What:**
+  - **`scripts/release.sh`:** a universal (arm64 + x86_64) Release archive, then a DMG (create-dmg 1.3.0 with `--skip-jenkins`, so no AppleScript to Finder; plain `hdiutil` if create-dmg is missing), then a Sparkle appcast entry. It checks the architectures of the app, bridge and widget, and the compiled-in version, `SUFeedURL` and `SUPublicEDKey`. It then verifies the appcast signature against that key.
+    - `--unsigned`: a local dry run. The app is unsigned and nothing is notarized; the appcast is signed with a throwaway EdDSA key made for the run (a temp file, never the Keychain).
+    - Signed mode (CI): Developer ID signing with `--timestamp`, notarization with `notarytool` (App Store Connect API key) for the app and the DMG, stapling, and `spctl` on the DMG.
+  - **`scripts/release/appcast.py`:** builds Sparkle items and feeds, signs them EdDSA (ed25519) through `openssl pkeyutl -rawin` (Sparkle-compatible, so no Sparkle binaries are downloaded), verifies, and derives the public key.
+    - Merging into an existing feed is text-based: DOCTYPEs and entities are refused, so no XML parser ever reads a feed that came back from a web host (Semgrep's XXE rule).
+    - 6 tests, run in CI and pre-commit.
+  - **`.github/workflows/release.yml`:** runs only on `vX.Y.Z` tags or by hand (`workflow_dispatch`).
+    - **Tag runs:** the `package` job runs behind the `release` environment (Ian approves; tag rule `v*`). The version comes from the tag, and an input version must match it. Secrets are written only after every third-party tool is installed. The Developer ID `.p12` goes into a temporary runner keychain. The job packages and attaches the DMG and appcast to the GitHub Release, uploading to the release release-please made if it exists, else creating it. All signing material is removed on exit.
+    - **Manual runs from a branch:** a `dry-run` job with no environment and no secrets.
+    - Checkout doesn't keep credentials.
+  - **`.github/workflows/release-please.yml`** (manual dispatch, release-please-action v5.0.0 pinned by SHA): opens the release PR (`CHANGELOG.md` + the version in `project.yml`). When that PR merges, it starts `release.yml` on the new tag via `workflow_dispatch`, since a tag pushed by `GITHUB_TOKEN` can't trigger workflows. Config: `release-please-config.json`, `.release-please-manifest.json`.
+  - **Sparkle 2.10.1** (SPM, `exactVersion`):
+    - Sparkle and ArgumentParser are pinned to their release-tag commits in `Config/Package.resolved`. I checked them against upstream. XcodeGen's `postGenCommand` (`scripts/pin-packages.sh`) copies the file into every generated project, and CI and release builds pass `-onlyUsePackageVersionsFromResolvedFile`.
+    - `Updater` starts Sparkle only when the build has an https `SUFeedURL` and an `SUPublicEDKey`. They come from `KAISHA_APPCAST_URL` / `KAISHA_SPARKLE_PUBLIC_KEY`, empty in dev builds. It never runs in isolated runs (`KAISHA_HOME` or `KAISHA_CLAUDE_ROOT` set).
+    - `SUVerifyUpdateBeforeExtraction` is on.
+    - Sparkle asks before its first automatic check.
+    - Settings → General → Updates: automatic checks, "Get beta updates" (Sparkle's `beta` channel via `allowedChannels`), and Check for Updates….
+  - **Helpers stay current after updates:** `EnhancedModeInstaller.refreshHelpers(bundleVersion:)` replaces `~/.kaisha/bin/kaisha-bridge` and `kaisha-statusline.sh` with the app's bundled copies when they differ. Before this, an updated app kept running the old bridge and wrapper. Guards:
+    - only while Enhanced Mode is on, and only for helpers that are installed;
+    - only from a build newer than the one that last wrote them (`.helpers-version`), so an older copy never downgrades them;
+    - only in Release builds (a Debug build must never swap in a work-in-progress bridge);
+    - it never touches `settings.json`, and a symlink at the destination is replaced, not followed.
+
+    The app runs it at launch.
+- **Security review** (security-reviewer agent; nothing blocking on security):
+  - **Fixed:**
+    - the helper refresh was dead code: `Store` built the installer without the app bundle;
+    - refresh guards (version, Release only, Enhanced Mode on);
+    - strict `X.Y.Z` validation, since the old pattern let newlines through into `$GITHUB_ENV`;
+    - secrets only on tag runs;
+    - checkout no longer keeps credentials;
+    - pinned package revisions;
+    - https checks for the feed, download and release-notes URLs;
+    - the private key must match `KAISHA_SPARKLE_PUBLIC_KEY`;
+    - only 32-byte seeds accepted;
+    - kept appcast items must be signed and https;
+    - temp-key cleanup on errors;
+    - a private log of error descriptions;
+    - publishing to a release release-please already made.
+  - **Also fixed, on the section C branch:** the status line wrapper's faster temp file is reverted to `mktemp` (noclobber isn't O_EXCL for FIFOs or symlinks).
+  - **Left as notes:** Homebrew's `xcodegen` and `create-dmg` aren't version-pinned on CI; signed appcast feeds (`SURequireSignedFeed`) can come later.
+- **Verified:**
+  - **Dry run:** `scripts/release.sh --unsigned` produced:
+    - a universal `Kaisha.app` (app and bridge are `x86_64 arm64`, Sparkle.framework embedded);
+    - `Kaisha-0.1.0.dmg` (5.9 MB, with `Kaisha.app` and an Applications link);
+    - `appcast.xml` with a signed item whose signature verifies against the key compiled into `Info.plist`.
+  - Tests: 8 appcast tool tests, and an installer test covering refresh only while on, newer and different; no downgrade; symlinks replaced; `settings.json` untouched; nothing after Disable.
+  - Semgrep (`p/default`) is clean on the new files.
+- **Decisions:**
+  - The appcast must be served from a **public** HTTPS host. This repository is private, so its release assets aren't publicly downloadable. The workflow builds everything and attaches it to a GitHub Release here, and `KAISHA_APPCAST_URL` / `KAISHA_DOWNLOAD_BASE` point wherever Ian decides to host. The upload step to that host gets added once it's chosen.
+  - release-please runs by hand, not on every push to `main`, so CI on `main` never depends on Actions being allowed to open PRs.
+- **Needs Ian:**
+  1. **Apple Developer Program + certificates** (the plan's first manual signing step):
+     1. Enroll at https://developer.apple.com/programs/enroll/ (Individual) and wait for approval.
+     2. Xcode → Settings → Accounts → your team → **Manage Certificates…** → **+** → **Developer ID Application**.
+     3. Keychain Access → My Certificates → "Developer ID Application: … (TEAMID)" → right-click → **Export…** → `.p12` with a strong password. Then run `base64 -i DeveloperID.p12 | pbcopy` and delete the `.p12`.
+     4. https://appstoreconnect.apple.com/access/integrations/api → **Team Keys** → **+** → name "Kaisha notarization", access **Developer** → **Generate** → download `AuthKey_<ID>.p8` (one-time). Note the **Key ID** and the **Issuer ID** at the top. Then run `base64 -i AuthKey_<ID>.p8 | pbcopy`.
+  2. **Sparkle keys** (the second manual signing step):
+     1. Download `Sparkle-2.10.1.tar.xz` from https://github.com/sparkle-project/Sparkle/releases/tag/2.10.1 and extract it.
+     2. Run `./bin/generate_keys`. The private key goes to your login Keychain; it prints the public key. Save that as the `KAISHA_SPARKLE_PUBLIC_KEY` variable below.
+     3. Run `./bin/generate_keys -x sparkle_private_key.txt`, copy the file's contents into the GitHub secret below, then delete the file. Never rotate this key casually: installed copies only accept updates signed by it.
+  3. **GitHub** (github.com/denismapa/kaisha → Settings):
+     - **Environments → New environment `release`:** Required reviewers = you; Deployment branches and tags = Selected, add only the tag rule `v*`. Manual dry runs from `main` don't use the environment or any secret.
+       - Environment **secrets**: `DEVELOPER_ID_P12_BASE64`, `DEVELOPER_ID_P12_PASSWORD`, `NOTARY_KEY_P8_BASE64`, `NOTARY_KEY_ID`, `NOTARY_ISSUER_ID`, `SPARKLE_ED_PRIVATE_KEY`.
+       - Environment **variables**: `DEVELOPMENT_TEAM` (your Team ID), `KAISHA_SPARKLE_PUBLIC_KEY`, `KAISHA_APPCAST_URL`, `KAISHA_DOWNLOAD_BASE` (both `https://`).
+     - **Pick the public host** for `appcast.xml` and the DMGs. One option: a small public repo `denismapa/kaisha-releases` with GitHub Pages; `KAISHA_APPCAST_URL` = `https://denismapa.github.io/kaisha-releases/appcast.xml`. Tell me which and I'll add the upload step.
+     - **Actions → General → Workflow permissions:** tick "Allow GitHub Actions to create and approve pull requests" (for release-please).
+  4. **First release:** Actions → **release-please** → Run workflow. Review and merge its PR, approve the `release` run, then check the GitHub Release (DMG + `appcast.xml`).
+  5. **Clean-account install** (the plan's third manual step):
+     1. System Settings → Users & Groups → **Add User…** (Standard), then log in to it.
+     2. Open the DMG, drag Kaisha to Applications and launch it. Expect only the normal "downloaded from the internet" prompt.
+     3. `spctl -a -vv /Applications/Kaisha.app` → "source=Notarized Developer ID". Then check the menu bar icon, onboarding, the widget in the gallery, and that there's no App Group prompt.
+     4. With Claude Code installed there: Settings → Enhanced Mode → Enable, start a session (the office reacts live), then Disable. `~/.claude/settings.json` should match the backup.
+     5. Quit and delete `/Applications/Kaisha.app`, `~/Library/Application Support/Kaisha` and `~/.kaisha`. Nothing of Kaisha should remain in `~/.claude/settings.json`.
+     6. After a second release, Settings → Updates → **Check for Updates…** should install it. Then delete the test user.

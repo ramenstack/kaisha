@@ -32,6 +32,8 @@ struct GeneralSettingsView: View {
     @AppStorage(AlertCenter.Keys.notifyPR) private var notifyPR = false
     @AppStorage(AlertCenter.Keys.sound) private var sound = false
     @AppStorage(Store.Keys.napMinutes) private var napMinutes = 15
+    @AppStorage(Updater.betaKey) private var betaUpdates = false
+    @Bindable private var updater = Updater.shared
     @AppStorage(Store.Keys.privacy) private var privacy = ToolTargetPrivacy.redacted.rawValue
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
 
@@ -90,6 +92,20 @@ struct GeneralSettingsView: View {
             }
             Section("Startup") {
                 Toggle("Launch at login", isOn: launchAtLoginBinding)
+            }
+            Section("Updates") {
+                if let reason = updater.unavailableReason {
+                    Text(reason).font(.caption).foregroundStyle(Theme.textMuted)
+                } else {
+                    Toggle(
+                        "Check for updates automatically",
+                        isOn: Binding(get: { updater.automaticallyChecks }, set: { updater.automaticallyChecks = $0 }))
+                    Toggle("Get beta updates", isOn: $betaUpdates)
+                    Button("Check for Updates…") { updater.checkForUpdates() }
+                        .disabled(!updater.canCheckForUpdates)
+                    Text("Updates are signed (EdDSA) and notarized; Kaisha only contacts the update feed.")
+                        .font(.caption).foregroundStyle(Theme.textMuted)
+                }
             }
             Section("Alerts") {
                 Toggle("Notify when a session needs you", isOn: alertBinding(AlertCenter.Keys.notifyNeedsYou))

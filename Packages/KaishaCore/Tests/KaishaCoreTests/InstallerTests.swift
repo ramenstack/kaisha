@@ -185,4 +185,41 @@ struct InstallerTests {
         let diff = LineDiff.diff("a\nb\nc\n", "a\nx\nc\nd\n")
         #expect(diff.map(\.kind) == [.same, .added, .removed, .same, .added])
     }
+
+    @Test(
+        "after an app update the installed helpers are refreshed: only while on, only when newer, only when different")
+    func refreshHelpers() throws {
+        let sandbox = try InstallerSandbox(settings: statusLineSettings)
+        // Enhanced Mode off: nothing installed, so nothing is touched.
+        #expect(try sandbox.installer.refreshHelpers(bundleVersion: 10).isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: sandbox.locations.kaishaHome.appending(path: "bin").path))
+
+        try sandbox.installer.install(now: .t0)
+        let settingsBefore = try sandbox.settings()
+        #expect(try sandbox.installer.refreshHelpers(bundleVersion: 10).isEmpty)  // identical: no-op
+
+        try sandbox.temp.write(Data("#!/bin/sh\n# v2\nexit 0\n".utf8), to: "bundle/kaisha-statusline.sh")
+        #expect(try sandbox.installer.refreshHelpers(bundleVersion: 10).isEmpty)  // not newer than recorded
+        #expect(try sandbox.installer.refreshHelpers(bundleVersion: 9).isEmpty)  // an older app never downgrades
+        #expect(try sandbox.installer.refreshHelpers(bundleVersion: 11) == ["kaisha-statusline.sh"])
+        let installed = sandbox.locations.kaishaHome.appending(path: "bin/kaisha-statusline.sh")
+        #expect(try String(contentsOf: installed, encoding: .utf8).contains("# v2"))
+        #expect(try sandbox.mode(installed) == 0o755)
+        #expect(try sandbox.settings() == settingsBefore)  // never touches settings.json
+
+        // A symlink planted at the destination is replaced, not written through.
+        let target = sandbox.temp.url.appending(path: "elsewhere.sh")
+        try Data("untouched".utf8).write(to: target)
+        try FileManager.default.removeItem(at: installed)
+        try FileManager.default.createSymbolicLink(at: installed, withDestinationURL: target)
+        try sandbox.temp.write(Data("#!/bin/sh\n# v3\nexit 0\n".utf8), to: "bundle/kaisha-statusline.sh")
+        #expect(try sandbox.installer.refreshHelpers(bundleVersion: 12) == ["kaisha-statusline.sh"])
+        #expect(try String(contentsOf: target, encoding: .utf8) == "untouched")
+        #expect(try String(contentsOf: installed, encoding: .utf8).contains("# v3"))
+
+        // After Disable, helpers left in ~/.kaisha/bin are no longer refreshed.
+        try sandbox.installer.uninstall()
+        try sandbox.temp.write(Data("#!/bin/sh\n# v4\nexit 0\n".utf8), to: "bundle/kaisha-statusline.sh")
+        #expect(try sandbox.installer.refreshHelpers(bundleVersion: 13).isEmpty)
+    }
 }

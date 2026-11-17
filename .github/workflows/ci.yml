@@ -62,6 +62,8 @@ jobs:
         run: python3 -I -B scripts/a11y/contrast.py
       - name: Perf audit logic (percentiles, event matching, verdicts)
         run: python3 -I -B scripts/perf/test_audit.py
+      - name: Release appcast tool (EdDSA signing, feed merge)
+        run: python3 -I -B scripts/release/test_appcast.py
       - name: Semgrep 1.185.0
         run: pipx run semgrep==1.185.0 scan --config p/default --metrics=off --error --quiet
 
@@ -84,13 +86,14 @@ jobs:
         run: |
           xcodegen generate
           xcodebuild -project Kaisha.xcodeproj -scheme Kaisha -destination 'platform=macOS' -quiet \
-            -derivedDataPath build/DerivedData build CODE_SIGNING_ALLOWED=NO
+            -derivedDataPath build/DerivedData -onlyUsePackageVersionsFromResolvedFile build CODE_SIGNING_ALLOWED=NO
       - name: App snapshot + UI smoke tests
         # Unsigned, like the build. Snapshots compare only where references exist for the
         # runner's macOS version (AppTests/__Snapshots__/macos-<major>); otherwise render-only.
         run: |
           xcodebuild -project Kaisha.xcodeproj -scheme Kaisha -destination 'platform=macOS' -quiet \
-            -derivedDataPath build/DerivedData -resultBundlePath build/AppTests.xcresult test CODE_SIGNING_ALLOWED=NO
+            -derivedDataPath build/DerivedData -onlyUsePackageVersionsFromResolvedFile -resultBundlePath build/AppTests.xcresult test \
+            CODE_SIGNING_ALLOWED=NO
       - name: App test failures
         if: failure()
         run: xcrun xcresulttool get test-results summary --path build/AppTests.xcresult --compact || true
