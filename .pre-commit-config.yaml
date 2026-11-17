@@ -27,7 +27,7 @@ repos:
         pass_filenames: false
       - id: docs-converter-tests
         name: docs converter tests
-        entry: python3 -I scripts/docs/test_markdown.py
+        entry: python3 -I -B scripts/docs/test_markdown.py
         language: system
         files: '^scripts/docs/'
         pass_filenames: false

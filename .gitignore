@@ -36,3 +36,7 @@ config.json
 # Local signing config (team id) and loop state
 Config/Local.xcconfig
 .claude/*.local.md
+
+# Python bytecode (docs build scripts)
+__pycache__/
+*.pyc
