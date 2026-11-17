@@ -108,7 +108,7 @@ class World:
             os.makedirs(path)
         with open(os.path.join(self.bin, "gh"), "w", encoding="utf-8") as handle:
             handle.write("#!/bin/sh\necho '[]'\n")
-        os.chmod(os.path.join(self.bin, "gh"), 0o755)
+        os.chmod(os.path.join(self.bin, "gh"), 0o700)  # owner-only: just this audit runs it
         # Skip the first-run welcome (any version at or above the app's counts as done).
         os.makedirs(os.path.join(self.home, "AppSupport"))
         with open(os.path.join(self.home, "AppSupport", "onboarding.json"), "w", encoding="utf-8") as handle:
