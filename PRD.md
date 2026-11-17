@@ -219,9 +219,9 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 5. Multi-Mac "team office" via opt-in CloudKit sync.
 6. Japanese localization (String Catalog from day one).
 7. Global hotkey to toggle the panel.
-8. Day/dusk/night skyline following the local clock; seasonal decorations (sakura, tanabata, year-end).
-9. Daily "office report" (sessions, hours, tokens, cost) exported as CSV/Markdown, optionally to the SecondBrain inbox.
-10. Sound pack (hanko thump, typing, chime).
+8. Day/dusk/night skyline following the local clock; seasonal decorations (sakura, tanabata, year-end). *(Skyline shipped in Phase 1.1; seasonal decorations remain.)*
+9. Daily "office report" (sessions, hours, tokens, cost) exported as CSV/Markdown, optionally to the SecondBrain inbox. *(CSV + Markdown export shipped in Phase 1.1; the SecondBrain option remains.)*
+10. Sound pack (hanko thump, typing, chime). *(Hanko thump and chime shipped in Phase 1.1, off by default; typing remains.)*
 11. Licensing and a 14-day trial (Lemon Squeezy).
 12. Homebrew cask.
 13. Adapters for other coding agents (e.g., Codex CLI, Gemini CLI) behind a `SessionSource` protocol.
@@ -580,7 +580,7 @@ kaisha/
 
 ## 11. Data Model
 
-Storage: `~/Library/Application Support/Kaisha/` (`config.json`, `desks.json`, `usage-ledger.json`, `cursors.json`, `backups/`), `~/.kaisha/` (`bin/`, `run/ingest.sock`), and the App Group container (`snapshot.json`). Every record carries `machineId` and `rootId`. This is the local equivalent of tenant scoping, so a future multi-Mac / team office can aggregate without schema changes. There are no shared mutable singletons. RLS is not applicable (no database).
+Storage: `~/Library/Application Support/Kaisha/` (`config.json`, `desks.json`, `usage-ledger.json`, `cursors.json`, `office-time.json`, `onboarding.json`, `backups/`), `~/.kaisha/` (`bin/`, `run/ingest.sock`), and the App Group container (`snapshot.json`). Every record carries `machineId` and `rootId`. This is the local equivalent of tenant scoping, so a future multi-Mac / team office can aggregate without schema changes. There are no shared mutable singletons. RLS is not applicable (no database).
 
 | Entity | Fields (type) | Relationships / indexes | Sensitivity |
 |---|---|---|---|
@@ -594,6 +594,8 @@ Storage: `~/Library/Application Support/Kaisha/` (`config.json`, `desks.json`, `
 | `TranscriptCursor` (persisted) | `path: String`, `inode: UInt64`, `offset: UInt64`, `recentMessageKeys: [String]` (≤ 512, for dedup) | Unique `path` | Sensitive-internal (path) |
 | `PRStatus` | `number: Int`, `url: URL`, `title: String`, `state`, `isDraft`, `ci: pending\|passing\|failing\|none`, `review: required\|approved\|changesRequested\|none`, `checkedAt: Date` | Session 1→0..1 | **Sensitive** (title) |
 | `Settings` (`config.json`) | `enhancedMode: Bool`, `originalStatusLine: {type, command, padding}?`, `notifications: {...}`, `sound: Bool`, `panel: {scale, opacity, alwaysOnTop, clickThrough, framesByDisplay}`, `napAfterMin: Int`, `toolTargetPrivacy: off\|redacted\|full`, `roots: [ClaudeRoot]` | Singleton per machine | Sensitive-internal (original command) |
+| `SessionDayUsage` (persisted in `usage-ledger.json`, 8 days) | `sessionId`, `date: String (YYYY-MM-DD)`, tokens and `estCostUSD` | Unique `(sessionId, date)`; feeds the daily office report | Internal (no content) |
+| `OfficeTimeDay` (persisted, `office-time.json`, 35 days) | `date`, `sessionId`, `name (≤ 80)`, `project (≤ 80)`, `gitBranch?`, `firstSeen`, `lastSeen`, seconds per bucket (working, needsYou, waitingOnPR, idle, blocked) | Unique `(date, sessionId)`; observed only while Kaisha runs | Internal (labels, no content) |
 | `WidgetSnapshot` (App Group) | `schema: 1`, `generatedAt`, `needsYou: Int`, `desks: [{deskIndex, label (≤14), activityCode, since}]`, `usage: {fiveHourPct, fiveHourResetsAt, sevenDayPct, sevenDayResetsAt, todayCostUSD}` | — | Sensitive (labels); **no paths, no targets** |
 
 Files are written `0600`, directories `0700`. Message content, tool inputs and outputs, and prompts are **never** persisted.

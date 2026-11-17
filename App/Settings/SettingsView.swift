@@ -1,5 +1,4 @@
 import KaishaCore
-import ServiceManagement
 import SwiftUI
 
 /// Settings window: General and Enhanced Mode tabs (FR-28; General grows in a later step).
@@ -34,19 +33,10 @@ struct GeneralSettingsView: View {
     @AppStorage(AlertCenter.Keys.sound) private var sound = false
     @AppStorage(Store.Keys.napMinutes) private var napMinutes = 15
     @AppStorage(Store.Keys.privacy) private var privacy = ToolTargetPrivacy.redacted.rawValue
-    @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var launchAtLogin = LaunchAtLogin.isEnabled
 
     private var launchAtLoginBinding: Binding<Bool> {
-        Binding(
-            get: { launchAtLogin },
-            set: { enabled in
-                do {
-                    if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-                } catch {
-                    Log.ui.error("Launch at login change failed: \(String(describing: error), privacy: .public)")
-                }
-                launchAtLogin = SMAppService.mainApp.status == .enabled
-            })
+        Binding(get: { launchAtLogin }, set: { launchAtLogin = LaunchAtLogin.set($0) })
     }
 
     private func alertBinding(_ key: String) -> Binding<Bool> {
@@ -99,7 +89,16 @@ struct GeneralSettingsView: View {
             }
             Section("Alerts") {
                 Toggle("Notify when a session needs you", isOn: alertBinding(AlertCenter.Keys.notifyNeedsYou))
-                Toggle("Play a sound when a session needs you", isOn: $sound)
+                Toggle("Office sounds", isOn: $sound)
+                Text("A chime when a session needs you; a hanko thump when a permission request is answered.")
+                    .font(.caption).foregroundStyle(Theme.textMuted)
+                if sound {
+                    HStack {
+                        Button("Play chime") { SoundPlayer.play(.chime) }
+                        Button("Play hanko") { SoundPlayer.play(.hanko) }
+                    }
+                    .buttonStyle(.link).font(.caption)
+                }
                 Toggle("Notify when CI fails or changes are requested", isOn: alertBinding(AlertCenter.Keys.notifyPR))
                 Toggle("Notify at 80% and 95% of plan limits", isOn: limitAlertsBinding)
                 Text(

@@ -25,6 +25,9 @@
   Sessions in the same repo wear the same tie color, and hair and suit vary by session. The city outside the windows follows your local clock: day, dusk, then night.
 
 - **Menu bar**: a badge with how many agents need you, plus a session list.
+- **First run**: a three-page welcome that shows what Kaisha reads, offers Enhanced Mode (nothing is installed until you review and enable it in Settings), and explains which permissions macOS may ask for later and when. Reopen it from the menu's **Welcome Tour…**.
+- **Office sounds** (off by default): a chime when a session needs you, and a hanko thump when a permission request is answered. Turn them on in Settings → General → Alerts. The sounds are synthesized by a script; no downloaded audio.
+- **Daily office report**: **Export Today's Report…** in the menu writes `kaisha-report-YYYY-MM-DD.csv` and `.md` into a folder you pick. Each session gets hours per state (working, needs you, waiting on PR, idle, blocked), tokens and estimated cost. Hours count only while Kaisha runs. The report holds names, projects, branches and numbers, never prompts or paths.
 - **Time card**: 5-hour and weekly plan usage with reset countdowns, and tokens / estimated cost per session and per day.
 - **Widget**: small, medium, and large desktop widgets with an office snapshot and usage bars.
 - **One click**: jump to the session's terminal tab or the Claude desktop app.
@@ -111,9 +114,11 @@ Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISH
 - `KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json` replays a scripted office (or use `/simulate`, or the menu's Simulator row, or hold ⌥ in release builds);
 - `KAISHA_DEBUG_RENDER=<png>` renders the office offscreen;
 - `KAISHA_DEBUG_GALLERY=<dir>` renders the settings, menu, cards and widgets in light and dark;
-- `KAISHA_DEBUG_SKY=day|dusk|night` pins the window skyline.
+- `KAISHA_DEBUG_SKY=day|dusk|night` pins the window skyline;
+- `KAISHA_DEBUG_ONBOARDING=1` shows the welcome again;
+- `KAISHA_DEBUG_REPORT=<dir>` exports today's report into `<dir>` about 20 s after launch.
 
-Art: `scripts/check-sprites.sh` validates `App/Resources/Sprites` against [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md), and `python3 -I -B scripts/sprites/generate_placeholders.py` regenerates the placeholder frames. It never overwrites final art.
+Art: `scripts/check-sprites.sh` validates `App/Resources/Sprites` against [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md), and `python3 -I -B scripts/sprites/generate_placeholders.py` regenerates the placeholder frames. It never overwrites final art. `python3 -I -B scripts/sounds/synthesize.py` regenerates the office sounds in `App/Resources/Sounds/`.
 
 ## License
 

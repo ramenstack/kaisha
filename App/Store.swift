@@ -58,6 +58,12 @@ final class Store {
         }
     }
 
+    /// Today's office report; nil while the simulator runs (it covers live sessions only).
+    func officeReport() async -> OfficeReport? {
+        guard let pipeline, simulating == nil else { return nil }
+        return await pipeline.officeReport()
+    }
+
     func diagnostics() async -> DiagnosticsSnapshot? {
         guard let pipeline else { return nil }
         return await pipeline.diagnostics()

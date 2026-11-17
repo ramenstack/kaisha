@@ -43,6 +43,12 @@ repos:
         language: system
         files: '^(scripts/sprites/|docs/art/|App/Resources/Sprites/palette-swap\.json$)'
         pass_filenames: false
+      - id: sound-tests
+        name: office sounds
+        entry: python3 -I -B scripts/sounds/test_sounds.py
+        language: system
+        files: '^(scripts/sounds/|App/Resources/Sounds/)'
+        pass_filenames: false
       - id: commit-msg-check
         name: conventional commit + no AI attribution
         entry: scripts/commit-msg-check.sh

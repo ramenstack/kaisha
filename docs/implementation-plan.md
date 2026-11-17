@@ -104,9 +104,9 @@
 - [x] ✓ completed 2026-11-17 Write `scripts/check-sprites.sh` (names, frame sizes, anchor, palette indices vs. the art spec) + run it in CI when `App/Resources/Sprites/**` changes
 - [x] ✓ completed 2026-11-17 Import the atlases; implement the palette-swap shader (hair/suit/tie indices) for per-project ties
 - [x] ✓ completed 2026-11-17 Day/dusk/night skyline following the local clock
-- [ ] Onboarding flow (what Kaisha reads, Enhanced Mode offer, permissions explained lazily)
-- [ ] Sounds (hanko thump, chime) behind a setting
-- [ ] Daily office report export (CSV + Markdown: sessions, hours per state, tokens, cost)
+- [x] ✓ completed 2026-11-17 Onboarding flow (what Kaisha reads, Enhanced Mode offer, permissions explained lazily)
+- [x] ✓ completed 2026-11-17 Sounds (hanko thump, chime) behind a setting
+- [x] ✓ completed 2026-11-17 Daily office report export (CSV + Markdown: sessions, hours per state, tokens, cost)
 - [ ] Performance audit: 16 synthetic sessions × 50 events/s for 10 min within the PRD §7 budgets; fix regressions
 - [ ] Accessibility audit: VoiceOver walk-through, keyboard-only, Reduce Motion/Transparency, contrast
 - [ ] Complete snapshot + XCUITest smoke suites; audit all empty/error states

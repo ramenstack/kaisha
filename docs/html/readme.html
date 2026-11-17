@@ -157,6 +157,9 @@ li.task { position: relative; padding-left: 1.75em; }
 </table></div>
 <p>Sessions in the same repo wear the same tie color, and hair and suit vary by session. The city outside the windows follows your local clock: day, dusk, then night.</p></li>
 <li><strong>Menu bar</strong>: a badge with how many agents need you, plus a session list.</li>
+<li><strong>First run</strong>: a three-page welcome that shows what Kaisha reads, offers Enhanced Mode (nothing is installed until you review and enable it in Settings), and explains which permissions macOS may ask for later and when. Reopen it from the menu's <strong>Welcome Tour…</strong>.</li>
+<li><strong>Office sounds</strong> (off by default): a chime when a session needs you, and a hanko thump when a permission request is answered. Turn them on in Settings → General → Alerts. The sounds are synthesized by a script; no downloaded audio.</li>
+<li><strong>Daily office report</strong>: <strong>Export Today's Report…</strong> in the menu writes <code>kaisha-report-YYYY-MM-DD.csv</code> and <code>.md</code> into a folder you pick. Each session gets hours per state (working, needs you, waiting on PR, idle, blocked), tokens and estimated cost. Hours count only while Kaisha runs. The report holds names, projects, branches and numbers, never prompts or paths.</li>
 <li><strong>Time card</strong>: 5-hour and weekly plan usage with reset countdowns, and tokens / estimated cost per session and per day.</li>
 <li><strong>Widget</strong>: small, medium, and large desktop widgets with an office snapshot and usage bars.</li>
 <li><strong>One click</strong>: jump to the session's terminal tab or the Claude desktop app.</li>
@@ -238,9 +241,11 @@ scripts/e2e-check.sh &lt;Debug Kaisha.app&gt;                # isolated end-to-e
 <li><code>KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json</code> replays a scripted office (or use <code>/simulate</code>, or the menu's Simulator row, or hold ⌥ in release builds);</li>
 <li><code>KAISHA_DEBUG_RENDER=&lt;png&gt;</code> renders the office offscreen;</li>
 <li><code>KAISHA_DEBUG_GALLERY=&lt;dir&gt;</code> renders the settings, menu, cards and widgets in light and dark;</li>
-<li><code>KAISHA_DEBUG_SKY=day|dusk|night</code> pins the window skyline.</li>
+<li><code>KAISHA_DEBUG_SKY=day|dusk|night</code> pins the window skyline;</li>
+<li><code>KAISHA_DEBUG_ONBOARDING=1</code> shows the welcome again;</li>
+<li><code>KAISHA_DEBUG_REPORT=&lt;dir&gt;</code> exports today's report into <code>&lt;dir&gt;</code> about 20 s after launch.</li>
 </ul>
-<p>Art: <code>scripts/check-sprites.sh</code> validates <code>App/Resources/Sprites</code> against <a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a>, and <code>python3 -I -B scripts/sprites/generate_placeholders.py</code> regenerates the placeholder frames. It never overwrites final art.</p>
+<p>Art: <code>scripts/check-sprites.sh</code> validates <code>App/Resources/Sprites</code> against <a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a>, and <code>python3 -I -B scripts/sprites/generate_placeholders.py</code> regenerates the placeholder frames. It never overwrites final art. <code>python3 -I -B scripts/sounds/synthesize.py</code> regenerates the office sounds in <code>App/Resources/Sounds/</code>.</p>
 <h2 id="license">License<a class="anchor" href="#license" aria-label="Link to this section">#</a></h2>
 <p>Proprietary — all rights reserved. See <a href="../../LICENSE"><code>LICENSE</code></a>.</p>
 <p><em>Kaisha is an independent project and is not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, used here only to describe compatibility.</em></p>

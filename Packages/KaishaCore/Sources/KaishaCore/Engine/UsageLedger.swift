@@ -10,8 +10,15 @@ public struct UsageLedger: Sendable, Equatable {
         public var model: String
     }
 
+    /// One session's usage on one local day (the daily office report).
+    public struct SessionDayKey: Hashable, Sendable, Codable {
+        public var sessionId: String
+        public var date: String
+    }
+
     public private(set) var days: [DayKey: UsageTotals] = [:]
     public private(set) var sessions: [String: SessionUsage] = [:]
+    public private(set) var sessionDays: [SessionDayKey: UsageTotals] = [:]
 
     public static let retentionDays = 400
     public static let sessionRetention: TimeInterval = 8 * 24 * 3600
@@ -23,6 +30,8 @@ public struct UsageLedger: Sendable, Equatable {
         let cost = prices.cost(of: delta.tokens, model: delta.model, fast: delta.isFast)
         let key = DayKey(rootId: delta.rootId, date: Self.dayString(delta.at, calendar: calendar), model: delta.model)
         days[key, default: .zero].add(delta.tokens, cost: cost)
+        sessionDays[SessionDayKey(sessionId: delta.sessionId, date: key.date), default: .zero]
+            .add(delta.tokens, cost: cost)
 
         var session = sessions[delta.sessionId] ?? SessionUsage(lastSeenAt: delta.at)
         session.totals.add(delta.tokens, cost: cost)
@@ -58,12 +67,26 @@ public struct UsageLedger: Sendable, Equatable {
         return summary
     }
 
+    /// Each session's usage on one local day (`YYYY-MM-DD`), keyed by session id.
+    public func sessionUsage(on date: String) -> [String: UsageTotals] {
+        Dictionary(
+            sessionDays.filter { $0.key.date == date }.map { ($0.key.sessionId, $0.value) },
+            uniquingKeysWith: { lhs, _ in lhs })
+    }
+
+    /// Everything used on one local day, across roots and models.
+    public func total(on date: String) -> UsageTotals {
+        days.filter { $0.key.date == date }.values.reduce(into: UsageTotals.zero) { $0.add($1) }
+    }
+
     /// Drops days past retention and sessions not seen recently.
     public mutating func prune(now: Date, calendar: Calendar) {
         if let oldest = calendar.date(byAdding: .day, value: -Self.retentionDays, to: now) {
             let cutoff = Self.dayString(oldest, calendar: calendar)
             days = days.filter { $0.key.date >= cutoff }
         }
+        let sessionCutoff = Self.dayString(now.addingTimeInterval(-Self.sessionRetention), calendar: calendar)
+        sessionDays = sessionDays.filter { $0.key.date >= sessionCutoff }
         sessions = sessions.filter { now.timeIntervalSince($0.value.lastSeenAt) <= Self.sessionRetention }
     }
 
@@ -71,6 +94,7 @@ public struct UsageLedger: Sendable, Equatable {
     public mutating func resetWindow(since start: Date, calendar: Calendar) {
         let cutoff = Self.dayString(start, calendar: calendar)
         days = days.filter { $0.key.date < cutoff }
+        sessionDays = sessionDays.filter { $0.key.date < cutoff }
         sessions = [:]
     }
 
@@ -93,7 +117,13 @@ extension UsageLedger: Codable {
         var totals: UsageTotals
     }
 
-    private enum CodingKeys: String, CodingKey { case schema, days, sessions }
+    private struct SessionDayUsage: Codable {
+        var sessionId: String
+        var date: String
+        var totals: UsageTotals
+    }
+
+    private enum CodingKeys: String, CodingKey { case schema, days, sessions, sessionDays }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -109,6 +139,15 @@ extension UsageLedger: Codable {
                 return merged
             })
         sessions = try container.decode([String: SessionUsage].self, forKey: .sessions)
+        // Added in Phase 1.1; older ledgers simply have no per-day session rows yet.
+        let sessionRows = try container.decodeIfPresent([SessionDayUsage].self, forKey: .sessionDays) ?? []
+        sessionDays = Dictionary(
+            sessionRows.map { (SessionDayKey(sessionId: $0.sessionId, date: $0.date), $0.totals) },
+            uniquingKeysWith: { lhs, rhs in
+                var merged = lhs
+                merged.add(rhs)
+                return merged
+            })
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -120,5 +159,10 @@ extension UsageLedger: Codable {
         .sorted { ($0.date, $0.rootId, $0.model) < ($1.date, $1.rootId, $1.model) }
         try container.encode(rows, forKey: .days)
         try container.encode(sessions, forKey: .sessions)
+        let sessionRows = sessionDays.map {
+            SessionDayUsage(sessionId: $0.key.sessionId, date: $0.key.date, totals: $0.value)
+        }
+        .sorted { ($0.date, $0.sessionId) < ($1.date, $1.sessionId) }
+        try container.encode(sessionRows, forKey: .sessionDays)
     }
 }
