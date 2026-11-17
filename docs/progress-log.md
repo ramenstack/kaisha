@@ -291,3 +291,6 @@
   - Every page scanned for unconverted Markdown: none.
   - Source vs. HTML counts match: 23/23 PRD tables, 15/15 and 21/21 tables and code blocks in the art guide, and 95 plan checkboxes (6 manual).
   - Visual check in the in-app browser: index, PRD, plan, progress log, and a forced-dark copy of the PRD.
+- **Follow-up:**
+  - CI's lint job now also runs the converter tests and `scripts/build-docs.sh --check`, so a stale `docs/html/` fails the PR.
+  - A Python bytecode cache that slipped into the docs commit is removed. `__pycache__/` is now ignored, and the scripts run with `-B` so they never write one.

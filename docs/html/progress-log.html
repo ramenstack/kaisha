@@ -542,6 +542,11 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>Source vs. HTML counts match: 23/23 PRD tables, 15/15 and 21/21 tables and code blocks in the art guide, and 95 plan checkboxes (6 manual).</li>
 <li>Visual check in the in-app browser: index, PRD, plan, progress log, and a forced-dark copy of the PRD.</li>
 </ul></li>
+<li><strong>Follow-up:</strong>
+<ul>
+<li>CI's lint job now also runs the converter tests and <code>scripts/build-docs.sh --check</code>, so a stale <code>docs/html/</code> fails the PR.</li>
+<li>A Python bytecode cache that slipped into the docs commit is removed. <code>__pycache__/</code> is now ignored, and the scripts run with <code>-B</code> so they never write one.</li>
+</ul></li>
 </ul>
 </article>
 <footer class="page-footer">Generated from <code>docs/progress-log.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
