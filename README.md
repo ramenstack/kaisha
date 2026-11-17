@@ -35,6 +35,8 @@
 
 ## Docs
 
+Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). The pages are generated from the Markdown below by `scripts/build-docs.sh`.
+
 | Doc | Purpose |
 |---|---|
 | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |

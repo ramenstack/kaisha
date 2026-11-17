@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Art prompt guide — Kaisha docs</title>
+<style>
+/* Kaisha docs — design-profile palette (washi paper / night office), no external resources. */
+:root {
+  --page: #F3EAD8; --surface: #FBF6EC; --text: #2B2622; --muted: #6E6357; --border: #D8CBB3;
+  --accent: #C8372D; --warning: #A86F12; --done: #2F7D49; --glow: #1F7F8C; --code: #EFE4CF;
+  --row: rgba(43, 38, 34, 0.035);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #2B2622; --surface: #342E29; --text: #F3EAD8; --muted: #B3A796; --border: #4A4139;
+    --accent: #E0574C; --warning: #F0B848; --done: #62C47F; --glow: #5FD0E0; --code: #3F3832;
+    --row: rgba(243, 234, 216, 0.04);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+code, pre { font-family: var(--mono); font-size: 0.88em; }
+.muted { color: var(--muted); font-weight: 400; }
+.small { font-size: 0.85em; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 6px 10px; z-index: 10; }
+
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: 48px; padding: 0 20px;
+  background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { color: var(--text); text-decoration: none; font-weight: 650; letter-spacing: 0.01em; }
+.brand .kanji { color: var(--accent); margin-right: 4px; }
+
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0; max-width: 1360px; margin: 0 auto; }
+.layout.with-toc { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+.sidebar, .toc { position: sticky; top: 48px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
+  padding: 20px 16px; font-size: 13.5px; }
+.sidebar ul, .toc ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.sidebar li a, .toc li a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--text); text-decoration: none; }
+.sidebar li a:hover, .toc li a:hover { background: var(--row); }
+.sidebar a[aria-current="page"] { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
+.nav-group, .toc-title { margin: 0 0 6px 8px; color: var(--muted); font-size: 11.5px; font-weight: 650;
+  letter-spacing: 0.06em; text-transform: uppercase; }
+.toc li.toc-3 a { padding-left: 20px; color: var(--muted); }
+
+.doc { min-width: 0; padding: 24px 28px 48px; }
+article { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 28px 36px; }
+article > :first-child { margin-top: 0; }
+h1, h2, h3, h4 { line-height: 1.25; scroll-margin-top: 64px; }
+h1 { font-size: 1.85em; margin: 0 0 0.6em; }
+h2 { font-size: 1.4em; margin: 1.8em 0 0.6em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.15em; margin: 1.5em 0 0.5em; }
+h4 { font-size: 1em; margin: 1.3em 0 0.4em; }
+.anchor { margin-left: 8px; color: var(--muted); text-decoration: none; opacity: 0; font-weight: 400; }
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+p, ul, ol, blockquote, .table, .code { margin: 0 0 1em; }
+ul, ol { padding-left: 1.5em; }
+li { margin: 0.2em 0; }
+li > ul, li > ol { margin: 0.2em 0 0.3em; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+blockquote { margin-left: 0; padding: 0.4em 1em; border-left: 3px solid var(--border); color: var(--muted); }
+:not(pre) > code { background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.code { position: relative; }
+.code pre { margin: 0; padding: 14px 16px; background: var(--code); border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+.code-lang { position: absolute; top: 6px; right: 10px; color: var(--muted); font: 600 10.5px var(--sans);
+  letter-spacing: 0.06em; text-transform: uppercase; }
+
+.table { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { background: var(--row); font-weight: 650; white-space: nowrap; }
+tbody tr:nth-child(even) td { background: var(--row); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+ul.tasks { list-style: none; padding-left: 0.2em; }
+ul.tasks ul { list-style: disc; padding-left: 1.5em; }
+li.task { position: relative; padding-left: 1.75em; }
+.checkbox { position: absolute; left: 0; top: 0.2em; width: 1.15em; height: 1.15em; border: 1.5px solid var(--muted);
+  border-radius: 3px; font: 700 0.75em/1.35 var(--sans); text-align: center; }
+.task-done .checkbox { border-color: var(--done); background: var(--done); color: var(--surface); }
+.task-manual .checkbox { border-color: var(--warning); color: var(--warning); }
+.task-done { color: var(--muted); }
+
+.lede { font-size: 1.08em; color: var(--muted); max-width: 46em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 1em; }
+.card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--page);
+  color: var(--text); text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card-title { display: block; font-weight: 650; margin-bottom: 4px; }
+.card-blurb { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.bar { display: inline-block; width: 140px; height: 8px; border-radius: 4px; background: var(--border); vertical-align: middle; }
+.bar span { display: block; height: 100%; border-radius: 4px; background: var(--done); }
+.page-footer { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  .layout.with-toc { grid-template-columns: 230px minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 760px) {
+  .layout, .layout.with-toc { display: block; }
+  .sidebar { position: static; max-height: none; border-bottom: 1px solid var(--border); }
+  .sidebar ul { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  .doc { padding: 16px; }
+  article { padding: 20px 16px; }
+}
+@media print {
+  .topbar, .sidebar, .toc, .anchor, .skip { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout, .layout.with-toc { display: block; }
+  article { border: 0; padding: 0; background: none; }
+  a { color: inherit; }
+  .table { overflow: visible; }
+  h2, h3 { break-after: avoid; }
+  tr, .code { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><a class="brand" href="index.html"><span class="kanji">会社</span> Kaisha <span class="muted">docs</span></a></header>
+<div class="layout with-toc">
+<nav class="sidebar" aria-label="Documents"><p class="nav-group">Overview</p><ul><li><a href="readme.html">README</a></li></ul><p class="nav-group">Product</p><ul><li><a href="prd.html">Product requirements</a></li></ul><p class="nav-group">Delivery</p><ul><li><a href="implementation-plan.html">Implementation plan</a></li><li><a href="progress-log.html">Progress log</a></li><li><a href="compliance-roadmap.html">Compliance roadmap</a></li></ul><p class="nav-group">Design</p><ul><li><a href="art-prompt-guide.html" aria-current="page">Art prompt guide</a></li><li><a href="art-references.html">Art references</a></li><li><a href="design-profile.html">Design profile</a></li></ul><p class="nav-group">Decisions</p><ul><li><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a></li><li><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a></li><li><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a></li><li><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a></li></ul><p class="nav-group">Engineering</p><ul><li><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></li></ul></nav>
+<main id="content" class="doc">
+<article>
+<h1 id="kaisha-art--prompt-guide">Kaisha Art — Prompt Guide<a class="anchor" href="#kaisha-art--prompt-guide" aria-label="Link to this section">#</a></h1>
+<div class="table"><table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Version</td><td>0.1</td></tr>
+<tr><td>Date</td><td>2026-11-16</td></tr>
+<tr><td>Owner</td><td>Ian Mapa</td></tr>
+<tr><td>Applies to</td><td>v0 placeholder art → v1.1 final art</td></tr>
+<tr><td>Related</td><td><code>PRD.md</code> §9 (Office scene), <code>docs/art/references/README.md</code></td></tr>
+</tbody>
+</table></div>
+<p>This guide turns the locked art spec into copy-paste prompts. Every asset Kaisha needs is listed in §8 with its exact file name, size and frame count. Work top to bottom; tick the boxes as you go.</p>
+<hr>
+<h2 id="0-how-to-use-this-guide">0. How to use this guide<a class="anchor" href="#0-how-to-use-this-guide" aria-label="Link to this section">#</a></h2>
+<p>Workflow — each step locks something the next step depends on:</p>
+<div class="table"><table>
+<thead><tr><th>#</th><th>Step</th><th>Tool</th><th>Why this order</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>Style lock (scene concept + palette)</td><td>Image generator + Aseprite</td><td>Every later asset is judged against this one image.</td></tr>
+<tr><td>2</td><td>Tileset (floor, walls, windows)</td><td>Image generator → Aseprite</td><td>Tiles define the grid; props and characters must sit on it.</td></tr>
+<tr><td>3</td><td>Props</td><td>Image generator → Aseprite</td><td>Props are static or short loops — cheap practice before characters.</td></tr>
+<tr><td>4</td><td>Salaryman base turnaround</td><td>Image generator → Aseprite</td><td>One base drawn once; every animation and palette variant derives from it.</td></tr>
+<tr><td>5</td><td>Animations (sprite strips)</td><td>Image generator → Aseprite (onion skin)</td><td>Hardest step; needs the locked base as reference.</td></tr>
+<tr><td>6</td><td>UI (panel, hover card, time card, menus, settings, widgets)</td><td>Claude Design</td><td>Layout + design tokens, not pixels; Claude Design outputs structured specs.</td></tr>
+<tr><td>7</td><td>App icon + menu bar icon</td><td>Claude Design (concepts) → image generator / Aseprite (final)</td><td>Icon reuses the finished style and palette.</td></tr>
+</tbody>
+</table></div>
+<p>Rules that apply to every step:</p>
+<ol>
+<li>Paste the <strong>STYLE BLOCK</strong> (§1.2) at the top of every image prompt.</li>
+<li>Fill <code>[REF: …]</code> slots with files from <code>docs/art/references/</code> (or delete the slot if you have none yet).</li>
+<li>AI output is a <strong>draft</strong>. Final pixels are always fixed in Aseprite (§6) — generators do not produce clean, grid-aligned pixel art on their own.</li>
+<li>Log every generation you keep (prompt, tool, seed, date) in <code>docs/art/references/README.md</code> → Provenance log.</li>
+</ol>
+<hr>
+<h2 id="1-style-bible">1. Style bible<a class="anchor" href="#1-style-bible" aria-label="Link to this section">#</a></h2>
+<h3 id="11-locked-spec-reference-table">1.1 Locked spec (reference table)<a class="anchor" href="#11-locked-spec-reference-table" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Theme</td><td>Japanese corporate office, salaryman vibe. Kaisha (会社) = company.</td></tr>
+<tr><td>Cast</td><td>The user = 部長 (bucho, department head), desk at the front of the office. Agents = salaryman employees at desks.</td></tr>
+<tr><td>Projection</td><td>2:1 dimetric pixel isometric</td></tr>
+<tr><td>Floor tile</td><td>64×32 px diamond</td></tr>
+<tr><td>Wall height</td><td>96 px</td></tr>
+<tr><td>Authoring scale</td><td>1×; displayed integer-scaled (2× default), nearest-neighbor filtering</td></tr>
+<tr><td>Office panel canvas</td><td>480×320 px (compact mode 320×200 px) at 1×</td></tr>
+<tr><td>Line work</td><td>No anti-aliasing; selective 1 px dark outline</td></tr>
+<tr><td>Lighting</td><td>Key light from top-left</td></tr>
+<tr><td>Dithering</td><td>Backgrounds only, light; never on characters</td></tr>
+<tr><td>Palette</td><td>32 colors max. Start from ENDESGA 32 (Lospec, free), then customize.</td></tr>
+<tr><td>Reserved accents</td><td>Red = needs you (permission/question) · Amber = waiting on PR · Green = done / CI passing · Cyan = monitor glow · Sakura pink = decorative accent</td></tr>
+<tr><td>Color rule</td><td>Never rely on color alone — bubbles and icons carry the meaning.</td></tr>
+<tr><td>Character frame</td><td>32×48 px; anchor = feet center at (16, 4) from bottom-left</td></tr>
+<tr><td>Facings drawn</td><td>SW (front) and NE (back); SE/NW are mirrors</td></tr>
+<tr><td>Variants</td><td>One base salaryman; hair / suit / tie recolored by palette swap (tie color per project)</td></tr>
+<tr><td>Later bases</td><td>OL (office lady) base — v1.1 · Kōhai (junior, 28×40 px) for subagents — v2</td></tr>
+<tr><td>Animation fps</td><td>8–12</td></tr>
+<tr><td>Pixel font</td><td>DotGothic16 (Google Fonts, OFL) or PixelMplus (M+ license) — commercial-OK, Japanese support</td></tr>
+<tr><td>Export</td><td>PNG-32, transparent, sRGB, one file per frame</td></tr>
+</tbody>
+</table></div>
+<p><strong>Palette-swap indices.</strong> Hair, suit and tie must each use their own dedicated palette entries (not shared with anything else on the sprite) so code can recolor them. Reserve these slots in the palette file and never paint other parts with them:</p>
+<div class="table"><table>
+<thead><tr><th>Region</th><th>Palette slots (suggested)</th></tr></thead>
+<tbody>
+<tr><td>Hair</td><td>3 shades (dark / mid / light)</td></tr>
+<tr><td>Suit</td><td>3 shades</td></tr>
+<tr><td>Tie</td><td>2 shades</td></tr>
+</tbody>
+</table></div>
+<h3 id="12-style-block-paste-at-the-top-of-every-image-prompt">1.2 STYLE BLOCK (paste at the top of every image prompt)<a class="anchor" href="#12-style-block-paste-at-the-top-of-every-image-prompt" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">STYLE: clean pixel art, 2:1 dimetric isometric projection (pixel isometric, 2 pixels across per 1 pixel down), floor tiles are 64x32 pixel diamonds, walls 96 px tall. Hard pixel edges, NO anti-aliasing, NO blur, NO gradients on characters. Selective 1-pixel dark outline. Single key light from the top-left; shadows fall to the bottom-right. Limited palette of at most 32 colors: warm office neutrals (beige, greige, warm grey carpet, wood desks), navy and charcoal suits, white shirts, cyan monitor glow, small sakura-pink accents. Red, amber and green are reserved for status signals only — do not use them decoratively. Setting: a contemporary Japanese corporate office (kaisha), salaryman atmosphere, tidy, slightly nostalgic, calm. Plain transparent or flat single-color background unless a scene is requested. Original design — not based on any existing game, film or brand. No text, no logos, no watermarks.</code></pre></div>
+<h3 id="13-universal-avoid-line-append-to-every-image-prompt">1.3 Universal "avoid" line (append to every image prompt)<a class="anchor" href="#13-universal-avoid-line-append-to-every-image-prompt" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">AVOID: anti-aliasing, soft edges, blur, painterly or 3D-rendered look, photorealism, perspective other than 2:1 isometric, inconsistent pixel sizes, mixed resolutions, gradients on characters, text, letters, logos, brand names, watermarks, signatures, anime-screenshot style, chibi proportions larger than 1:2 head-to-body, red/amber/green used as decoration.</code></pre></div>
+<hr>
+<h2 id="2-reference-image-workflow">2. Reference-image workflow<a class="anchor" href="#2-reference-image-workflow" aria-label="Link to this section">#</a></h2>
+<p>You will add references later. Until then, delete the <code>[REF: …]</code> lines from prompts.</p>
+<p><strong>Where they live.</strong> <code>docs/art/references/</code>, named <code>ref_&lt;category&gt;_&lt;nn&gt;_&lt;short-desc&gt;.png</code> (see that folder's README).</p>
+<p><strong>Slot syntax used in this guide.</strong></p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[REF: docs/art/references/ref_palette_01_warm-office.png] — take ONLY: &lt;what to borrow&gt;. Ignore: &lt;what not to borrow&gt;.</code></pre></div>
+<p>When you attach the image in the tool, keep the sentence after the slot. It tells the model exactly what to borrow.</p>
+<p><strong>What you may borrow (pick one or two per reference):</strong></p>
+<div class="table"><table>
+<thead><tr><th>Borrow</th><th>Example phrasing</th></tr></thead>
+<tbody>
+<tr><td>Palette</td><td>"take ONLY the color palette and overall warmth"</td></tr>
+<tr><td>Mood / lighting</td><td>"take ONLY the late-afternoon fluorescent-light mood"</td></tr>
+<tr><td>Proportions</td><td>"take ONLY the head-to-body proportion (about 1:2.5)"</td></tr>
+<tr><td>Density</td><td>"take ONLY how densely desks are packed"</td></tr>
+<tr><td>Materials</td><td>"take ONLY the carpet-tile texture scale"</td></tr>
+</tbody>
+</table></div>
+<p><strong>Never:</strong></p>
+<ul>
+<li>Copy characters, layouts, logos or recognizable assets from an existing game, film, anime or brand.</li>
+<li>Name a specific game, studio or artist in a prompt ("in the style of …"). Describe the qualities instead (palette, projection, proportions, lighting).</li>
+<li>Use a reference whose license you have not logged.</li>
+</ul>
+<p><strong>Provenance.</strong> For every reference you add and every generation you keep, add a row to the log table in <code>docs/art/references/README.md</code> (source, license, what it's for, prompt ID, seed).</p>
+<hr>
+<h2 id="3-prompts-per-asset-group">3. Prompts per asset group<a class="anchor" href="#3-prompts-per-asset-group" aria-label="Link to this section">#</a></h2>
+<p>Each entry has: <strong>Purpose · Prompt · Avoid · Output · Accept when</strong>. Prompts assume the STYLE BLOCK is pasted first and the universal AVOID line last; asset-specific avoid items are listed separately.</p>
+<blockquote>
+<p>Generator settings that help: request a square or 3:2 canvas, the highest resolution available, and ask for the asset "drawn at 1× pixel scale, then upscaled 8× with nearest-neighbor" so the pixel grid is recoverable when you downscale in Aseprite.</p>
+</blockquote>
+<h3 id="31-scene-concept--full-office-style-lock">3.1 Scene concept — full office (style lock)<a class="anchor" href="#31-scene-concept--full-office-style-lock" aria-label="Link to this section">#</a></h3>
+<p><strong>Purpose.</strong> One master image that fixes palette, mood and proportions for everything else. Not shipped; used as the style reference for all later prompts.</p>
+<p><strong>Prompt.</strong></p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK]
+Scene: a full isometric view of a small Japanese corporate office floor, 480x320 pixel canvas. At the front-center, the department head&#x27;s (bucho&#x27;s) wide wooden desk facing the room, with a name plate, a hanko stamp and red ink pad, and a small beckoning-cat figurine. Behind it, two rows of 4 employee desks each with a flat monitor glowing cyan, office chairs, low partitions between desk pairs. Salarymen in navy and charcoal suits with white shirts and ties are sitting at some desks typing. Along the back-left wall: large windows showing a dense Tokyo-style city skyline at late afternoon, a wall clock, a wall calendar, a whiteboard. Along the back-right wall: a photocopier, a shredder, a filing cabinet, a time-card machine with a card rack, a tea station with a pot, an elevator door. A circulation inbox tray with documents on a side table. Potted plant, a daruma on a shelf, a vase with a sakura branch. Ceiling fluorescent light panels implied by soft top light.
+[REF: docs/art/references/ref_scene_01_&lt;desc&gt;.png] — take ONLY: overall palette and lighting mood. Ignore: layout, characters, objects.
+[AVOID line]</code></pre></div>
+<p><strong>Avoid (extra).</strong> Cluttered composition, more than 10 characters, visible ceiling geometry blocking the floor, readable text on screens.</p>
+<p><strong>Output.</strong> 480×320 px at 1× (request 8× upscaled, then downscale).</p>
+<p><strong>Accept when.</strong></p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Floor reads as 64×32 diamonds when overlaid with a grid in Aseprite.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Palette reduces to ≤ 32 colors without visible damage.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Bucho's desk is clearly the focal point at the front.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>No red/amber/green used decoratively.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>You'd be happy to look at it all day at 2×.</li>
+</ul>
+<p>After acceptance: extract the palette (Aseprite → Palette → New from sprite), merge it with ENDESGA 32, reserve the swap slots from §1.1, save as <code>docs/art/kaisha-palette.gpl</code>, and attach this image as <code>[REF]</code> in every later prompt.</p>
+<h3 id="32-tileset--floor-walls-windows">3.2 Tileset — floor, walls, windows<a class="anchor" href="#32-tileset--floor-walls-windows" aria-label="Link to this section">#</a></h3>
+<p><strong>Purpose.</strong> The grid. Everything else sits on these.</p>
+<p><strong>Prompt — floor.</strong></p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK]
+Asset sheet: three isometric floor tiles, each exactly one 64x32 pixel diamond, arranged in a row with 16 px transparent gaps. Commercial office carpet tile in warm grey-blue. Variant A plain, variant B with a subtle seam line, variant C with a faint wear patch. Tiles must seamlessly tile with each other in every direction.
+[REF: docs/art/references/ref_scene_01_&lt;desc&gt;.png] — take ONLY: palette and carpet color.
+[AVOID line]</code></pre></div>
+<p><strong>Prompt — walls.</strong></p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK]
+Asset sheet: isometric office wall segments, 96 px tall, each one tile wide (left-facing wall segment spans 32 px horizontally per tile step, right-facing likewise). Plain warm-beige painted wall with a darker skirting board. Provide: left wall plain, right wall plain, left wall corner, right wall corner. Transparent background.
+[AVOID line]</code></pre></div>
+<p><strong>Prompt — windows (3 variants).</strong></p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK]
+Asset sheet: one isometric window module for a left-facing wall, 96 px tall, one tile wide, shown three times with different times of day: DAY (pale blue sky, light grey towers), DUSK (orange-pink sky, towers silhouetted, some lit windows), NIGHT (deep navy sky, towers dark with many small lit windows in warm yellow and cyan). Dense generic Tokyo-style skyline with no recognizable landmark buildings. Thin metal window frame, half-open blinds at the top.
+[AVOID line]</code></pre></div>
+<p><strong>Avoid (extra).</strong> Recognizable real landmarks, brand signage on buildings.</p>
+<p><strong>Output.</strong> Floor 64×32 each · walls 32×96-ish per segment (fit to grid) · windows same footprint as a wall segment.</p>
+<p><strong>Accept when.</strong></p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Floor tiles tile seamlessly in a 6×6 test grid.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Walls meet floor tiles with no gaps on the 2:1 line.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Day/dusk/night windows share the exact same frame pixels; only the glass content changes.</li>
+</ul>
+<p>Files: <code>tile_floor_carpet_a.png</code>, <code>tile_floor_carpet_b.png</code>, <code>tile_floor_carpet_c.png</code>, <code>tile_wall_left_plain.png</code>, <code>tile_wall_right_plain.png</code>, <code>tile_wall_left_corner.png</code>, <code>tile_wall_right_corner.png</code>, <code>tile_window_left_day.png</code>, <code>tile_window_left_dusk.png</code>, <code>tile_window_left_night.png</code> (+ <code>_right_</code> mirrors if needed).</p>
+<h3 id="33-props">3.3 Props<a class="anchor" href="#33-props" aria-label="Link to this section">#</a></h3>
+<p><strong>Shared prompt template</strong> (fill <code>&lt;PROP&gt;</code> and <code>&lt;DETAILS&gt;</code>; one prop per generation):</p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK]
+Asset: a single isometric &lt;PROP&gt;, sized to sit on a 64x32 pixel floor tile footprint (&lt;FOOTPRINT&gt;), drawn at 1x pixel scale, transparent background, centered. &lt;DETAILS&gt;. Lit from the top-left; small contact shadow to the bottom-right.
+[REF: docs/art/references/ref_scene_01_&lt;desc&gt;.png] — take ONLY: palette and material look.
+[AVOID line]</code></pre></div>
+<div class="table"><table>
+<thead><tr><th>Prop</th><th><code>&lt;FOOTPRINT&gt;</code></th><th><code>&lt;DETAILS&gt;</code></th><th>States / frames</th><th>Files</th></tr></thead>
+<tbody>
+<tr><td>Employee desk + monitor</td><td>2×1 tiles</td><td>Wooden desk, flat monitor, keyboard, a few papers, small mug.</td><td>monitor <code>off</code>, <code>on</code>, <code>glow</code> (cyan)</td><td><code>prop_desk_off_01.png</code>, <code>prop_desk_on_01.png</code>, <code>prop_desk_glow_01.png</code></td></tr>
+<tr><td>Office chair</td><td>1 tile</td><td>Black mesh office chair, facing SW. Plus a NE-facing version.</td><td>static</td><td><code>prop_chair_sw_01.png</code>, <code>prop_chair_ne_01.png</code></td></tr>
+<tr><td>Low partition</td><td>1 tile</td><td>Grey fabric partition, chest height.</td><td>static</td><td><code>prop_partition_static_01.png</code></td></tr>
+<tr><td>Filing cabinet</td><td>1 tile</td><td>Four-drawer grey steel cabinet, one drawer slightly open.</td><td>static</td><td><code>prop_filing_static_01.png</code></td></tr>
+<tr><td>Photocopier</td><td>1×1 tile, tall</td><td>Large office copier, control panel on top, paper tray.</td><td><code>idle</code> 1f + <code>run</code> 3f (green scan light moves left→right)</td><td><code>prop_copier_idle_01.png</code>, <code>prop_copier_run_01..03.png</code></td></tr>
+<tr><td>Shredder</td><td>1 tile</td><td>Office shredder with bin; paper strips.</td><td><code>idle</code> 1f + <code>run</code> 4f (strips fall)</td><td><code>prop_shredder_idle_01.png</code>, <code>prop_shredder_run_01..04.png</code></td></tr>
+<tr><td>Tea station</td><td>1 tile</td><td>Small counter, electric hot-water pot, teapot, stacked cups.</td><td>static (steam optional 2f)</td><td><code>prop_teastation_static_01.png</code>, <code>prop_teastation_steam_01..02.png</code></td></tr>
+<tr><td>Wall clock</td><td>wall-mounted</td><td>Round white analog clock. Hands drawn separately is NOT needed — static face.</td><td>static</td><td><code>prop_clock_static_01.png</code></td></tr>
+<tr><td>Time-card machine + rack</td><td>wall/1 tile</td><td>Beige time-clock machine with a slot, wall rack of paper time cards beside it.</td><td>static</td><td><code>prop_timecard_static_01.png</code></td></tr>
+<tr><td>Circulation tray</td><td>on side table, 1 tile</td><td>Wire inbox tray on a small table, document stack.</td><td><code>empty</code>, <code>one</code>, <code>many</code></td><td><code>prop_tray_empty_01.png</code>, <code>prop_tray_one_01.png</code>, <code>prop_tray_many_01.png</code></td></tr>
+<tr><td>Bucho desk</td><td>3×1 tiles</td><td>Wide dark-wood executive desk facing the room, name plate (blank), hanko stamp + red ink pad, small beckoning-cat figurine, neat document stacks.</td><td>static</td><td><code>prop_buchodesk_static_01.png</code></td></tr>
+<tr><td>Whiteboard</td><td>wall/1 tile</td><td>Whiteboard on stand with faint scribbles (no readable text).</td><td>static</td><td><code>prop_whiteboard_static_01.png</code></td></tr>
+<tr><td>Potted plant</td><td>1 tile</td><td>Tall leafy office plant in a white pot.</td><td>static</td><td><code>prop_plant_static_01.png</code></td></tr>
+<tr><td>Ceiling light</td><td>overlay</td><td>Rectangular fluorescent panel glow seen from below as a soft light pool (or a light strip at the top edge).</td><td>static</td><td><code>prop_ceilinglight_static_01.png</code></td></tr>
+<tr><td>Elevator door</td><td>wall, 1 tile</td><td>Brushed-steel elevator doors with a call button.</td><td><code>closed</code> 1f, <code>open</code> 3f</td><td><code>prop_elevator_closed_01.png</code>, <code>prop_elevator_open_01..03.png</code></td></tr>
+<tr><td>Wall calendar</td><td>wall-mounted</td><td>Paper wall calendar, one week row highlighted (no readable numbers).</td><td>static</td><td><code>prop_calendar_static_01.png</code></td></tr>
+<tr><td>Daruma</td><td>shelf item</td><td>Small red-and-gold daruma doll with one eye painted.</td><td>static</td><td><code>prop_daruma_static_01.png</code></td></tr>
+<tr><td>Sakura vase</td><td>shelf item</td><td>Slim vase with a single cherry-blossom branch.</td><td>static</td><td><code>prop_sakuravase_static_01.png</code></td></tr>
+</tbody>
+</table></div>
+<p><strong>Avoid (extra).</strong> Brand names or logos on the copier, monitor, pot or anything else. Readable text.</p>
+<p><strong>Accept when (each prop).</strong></p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Footprint matches the grid exactly when placed on the tile test scene.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Contact shadow falls bottom-right.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Multi-frame props share every non-animated pixel across frames.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>No reserved status colors except where the state needs them (copier scan light may be green; status bubbles are separate UI).</li>
+</ul>
+<h3 id="34-salaryman-base-turnaround">3.4 Salaryman base turnaround<a class="anchor" href="#34-salaryman-base-turnaround" aria-label="Link to this section">#</a></h3>
+<p><strong>Purpose.</strong> The single base character every animation and palette variant is built from.</p>
+<p><strong>Prompt.</strong></p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK]
+Character turnaround sheet: one original adult Japanese office worker (salaryman), 32x48 pixel frame, standing pose, shown twice side by side: facing SOUTH-WEST (front three-quarter) and facing NORTH-EAST (back three-quarter). Head-to-body ratio about 1:2.5, slightly stylized but not chibi. Short neat black hair, navy two-piece suit, white shirt, solid-color tie, black shoes, simple dot eyes, neutral friendly expression. Feet centered at the bottom of each frame with 4 px of space below the soles. Each frame on its own 32x48 cell with a 1-pixel grid line between cells. Transparent background.
+[REF: docs/art/references/ref_character_01_&lt;desc&gt;.png] — take ONLY: head-to-body proportion. Ignore: costume, face, colors.
+[AVOID line]</code></pre></div>
+<p><strong>Avoid (extra).</strong> Celebrity likeness, exaggerated anime eyes, accessories that cover the tie, hats.</p>
+<p><strong>Output.</strong> 64×48 px at 1× (two 32×48 cells).</p>
+<p><strong>Accept when.</strong></p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Feet center sits at (16, 4) from the bottom-left of each cell.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Hair, suit and tie each use only their reserved palette slots (§1.1) — test by palette-swapping in Aseprite.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Reads clearly at 1× on the office scene.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>SW → SE mirror looks correct (no asymmetric details that break when flipped, e.g. a badge on one side).</li>
+</ul>
+<p>Save as <code>salaryman_base_sw_01.png</code> and <code>salaryman_base_ne_01.png</code> (reference only, not loaded by the app).</p>
+<h3 id="35-animations-sprite-strips">3.5 Animations (sprite strips)<a class="anchor" href="#35-animations-sprite-strips" aria-label="Link to this section">#</a></h3>
+<p><strong>Strip template</strong> (one animation per generation):</p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK]
+Sprite animation strip for the SAME character as the attached base sheet. &lt;N&gt; frames in a single horizontal row, each frame exactly 32x48 pixels, 1-pixel grid lines between frames, transparent background. Facing &lt;DIRECTION&gt;. Animation: &lt;ACTION&gt;. Keep the character&#x27;s proportions, palette, hair, suit and tie identical to the base in every frame; only the moving parts change. Feet anchor stays at the same position in every frame (bottom center, 4 px above the cell bottom) unless the character is walking.
+[REF: docs/art/references/&lt;locked base sheet&gt;] — take: exact character design, palette, proportions.
+[AVOID line]</code></pre></div>
+<div class="table"><table>
+<thead><tr><th>Animation</th><th>Frames</th><th>Facing</th><th><code>&lt;ACTION&gt;</code> text</th><th>Kaisha state</th><th>Files</th></tr></thead>
+<tbody>
+<tr><td>sit_idle</td><td>2</td><td>SW</td><td>seated at a desk chair (chair NOT drawn), subtle breathing, shoulders rise and fall 1 px</td><td>idle (short)</td><td><code>salaryman_sitidle_sw_01..02.png</code></td></tr>
+<tr><td>sit_typing</td><td>4</td><td>SW</td><td>seated, both hands typing on a keyboard (keyboard not drawn), hands alternate, head slightly bobbing</td><td>coding (Edit/Write)</td><td><code>salaryman_typing_sw_01..04.png</code></td></tr>
+<tr><td>sit_thinking</td><td>4</td><td>SW</td><td>seated, hand on chin, eyes look up, slight head tilt back and forth</td><td>thinking (+ "…" bubble from UI)</td><td><code>salaryman_thinking_sw_01..04.png</code></td></tr>
+<tr><td>stand_copier</td><td>4</td><td>NE</td><td>standing, facing a machine, pressing a button then waiting, slight weight shift</td><td>running a command / tests</td><td><code>salaryman_copier_ne_01..04.png</code></td></tr>
+<tr><td>stand_filing</td><td>4</td><td>NE</td><td>standing, pulling a folder from a drawer, flipping pages</td><td>reading / searching</td><td><code>salaryman_filing_ne_01..04.png</code></td></tr>
+<tr><td>walk</td><td>6</td><td>SW and NE (two strips)</td><td>walk cycle, arms swing opposite to legs, briefcase NOT carried</td><td>moving between spots, enter/exit via elevator</td><td><code>salaryman_walk_sw_01..06.png</code>, <code>salaryman_walk_ne_01..06.png</code></td></tr>
+<tr><td>stand_hanko_request</td><td>2</td><td>SW</td><td>standing upright, holding a document out with both hands toward someone in front, small polite bow on frame 2</td><td>needs permission (waiting for your hanko); code mirrors it to face SE toward the bucho's desk at the head of the desk islands</td><td><code>salaryman_hankorequest_sw_01..02.png</code></td></tr>
+<tr><td>raise_hand</td><td>2</td><td>SW</td><td>seated, one hand raised high, frame 2 hand waves slightly</td><td>question for you (+ "?" bubble)</td><td><code>salaryman_raisehand_sw_01..02.png</code></td></tr>
+<tr><td>sit_wait_pr</td><td>2</td><td>SW</td><td>seated, glancing at wristwatch, frame 2 lowers arm and sighs</td><td>waiting on PR (tray + CI badge from UI/props)</td><td><code>salaryman_waitpr_sw_01..02.png</code></td></tr>
+<tr><td>sip_tea</td><td>6</td><td>SW</td><td>seated, lifts a small teacup, sips, lowers it</td><td>idle</td><td><code>salaryman_siptea_sw_01..06.png</code></td></tr>
+<tr><td>nap_inemuri</td><td>4</td><td>SW</td><td>seated, head nodding forward, dozing, slow head bob (Zzz added by UI)</td><td>idle &gt; 15 min</td><td><code>salaryman_nap_sw_01..04.png</code></td></tr>
+<tr><td>bow</td><td>6</td><td>SW</td><td>standing, formal ojigi bow: upright → 30° bow → hold → return upright</td><td>turn done</td><td><code>salaryman_bow_sw_01..06.png</code></td></tr>
+<tr><td>sweat_panic</td><td>4</td><td>SW</td><td>seated, both hands on head, slight shake left/right (sweat drop added by UI)</td><td>error</td><td><code>salaryman_sweat_sw_01..04.png</code></td></tr>
+<tr><td>shred</td><td>4</td><td>NE</td><td>standing, feeding paper sheets into a machine in front</td><td>context compacting</td><td><code>salaryman_shred_ne_01..04.png</code></td></tr>
+<tr><td>stare_clock</td><td>2</td><td>NE</td><td>standing, looking up at a wall clock, frame 2 slight slump</td><td>rate-limited</td><td><code>salaryman_stareclock_ne_01..02.png</code></td></tr>
+</tbody>
+</table></div>
+<p>Mirrors (SE from SW, NW from NE) are done in code — do not export them.</p>
+<p><strong>Avoid (extra).</strong> Props or furniture inside the strip (chairs, desks, machines are separate sprites), motion blur, smear frames, changing outfit between frames.</p>
+<p><strong>Accept when (each strip).</strong></p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Exactly N frames, each 32×48 px, after cleanup.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Feet anchor fixed at (16, 4) across frames (except walk, where the stride moves but the cycle loops cleanly).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Loops without a pop at the frame N → frame 1 seam.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Palette-swap test passes (hair/suit/tie recolor cleanly in every frame).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Reads at 1× and 2× in the office test scene at 10 fps.</li>
+</ul>
+<h3 id="36-bubbles-badges-seal-name-plate">3.6 Bubbles, badges, seal, name plate<a class="anchor" href="#36-bubbles-badges-seal-name-plate" aria-label="Link to this section">#</a></h3>
+<p><strong>Prompt.</strong></p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK]
+UI sprite sheet, transparent background, each item on its own cell with 4 px gaps, pixel art, 1 px dark outline:
+1) speech bubble 16x16 with a bold exclamation mark, RED fill — &quot;needs you&quot;
+2) speech bubble 16x16 with a bold question mark, RED-ORANGE fill
+3) speech bubble 16x16 with three dots, WHITE fill
+4) &quot;Zzz&quot; letters floating, 16x12, pale blue-white
+5) single sweat drop 6x8, light blue
+6) small badge 12x12: hourglass on AMBER
+7) small badge 12x12: check mark on GREEN
+8) small badge 12x12: cross on RED
+9) round red Japanese seal stamp impression 16x16 with the characters 承認 inside (simple, legible pixel glyphs)
+10) blank desk name plate 24x8, wood frame with cream label area
+[AVOID line — but text IS allowed only inside item 9]</code></pre></div>
+<p><strong>Output.</strong> Separate files at 1×.</p>
+<p><strong>Accept when.</strong></p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Each bubble's meaning is readable without color (symbol shape alone).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Badges are distinguishable in grayscale (hourglass vs check vs cross).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Seal glyphs are legible at 2×; redraw by hand in Aseprite if the generator mangles the kanji (likely).</li>
+</ul>
+<p>Files: <code>ui_bubble_alert.png</code>, <code>ui_bubble_question.png</code>, <code>ui_bubble_thinking.png</code>, <code>ui_zzz.png</code>, <code>ui_sweat.png</code>, <code>ui_badge_ci_pending.png</code>, <code>ui_badge_ci_pass.png</code>, <code>ui_badge_ci_fail.png</code>, <code>ui_seal_shonin.png</code>, <code>ui_nameplate.png</code>. Name plate text is rendered in code with the pixel font, not baked into the sprite.</p>
+<h3 id="37-time-card-usage-panel-pixel-elements">3.7 Time-card usage panel (pixel elements)<a class="anchor" href="#37-time-card-usage-panel-pixel-elements" aria-label="Link to this section">#</a></h3>
+<p>The panel layout comes from Claude Design (§4.3). The image generator only makes the decorative pixel pieces:</p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK]
+UI pieces, transparent background, pixel art:
+1) a beige paper time card, 64x96, with an empty ruled grid and a punch-hole column on the left, no text
+2) a horizontal &quot;shift&quot; progress bar frame, 96x10, metal time-clock style, empty interior
+3) a paper wall-calendar strip showing one week as 7 empty boxes, 112x20
+4) a small paper receipt / expense slip, 48x64, with a torn bottom edge and empty lines
+[AVOID line]</code></pre></div>
+<p>Files: <code>ui_timecard.png</code>, <code>ui_shiftbar_frame.png</code>, <code>ui_calendar_week.png</code>, <code>ui_expense_slip.png</code>.</p>
+<p><strong>Accept when.</strong></p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Bars have empty interiors — fill and text are drawn in code.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Pieces read as paper/metal at 2× and match the office palette.</li>
+</ul>
+<h3 id="38-app-icon-and-menu-bar-icon">3.8 App icon and menu bar icon<a class="anchor" href="#38-app-icon-and-menu-bar-icon" aria-label="Link to this section">#</a></h3>
+<p><strong>App icon — prompt (final art pass, after Claude Design concepts in §4.8).</strong></p>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">[STYLE BLOCK — but allow a richer 1024 px pixel-art icon]
+macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the macOS icon grid, pixel-art style scaled up crisply. Concept A: a large round red hanko seal impression with the single kanji 会 in the center, on a warm cream paper background with a subtle wood desk edge at the bottom. Concept B: a tiny salaryman at a desk with a cyan-glowing monitor, isometric, centered on a warm beige background. Strong silhouette, readable at 16x16.
+[AVOID line — kanji 会 allowed in concept A]</code></pre></div>
+<p><strong>Accept when.</strong></p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Recognizable at 16, 32, 128 and 1024 px.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>No Anthropic/Claude marks or orange starburst-like shapes.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Exported set: <code>AppIcon.appiconset</code> sizes 16–1024 @1x/@2x.</li>
+</ul>
+<p><strong>Menu bar icon.</strong> Draw by hand in Aseprite — generators can't do 18 px well. 18×18 px (and 36×36 @2x), single color black on transparent (template image; macOS tints it). Subject: a tiny desk with monitor, or a tiny office building. The badge count is drawn in code — leave the top-right 6×6 px clear. File: <code>MenuBarIcon.png</code> + <code>MenuBarIcon@2x.png</code> in <code>Assets.xcassets</code> (template rendering).</p>
+<hr>
+<h2 id="4-claude-design--ui-screens-and-design-tokens">4. Claude Design — UI screens and design tokens<a class="anchor" href="#4-claude-design--ui-screens-and-design-tokens" aria-label="Link to this section">#</a></h2>
+<p>Claude Design is the right tool for <strong>layout, hierarchy and tokens</strong>. It is not the tool for final pixel sprites — use its output as the spec the SwiftUI code follows, and drop the pixel assets from §3 into the placeholders.</p>
+<h3 id="41-how-to-brief-it-paste-once-at-the-start-of-the-project">4.1 How to brief it (paste once at the start of the project)<a class="anchor" href="#41-how-to-brief-it-paste-once-at-the-start-of-the-project" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">I&#x27;m designing Kaisha, a native macOS menu bar app (SwiftUI + SpriteKit) that shows each of my running AI coding agent sessions as a salaryman at a desk in a small isometric pixel-art Japanese office. I&#x27;m the 部長 (department head); my desk is at the front. Agents walk to my desk holding a document when they need my approval (hanko stamp), raise a hand when they have a question, sit typing when coding, stand at the copier when running commands, and doze (inemuri) when idle.
+
+Surfaces:
+1) menu bar icon with a &quot;needs you&quot; count badge and a dropdown;
+2) an always-on-top floating office panel (960x640 pt, pixel art at 2x of a 480x320 canvas), with a &quot;time card&quot; usage strip;
+3) hover cards over each desk;
+4) Settings, including an opt-in &quot;Enhanced Mode&quot; that edits ~/.claude/settings.json (needs a clear consent screen with a diff preview and one-click uninstall);
+5) WidgetKit widgets in small, medium and large.
+
+Visual language: warm, calm Japanese office; pixel-art scene inside clean native macOS chrome. Pixel font for in-scene labels (DotGothic16); system font (SF Pro) for UI chrome. Status colors are reserved: red = needs you, amber = waiting on PR, green = done / CI passing, cyan = monitor glow; sakura pink is decorative only. Never rely on color alone — always pair with an icon or text. Support light and dark mode and Reduce Motion.
+
+[Paste PRD §5 user journeys and §6 functional requirements here.]
+[REF: docs/art/references/&lt;locked scene concept&gt;] — the office scene&#x27;s palette and mood.</code></pre></div>
+<h3 id="42-office-panel-floating-window">4.2 Office panel (floating window)<a class="anchor" href="#42-office-panel-floating-window" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">Design the floating office panel: 960x640 pt, macOS non-activating panel with a slim title bar (title &quot;Kaisha&quot;, pin/always-on-top toggle, compact-mode toggle, settings gear). Main area: the 480x320 pixel-art office at 2x (use a placeholder rectangle labeled &quot;OFFICE SCENE 480x320 @2x&quot;). Bottom strip, 72 pt tall: the time-card usage strip with (a) 5-hour limit as a &quot;shift&quot; bar with % used and &quot;punch-out in 2h 14m&quot; countdown, (b) weekly limit as a 7-day calendar bar with % used and reset day, (c) an &quot;expense slip&quot; with today&#x27;s tokens and estimated cost. Show states: normal; 2 agents need you (red count chip in the title bar); Enhanced Mode off (usage strip shows &quot;Enable Enhanced Mode to see plan limits&quot; with a button). Also design compact mode: 640x400 pt (320x200 scene at 2x), usage strip collapses to two thin bars.</code></pre></div>
+<h3 id="43-hover-card">4.3 Hover card<a class="anchor" href="#43-hover-card" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">Design a hover card, about 280x160 pt, anchored above a desk in the office scene. Content: session name (bold), repo/branch (monospace, truncated middle), current activity with icon (e.g. &quot;Editing PRD.md&quot;, &quot;Running npm test&quot;, &quot;Waiting for your approval&quot;), elapsed time in this state, tokens this session, context used % as a small bar, PR chip if any (number + CI state icon). Variants: coding, needs permission (red accent + &quot;Click to open session&quot; hint), waiting on PR (amber), idle, error. Light and dark mode.</code></pre></div>
+<h3 id="44-menu-bar-dropdown">4.4 Menu bar dropdown<a class="anchor" href="#44-menu-bar-dropdown" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">Design the menu bar dropdown (SwiftUI MenuBarExtra, window style), 320 pt wide. Top: &quot;2 need you&quot; header with red chip. List of sessions grouped: Needs you · Working · Waiting on PR · Idle. Each row: tiny 16x16 pixel avatar (tie color = project), session name, one-line activity, elapsed. Click a row focuses that session. Footer: two compact usage bars (5-hour, weekly) with reset times, then &quot;Show Office&quot; (⌘O), &quot;Settings…&quot;, &quot;Quit&quot;. Empty state when no sessions are running: the bucho&#x27;s empty office with &quot;No agents at work&quot;.</code></pre></div>
+<h3 id="45-settings-and-enhanced-mode-consent">4.5 Settings and Enhanced Mode consent<a class="anchor" href="#45-settings-and-enhanced-mode-consent" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">Design a macOS Settings window (tabs: General, Office, Notifications, Enhanced Mode, About). Enhanced Mode tab: explanation of what it adds (live per-tool animation, plan-limit bars, PR status) and exactly what it changes. A consent sheet with: (1) a side-by-side or unified diff preview of ~/.claude/settings.json showing the added hook entries and the status-line wrapper, (2) a note that the existing status line keeps working, (3) &quot;A backup will be saved to …&quot; path, (4) buttons &quot;Cancel&quot; and &quot;Enable Enhanced Mode&quot;. Installed state shows a green &quot;Active&quot; label, last event received time, and a destructive-styled &quot;Remove Enhanced Mode&quot; button that restores the backup. General tab: launch at login, panel always on top, scale (1x/2x/3x), idle-nap threshold (minutes). Notifications tab: notify when an agent needs me, CI failed, turn done; sound on/off.</code></pre></div>
+<h3 id="46-widgets">4.6 Widgets<a class="anchor" href="#46-widgets" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">Design WidgetKit widgets for macOS in three families (sizes approximate; verify in Xcode previews): small 170x170 pt, medium 364x170 pt, large 364x382 pt. Small: big &quot;needs you&quot; count + 3 mini pixel desks with status bubbles. Medium: 6 mini desks in a row/grid with name labels + two usage bars (5-hour, weekly) with reset times. Large: full static office snapshot (placeholder 340x226) + time card (5-hour, weekly, today&#x27;s tokens/cost). Show light, dark and tinted/accented rendering modes. All text legible at widget scale; no animation (widgets are static snapshots).</code></pre></div>
+<h3 id="47-design-tokens-ask-for-these-explicitly">4.7 Design tokens (ask for these explicitly)<a class="anchor" href="#47-design-tokens-ask-for-these-explicitly" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">Output the design tokens as a Markdown table I can paste into code, with columns: token name | light value | dark value | usage. Include: colors (background, surface, surface-raised, text-primary, text-secondary, separator, status-needs-you, status-waiting-pr, status-done, status-error, glow-cyan, accent-sakura), spacing scale (4-pt base), corner radii, type scale (SF Pro sizes/weights for UI; DotGothic16 sizes for in-scene labels at 1x/2x), shadow/elevation for the panel and hover card, animation durations (hover in/out, alert pulse). Status colors must meet WCAG 2.2 AA contrast against both surfaces when used for text or icons.</code></pre></div>
+<p>Save the table to <code>docs/art/design-tokens.md</code> once approved; the app's <code>Theme.swift</code> will mirror it.</p>
+<h3 id="48-app-icon-concepts">4.8 App icon concepts<a class="anchor" href="#48-app-icon-concepts" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">text</span><pre><code class="language-text">Give me 4 macOS app icon concepts for Kaisha (会社), following the macOS icon grid: (A) red hanko seal with 会, (B) tiny salaryman at an isometric desk with a glowing monitor, (C) isometric office building with one lit window, (D) a time card punched with a hanko mark. Pixel-art inside the squircle, warm cream/navy palette, strong silhouette readable at 16 px. No Anthropic/Claude marks.</code></pre></div>
+<p>Pick one, then produce the final via §3.8.</p>
+<hr>
+<h2 id="5-animation-tips-for-ai-generated-frames">5. Animation tips for AI-generated frames<a class="anchor" href="#5-animation-tips-for-ai-generated-frames" aria-label="Link to this section">#</a></h2>
+<ol>
+<li><strong>Generate the whole strip in one image.</strong> Separate generations per frame drift in proportions and palette. Ask for N frames in one row on a fixed 32×48 grid with 1 px grid lines.</li>
+<li><strong>Lock identity.</strong> Always attach the accepted base turnaround as a reference. Reuse the same seed (if the tool exposes one) across all strips; log it.</li>
+<li><strong>Over-generate, then pick.</strong> Run 4–8 variants per strip; keep the one with the steadiest anchor and silhouette, even if some frames need redrawing.</li>
+<li><strong>Expect to redraw.</strong> Typically keep the key poses (frames 1 and N/2+1) and redraw in-betweens by hand with onion skin on.</li>
+<li><strong>Anchor discipline.</strong> Before touching pixels, add a guide layer marking (16, 4) in every frame. Feet must sit on it (walk excepted).</li>
+<li><strong>Small motions read best.</strong> At 32×48, a 1–2 px movement is enough. Big swings look jittery at 10 fps.</li>
+<li><strong>Hold frames via timing, not duplicates.</strong> Set per-frame duration in Aseprite (e.g., bow frame 4 held 300 ms) instead of exporting duplicate frames; record the timings in the asset table (§8) so code matches.</li>
+<li><strong>Test in context.</strong> Drop the strip into the tile test scene at 1× and 2× before calling it done.</li>
+</ol>
+<hr>
+<h2 id="6-cleanup-and-export-checklist-aseprite">6. Cleanup and export checklist (Aseprite)<a class="anchor" href="#6-cleanup-and-export-checklist-aseprite" aria-label="Link to this section">#</a></h2>
+<p>Per asset:</p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Downscale generator output to 1× with <strong>nearest neighbor</strong> (find the true pixel size first; e.g., 8× → 12.5%).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span><strong>Sprite → Color Mode → Indexed</strong> using <code>docs/art/kaisha-palette.gpl</code>. Palette locked.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Hair / suit / tie painted only with their reserved swap slots.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Remove every anti-aliased / stray in-between pixel along outlines.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Selective outline: 1 px dark, lighter on lit (top-left) edges.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Canvas size exact (32×48 per character frame; tile/prop footprints per §3).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Anchor guide checked (characters: feet at (16, 4)).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Transparent background; no semi-transparent pixels (alpha is 0 or 255).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Export: <strong>File → Export Sprite Sheet → Output: separate files</strong>, <code>{entity}_{action}_{dir}_{frame:02}.png</code> / <code>tile_&lt;name&gt;_&lt;variant&gt;.png</code> / <code>prop_&lt;name&gt;_&lt;state&gt;_&lt;frame:02&gt;.png</code> / <code>ui_&lt;name&gt;.png</code>.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>PNG-32, sRGB, no embedded color profile other than sRGB.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Copy into the right atlas folder:</li>
+</ul>
+<div class="table"><table>
+<thead><tr><th>Asset type</th><th>Destination</th></tr></thead>
+<tbody>
+<tr><td>Characters</td><td><code>App/Resources/Sprites/Characters.spriteatlas/</code></td></tr>
+<tr><td>Tiles + props</td><td><code>App/Resources/Sprites/Office.spriteatlas/</code></td></tr>
+<tr><td>Bubbles, badges, seal, time-card pieces</td><td><code>App/Resources/Sprites/UI.spriteatlas/</code></td></tr>
+<tr><td>App icon, menu bar icon</td><td><code>App/Resources/Assets.xcassets/</code></td></tr>
+</tbody>
+</table></div>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Keep the <code>.aseprite</code> source next to the reference log entry (store under <code>docs/art/source/</code>, Git LFS optional later).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Run <code>scripts/check-sprites.sh</code> — <strong>added in Phase 1.1</strong>; it will validate frame sizes, naming pattern, frame counts against §8, alpha (0/255 only) and that every pixel color is in the palette. Until it exists, do these checks by eye.</li>
+</ul>
+<hr>
+<h2 id="7-legal-and-provenance">7. Legal and provenance<a class="anchor" href="#7-legal-and-provenance" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Commercial rights.</strong> Kaisha is planned for sale. Before using any generator, confirm its terms grant you commercial use of outputs on your plan; record the tool + plan in the provenance log. If a tool's terms are unclear, use it for concepts only and redraw finals by hand.</li>
+<li><strong>No copying.</strong> Do not reproduce characters, layouts, logos or distinctive assets from existing games, films, anime or brands. Do not name specific games, studios or artists in prompts. Describe qualities instead.</li>
+<li><strong>References are for mood/palette/proportion only.</strong> Each reference gets a provenance row with its source and license.</li>
+<li><strong>Fonts.</strong> DotGothic16 (SIL Open Font License) or PixelMplus (M+ FONTS license) — both allow commercial use and embedding; keep their license files in the repo when added.</li>
+<li><strong>Palettes.</strong> ENDESGA 32 and other Lospec palettes are free to use; note which one you started from.</li>
+<li><strong>Trademarks.</strong> No Anthropic or Claude logos, marks or look-alike shapes anywhere in the art, icon or UI. Text may say "for Claude Code" (nominative use) in the About screen only.</li>
+<li><strong>Log everything you keep.</strong> Prompt ID, tool, seed, date, and which file it became — in <code>docs/art/references/README.md</code>.</li>
+</ul>
+<hr>
+<h2 id="8-asset-checklist">8. Asset checklist<a class="anchor" href="#8-asset-checklist" aria-label="Link to this section">#</a></h2>
+<p>Frame timings are defaults at 10 fps unless noted; record any custom per-frame holds.</p>
+<h3 id="81-style--palette">8.1 Style + palette<a class="anchor" href="#81-style--palette" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>☐</th><th>Asset</th><th>File(s)</th><th>Size</th><th>Frames</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>Scene concept (reference only)</td><td><code>docs/art/source/scene_concept_v1.png</code></td><td>480×320</td><td>1</td></tr>
+<tr><td>☐</td><td>Palette</td><td><code>docs/art/kaisha-palette.gpl</code></td><td>32 colors</td><td>—</td></tr>
+<tr><td>☐</td><td>Design tokens</td><td><code>docs/art/design-tokens.md</code></td><td>—</td><td>—</td></tr>
+</tbody>
+</table></div>
+<h3 id="82-tiles">8.2 Tiles<a class="anchor" href="#82-tiles" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>☐</th><th>Asset</th><th>File(s)</th><th>Size</th><th>Frames</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>Carpet floor A/B/C</td><td><code>tile_floor_carpet_a.png</code>, <code>_b</code>, <code>_c</code></td><td>64×32</td><td>1 each</td></tr>
+<tr><td>☐</td><td>Wall left/right plain</td><td><code>tile_wall_left_plain.png</code>, <code>tile_wall_right_plain.png</code></td><td>1 tile × 96 h</td><td>1 each</td></tr>
+<tr><td>☐</td><td>Wall corners</td><td><code>tile_wall_left_corner.png</code>, <code>tile_wall_right_corner.png</code></td><td>1 tile × 96 h</td><td>1 each</td></tr>
+<tr><td>☐</td><td>Window day/dusk/night</td><td><code>tile_window_left_day.png</code>, <code>_dusk</code>, <code>_night</code></td><td>1 tile × 96 h</td><td>1 each</td></tr>
+</tbody>
+</table></div>
+<h3 id="83-props">8.3 Props<a class="anchor" href="#83-props" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>☐</th><th>Asset</th><th>File(s)</th><th>Footprint</th><th>Frames</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>Desk + monitor</td><td><code>prop_desk_off_01.png</code>, <code>prop_desk_on_01.png</code>, <code>prop_desk_glow_01.png</code></td><td>2×1</td><td>1 each</td></tr>
+<tr><td>☐</td><td>Office chair</td><td><code>prop_chair_sw_01.png</code>, <code>prop_chair_ne_01.png</code></td><td>1</td><td>1 each</td></tr>
+<tr><td>☐</td><td>Low partition</td><td><code>prop_partition_static_01.png</code></td><td>1</td><td>1</td></tr>
+<tr><td>☐</td><td>Filing cabinet</td><td><code>prop_filing_static_01.png</code></td><td>1</td><td>1</td></tr>
+<tr><td>☐</td><td>Copier</td><td><code>prop_copier_idle_01.png</code>, <code>prop_copier_run_01..03.png</code></td><td>1</td><td>1 + 3</td></tr>
+<tr><td>☐</td><td>Shredder</td><td><code>prop_shredder_idle_01.png</code>, <code>prop_shredder_run_01..04.png</code></td><td>1</td><td>1 + 4</td></tr>
+<tr><td>☐</td><td>Tea station</td><td><code>prop_teastation_static_01.png</code>, <code>prop_teastation_steam_01..02.png</code></td><td>1</td><td>1 + 2</td></tr>
+<tr><td>☐</td><td>Wall clock</td><td><code>prop_clock_static_01.png</code></td><td>wall</td><td>1</td></tr>
+<tr><td>☐</td><td>Time-card machine + rack</td><td><code>prop_timecard_static_01.png</code></td><td>wall/1</td><td>1</td></tr>
+<tr><td>☐</td><td>Circulation tray</td><td><code>prop_tray_empty_01.png</code>, <code>prop_tray_one_01.png</code>, <code>prop_tray_many_01.png</code></td><td>1</td><td>1 each</td></tr>
+<tr><td>☐</td><td>Bucho desk</td><td><code>prop_buchodesk_static_01.png</code></td><td>3×1</td><td>1</td></tr>
+<tr><td>☐</td><td>Whiteboard</td><td><code>prop_whiteboard_static_01.png</code></td><td>wall/1</td><td>1</td></tr>
+<tr><td>☐</td><td>Potted plant</td><td><code>prop_plant_static_01.png</code></td><td>1</td><td>1</td></tr>
+<tr><td>☐</td><td>Ceiling light</td><td><code>prop_ceilinglight_static_01.png</code></td><td>overlay</td><td>1</td></tr>
+<tr><td>☐</td><td>Elevator door</td><td><code>prop_elevator_closed_01.png</code>, <code>prop_elevator_open_01..03.png</code></td><td>wall/1</td><td>1 + 3</td></tr>
+<tr><td>☐</td><td>Wall calendar</td><td><code>prop_calendar_static_01.png</code></td><td>wall</td><td>1</td></tr>
+<tr><td>☐</td><td>Daruma</td><td><code>prop_daruma_static_01.png</code></td><td>shelf</td><td>1</td></tr>
+<tr><td>☐</td><td>Sakura vase</td><td><code>prop_sakuravase_static_01.png</code></td><td>shelf</td><td>1</td></tr>
+</tbody>
+</table></div>
+<h3 id="84-characters-salaryman-base-3248">8.4 Characters (salaryman base, 32×48)<a class="anchor" href="#84-characters-salaryman-base-3248" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>☐</th><th>Animation</th><th>File(s)</th><th>Facing</th><th>Frames</th><th>State</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>Base turnaround (reference)</td><td><code>salaryman_base_sw_01.png</code>, <code>salaryman_base_ne_01.png</code></td><td>SW, NE</td><td>1 each</td><td>—</td></tr>
+<tr><td>☐</td><td>sit_idle</td><td><code>salaryman_sitidle_sw_01..02.png</code></td><td>SW</td><td>2</td><td>idle (short)</td></tr>
+<tr><td>☐</td><td>sit_typing</td><td><code>salaryman_typing_sw_01..04.png</code></td><td>SW</td><td>4</td><td>coding</td></tr>
+<tr><td>☐</td><td>sit_thinking</td><td><code>salaryman_thinking_sw_01..04.png</code></td><td>SW</td><td>4</td><td>thinking</td></tr>
+<tr><td>☐</td><td>stand_copier</td><td><code>salaryman_copier_ne_01..04.png</code></td><td>NE</td><td>4</td><td>running command</td></tr>
+<tr><td>☐</td><td>stand_filing</td><td><code>salaryman_filing_ne_01..04.png</code></td><td>NE</td><td>4</td><td>reading / searching</td></tr>
+<tr><td>☐</td><td>walk</td><td><code>salaryman_walk_sw_01..06.png</code>, <code>salaryman_walk_ne_01..06.png</code></td><td>SW, NE</td><td>6 each</td><td>moving, enter/exit</td></tr>
+<tr><td>☐</td><td>stand_hanko_request</td><td><code>salaryman_hankorequest_sw_01..02.png</code></td><td>SW (mirrored to SE)</td><td>2</td><td>needs permission</td></tr>
+<tr><td>☐</td><td>raise_hand</td><td><code>salaryman_raisehand_sw_01..02.png</code></td><td>SW</td><td>2</td><td>question</td></tr>
+<tr><td>☐</td><td>sit_wait_pr</td><td><code>salaryman_waitpr_sw_01..02.png</code></td><td>SW</td><td>2</td><td>waiting on PR</td></tr>
+<tr><td>☐</td><td>sip_tea</td><td><code>salaryman_siptea_sw_01..06.png</code></td><td>SW</td><td>6</td><td>idle</td></tr>
+<tr><td>☐</td><td>nap_inemuri</td><td><code>salaryman_nap_sw_01..04.png</code></td><td>SW</td><td>4</td><td>idle &gt; 15 min</td></tr>
+<tr><td>☐</td><td>bow</td><td><code>salaryman_bow_sw_01..06.png</code></td><td>SW</td><td>6</td><td>turn done</td></tr>
+<tr><td>☐</td><td>sweat_panic</td><td><code>salaryman_sweat_sw_01..04.png</code></td><td>SW</td><td>4</td><td>error</td></tr>
+<tr><td>☐</td><td>shred</td><td><code>salaryman_shred_ne_01..04.png</code></td><td>NE</td><td>4</td><td>compacting</td></tr>
+<tr><td>☐</td><td>stare_clock</td><td><code>salaryman_stareclock_ne_01..02.png</code></td><td>NE</td><td>2</td><td>rate-limited</td></tr>
+</tbody>
+</table></div>
+<p>Later bases (same animation list, same naming with a different <code>{entity}</code>): ☐ <code>ol_*</code> (OL, v1.1) · ☐ <code>kohai_*</code> (28×40, v2, subagents).</p>
+<h3 id="85-ui-overlays-and-panel-pieces">8.5 UI overlays and panel pieces<a class="anchor" href="#85-ui-overlays-and-panel-pieces" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>☐</th><th>Asset</th><th>File</th><th>Size</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>Alert bubble "!" (red)</td><td><code>ui_bubble_alert.png</code></td><td>16×16</td></tr>
+<tr><td>☐</td><td>Question bubble "?" (red-orange)</td><td><code>ui_bubble_question.png</code></td><td>16×16</td></tr>
+<tr><td>☐</td><td>Thinking bubble "…" (white)</td><td><code>ui_bubble_thinking.png</code></td><td>16×16</td></tr>
+<tr><td>☐</td><td>Zzz</td><td><code>ui_zzz.png</code></td><td>16×12</td></tr>
+<tr><td>☐</td><td>Sweat drop</td><td><code>ui_sweat.png</code></td><td>6×8</td></tr>
+<tr><td>☐</td><td>CI badge pending (⏳ amber)</td><td><code>ui_badge_ci_pending.png</code></td><td>12×12</td></tr>
+<tr><td>☐</td><td>CI badge pass (✓ green)</td><td><code>ui_badge_ci_pass.png</code></td><td>12×12</td></tr>
+<tr><td>☐</td><td>CI badge fail (✗ red)</td><td><code>ui_badge_ci_fail.png</code></td><td>12×12</td></tr>
+<tr><td>☐</td><td>Hanko seal 承認</td><td><code>ui_seal_shonin.png</code></td><td>16×16</td></tr>
+<tr><td>☐</td><td>Desk name plate</td><td><code>ui_nameplate.png</code></td><td>24×8</td></tr>
+<tr><td>☐</td><td>Time card</td><td><code>ui_timecard.png</code></td><td>64×96</td></tr>
+<tr><td>☐</td><td>Shift bar frame</td><td><code>ui_shiftbar_frame.png</code></td><td>96×10</td></tr>
+<tr><td>☐</td><td>Calendar week strip</td><td><code>ui_calendar_week.png</code></td><td>112×20</td></tr>
+<tr><td>☐</td><td>Expense slip</td><td><code>ui_expense_slip.png</code></td><td>48×64</td></tr>
+</tbody>
+</table></div>
+<h3 id="86-ui-screens-claude-design-deliverables">8.6 UI screens (Claude Design deliverables)<a class="anchor" href="#86-ui-screens-claude-design-deliverables" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>☐</th><th>Screen</th><th>Size</th><th>Source prompt</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>Office panel (normal, needs-you, Enhanced off)</td><td>960×640 pt</td><td>§4.2</td></tr>
+<tr><td>☐</td><td>Office panel compact</td><td>640×400 pt</td><td>§4.2</td></tr>
+<tr><td>☐</td><td>Hover card (5 variants)</td><td>~280×160 pt</td><td>§4.3</td></tr>
+<tr><td>☐</td><td>Menu bar dropdown (+ empty state)</td><td>320 pt wide</td><td>§4.4</td></tr>
+<tr><td>☐</td><td>Settings tabs + Enhanced Mode consent sheet</td><td>native</td><td>§4.5</td></tr>
+<tr><td>☐</td><td>Widget small / medium / large</td><td>170×170 · 364×170 · 364×382 pt</td><td>§4.6</td></tr>
+<tr><td>☐</td><td>App icon concepts (4)</td><td>1024 px</td><td>§4.8</td></tr>
+</tbody>
+</table></div>
+<h3 id="87-icons">8.7 Icons<a class="anchor" href="#87-icons" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>☐</th><th>Asset</th><th>File</th><th>Size</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>App icon</td><td><code>AppIcon.appiconset</code></td><td>16–1024 @1x/@2x</td></tr>
+<tr><td>☐</td><td>Menu bar icon (template)</td><td><code>MenuBarIcon.png</code>, <code>MenuBarIcon@2x.png</code></td><td>18×18, 36×36</td></tr>
+</tbody>
+</table></div>
+</article>
+<footer class="page-footer">Generated from <code>docs/art/prompt-guide.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#0-how-to-use-this-guide">0. How to use this guide</a></li><li class="toc-2"><a href="#1-style-bible">1. Style bible</a></li><li class="toc-3"><a href="#11-locked-spec-reference-table">1.1 Locked spec (reference table)</a></li><li class="toc-3"><a href="#12-style-block-paste-at-the-top-of-every-image-prompt">1.2 STYLE BLOCK (paste at the top of every image prompt)</a></li><li class="toc-3"><a href="#13-universal-avoid-line-append-to-every-image-prompt">1.3 Universal &quot;avoid&quot; line (append to every image prompt)</a></li><li class="toc-2"><a href="#2-reference-image-workflow">2. Reference-image workflow</a></li><li class="toc-2"><a href="#3-prompts-per-asset-group">3. Prompts per asset group</a></li><li class="toc-3"><a href="#31-scene-concept--full-office-style-lock">3.1 Scene concept — full office (style lock)</a></li><li class="toc-3"><a href="#32-tileset--floor-walls-windows">3.2 Tileset — floor, walls, windows</a></li><li class="toc-3"><a href="#33-props">3.3 Props</a></li><li class="toc-3"><a href="#34-salaryman-base-turnaround">3.4 Salaryman base turnaround</a></li><li class="toc-3"><a href="#35-animations-sprite-strips">3.5 Animations (sprite strips)</a></li><li class="toc-3"><a href="#36-bubbles-badges-seal-name-plate">3.6 Bubbles, badges, seal, name plate</a></li><li class="toc-3"><a href="#37-time-card-usage-panel-pixel-elements">3.7 Time-card usage panel (pixel elements)</a></li><li class="toc-3"><a href="#38-app-icon-and-menu-bar-icon">3.8 App icon and menu bar icon</a></li><li class="toc-2"><a href="#4-claude-design--ui-screens-and-design-tokens">4. Claude Design — UI screens and design tokens</a></li><li class="toc-3"><a href="#41-how-to-brief-it-paste-once-at-the-start-of-the-project">4.1 How to brief it (paste once at the start of the project)</a></li><li class="toc-3"><a href="#42-office-panel-floating-window">4.2 Office panel (floating window)</a></li><li class="toc-3"><a href="#43-hover-card">4.3 Hover card</a></li><li class="toc-3"><a href="#44-menu-bar-dropdown">4.4 Menu bar dropdown</a></li><li class="toc-3"><a href="#45-settings-and-enhanced-mode-consent">4.5 Settings and Enhanced Mode consent</a></li><li class="toc-3"><a href="#46-widgets">4.6 Widgets</a></li><li class="toc-3"><a href="#47-design-tokens-ask-for-these-explicitly">4.7 Design tokens (ask for these explicitly)</a></li><li class="toc-3"><a href="#48-app-icon-concepts">4.8 App icon concepts</a></li><li class="toc-2"><a href="#5-animation-tips-for-ai-generated-frames">5. Animation tips for AI-generated frames</a></li><li class="toc-2"><a href="#6-cleanup-and-export-checklist-aseprite">6. Cleanup and export checklist (Aseprite)</a></li><li class="toc-2"><a href="#7-legal-and-provenance">7. Legal and provenance</a></li><li class="toc-2"><a href="#8-asset-checklist">8. Asset checklist</a></li><li class="toc-3"><a href="#81-style--palette">8.1 Style + palette</a></li><li class="toc-3"><a href="#82-tiles">8.2 Tiles</a></li><li class="toc-3"><a href="#83-props">8.3 Props</a></li><li class="toc-3"><a href="#84-characters-salaryman-base-3248">8.4 Characters (salaryman base, 32×48)</a></li><li class="toc-3"><a href="#85-ui-overlays-and-panel-pieces">8.5 UI overlays and panel pieces</a></li><li class="toc-3"><a href="#86-ui-screens-claude-design-deliverables">8.6 UI screens (Claude Design deliverables)</a></li><li class="toc-3"><a href="#87-icons">8.7 Icons</a></li></ul></aside>
+</div>
+</body>
+</html>

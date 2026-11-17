@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>ADR 0004 · Plan limits only from the status line; never read Claude credentials — Kaisha docs</title>
+<style>
+/* Kaisha docs — design-profile palette (washi paper / night office), no external resources. */
+:root {
+  --page: #F3EAD8; --surface: #FBF6EC; --text: #2B2622; --muted: #6E6357; --border: #D8CBB3;
+  --accent: #C8372D; --warning: #A86F12; --done: #2F7D49; --glow: #1F7F8C; --code: #EFE4CF;
+  --row: rgba(43, 38, 34, 0.035);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #2B2622; --surface: #342E29; --text: #F3EAD8; --muted: #B3A796; --border: #4A4139;
+    --accent: #E0574C; --warning: #F0B848; --done: #62C47F; --glow: #5FD0E0; --code: #3F3832;
+    --row: rgba(243, 234, 216, 0.04);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+code, pre { font-family: var(--mono); font-size: 0.88em; }
+.muted { color: var(--muted); font-weight: 400; }
+.small { font-size: 0.85em; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 6px 10px; z-index: 10; }
+
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: 48px; padding: 0 20px;
+  background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { color: var(--text); text-decoration: none; font-weight: 650; letter-spacing: 0.01em; }
+.brand .kanji { color: var(--accent); margin-right: 4px; }
+
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0; max-width: 1360px; margin: 0 auto; }
+.layout.with-toc { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+.sidebar, .toc { position: sticky; top: 48px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
+  padding: 20px 16px; font-size: 13.5px; }
+.sidebar ul, .toc ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.sidebar li a, .toc li a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--text); text-decoration: none; }
+.sidebar li a:hover, .toc li a:hover { background: var(--row); }
+.sidebar a[aria-current="page"] { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
+.nav-group, .toc-title { margin: 0 0 6px 8px; color: var(--muted); font-size: 11.5px; font-weight: 650;
+  letter-spacing: 0.06em; text-transform: uppercase; }
+.toc li.toc-3 a { padding-left: 20px; color: var(--muted); }
+
+.doc { min-width: 0; padding: 24px 28px 48px; }
+article { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 28px 36px; }
+article > :first-child { margin-top: 0; }
+h1, h2, h3, h4 { line-height: 1.25; scroll-margin-top: 64px; }
+h1 { font-size: 1.85em; margin: 0 0 0.6em; }
+h2 { font-size: 1.4em; margin: 1.8em 0 0.6em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.15em; margin: 1.5em 0 0.5em; }
+h4 { font-size: 1em; margin: 1.3em 0 0.4em; }
+.anchor { margin-left: 8px; color: var(--muted); text-decoration: none; opacity: 0; font-weight: 400; }
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+p, ul, ol, blockquote, .table, .code { margin: 0 0 1em; }
+ul, ol { padding-left: 1.5em; }
+li { margin: 0.2em 0; }
+li > ul, li > ol { margin: 0.2em 0 0.3em; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+blockquote { margin-left: 0; padding: 0.4em 1em; border-left: 3px solid var(--border); color: var(--muted); }
+:not(pre) > code { background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.code { position: relative; }
+.code pre { margin: 0; padding: 14px 16px; background: var(--code); border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+.code-lang { position: absolute; top: 6px; right: 10px; color: var(--muted); font: 600 10.5px var(--sans);
+  letter-spacing: 0.06em; text-transform: uppercase; }
+
+.table { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { background: var(--row); font-weight: 650; white-space: nowrap; }
+tbody tr:nth-child(even) td { background: var(--row); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+ul.tasks { list-style: none; padding-left: 0.2em; }
+ul.tasks ul { list-style: disc; padding-left: 1.5em; }
+li.task { position: relative; padding-left: 1.75em; }
+.checkbox { position: absolute; left: 0; top: 0.2em; width: 1.15em; height: 1.15em; border: 1.5px solid var(--muted);
+  border-radius: 3px; font: 700 0.75em/1.35 var(--sans); text-align: center; }
+.task-done .checkbox { border-color: var(--done); background: var(--done); color: var(--surface); }
+.task-manual .checkbox { border-color: var(--warning); color: var(--warning); }
+.task-done { color: var(--muted); }
+
+.lede { font-size: 1.08em; color: var(--muted); max-width: 46em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 1em; }
+.card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--page);
+  color: var(--text); text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card-title { display: block; font-weight: 650; margin-bottom: 4px; }
+.card-blurb { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.bar { display: inline-block; width: 140px; height: 8px; border-radius: 4px; background: var(--border); vertical-align: middle; }
+.bar span { display: block; height: 100%; border-radius: 4px; background: var(--done); }
+.page-footer { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  .layout.with-toc { grid-template-columns: 230px minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 760px) {
+  .layout, .layout.with-toc { display: block; }
+  .sidebar { position: static; max-height: none; border-bottom: 1px solid var(--border); }
+  .sidebar ul { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  .doc { padding: 16px; }
+  article { padding: 20px 16px; }
+}
+@media print {
+  .topbar, .sidebar, .toc, .anchor, .skip { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout, .layout.with-toc { display: block; }
+  article { border: 0; padding: 0; background: none; }
+  a { color: inherit; }
+  .table { overflow: visible; }
+  h2, h3 { break-after: avoid; }
+  tr, .code { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><a class="brand" href="index.html"><span class="kanji">会社</span> Kaisha <span class="muted">docs</span></a></header>
+<div class="layout with-toc">
+<nav class="sidebar" aria-label="Documents"><p class="nav-group">Overview</p><ul><li><a href="readme.html">README</a></li></ul><p class="nav-group">Product</p><ul><li><a href="prd.html">Product requirements</a></li></ul><p class="nav-group">Delivery</p><ul><li><a href="implementation-plan.html">Implementation plan</a></li><li><a href="progress-log.html">Progress log</a></li><li><a href="compliance-roadmap.html">Compliance roadmap</a></li></ul><p class="nav-group">Design</p><ul><li><a href="art-prompt-guide.html">Art prompt guide</a></li><li><a href="art-references.html">Art references</a></li><li><a href="design-profile.html">Design profile</a></li></ul><p class="nav-group">Decisions</p><ul><li><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a></li><li><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a></li><li><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a></li><li><a href="adr-0004.html" aria-current="page">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a></li></ul><p class="nav-group">Engineering</p><ul><li><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></li></ul></nav>
+<main id="content" class="doc">
+<article>
+<h1 id="adr-0004-plan-limits-only-from-the-status-line-never-read-claude-credentials">ADR-0004: Plan limits only from the status line; never read Claude credentials<a class="anchor" href="#adr-0004-plan-limits-only-from-the-status-line-never-read-claude-credentials" aria-label="Link to this section">#</a></h1>
+<ul>
+<li><strong>Status:</strong> Accepted</li>
+<li><strong>Date:</strong> 2026-11-16</li>
+</ul>
+<h2 id="context">Context<a class="anchor" href="#context" aria-label="Link to this section">#</a></h2>
+<p>Users want 5-hour and weekly plan usage (what <code>/usage</code> shows). The only documented, machine-readable source is the status line stdin field <code>rate_limits.five_hour</code> / <code>rate_limits.seven_day</code> (<code>used_percentage</code>, <code>resets_at</code>), which is present for Pro/Max subscribers after the first API response in a session. Community tools sometimes read Claude Code's OAuth token from the macOS Keychain and call undocumented usage endpoints.</p>
+<h2 id="decision">Decision<a class="anchor" href="#decision" aria-label="Link to this section">#</a></h2>
+<p>Kaisha reads plan limits <strong>only</strong> from status line snapshots delivered by its own wrapper (Enhanced Mode). It <strong>never</strong> reads Claude Code credentials or Keychain items, and never calls undocumented Anthropic endpoints. Token counts and estimated cost come from local transcripts and the status line <code>cost</code> field.</p>
+<h2 id="consequences">Consequences<a class="anchor" href="#consequences" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>Plan limits update only while at least one session is active; the UI shows "as of &lt;time&gt;" when the data is stale (&gt; 15 min).</li>
+<li>No credential-handling risk, no terms-of-service gray area, and nothing a security-conscious buyer would object to.</li>
+<li>If Anthropic ships a documented usage API or file, adopt it via a new ADR.</li>
+</ul>
+</article>
+<footer class="page-footer">Generated from <code>docs/adr/0004-no-undocumented-usage-api.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#context">Context</a></li><li class="toc-2"><a href="#decision">Decision</a></li><li class="toc-2"><a href="#consequences">Consequences</a></li></ul></aside>
+</div>
+</body>
+</html>

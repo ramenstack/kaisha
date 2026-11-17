@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Product requirements — Kaisha docs</title>
+<style>
+/* Kaisha docs — design-profile palette (washi paper / night office), no external resources. */
+:root {
+  --page: #F3EAD8; --surface: #FBF6EC; --text: #2B2622; --muted: #6E6357; --border: #D8CBB3;
+  --accent: #C8372D; --warning: #A86F12; --done: #2F7D49; --glow: #1F7F8C; --code: #EFE4CF;
+  --row: rgba(43, 38, 34, 0.035);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #2B2622; --surface: #342E29; --text: #F3EAD8; --muted: #B3A796; --border: #4A4139;
+    --accent: #E0574C; --warning: #F0B848; --done: #62C47F; --glow: #5FD0E0; --code: #3F3832;
+    --row: rgba(243, 234, 216, 0.04);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+code, pre { font-family: var(--mono); font-size: 0.88em; }
+.muted { color: var(--muted); font-weight: 400; }
+.small { font-size: 0.85em; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 6px 10px; z-index: 10; }
+
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: 48px; padding: 0 20px;
+  background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { color: var(--text); text-decoration: none; font-weight: 650; letter-spacing: 0.01em; }
+.brand .kanji { color: var(--accent); margin-right: 4px; }
+
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0; max-width: 1360px; margin: 0 auto; }
+.layout.with-toc { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+.sidebar, .toc { position: sticky; top: 48px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
+  padding: 20px 16px; font-size: 13.5px; }
+.sidebar ul, .toc ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.sidebar li a, .toc li a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--text); text-decoration: none; }
+.sidebar li a:hover, .toc li a:hover { background: var(--row); }
+.sidebar a[aria-current="page"] { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
+.nav-group, .toc-title { margin: 0 0 6px 8px; color: var(--muted); font-size: 11.5px; font-weight: 650;
+  letter-spacing: 0.06em; text-transform: uppercase; }
+.toc li.toc-3 a { padding-left: 20px; color: var(--muted); }
+
+.doc { min-width: 0; padding: 24px 28px 48px; }
+article { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 28px 36px; }
+article > :first-child { margin-top: 0; }
+h1, h2, h3, h4 { line-height: 1.25; scroll-margin-top: 64px; }
+h1 { font-size: 1.85em; margin: 0 0 0.6em; }
+h2 { font-size: 1.4em; margin: 1.8em 0 0.6em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.15em; margin: 1.5em 0 0.5em; }
+h4 { font-size: 1em; margin: 1.3em 0 0.4em; }
+.anchor { margin-left: 8px; color: var(--muted); text-decoration: none; opacity: 0; font-weight: 400; }
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+p, ul, ol, blockquote, .table, .code { margin: 0 0 1em; }
+ul, ol { padding-left: 1.5em; }
+li { margin: 0.2em 0; }
+li > ul, li > ol { margin: 0.2em 0 0.3em; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+blockquote { margin-left: 0; padding: 0.4em 1em; border-left: 3px solid var(--border); color: var(--muted); }
+:not(pre) > code { background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.code { position: relative; }
+.code pre { margin: 0; padding: 14px 16px; background: var(--code); border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+.code-lang { position: absolute; top: 6px; right: 10px; color: var(--muted); font: 600 10.5px var(--sans);
+  letter-spacing: 0.06em; text-transform: uppercase; }
+
+.table { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { background: var(--row); font-weight: 650; white-space: nowrap; }
+tbody tr:nth-child(even) td { background: var(--row); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+ul.tasks { list-style: none; padding-left: 0.2em; }
+ul.tasks ul { list-style: disc; padding-left: 1.5em; }
+li.task { position: relative; padding-left: 1.75em; }
+.checkbox { position: absolute; left: 0; top: 0.2em; width: 1.15em; height: 1.15em; border: 1.5px solid var(--muted);
+  border-radius: 3px; font: 700 0.75em/1.35 var(--sans); text-align: center; }
+.task-done .checkbox { border-color: var(--done); background: var(--done); color: var(--surface); }
+.task-manual .checkbox { border-color: var(--warning); color: var(--warning); }
+.task-done { color: var(--muted); }
+
+.lede { font-size: 1.08em; color: var(--muted); max-width: 46em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 1em; }
+.card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--page);
+  color: var(--text); text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card-title { display: block; font-weight: 650; margin-bottom: 4px; }
+.card-blurb { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.bar { display: inline-block; width: 140px; height: 8px; border-radius: 4px; background: var(--border); vertical-align: middle; }
+.bar span { display: block; height: 100%; border-radius: 4px; background: var(--done); }
+.page-footer { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  .layout.with-toc { grid-template-columns: 230px minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 760px) {
+  .layout, .layout.with-toc { display: block; }
+  .sidebar { position: static; max-height: none; border-bottom: 1px solid var(--border); }
+  .sidebar ul { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  .doc { padding: 16px; }
+  article { padding: 20px 16px; }
+}
+@media print {
+  .topbar, .sidebar, .toc, .anchor, .skip { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout, .layout.with-toc { display: block; }
+  article { border: 0; padding: 0; background: none; }
+  a { color: inherit; }
+  .table { overflow: visible; }
+  h2, h3 { break-after: avoid; }
+  tr, .code { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><a class="brand" href="index.html"><span class="kanji">会社</span> Kaisha <span class="muted">docs</span></a></header>
+<div class="layout with-toc">
+<nav class="sidebar" aria-label="Documents"><p class="nav-group">Overview</p><ul><li><a href="readme.html">README</a></li></ul><p class="nav-group">Product</p><ul><li><a href="prd.html" aria-current="page">Product requirements</a></li></ul><p class="nav-group">Delivery</p><ul><li><a href="implementation-plan.html">Implementation plan</a></li><li><a href="progress-log.html">Progress log</a></li><li><a href="compliance-roadmap.html">Compliance roadmap</a></li></ul><p class="nav-group">Design</p><ul><li><a href="art-prompt-guide.html">Art prompt guide</a></li><li><a href="art-references.html">Art references</a></li><li><a href="design-profile.html">Design profile</a></li></ul><p class="nav-group">Decisions</p><ul><li><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a></li><li><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a></li><li><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a></li><li><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a></li></ul><p class="nav-group">Engineering</p><ul><li><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></li></ul></nav>
+<main id="content" class="doc">
+<article>
+<h1 id="product-requirements-document--kaisha-会社">Product Requirements Document — <code>Kaisha</code> (会社)<a class="anchor" href="#product-requirements-document--kaisha-会社" aria-label="Link to this section">#</a></h1>
+<div class="table"><table>
+<thead><tr><th>Field</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Version</td><td>0.1 (draft)</td></tr>
+<tr><td>Date</td><td>2026-11-16</td></tr>
+<tr><td>Author</td><td>Ian Mapa</td></tr>
+<tr><td>Status</td><td>Draft — approved for v0 build</td></tr>
+<tr><td>Owners</td><td>Product / Engineering / Security: Ian Mapa</td></tr>
+<tr><td>Repo</td><td><code>github.com/denismapa/kaisha</code> (private)</td></tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>One-liner:</strong> Kaisha is a native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office, so you can see at a glance who is coding, who needs your stamp (a decision), who is waiting on a PR, and how much of your plan you have used.</p>
+</blockquote>
+<hr>
+<h2 id="1-executive-summary">1. Executive Summary<a class="anchor" href="#1-executive-summary" aria-label="Link to this section">#</a></h2>
+<p>Power users of Claude Code now run 3–8 sessions in parallel across the CLI and the Claude desktop app's Code tab. Sessions silently block on permission prompts and questions, PRs wait on CI, and plan limits run out without warning. Kaisha turns that invisible state into an ambient, glanceable, delightful office: each session is an employee at a desk whose pose and speech bubble encode its live state, and a "time card" panel shows 5-hour and weekly plan usage plus tokens and estimated cost. It is local-only, read-only toward Claude Code, and works with zero configuration, with an opt-in Enhanced Mode for per-tool precision and plan-limit data. Success is Ian noticing a blocked agent in under 10 seconds instead of minutes, every day, followed by a sellable v2.</p>
+<h2 id="2-problem--opportunity">2. Problem &amp; Opportunity<a class="anchor" href="#2-problem--opportunity" aria-label="Link to this section">#</a></h2>
+<p><strong>Problem (user terms):</strong> "I have six agents running. I don't know which one is stuck waiting for me, which is still coding, which opened a PR, and whether I'm about to hit my 5-hour limit — until I tab through every window."</p>
+<p><strong>Evidence:</strong></p>
+<ul>
+<li>On 2026-11-16, Ian's machine had 6 concurrent sessions (5 desktop Code tab + 1 CLI + 1 background) — observed via <code>claude agents --json</code>.</li>
+<li>Blocked time is pure waste: an agent waiting on a permission prompt does zero work until a human notices.</li>
+<li>Plan limits are visible only inside a session (<code>/usage</code>, status line), not across sessions.</li>
+</ul>
+<p><strong>Why now:</strong></p>
+<ul>
+<li>Claude Code exposes enough signal to do this well: a live session registry (<code>~/.claude/sessions/*.json</code>), a documented live session list (<code>claude agents --json</code>), 30+ hook events, and a status line payload that carries <code>rate_limits</code> (5-hour / 7-day) and the session's linked PR.</li>
+<li>Multi-session agentic workflows are mainstream; ambient tooling for them is still scarce on macOS. A charming, native, focused tool can be sold.</li>
+</ul>
+<h2 id="3-goals--success-metrics">3. Goals &amp; Success Metrics<a class="anchor" href="#3-goals--success-metrics" aria-label="Link to this section">#</a></h2>
+<p><strong>Goals</strong></p>
+<ol>
+<li><strong>Never miss a blocked agent</strong> — make "needs you" states impossible to overlook without being noisy.</li>
+<li><strong>Ambient awareness</strong> — show what every session is doing (coding, running, reading, thinking, waiting on PR, idle) at a glance.</li>
+<li><strong>Usage clarity</strong> — show plan limits (5-hour, weekly) with reset times, plus tokens and estimated cost per session and per day.</li>
+<li><strong>Zero-risk integration</strong> — never break or influence Claude Code; work with no config; Enhanced Mode is opt-in and fully reversible.</li>
+<li><strong>Sellable craft</strong> — native, fast, delightful enough that other Claude Code users would pay for it (v2).</li>
+</ol>
+<p><strong>Non-goals (v1)</strong></p>
+<ul>
+<li>Controlling sessions (no approving prompts, sending messages, stopping agents) — Kaisha is a read-only observer in v1.</li>
+<li>Showing transcript content or acting as a chat viewer.</li>
+<li>Cloud sessions (claude.ai/code web), claude.ai chats, or non-Claude agents.</li>
+<li>Accounts, servers, sync, or telemetry.</li>
+<li>Mac App Store distribution, Windows, or Linux.</li>
+</ul>
+<p><strong>Success metrics</strong></p>
+<div class="table"><table>
+<thead><tr><th>KPI</th><th>Target</th><th>Measurement</th></tr></thead>
+<tbody>
+<tr><td>Time-to-notice "needs you"</td><td>Median &lt; 10 s from state entry to focusing the session</td><td>Local counter: <code>needsPermission/needsAnswer</code> start → focus click or state exit (Diagnostics)</td></tr>
+<tr><td>State accuracy</td><td>≥ 95% (Enhanced) / ≥ 85% (zero-config)</td><td>Scripted 50-transition session vs. ground truth (<code>Tests/Accuracy</code>)</td></tr>
+<tr><td>Daily use</td><td>Panel or menu opened ≥ 5 days/week for 4 consecutive weeks</td><td>Local-only usage counter, shown in Diagnostics</td></tr>
+<tr><td>Resource cost</td><td>CPU avg &lt; 1% panel hidden, &lt; 5% panel visible; RSS &lt; 150 MB</td><td>Instruments + <code>Tests/Performance</code></td></tr>
+<tr><td>Integration safety</td><td>0 incidents of Claude Code breakage from Enhanced Mode in 30 days</td><td>Manual log + installer test suite</td></tr>
+<tr><td>v2 commercial</td><td>20 beta users, 5 paid licenses in month 1 after launch</td><td>Lemon Squeezy dashboard</td></tr>
+</tbody>
+</table></div>
+<h2 id="4-users--personas">4. Users &amp; Personas<a class="anchor" href="#4-users--personas" aria-label="Link to this section">#</a></h2>
+<p><strong>P1 — Ian, the Agent Wrangler (primary, v1)</strong></p>
+<ul>
+<li>Builder shipping several projects at once with Claude Code (CLI + desktop Code tab), Max plan.</li>
+<li>JTBD: "Tell me which agent needs me right now; let me jump to it in one click; warn me before I hit my limits."</li>
+<li>Frustrations: agents blocked for minutes unnoticed; window-hopping; surprise rate limits; no single picture of "the team".</li>
+</ul>
+<p><strong>P2 — Dana, the Indie Developer (buyer, v2)</strong></p>
+<ul>
+<li>Pro/Max subscriber running 2–4 sessions; values polish and delight; wary of tools that edit config.</li>
+<li>JTBD: "A cute, trustworthy ambient view of my agents that I can install in a minute and remove cleanly."</li>
+<li>Frustrations: tools needing API keys or accounts, heavy Electron apps, anything that breaks Claude Code.</li>
+</ul>
+<p><strong>P3 — Ken, the Team Lead (future, v2+)</strong></p>
+<ul>
+<li>Leads a small team of developers each running agents.</li>
+<li>JTBD: "See my team's office: who is blocked, who is burning usage."</li>
+<li>Out of scope for v1; the data model carries <code>machineId</code> / <code>rootId</code> so this is additive later.</li>
+</ul>
+<h2 id="5-user-journeys">5. User Journeys<a class="anchor" href="#5-user-journeys" aria-label="Link to this section">#</a></h2>
+<p><strong>J1 — First launch (zero-config)</strong></p>
+<ol>
+<li>Ian opens Kaisha.app → the menu bar shows a tiny office icon.</li>
+<li>Within 3 s, the floating office panel shows one salaryman per live session at a desk, with a name plate (session name) and a pose for its state.</li>
+<li>A one-time tip offers Enhanced Mode for "per-tool animations and plan limits".</li>
+</ol>
+<ul>
+<li><em>Unhappy:</em> no sessions → office lights dimmed, "No one's at work yet." <code>~/.claude</code> missing → setup hint with the docs link. <code>claude</code> CLI not found → registry-only mode, flagged in Diagnostics.</li>
+</ul>
+<p><strong>J2 — An agent needs a decision (primary journey)</strong></p>
+<ol>
+<li>A session hits a permission prompt → its salaryman stands, walks to the bucho's desk (yours), and holds up a document awaiting your hanko; red "!" bubble; menu bar badge shows <code>1</code>.</li>
+<li>Ian clicks the salaryman → Kaisha focuses that session's terminal tab or the Claude desktop app.</li>
+<li>Ian approves in Claude Code → the salaryman bows, walks back, and starts typing.</li>
+</ol>
+<ul>
+<li><em>Unhappy:</em> focusing fails (unsupported terminal) → toast "Couldn't focus — session id copied". The state goes stale (missed event) → reconciled within 10 s by the <code>claude agents</code> poll.</li>
+</ul>
+<p><strong>J3 — Enable Enhanced Mode</strong></p>
+<ol>
+<li>Settings → Enhanced Mode → Kaisha shows an exact diff of the <code>~/.claude/settings.json</code> changes (hook entries + status line wrapper).</li>
+<li>Ian clicks <strong>Enable</strong> → backup written → atomic merge → validation → "Done. New sessions pick this up; restart running sessions to include them."</li>
+<li>Ian's existing status line looks identical; plan-limit bars appear after the next assistant message.</li>
+</ol>
+<ul>
+<li><em>Unhappy:</em> settings.json is invalid JSON or managed by policy → abort with an explanation, no write. The write fails → automatic restore from backup.</li>
+</ul>
+<p><strong>J4 — Waiting on a PR</strong></p>
+<ol>
+<li>A session opens a PR and finishes its turn → its salaryman files a ringi-sho (稟議書) in the circulation tray and sits checking his watch; amber ⏳ CI badge.</li>
+<li>CI fails → red ✗ badge, optional notification "CI failed on #42 (kaisha)". Changes requested → amber "!".</li>
+<li>PR merged → the salaryman bows; the PR badge clears.</li>
+</ol>
+<p><strong>J5 — Check usage</strong></p>
+<ol>
+<li>Ian glances at the time card: "5-hour: 72% · resets in 1h 20m", "Week: 41% · resets Thu 09:00".</li>
+<li>The expense slip shows "Today ≈ $38.20 (API-equivalent) · 4.1M tokens · 6 sessions"; hover a desk for per-session numbers.</li>
+<li>At 80% / 95% of either limit, an optional notification fires.</li>
+</ol>
+<ul>
+<li><em>Unhappy:</em> no recent status line data (no active session) → "as of 2h ago" in grey. Enhanced Mode off → limits hidden, with an "Enable Enhanced Mode to see plan limits" link.</li>
+</ul>
+<p><strong>J6 — Remove Enhanced Mode / uninstall</strong></p>
+<ol>
+<li>Settings → Enhanced Mode → <strong>Disable</strong> → Kaisha removes exactly its entries and restores the original <code>statusLine</code>.</li>
+<li>If the app was deleted first, <code>~/.kaisha/bin/kaisha-statusline.sh</code> still runs the original status line, and <code>~/.kaisha/bin/kaisha-bridge uninstall</code> cleans up (documented in the README).</li>
+</ol>
+<h2 id="6-functional-requirements">6. Functional Requirements<a class="anchor" href="#6-functional-requirements" aria-label="Link to this section">#</a></h2>
+<h3 id="61-must-have-v1--each-item-is-testable">6.1 Must-have (v1) — each item is testable<a class="anchor" href="#61-must-have-v1--each-item-is-testable" aria-label="Link to this section">#</a></h3>
+<p><strong>Session discovery &amp; state (zero-config tier)</strong></p>
+<ul>
+<li><strong>FR-1</strong> Discover live sessions from <code>&lt;claudeRoot&gt;/sessions/*.json</code> (default root <code>~/.claude</code>, plus any configured <code>CLAUDE_CONFIG_DIR</code> roots) within 1 s of file creation using FSEvents. Verify liveness with <code>kill(pid, 0)</code> plus a <code>procStart</code> match. Remove a session within 5 s of its process exiting.</li>
+<li><strong>FR-2</strong> Reconcile with <code>claude agents --json</code> on registry change (debounced 300 ms) and every 10 s (every 30 s when Enhanced Mode is healthy). Map <code>status</code> / <code>waitingFor</code> / <code>state</code> per §9.4. Decode tolerantly (unknown fields and values ignored, missing CLI → registry-only).</li>
+<li><strong>FR-3</strong> Tail each live session's transcript (<code>&lt;root&gt;/projects/&lt;encoded-cwd&gt;/&lt;sessionId&gt;.jsonl</code>, or <code>transcript_path</code> from hooks) incrementally from a stored byte offset. Extract only <code>gitBranch</code>, <code>model</code>, <code>message.usage</code> (deduped by <code>message.id</code> + <code>requestId</code>), and the last in-flight <code>tool_use</code> name. Never persist message content.</li>
+<li><strong>FR-4</strong> The StateEngine computes one <code>Activity</code> per session using the precedence rules in §9.4. Transient states expire automatically (<code>done</code> after 4 s, <code>arriving</code> after its walk-in animation).</li>
+<li><strong>FR-5</strong> Desks: each session keeps a stable desk (keyed by <code>sessionId</code>, persisted). New sessions take the free desk nearest the front. 12 desks render (3 rows × 4); overflow shows "+N in the break room" and is listed in the menu. An ended session plays its exit animation, then frees the desk.</li>
+</ul>
+<p><strong>Enhanced Mode (opt-in tier)</strong></p>
+<ul>
+<li><strong>FR-6</strong> Settings → Enhanced Mode shows a human-readable diff of the exact <code>~/.claude/settings.json</code> change and requires an explicit <strong>Enable</strong> click.</li>
+<li><strong>FR-7</strong> Installer behavior:
+<ul>
+<li>Backs up to <code>~/Library/Application Support/Kaisha/backups/settings.&lt;ISO8601&gt;.json</code>.</li>
+<li>Merges only Kaisha-owned entries (identified by the command path <code>~/.kaisha/bin/</code>), preserving every other key and hook.</li>
+<li>Replaces <code>statusLine.command</code> with <code>~/.kaisha/bin/kaisha-statusline.sh</code> and stores the original command in Kaisha config.</li>
+<li>Writes atomically (temp file + <code>rename</code>), then re-parses to validate.</li>
+<li>Refuses if the file is invalid JSON, a symlink outside <code>$HOME</code>, or overridden by managed policy.</li>
+</ul></li>
+<li><strong>FR-8</strong> Uninstall removes exactly the Kaisha entries and restores the original <code>statusLine</code> (semantically equal to the pre-install file). It is idempotent. It is also available as the <code>kaisha-bridge uninstall</code> CLI.</li>
+<li><strong>FR-9</strong> Hooks for <code>SessionStart</code>, <code>SessionEnd</code>, <code>UserPromptSubmit</code>, <code>PreToolUse</code>, <code>PostToolUse</code>, <code>PostToolUseFailure</code>, <code>PermissionRequest</code>, <code>Notification</code>, <code>Stop</code>, <code>StopFailure</code>, <code>SubagentStart</code>, <code>SubagentStop</code>, <code>PreCompact</code> and <code>PostCompact</code> run <code>kaisha-bridge hook</code>. The bridge:
+<ul>
+<li>reads at most 8 MB of stdin and reduces it to allow-listed fields (tool inputs to path/command/url/pattern; prompts, contents, responses and messages dropped; strings ≤ 2 KB), so every frame fits in 256 KB and a large <code>Write</code>'s permission request is never lost;</li>
+<li>forwards it over the Unix domain socket <code>~/.kaisha/run/ingest.sock</code> within a 150 ms total budget (connects that hit a full backlog are retried within the budget);</li>
+<li><strong>never writes to stdout</strong> and <strong>always exits 0</strong>;</li>
+<li>drops the event silently if the app is not running.</li>
+</ul></li>
+<li><strong>FR-10</strong> <code>kaisha-statusline.sh</code> reads stdin once, passes a copy to <code>kaisha-bridge statusline</code> (background, ignoring failure), and then runs the user's original status line command with identical stdin, passing its stdout and exit code through unchanged. Added latency p95 ≤ 30 ms. If the bridge is missing, the original status line still renders.</li>
+<li><strong>FR-11</strong> Per-tool activity from hooks per §9.4. The displayed tool target is redacted by default: file basename for edits/reads, program name only for Bash (<code>npm</code>, not <code>npm test --token=…</code>), host only for web fetches.</li>
+</ul>
+<p><strong>Waiting on PR</strong></p>
+<ul>
+<li><strong>FR-12</strong> For a session that is idle with a <code>gitBranch</code>, resolve its open PR from the status line <code>pr</code> field (Enhanced) or via <code>gh pr list --head &lt;branch&gt; --state open --json number,url,title,isDraft</code> run in <code>cwd</code> (zero-config). While the session is idle, poll <code>gh pr view &lt;n&gt; --json state,reviewDecision,statusCheckRollup,mergeable</code> every 60 s, with a global cap of 1 <code>gh</code> call per 10 s. Show <code>waitingOnPR</code> with CI (<code>pending</code> / <code>passing</code> / <code>failing</code>) and review (<code>required</code> / <code>approved</code> / <code>changesRequested</code>). A merge triggers a bow and clears the PR.</li>
+<li><strong>FR-13</strong> If <code>gh</code> is missing or unauthenticated, PR features are disabled, with a one-line hint in Diagnostics. Kaisha never reads GitHub tokens itself.</li>
+</ul>
+<p><strong>Usage</strong></p>
+<ul>
+<li><strong>FR-14</strong> Plan limits: show 5-hour and 7-day <code>used_percentage</code> with reset countdowns from the freshest status line <code>rate_limits</code> snapshot. Data older than 15 min shows "as of &lt;time&gt;". When Enhanced Mode is off, limits are hidden behind an enable link.</li>
+<li><strong>FR-15</strong> Tokens and estimated cost: today, last 7 days, per session, and per model. Computed from transcripts under each root (including sessions that ended today) using a bundled, user-updatable <code>PriceTable.json</code>. Per-session cost prefers status line <code>cost.total_cost_usd</code> when present. Always labeled "API-equivalent estimate".</li>
+<li><strong>FR-16</strong> Optional threshold notifications at 80% and 95% of each limit, at most once per limit window.</li>
+</ul>
+<p><strong>Office panel</strong></p>
+<ul>
+<li><strong>FR-17</strong> A floating <code>NSPanel</code>:
+<ul>
+<li>non-activating, always-on-top (toggleable), shown on all Spaces and beside full-screen apps;</li>
+<li>draggable, with 3 scales (1×, 2×, 3× of the 480×320 art canvas);</li>
+<li>remembers its position per display, with an adjustable opacity and a click-through toggle;</li>
+<li>renders at ≤ 30 fps, and pauses rendering when occluded or hidden.</li>
+</ul></li>
+<li><strong>FR-18</strong> An isometric office scene: the bucho's desk (you) at the front, 12 employee desks, and props per <code>docs/art/prompt-guide.md</code>. Each session is a salaryman with a name plate (session name, truncated to 14 chars) and a tie color hashed from its project. Activities are animated per §9.5, with speech bubbles and badges as overlays.</li>
+<li><strong>FR-19</strong> Accessibility:
+<ul>
+<li>Reduce Motion → static poses plus icon bubbles.</li>
+<li>VoiceOver → each desk is an element labeled "&lt;name&gt;, &lt;activity&gt;, &lt;elapsed&gt;".</li>
+<li>Keyboard → arrow keys move between desks, Return focuses the session, Space shows its card.</li>
+</ul></li>
+<li><strong>FR-20</strong> Placeholder art ships first: programmatic isometric blocks and figures. The <code>AnimationCatalog</code> maps each <code>Activity</code> to atlas frames, with a fallback to placeholders, so final art drops in with no code changes.</li>
+</ul>
+<p><strong>Menu bar</strong></p>
+<ul>
+<li><strong>FR-21</strong> <code>MenuBarExtra</code> with a template icon and a badge showing the number of sessions in <code>needsPermission</code> or <code>needsAnswer</code>. The dropdown contains:
+<ul>
+<li>the session list (state glyph, name, project, time in state);</li>
+<li>usage mini-bars;</li>
+<li>Open Office, Settings, Diagnostics and Quit.</li>
+</ul></li>
+</ul>
+<p><strong>Interaction</strong></p>
+<ul>
+<li><strong>FR-22</strong> The hover card (or Space key) shows:
+<ul>
+<li>session name, project (<code>~</code>-abbreviated cwd), branch and entrypoint (<code>cli</code> / <code>claude-desktop</code>);</li>
+<li>activity and redacted target, plus time in state;</li>
+<li>model, context %, tokens and estimated cost;</li>
+<li>PR number and CI/review status.</li>
+</ul></li>
+<li><strong>FR-23</strong> Click to focus:
+<ul>
+<li><strong><code>cli</code> in tmux</strong> (registry <code>tmux</code> field) → <code>tmux switch-client</code> / <code>select-window</code>.</li>
+<li><strong><code>cli</code> in Terminal.app or iTerm2</strong> → select the tab by TTY via Apple Events, passing the TTY as an argument (not by string interpolation).</li>
+<li><strong>Other terminals</strong> → activate the owning GUI app found by walking parent PIDs.</li>
+<li><strong><code>claude-desktop</code></strong> → open <code>claude://code/continue?session=&lt;hostSessionId&gt;</code> (registry <code>hostSessionId</code>, format <code>local_&lt;uuid&gt;</code>), which opens that exact Code session (confirmed 2026-11-16, Spike S1). If the id is missing or the link fails, activate Claude.app instead.</li>
+<li><strong>On failure</strong> → a toast, with the session id copied to the clipboard.</li>
+</ul></li>
+<li><strong>FR-24</strong> The right-click menu offers Focus, Open PR, Reveal Project in Finder, Copy Session ID, Rename Label (local alias) and Pin Desk.</li>
+</ul>
+<p><strong>Alerts</strong></p>
+<ul>
+<li><p><strong>FR-25</strong> When a session enters <code>needsPermission</code> or <code>needsAnswer</code>:</p>
+<ul>
+<li>the bubble and a red desk lamp show immediately, and the menu bar badge updates;</li>
+<li>an optional macOS notification fires after a 3 s debounce, with a <strong>Focus</strong> action;</li>
+<li>an optional sound plays.</li>
+</ul>
+<p>Notifications respect macOS Focus modes. They are off by default, to avoid duplicating Claude Code's own notifications.</p></li>
+<li><strong>FR-26</strong> CI failing or changes requested on a session's PR → red/amber badge, plus an optional notification.</li>
+</ul>
+<p><strong>Widget</strong></p>
+<ul>
+<li><p><strong>FR-27</strong> A WidgetKit extension with small, medium and large sizes reads <code>snapshot.json</code> from the App Group container:</p>
+<ul>
+<li><strong>Small:</strong> needs-you count plus 3 mini desks.</li>
+<li><strong>Medium:</strong> 6 desks plus 2 usage bars.</li>
+<li><strong>Large:</strong> the office plus the time card.</li>
+</ul>
+<p>Tapping opens <code>kaisha://focus?session=&lt;id&gt;</code> or the panel. The app reloads timelines on needs-you changes (throttled to ≥ 60 s apart) and otherwise every 15 min. The widget shows "as of HH:mm".</p></li>
+</ul>
+<p><strong>Settings, diagnostics, tooling</strong></p>
+<ul>
+<li><strong>FR-28</strong> Settings:
+<ul>
+<li>launch at login (<code>SMAppService</code>);</li>
+<li>Claude roots;</li>
+<li>Enhanced Mode;</li>
+<li>notifications and sound;</li>
+<li>panel behavior;</li>
+<li>nap threshold (default 15 min);</li>
+<li>tool-target privacy (<code>off</code> / <code>redacted</code> / <code>full</code>).</li>
+</ul></li>
+<li><strong>FR-29</strong> A Diagnostics window shows:
+<ul>
+<li>the health of each source (registry, agents CLI, transcripts, hooks, status line, <code>gh</code>), with last success and last error;</li>
+<li>the last 200 events (metadata only);</li>
+<li>a <strong>Copy diagnostics</strong> button (redacted).</li>
+</ul></li>
+<li><strong>FR-30</strong> An office simulator (Debug builds, plus ⌥-click in release) replays scripted timelines from <code>Simulator/*.json</code> to preview every state and animation without real sessions.</li>
+</ul>
+<h3 id="62-nice-to-have-post-v1">6.2 Nice-to-have (post-v1)<a class="anchor" href="#62-nice-to-have-post-v1" aria-label="Link to this section">#</a></h3>
+<ol>
+<li>Subagent sprites: kōhai (juniors) appear on <code>SubagentStart</code> and run errands for their senpai.</li>
+<li>Custom characters and skins per project; paid sprite packs.</li>
+<li>Approve/deny permission prompts from Kaisha (v2, after a dedicated security review; uses Claude Code's <code>PermissionRequest</code> hook decision output).</li>
+<li>Cloud sessions (claude.ai/code), if an official API appears.</li>
+<li>Multi-Mac "team office" via opt-in CloudKit sync.</li>
+<li>Japanese localization (String Catalog from day one).</li>
+<li>Global hotkey to toggle the panel.</li>
+<li>Day/dusk/night skyline following the local clock; seasonal decorations (sakura, tanabata, year-end).</li>
+<li>Daily "office report" (sessions, hours, tokens, cost) exported as CSV/Markdown, optionally to the SecondBrain inbox.</li>
+<li>Sound pack (hanko thump, typing, chime).</li>
+<li>Licensing and a 14-day trial (Lemon Squeezy).</li>
+<li>Homebrew cask.</li>
+<li>Adapters for other coding agents (e.g., Codex CLI, Gemini CLI) behind a <code>SessionSource</code> protocol.</li>
+<li>IDE-extension sessions (likely free if they register in <code>~/.claude/sessions</code>; verified in Spike S4).</li>
+</ol>
+<h3 id="63-external-integrations">6.3 External integrations<a class="anchor" href="#63-external-integrations" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>System</th><th>Direction</th><th>Mechanism</th><th>Payload / fields used</th></tr></thead>
+<tbody>
+<tr><td>Claude Code session registry</td><td>Read</td><td>FSEvents on <code>&lt;root&gt;/sessions/*.json</code></td><td><code>pid, sessionId, cwd, name, status (busy|idle), kind, entrypoint (cli|claude-desktop), tmux, startedAt, updatedAt, statusUpdatedAt, version</code> — <strong>undocumented</strong>, decoded tolerantly</td></tr>
+<tr><td><code>claude agents --json</code></td><td>Read</td><td><code>Process</code> spawn (~0.1 s CPU per call)</td><td><code>id, sessionId, pid, name, cwd, kind, state (working|blocked|done|failed|stopped), status (busy|waiting|idle), waitingFor</code> — documented</td></tr>
+<tr><td>Transcripts</td><td>Read</td><td>Incremental file tail</td><td><code>type, timestamp, gitBranch, isSidechain, message.model, message.id, requestId, message.usage{input_tokens, output_tokens, cache_creation_input_tokens, cache_read_input_tokens}, message.content[].type==&quot;tool_use&quot;.name</code></td></tr>
+<tr><td>Claude Code hooks</td><td>Inbound</td><td><code>command</code> hook → <code>kaisha-bridge hook</code> → Unix domain socket</td><td><code>session_id, transcript_path, cwd, hook_event_name, tool_name, tool_use_id, notification_type, agent_id, agent_type, source, reason, error</code> (<code>tool_input</code> used only for redacted targets, never stored)</td></tr>
+<tr><td>Claude desktop app</td><td>Outbound</td><td>URL scheme <code>claude://code/continue?session=local_&lt;id&gt;</code> (<strong>undocumented</strong> route observed in Claude.app; also <code>claude://code/needs-input</code>)</td><td>Opens a specific Code session for click-to-focus</td></tr>
+<tr><td>Claude Code status line</td><td>Inbound</td><td><code>statusLine</code> wrapper → <code>kaisha-bridge statusline</code></td><td><code>session_id, rate_limits.five_hour/seven_day{used_percentage, resets_at}, cost.total_cost_usd, context_window.used_percentage, model.display_name, pr{number,url,review_state}, workspace.repo</code></td></tr>
+<tr><td><code>~/.claude/settings.json</code></td><td>Write (Enhanced Mode only)</td><td>JSON merge, atomic write</td><td><code>hooks.*</code>, <code>statusLine</code></td></tr>
+<tr><td>GitHub</td><td>Read</td><td><code>gh</code> CLI with the user's auth</td><td>PR <code>number, url, state, isDraft, reviewDecision, statusCheckRollup, mergeable</code></td></tr>
+<tr><td>macOS</td><td>Both</td><td>UserNotifications, WidgetKit, SMAppService, Apple Events (Terminal, iTerm2), <code>tmux</code></td><td>—</td></tr>
+<tr><td>Sparkle appcast (v1.1)</td><td>Read</td><td>HTTPS + EdDSA signature</td><td>appcast XML</td></tr>
+<tr><td>Lemon Squeezy (v2)</td><td>Both</td><td>HTTPS license API</td><td>license key, instance id</td></tr>
+</tbody>
+</table></div>
+<h2 id="7-non-functional-requirements">7. Non-Functional Requirements<a class="anchor" href="#7-non-functional-requirements" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><p><strong>Performance</strong></p>
+<div class="table"><table>
+<thead><tr><th>Metric</th><th>p50</th><th>p95</th><th>p99</th></tr></thead>
+<tbody>
+<tr><td>Hook event → sprite change</td><td>60 ms</td><td>250 ms</td><td>500 ms</td></tr>
+<tr><td>Registry change → sprite change</td><td>0.4 s</td><td>1.5 s</td><td>3 s</td></tr>
+<tr><td><code>kaisha-bridge hook</code> wall time</td><td>8 ms</td><td>25 ms</td><td>60 ms</td></tr>
+<tr><td>Status line added latency</td><td>10 ms</td><td>30 ms</td><td>80 ms</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li>Cold launch to first frame &lt; 1 s.</li>
+<li>CPU: &lt; 1% average with the panel hidden, &lt; 5% with it visible at 30 fps.</li>
+<li>RSS &lt; 150 MB. Ingest: 50 events/s sustained with no <code>needs-you</code> events dropped.</li>
+</ul></li>
+<li><strong>Scalability:</strong> track up to 32 concurrent sessions across all roots (12 rendered); scan up to 2 GB of transcripts incrementally (first scan in the background, then O(new bytes)).</li>
+<li><strong>Availability/reliability:</strong> crash-free sessions ≥ 99.5%. Every source fails independently and degrades to the next tier. Kaisha failures must never affect Claude Code.</li>
+<li><strong>Accessibility:</strong> WCAG 2.2 AA for all SwiftUI surfaces (contrast ≥ 4.5:1 for text, never color-only state, VoiceOver labels, full keyboard navigation, Reduce Motion, Reduce Transparency).</li>
+<li><strong>i18n/l10n:</strong> English v1, with all strings in <code>Localizable.xcstrings</code>. Japanese in v2. Dates and numbers use the locale; ISO 8601 in files.</li>
+<li><strong>Support matrix:</strong> macOS 15 Sequoia and later, universal binary (Apple Silicon + Intel). Claude Code ≥ 2.1.300 (tested on 2.1.325); newer versions must degrade gracefully, never crash. Terminals: Terminal.app, iTerm2 and tmux get first-class focus; Ghostty, WezTerm, Warp and VS Code get app-level focus.</li>
+<li><strong>Privacy:</strong> no network access except <code>gh</code> (user-initiated auth), Sparkle (v1.1) and licensing (v2). No analytics.</li>
+</ul>
+<h2 id="8-recommended-tech-stack">8. Recommended Tech Stack<a class="anchor" href="#8-recommended-tech-stack" aria-label="Link to this section">#</a></h2>
+<blockquote>
+<p>Versions verified against GitHub releases on 2026-11-16. Re-check at install time (<code>gh api repos/&lt;owner&gt;/&lt;repo&gt;/releases/latest</code>).</p>
+</blockquote>
+<div class="table"><table>
+<thead><tr><th>Layer</th><th>Technology</th><th>Version</th><th>Rationale</th></tr></thead>
+<tbody>
+<tr><td>Language</td><td>Swift</td><td>6.4 toolchain (Xcode 27.2), Swift 6 language mode, complete strict concurrency</td><td>Native, safe concurrency; required for WidgetKit</td></tr>
+<tr><td>App UI</td><td>SwiftUI (<code>MenuBarExtra</code>, <code>Settings</code>, <code>Window</code>) + AppKit <code>NSPanel</code></td><td>macOS 15 SDK+</td><td>Native menu bar and floating panel; SwiftUI for cards and settings</td></tr>
+<tr><td>Rendering</td><td>SpriteKit via <code>SpriteView</code></td><td>system</td><td>2D sprite animation, texture atlases, nearest-neighbor filtering, tiny footprint</td></tr>
+<tr><td>Widget</td><td>WidgetKit</td><td>system</td><td>Desktop and Notification Center widget</td></tr>
+<tr><td>Shared state</td><td>App Group container (team-ID-prefixed)</td><td>system</td><td>Widget reads the snapshot without prompts on macOS 15+</td></tr>
+<tr><td>Core logic</td><td><code>KaishaCore</code> local Swift package</td><td>—</td><td>Pure, testable logic (<code>swift test</code>), with no UI dependencies</td></tr>
+<tr><td>Bridge CLI</td><td><code>kaisha-bridge</code> + swift-argument-parser</td><td>1.8.2</td><td>Tiny signed helper for hooks and the status line</td></tr>
+<tr><td>Project generation</td><td>XcodeGen (<code>project.yml</code>)</td><td>2.46.0</td><td>No <code>.pbxproj</code> merge conflicts; agent-friendly</td></tr>
+<tr><td>Auto-update</td><td>Sparkle</td><td>2.10.1</td><td>Standard for notarized direct-distribution Mac apps (EdDSA-signed)</td></tr>
+<tr><td>Tests</td><td>Swift Testing (bundled) + XCTest (UI/perf) + swift-snapshot-testing</td><td>bundled / 1.19.7</td><td>Modern parametrized tests; snapshot tests for widget and cards</td></tr>
+<tr><td>Format / lint</td><td><code>swift format</code> (toolchain-bundled) + SwiftLint</td><td>bundled / 0.65.1</td><td>Formatting and lint rules</td></tr>
+<tr><td>Secrets scan</td><td>gitleaks</td><td>8.30.1</td><td>Pre-commit + CI</td></tr>
+<tr><td>Git hooks</td><td>pre-commit</td><td>4.7.0</td><td>gitleaks, format, lint, commitlint</td></tr>
+<tr><td>SAST</td><td>Semgrep CE</td><td>1.185.0</td><td>Free on private repos (CodeQL needs paid GHAS on private repos)</td></tr>
+<tr><td>Packaging</td><td><code>xcodebuild archive</code> + <code>xcrun notarytool</code> + create-dmg</td><td>Xcode 27.2 / 1.3.0</td><td>Developer ID–signed, notarized, stapled DMG</td></tr>
+<tr><td>Release</td><td>release-please-action</td><td>v5.0.0</td><td>Changelog and semver from Conventional Commits</td></tr>
+<tr><td>CI</td><td>GitHub Actions (<code>ubuntu-latest</code> for lint, <code>macos-26</code> for build/test — verify the label)</td><td>—</td><td>Native GitHub; macOS minutes cost 10× on private repos, so CI stays lean</td></tr>
+<tr><td>Agent tooling</td><td>XcodeBuildMCP</td><td>2.7.1</td><td>Lets Claude Code build, test and run the macOS app</td></tr>
+<tr><td>Pixel font</td><td>DotGothic16 (OFL)</td><td>—</td><td>Commercial-OK, Japanese glyphs</td></tr>
+<tr><td>Storage</td><td>JSON files (no database)</td><td>—</td><td>Tiny data; easy to inspect; no migration tooling needed in v1</td></tr>
+<tr><td>Licensing (v2)</td><td>Lemon Squeezy license API (Merchant of Record)</td><td>—</td><td>Handles VAT/sales tax; simple key activation</td></tr>
+</tbody>
+</table></div>
+<p><strong>User-set constraints:</strong> native macOS only; direct distribution (no App Store); local-only data; Claude Code must never be affected.
+<strong>Deliberately not used:</strong> Supabase, Next.js, Prisma, Vercel, and the skill's other web defaults. There is no server, account system or database; multi-tenancy is handled by <code>rootId</code> / <code>machineId</code> scoping (§11).</p>
+<h2 id="9-system-architecture">9. System Architecture<a class="anchor" href="#9-system-architecture" aria-label="Link to this section">#</a></h2>
+<h3 id="91-components">9.1 Components<a class="anchor" href="#91-components" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">mermaid</span><pre><code class="language-mermaid">flowchart LR
+  subgraph CC[&quot;Claude Code processes (CLI, desktop Code tab)&quot;]
+    REG[&quot;sessions/*.json&quot;]
+    TR[&quot;projects/**/*.jsonl&quot;]
+    HK[&quot;hooks → ~/.kaisha/bin/kaisha-bridge hook&quot;]
+    SL[&quot;statusLine → ~/.kaisha/bin/kaisha-statusline.sh&quot;]
+  end
+  AG[&quot;claude agents --json&quot;]
+  GH[&quot;gh CLI → GitHub API&quot;]
+  subgraph APP[&quot;Kaisha.app (non-sandboxed, LSUIElement)&quot;]
+    RW[RegistryWatcher]
+    AP[AgentsPoller]
+    TT[TranscriptTailer]
+    IS[IngestServer UDS]
+    PW[PRWatcher]
+    SE[StateEngine actor]
+    UE[UsageEngine actor]
+    ST[&quot;Store (@MainActor @Observable)&quot;]
+    MB[MenuBarExtra]
+    OP[Office panel / SpriteKit]
+    SW[SnapshotWriter]
+  end
+  WG[&quot;KaishaWidget.appex (sandboxed)&quot;]
+  REG --&gt; RW --&gt; SE
+  AG --&gt; AP --&gt; SE
+  TR --&gt; TT --&gt; SE
+  TT --&gt; UE
+  HK --&gt; IS
+  SL --&gt; IS
+  IS --&gt; SE
+  IS --&gt; UE
+  GH --&gt; PW --&gt; SE
+  SE --&gt; ST
+  UE --&gt; ST
+  ST --&gt; MB
+  ST --&gt; OP
+  ST --&gt; SW --&gt;|App Group snapshot.json| WG</code></pre></div>
+<ul>
+<li><strong>Kaisha.app:</strong> an agent app (<code>LSUIElement</code>). It is not sandboxed, because it must read <code>~/.claude</code> and spawn <code>claude</code>, <code>gh</code> and <code>tmux</code>. It uses the hardened runtime and is notarized.</li>
+<li><strong>KaishaWidget.appex:</strong> sandboxed (as WidgetKit requires). It reads only <code>snapshot.json</code> from the App Group container.</li>
+<li><strong>kaisha-bridge:</strong> a signed CLI helper, copied from the app bundle to <code>~/.kaisha/bin/</code> on Enable, so hooks keep resolving if the app moves. Subcommands: <code>hook</code>, <code>statusline</code>, <code>doctor</code>, <code>uninstall</code>, <code>version</code>.</li>
+<li><strong>kaisha-statusline.sh:</strong> a POSIX <code>sh</code> wrapper in <code>~/.kaisha/bin/</code>. It is the only command referenced from <code>statusLine</code> and always falls back to the original command.</li>
+</ul>
+<h3 id="92-data-flows">9.2 Data flows<a class="anchor" href="#92-data-flows" aria-label="Link to this section">#</a></h3>
+<ol>
+<li><strong>Registry flow:</strong> FSEvents → decode <code>sessions/&lt;pid&gt;.json</code> → <code>SessionSeen</code> / <code>SessionGone</code> → StateEngine.</li>
+<li><strong>Reconcile flow:</strong> a timer or registry change → <code>claude agents --json</code> → <code>AgentsSnapshot</code> → StateEngine (it authoritatively sets <code>waitingFor</code>, <code>state</code>, and liveness).</li>
+<li><strong>Transcript flow:</strong> for each live session, read <code>[offset, EOF)</code> → parse JSON lines → <code>UsageDelta</code> (UsageEngine) plus <code>ToolInFlight</code> (StateEngine, best effort).</li>
+<li><strong>Hook flow:</strong> Claude Code spawns <code>kaisha-bridge hook</code> → the bridge writes a length-prefixed NDJSON frame to <code>~/.kaisha/run/ingest.sock</code> → IngestServer checks the peer uid (<code>getpeereid</code>) → validate → <code>HookEvent</code> → StateEngine.</li>
+<li><strong>Status line flow:</strong> Claude Code runs the wrapper → it tees stdin to <code>kaisha-bridge statusline</code> → IngestServer → <code>StatusLineSnapshot</code> → UsageEngine (limits, cost) and PRWatcher (PR).</li>
+<li><strong>PR flow:</strong> idle session with a branch → PRWatcher (<code>gh</code>, 1 call per 10 s cap) → <code>PRStatus</code> → StateEngine.</li>
+<li><strong>Output flow:</strong> Store → SwiftUI menu, panel and SpriteKit scene; SnapshotWriter (debounced 2 s) → App Group <code>snapshot.json</code> → <code>WidgetCenter.reloadTimelines</code> (throttled).</li>
+</ol>
+<h3 id="93-trust-boundaries">9.3 Trust boundaries<a class="anchor" href="#93-trust-boundaries" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>ID</th><th>Boundary</th><th>Data crossing</th><th>Primary control</th></tr></thead>
+<tbody>
+<tr><td>TB1</td><td>Claude Code → bridge → IngestServer</td><td>Hook and status line JSON</td><td>Unix socket in a <code>0700</code> dir, <code>getpeereid</code> uid == own uid, 256 KB frame cap, schema validation, write-only protocol</td></tr>
+<tr><td>TB2</td><td><code>~/.claude</code> files → Kaisha</td><td>Registry, transcripts (may contain secrets and untrusted tool output)</td><td>Read-only, tolerant parsers, content never persisted or logged, field allow-list</td></tr>
+<tr><td>TB3</td><td>Kaisha → <code>gh</code> → GitHub</td><td>PR queries</td><td><code>Process</code> with argv arrays (no shell), validated cwd, rate cap; token stays with <code>gh</code></td></tr>
+<tr><td>TB4</td><td>Kaisha → <code>~/.claude/settings.json</code></td><td>Hook and status line entries</td><td>Explicit consent + diff, backup, atomic write, validation, owned-entry tagging</td></tr>
+<tr><td>TB5</td><td>Kaisha → App Group → Widget</td><td>Minimal snapshot</td><td>Names, states and numbers only; versioned schema</td></tr>
+<tr><td>TB6</td><td>Update server → Kaisha (v1.1)</td><td>App binaries</td><td>HTTPS + Sparkle EdDSA + Developer ID + notarization</td></tr>
+<tr><td>TB7</td><td>Kaisha → Terminal / iTerm2 / tmux</td><td>Focus commands</td><td>TTY validated <code>^/dev/ttys[0-9]+$</code>; argv passing, no script string interpolation</td></tr>
+</tbody>
+</table></div>
+<h3 id="94-state-model">9.4 State model<a class="anchor" href="#94-state-model" aria-label="Link to this section">#</a></h3>
+<div class="code"><span class="code-lang">swift</span><pre><code class="language-swift">enum Activity: Equatable, Sendable {
+  case arriving, leaving
+  case thinking
+  case coding(target: String?)        // Edit, Write, MultiEdit, NotebookEdit
+  case running(target: String?)       // Bash, BashOutput, KillShell, Monitor, mcp__* (v1)
+  case reading(target: String?)       // Read, Grep, Glob, LS, LSP, WebFetch, WebSearch, ToolSearch
+  case delegating(count: Int)         // Agent/Task/Workflow in flight
+  case needsPermission(tool: String?) // permission prompt
+  case needsAnswer                    // AskUserQuestion, ExitPlanMode, elicitation, &quot;input needed&quot;
+  case waitingOnPR(PRStatus)
+  case idle                           // time in state: SessionState.activitySince
+  case napping                        // idle ≥ nap threshold (15 min)
+  case done                           // turn finished (transient, 4 s)
+  case error(String?)
+  case compacting
+  case rateLimited(resetsAt: Date?)
+  case unknown
+}</code></pre></div>
+<p><strong>Precedence when signals conflict</strong> (highest first):</p>
+<ol>
+<li><code>needsPermission</code></li>
+<li><code>needsAnswer</code></li>
+<li><code>error</code></li>
+<li><code>rateLimited</code></li>
+<li><code>compacting</code></li>
+<li>tool activity: <code>coding</code> / <code>running</code> / <code>reading</code> / <code>delegating</code></li>
+<li><code>thinking</code></li>
+<li><code>waitingOnPR</code></li>
+<li><code>done</code></li>
+<li><code>napping</code></li>
+<li><code>idle</code></li>
+</ol>
+<p>A signal older than its source's freshness window (hooks 120 s, agents 15 s, registry 30 s, transcript 60 s) loses to a fresher lower-tier signal. "Needs you" = <code>needsPermission</code> ∪ <code>needsAnswer</code>.</p>
+<p><strong>Signal → activity mapping</strong></p>
+<div class="table"><table>
+<thead><tr><th>Signal</th><th>Tier</th><th>Activity</th></tr></thead>
+<tbody>
+<tr><td>Registry <code>status: busy</code></td><td>0</td><td><code>thinking</code> (refined by others)</td></tr>
+<tr><td>Registry <code>status: idle</code></td><td>0</td><td><code>idle</code> → <code>waitingOnPR</code> if an open PR exists</td></tr>
+<tr><td>Agents <code>status: waiting</code> + <code>waitingFor: &quot;permission prompt&quot;</code> / <code>&quot;sandbox request&quot;</code></td><td>0</td><td><code>needsPermission</code></td></tr>
+<tr><td>Agents <code>waitingFor: &quot;input needed&quot;</code> / <code>&quot;dialog open&quot;</code> / <code>&quot;worker request&quot;</code></td><td>0</td><td><code>needsAnswer</code></td></tr>
+<tr><td>Agents <code>state: blocked</code> (background)</td><td>0</td><td><code>needsAnswer</code> (or <code>needsPermission</code> if <code>waitingFor</code> says so)</td></tr>
+<tr><td>Agents <code>state: failed</code></td><td>0</td><td><code>error</code></td></tr>
+<tr><td>Transcript: last assistant <code>tool_use</code> with no matching <code>tool_result</code></td><td>0 (best effort)</td><td>Tool-mapped activity</td></tr>
+<tr><td><code>UserPromptSubmit</code></td><td>1</td><td><code>thinking</code></td></tr>
+<tr><td><code>PreToolUse(tool)</code></td><td>1</td><td>Tool-mapped; <code>AskUserQuestion</code> / <code>ExitPlanMode</code> → <code>needsAnswer</code></td></tr>
+<tr><td><code>PostToolUse</code> / <code>PostToolUseFailure</code></td><td>1</td><td><code>thinking</code></td></tr>
+<tr><td><code>PermissionRequest</code>; <code>Notification(permission_prompt)</code></td><td>1</td><td><code>needsPermission</code></td></tr>
+<tr><td><code>Notification(elicitation_dialog | agent_needs_input)</code></td><td>1</td><td><code>needsAnswer</code></td></tr>
+<tr><td><code>Notification(idle_prompt)</code></td><td>1</td><td><code>idle</code></td></tr>
+<tr><td><code>Stop</code></td><td>1</td><td><code>done</code> → <code>idle</code></td></tr>
+<tr><td><code>StopFailure</code></td><td>1</td><td><code>error</code></td></tr>
+<tr><td><code>SubagentStart</code> / <code>SubagentStop</code></td><td>1</td><td><code>delegating(count ± 1)</code></td></tr>
+<tr><td><code>PreCompact</code> / <code>PostCompact</code></td><td>1</td><td><code>compacting</code> / <code>thinking</code></td></tr>
+<tr><td><code>SessionStart</code> / <code>SessionEnd</code></td><td>1</td><td><code>arriving</code> / <code>leaving</code></td></tr>
+<tr><td>Status line <code>rate_limits.*.used_percentage ≥ 100</code>; <code>Notification(quota_*)</code></td><td>1</td><td><code>rateLimited</code></td></tr>
+<tr><td>PRWatcher result</td><td>0 / 1</td><td><code>waitingOnPR(ci, review)</code> details</td></tr>
+</tbody>
+</table></div>
+<h3 id="95-activity--office-scene">9.5 Activity → office scene<a class="anchor" href="#95-activity--office-scene" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>Activity</th><th>Scene</th><th>Animation (art spec)</th><th>Overlay</th></tr></thead>
+<tbody>
+<tr><td><code>arriving</code> / <code>leaving</code></td><td>Walks in from or out to the elevator</td><td><code>walk</code></td><td>—</td></tr>
+<tr><td><code>thinking</code></td><td>Seated, hand on chin</td><td><code>sit_thinking</code></td><td>"…"</td></tr>
+<tr><td><code>coding</code></td><td>Typing fast, monitor glowing</td><td><code>sit_typing</code></td><td>—</td></tr>
+<tr><td><code>running</code></td><td>At the copier, light blinking</td><td><code>stand_copier</code></td><td>—</td></tr>
+<tr><td><code>reading</code></td><td>At the filing cabinet with a binder</td><td><code>stand_filing</code></td><td>—</td></tr>
+<tr><td><code>delegating</code></td><td>Typing; kōhai sprites in v2</td><td><code>sit_typing</code></td><td>small "×N"</td></tr>
+<tr><td><code>needsPermission</code></td><td>At the bucho's desk holding a document for the hanko</td><td><code>stand_hanko_request</code></td><td>red "!"</td></tr>
+<tr><td><code>needsAnswer</code></td><td>Hand raised at desk</td><td><code>raise_hand</code></td><td>red "?"</td></tr>
+<tr><td><code>waitingOnPR</code></td><td>Ringi-sho in tray, checking watch</td><td><code>sit_wait_pr</code></td><td>CI badge ⏳ / ✓ / ✗</td></tr>
+<tr><td><code>idle</code></td><td>Sipping green tea</td><td><code>sip_tea</code></td><td>—</td></tr>
+<tr><td><code>napping</code></td><td>Inemuri (dozing upright)</td><td><code>nap_inemuri</code></td><td>"Zzz"</td></tr>
+<tr><td><code>done</code></td><td>Bows (ojigi)</td><td><code>bow</code></td><td>—</td></tr>
+<tr><td><code>error</code></td><td>Head in hands</td><td><code>sweat_panic</code></td><td>sweat drop</td></tr>
+<tr><td><code>compacting</code></td><td>Feeding the shredder</td><td><code>shred</code></td><td>—</td></tr>
+<tr><td><code>rateLimited</code></td><td>Staring at the time-card clock</td><td><code>stare_clock</code></td><td>clock</td></tr>
+</tbody>
+</table></div>
+<h3 id="96-concurrency">9.6 Concurrency<a class="anchor" href="#96-concurrency" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><code>IngestServer</code>, <code>RegistryWatcher</code>, <code>AgentsPoller</code>, <code>TranscriptTailer</code> and <code>PRWatcher</code> are actors emitting <code>SourceEvent</code>s into an <code>AsyncStream</code>.</li>
+<li><code>StateEngine</code> (actor) reduces events → <code>[SessionID: SessionState]</code> and publishes diffs to the <code>@MainActor</code> <code>Store</code>.</li>
+<li>SpriteKit runs on the main thread. The scene subscribes to Store diffs and never polls.</li>
+</ul>
+<h2 id="10-file--folder-structure">10. File &amp; Folder Structure<a class="anchor" href="#10-file--folder-structure" aria-label="Link to this section">#</a></h2>
+<div class="code"><pre><code>kaisha/
+├── .claude/
+│   ├── settings.json                  # project permissions for Claude Code
+│   ├── agents/
+│   │   ├── security-reviewer.md       # installer/IPC/redaction-focused review
+│   │   ├── swift-test-writer.md       # Swift Testing tests from fixtures
+│   │   └── sprite-integrator.md       # validates atlases against the art spec
+│   └── commands/
+│       ├── simulate.md                # run an office simulator timeline
+│       ├── capture-fixtures.md        # record + redact real payloads into fixtures
+│       └── release-check.md           # pre-release checklist
+├── .github/
+│   ├── workflows/
+│   │   ├── ci.yml
+│   │   └── release.yml
+│   ├── dependabot.yml
+│   ├── CODEOWNERS
+│   └── pull_request_template.md
+├── App/                               # Kaisha.app target
+│   ├── KaishaApp.swift
+│   ├── AppDelegate.swift
+│   ├── Store.swift
+│   ├── MenuBar/MenuBarContent.swift
+│   ├── MenuBar/StatusBadge.swift
+│   ├── Panel/OfficePanel.swift        # NSPanel subclass
+│   ├── Panel/OfficePanelController.swift
+│   ├── Office/OfficeScene.swift
+│   ├── Office/IsoGrid.swift
+│   ├── Office/DeskNode.swift
+│   ├── Office/SalarymanNode.swift
+│   ├── Office/BubbleNode.swift
+│   ├── Office/AnimationCatalog.swift
+│   ├── Office/PlaceholderArt.swift
+│   ├── Usage/TimeCardView.swift
+│   ├── Usage/ExpenseSlipView.swift
+│   ├── Cards/SessionCardView.swift
+│   ├── Focus/SessionFocuser.swift
+│   ├── Focus/TerminalFocusers.swift
+│   ├── Alerts/AlertCenter.swift
+│   ├── Settings/SettingsView.swift
+│   ├── Settings/EnhancedModeView.swift
+│   ├── Diagnostics/DiagnosticsView.swift
+│   ├── Simulator/SimulatorController.swift
+│   ├── Resources/Assets.xcassets
+│   ├── Resources/Sprites/Characters.spriteatlas/
+│   ├── Resources/Sprites/Office.spriteatlas/
+│   ├── Resources/Sprites/UI.spriteatlas/
+│   ├── Resources/PriceTable.json
+│   ├── Resources/Localizable.xcstrings
+│   ├── Info.plist
+│   └── Kaisha.entitlements
+├── Widget/
+│   ├── KaishaWidgetBundle.swift
+│   ├── Provider.swift
+│   ├── SmallOfficeView.swift
+│   ├── MediumOfficeView.swift
+│   ├── LargeOfficeView.swift
+│   ├── Info.plist
+│   └── KaishaWidget.entitlements
+├── Bridge/
+│   ├── main.swift
+│   ├── HookCommand.swift
+│   ├── StatusLineCommand.swift
+│   ├── DoctorCommand.swift
+│   ├── UninstallCommand.swift
+│   └── kaisha-statusline.sh
+├── Packages/KaishaCore/
+│   ├── Package.swift
+│   ├── Sources/KaishaCore/
+│   │   ├── Model/{Session,Activity,Usage,PRStatus,WidgetSnapshot,ClaudeRoot}.swift
+│   │   ├── DataSources/{RegistryScanner,RegistryWatcher,FSEventsMonitor,AgentsPoller,ClaudeCLILocator,TranscriptTailer,IngestServer,PRWatcher}.swift
+│   │   ├── Engine/{StateEngine,ActivityClassifier,UsageEngine,PriceTable,DeskAllocator}.swift
+│   │   ├── Install/{EnhancedModeInstaller,SettingsMerger,BackupStore}.swift
+│   │   ├── IPC/{Frame,UnixSocketServer,UnixSocketClient}.swift
+│   │   └── Support/{Redactor,ProcessRunner,Clock,Paths,Log}.swift
+│   └── Tests/KaishaCoreTests/
+│       ├── Fixtures/{registry,agents,hooks,statusline,transcripts,settings}/
+│       └── *.swift
+├── Simulator/
+│   ├── all-states.json
+│   └── busy-morning.json
+├── Tests/
+│   ├── KaishaUITests/
+│   ├── Accuracy/
+│   └── Performance/
+├── docs/
+│   ├── implementation-plan.md
+│   ├── progress-log.md
+│   ├── compliance-roadmap.md
+│   ├── art/prompt-guide.md
+│   ├── art/references/README.md
+│   ├── adr/0001-native-swift-spritekit.md
+│   ├── adr/0002-tiered-data-sources-and-bridge.md
+│   ├── adr/0003-direct-distribution-no-sandbox.md
+│   ├── adr/0004-no-undocumented-usage-api.md
+│   └── runbooks/{sessions-missing,statusline-broken,high-cpu}.md
+├── scripts/
+│   ├── bootstrap.sh                   # brew bundle, pre-commit install, xcodegen
+│   ├── capture-fixtures.sh
+│   ├── check-sprites.sh
+│   ├── lint.sh
+│   └── release.sh
+├── project.yml                        # XcodeGen spec
+├── Brewfile
+├── .pre-commit-config.yaml
+├── .swiftlint.yml
+├── .swift-format
+├── .editorconfig
+├── .gitattributes
+├── .gitignore
+├── config.example.json                # documented Kaisha config keys (no secrets)
+├── CHANGELOG.md
+├── CLAUDE.md
+├── LICENSE                            # proprietary, all rights reserved
+├── PRD.md
+└── README.md</code></pre></div>
+<blockquote>
+<p>There is no <code>.env.example</code>: v1 has no secrets. Signing and notarization credentials live in the login Keychain locally and in GitHub Actions encrypted secrets (§13.6). <code>config.example.json</code> documents the runtime config.</p>
+</blockquote>
+<h2 id="11-data-model">11. Data Model<a class="anchor" href="#11-data-model" aria-label="Link to this section">#</a></h2>
+<p>Storage: <code>~/Library/Application Support/Kaisha/</code> (<code>config.json</code>, <code>desks.json</code>, <code>usage-ledger.json</code>, <code>cursors.json</code>, <code>backups/</code>), <code>~/.kaisha/</code> (<code>bin/</code>, <code>run/ingest.sock</code>), and the App Group container (<code>snapshot.json</code>). Every record carries <code>machineId</code> and <code>rootId</code>. This is the local equivalent of tenant scoping, so a future multi-Mac / team office can aggregate without schema changes. There are no shared mutable singletons. RLS is not applicable (no database).</p>
+<div class="table"><table>
+<thead><tr><th>Entity</th><th>Fields (type)</th><th>Relationships / indexes</th><th>Sensitivity</th></tr></thead>
+<tbody>
+<tr><td><code>Machine</code></td><td><code>machineId: UUID</code>, <code>hostname: String</code></td><td>1 per install</td><td><strong>Internal</strong> (hostname may identify the user)</td></tr>
+<tr><td><code>ClaudeRoot</code></td><td><code>rootId: String</code> (hash of path), <code>path: String</code>, <code>label: String</code>, <code>enabled: Bool</code></td><td>Machine 1→N</td><td><strong>Sensitive-internal</strong> (path contains username)</td></tr>
+<tr><td><code>Session</code> (in memory)</td><td><code>id: String</code> (sessionId), <code>rootId</code>, <code>machineId</code>, <code>pid: Int32</code>, <code>name: String</code>, <code>cwd: String</code>, <code>project: String</code>, <code>gitBranch: String?</code>, <code>entrypoint: enum</code>, <code>kind: enum</code>, <code>startedAt: Date</code>, <code>activity: Activity</code>, <code>activitySince: Date</code>, <code>toolTarget: String?</code> (redacted), <code>waitingFor: String?</code>, <code>pr: PRStatus?</code>, <code>model: String?</code>, <code>contextPct: Double?</code>, <code>tokens: TokenTotals</code>, <code>costUSD: Decimal?</code>, <code>deskIndex: Int</code>, <code>alias: String?</code></td><td>Keyed by <code>(rootId, id)</code></td><td><strong>Sensitive</strong>: <code>name</code>, <code>cwd</code>, <code>toolTarget</code>, <code>gitBranch</code> (may contain client or project names)</td></tr>
+<tr><td><code>DeskAssignment</code> (persisted)</td><td><code>rootId</code>, <code>sessionId</code>, <code>deskIndex: Int</code>, <code>pinned: Bool</code>, <code>alias: String?</code>, <code>assignedAt: Date</code></td><td>Unique <code>(rootId, sessionId)</code>; unique <code>deskIndex</code> among live</td><td>Sensitive (alias)</td></tr>
+<tr><td><code>ActivityEvent</code> (in-memory ring, 200)</td><td><code>id: UUID</code>, <code>rootId</code>, <code>sessionId</code>, <code>source: enum</code>, <code>kind: String</code>, <code>toolName: String?</code>, <code>at: Date</code></td><td>Per session</td><td>Internal (no content)</td></tr>
+<tr><td><code>UsageSnapshot</code> (persisted, latest per root)</td><td><code>rootId</code>, <code>capturedAt: Date</code>, <code>fiveHour: {usedPct: Double, resetsAt: Date}</code>, <code>sevenDay: {usedPct, resetsAt}</code>, <code>sourceSessionId: String</code></td><td>Latest wins</td><td>Internal</td></tr>
+<tr><td><code>DailyUsage</code> (persisted, 400 days)</td><td><code>rootId</code>, <code>date: String (YYYY-MM-DD)</code>, <code>model: String</code>, <code>inputTokens, outputTokens, cacheCreationTokens, cacheReadTokens: Int64</code>, <code>estCostUSD: Decimal</code></td><td>Unique <code>(rootId, date, model)</code></td><td>Internal</td></tr>
+<tr><td><code>TranscriptCursor</code> (persisted)</td><td><code>path: String</code>, <code>inode: UInt64</code>, <code>offset: UInt64</code>, <code>recentMessageKeys: [String]</code> (≤ 512, for dedup)</td><td>Unique <code>path</code></td><td>Sensitive-internal (path)</td></tr>
+<tr><td><code>PRStatus</code></td><td><code>number: Int</code>, <code>url: URL</code>, <code>title: String</code>, <code>state</code>, <code>isDraft</code>, <code>ci: pending|passing|failing|none</code>, <code>review: required|approved|changesRequested|none</code>, <code>checkedAt: Date</code></td><td>Session 1→0..1</td><td><strong>Sensitive</strong> (title)</td></tr>
+<tr><td><code>Settings</code> (<code>config.json</code>)</td><td><code>enhancedMode: Bool</code>, <code>originalStatusLine: {type, command, padding}?</code>, <code>notifications: {...}</code>, <code>sound: Bool</code>, <code>panel: {scale, opacity, alwaysOnTop, clickThrough, framesByDisplay}</code>, <code>napAfterMin: Int</code>, <code>toolTargetPrivacy: off|redacted|full</code>, <code>roots: [ClaudeRoot]</code></td><td>Singleton per machine</td><td>Sensitive-internal (original command)</td></tr>
+<tr><td><code>WidgetSnapshot</code> (App Group)</td><td><code>schema: 1</code>, <code>generatedAt</code>, <code>needsYou: Int</code>, <code>desks: [{deskIndex, label (≤14), activityCode, since}]</code>, <code>usage: {fiveHourPct, fiveHourResetsAt, sevenDayPct, sevenDayResetsAt, todayCostUSD}</code></td><td>—</td><td>Sensitive (labels); <strong>no paths, no targets</strong></td></tr>
+</tbody>
+</table></div>
+<p>Files are written <code>0600</code>, directories <code>0700</code>. Message content, tool inputs and outputs, and prompts are <strong>never</strong> persisted.</p>
+<h2 id="12-api-design">12. API Design<a class="anchor" href="#12-api-design" aria-label="Link to this section">#</a></h2>
+<p>Kaisha has no network API in v1. Its interfaces are a local IPC protocol, a CLI, and a URL scheme.</p>
+<p><strong>12.1 IngestServer IPC (Unix domain socket)</strong></p>
+<ul>
+<li><strong>Path:</strong> <code>~/.kaisha/run/ingest.sock</code>. The parent dir is <code>0700</code>; the socket is created with <code>umask 077</code>; peer uid is verified with <code>getpeereid</code>.</li>
+<li><strong>Framing:</strong> 4-byte big-endian length + UTF-8 JSON, max 256 KB. <strong>Write-only:</strong> the server never sends application data back. Each connection carries one frame and is then closed.</li>
+<li><strong>Envelope (v1):</strong>
+<div class="code"><span class="code-lang">json</span><pre><code class="language-json">{&quot;v&quot;:1,&quot;kind&quot;:&quot;hook&quot;,&quot;sentAt&quot;:&quot;2026-11-16T11:42:03.120Z&quot;,&quot;bridgeVersion&quot;:&quot;0.1.0&quot;,&quot;payload&quot;:{ &quot;...Claude Code hook stdin JSON...&quot; }}</code></pre></div>
+<p><code>kind ∈ {hook, statusline}</code>.</p></li>
+<li><strong>Validation:</strong>
+<ul>
+<li><code>v == 1</code>.</li>
+<li><code>payload.session_id</code> must match <code>^[A-Za-z0-9-]{8,64}$</code>.</li>
+<li><code>hook_event_name</code> must be in the allow-list.</li>
+<li>Unknown fields are ignored; strings are truncated to 2 KB.</li>
+</ul></li>
+<li><strong>Errors:</strong> an invalid frame is dropped and counted in Diagnostics (no response, so callers cannot probe).</li>
+<li><strong>Rate limiting:</strong> a bounded queue of 10,000 frames. Under pressure, the oldest non-critical events (<code>PostToolUse</code>, status line) are dropped first; <code>PermissionRequest</code>, <code>Notification</code> and <code>Stop</code> are never dropped.</li>
+<li><strong>Versioning:</strong> the envelope <code>v</code> field; the server accepts the current version and one previous version.</li>
+</ul>
+<p><strong>12.2 <code>kaisha-bridge</code> CLI</strong></p>
+<div class="table"><table>
+<thead><tr><th>Command</th><th>Purpose</th><th>Contract</th></tr></thead>
+<tbody>
+<tr><td><code>kaisha-bridge hook</code></td><td>Forward minimized hook stdin</td><td>≤ 150 ms total, stdout empty, exit 0 always</td></tr>
+<tr><td><code>kaisha-bridge statusline</code></td><td>Forward a status line snapshot</td><td>Called by the wrapper in the background; exit 0 always</td></tr>
+<tr><td><code>kaisha-bridge doctor</code></td><td>Print integration health</td><td>Human-readable; <code>--json</code> for machine output</td></tr>
+<tr><td><code>kaisha-bridge uninstall</code></td><td>Remove Kaisha entries from <code>settings.json</code></td><td>Same code path as the in-app Disable; prints the backup path</td></tr>
+<tr><td><code>kaisha-bridge version</code></td><td>Print version</td><td>semver</td></tr>
+</tbody>
+</table></div>
+<p><strong>12.3 URL scheme</strong> — <code>kaisha://focus?session=&lt;sessionId&gt;</code>, <code>kaisha://open</code>, <code>kaisha://settings/enhanced</code>. Parameters are validated against live sessions, and unknown sessions are ignored.</p>
+<p><strong>12.4 Installed Claude Code settings (exact shape)</strong></p>
+<div class="code"><span class="code-lang">json</span><pre><code class="language-json">{
+  &quot;statusLine&quot;: { &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;~/.kaisha/bin/kaisha-statusline.sh&quot; },
+  &quot;hooks&quot;: {
+    &quot;PreToolUse&quot;:   [{ &quot;matcher&quot;: &quot;*&quot;, &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;~/.kaisha/bin/kaisha-bridge hook&quot;, &quot;async&quot;: true }] }],
+    &quot;PermissionRequest&quot;: [{ &quot;matcher&quot;: &quot;*&quot;, &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;~/.kaisha/bin/kaisha-bridge hook&quot;, &quot;async&quot;: true }] }],
+    &quot;Notification&quot;: [{ &quot;hooks&quot;: [{ &quot;type&quot;: &quot;command&quot;, &quot;command&quot;: &quot;~/.kaisha/bin/kaisha-bridge hook&quot;, &quot;async&quot;: true }] }]
+  }
+}</code></pre></div>
+<p>The same entry is repeated for every event in FR-9. Per the hooks docs, <code>command</code> strings run via <code>sh -c</code> (so <code>~</code> expands), and <code>&quot;async&quot;: true</code> hooks run in the background: Claude Code ignores their output and never waits on them. Kaisha's hooks therefore cannot block or influence a session even in principle. Confirmed live on 2026-11-16 (Spike S2): with <code>async: true</code>, every event Kaisha needs fired in a sandbox session, each logged within the same second as the action, and the permission prompt was unaffected.</p>
+<h2 id="13-security-architecture">13. Security Architecture<a class="anchor" href="#13-security-architecture" aria-label="Link to this section">#</a></h2>
+<h3 id="131-threat-model-stride">13.1 Threat model (STRIDE)<a class="anchor" href="#131-threat-model-stride" aria-label="Link to this section">#</a></h3>
+<p><strong>Flow A — Hook and status line ingest (TB1)</strong></p>
+<div class="table"><table>
+<thead><tr><th>Threat</th><th>Scenario</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>S</td><td>Another local process forges events (fake "needs you")</td><td>Socket dir <code>0700</code>; <code>getpeereid</code> uid check. Same-uid malware is out of scope (it already owns the account).</td></tr>
+<tr><td>T</td><td>A malformed or oversized frame corrupts state</td><td>256 KB cap, schema validation, truncation, tolerant decoding, fuzz tests</td></tr>
+<tr><td>R</td><td>"Why did it show X?"</td><td>Diagnostics ring buffer of event metadata with source and timestamp</td></tr>
+<tr><td>I</td><td>The bridge leaks tool inputs or secrets</td><td>Bridge forwards stdin only to the local socket; the app keeps an allow-list of fields; <code>tool_input</code> reduced to a redacted target; never logged</td></tr>
+<tr><td>D</td><td>Event flood slows the app or Claude Code</td><td>Bridge budget 150 ms, then exits 0; bounded queue; critical events prioritized</td></tr>
+<tr><td>E</td><td><strong>Kaisha influences Claude Code permission decisions</strong> via hook output</td><td>Hooks are installed with <code>&quot;async&quot;: true</code>, so Claude Code ignores their output (documented). Defense in depth: the bridge never writes stdout and always exits 0 (contract test over every fixture event), and no <code>decision</code> / <code>permissionDecision</code> is ever emitted.</td></tr>
+</tbody>
+</table></div>
+<p><strong>Flow B — Enhanced Mode install / uninstall (TB4)</strong></p>
+<div class="table"><table>
+<thead><tr><th>Threat</th><th>Scenario</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>S</td><td>—</td><td>N/A (user-initiated in the UI or CLI)</td></tr>
+<tr><td>T</td><td>Corrupting <code>settings.json</code> breaks Claude Code</td><td>Timestamped backup, JSON merge of owned entries only, atomic rename, re-parse validation, auto-restore on failure, golden-file tests</td></tr>
+<tr><td>R</td><td>User can't tell what changed</td><td>Diff preview before apply; backup path shown; log entry</td></tr>
+<tr><td>I</td><td>The original status line command leaks</td><td>Stored in <code>config.json</code> (<code>0600</code>); never in logs or the widget</td></tr>
+<tr><td>D</td><td>A wrapper failure blanks the status line</td><td>The wrapper always runs the original command, even if the bridge is missing or fails; it survives app deletion</td></tr>
+<tr><td>E</td><td>Symlink tricks redirect the write</td><td>Resolve the path; refuse if outside <code>$HOME</code> or not a regular file; refuse if managed policy controls hooks</td></tr>
+</tbody>
+</table></div>
+<p><strong>Flow C — Reading transcripts and displaying activity (TB2, TB5)</strong></p>
+<div class="table"><table>
+<thead><tr><th>Threat</th><th>Scenario</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>I</td><td>Secrets in commands or paths appear on screen (screen sharing) or in the widget</td><td>Redaction by default (basename / program / host), privacy setting, widget has labels and states only, VoiceOver labels exclude targets</td></tr>
+<tr><td>T</td><td>Malicious content in a transcript crashes the parser</td><td>Line-by-line <code>JSONSerialization</code> with size caps; per-line failure isolation; fuzz tests</td></tr>
+<tr><td>D</td><td>A huge transcript causes CPU spikes</td><td>Incremental offsets, a background <code>utility</code> QoS queue, 2 MB/s read cap on first scan</td></tr>
+</tbody>
+</table></div>
+<p><strong>Flow D — Click-to-focus automation (TB7)</strong></p>
+<div class="table"><table>
+<thead><tr><th>Threat</th><th>Scenario</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>T / E</td><td>Injection via a crafted TTY or session name into AppleScript or shell</td><td>TTY regex; AppleScript parameters via <code>NSAppleEventDescriptor</code> (no string building); <code>Process</code> argv (no shell) for <code>tmux</code></td></tr>
+<tr><td>I</td><td>Apple Events permission overreach</td><td>Request Automation for Terminal and iTerm2 only, lazily, on first focus</td></tr>
+</tbody>
+</table></div>
+<p><strong>Flow E — Distribution and updates (TB6, v1.1)</strong></p>
+<div class="table"><table>
+<thead><tr><th>Threat</th><th>Scenario</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>S / T</td><td>Malicious update</td><td>Developer ID signing, notarization + stapling, Sparkle EdDSA signatures, HTTPS-only appcast, hardened runtime, no <code>disable-library-validation</code></td></tr>
+</tbody>
+</table></div>
+<h3 id="132-owasp-asvs-l2-mapping">13.2 OWASP ASVS L2 mapping<a class="anchor" href="#132-owasp-asvs-l2-mapping" aria-label="Link to this section">#</a></h3>
+<p>ASVS targets web apps, so only the applicable chapters are mapped. N/A chapters are listed explicitly so their omission is a decision, not a gap.</p>
+<div class="table"><table>
+<thead><tr><th>ASVS chapter</th><th>Applies to</th><th>Kaisha control</th></tr></thead>
+<tbody>
+<tr><td>V1 Architecture &amp; threat modeling</td><td>Whole app</td><td>§9 trust boundaries, §13.1 STRIDE, ADRs 0001–0004</td></tr>
+<tr><td>V2 Authentication / V3 Sessions</td><td>—</td><td><strong>N/A</strong>: single-user local app, no accounts in v1. v2 licensing uses Lemon Squeezy keys (no passwords).</td></tr>
+<tr><td>V4 Access control</td><td>IPC, installer</td><td>Deny-by-default: IPC is write-only with an event allow-list; the only write to Claude Code config is the consented installer</td></tr>
+<tr><td>V5 Validation &amp; encoding</td><td>IPC frames, transcripts, registry, <code>gh</code> JSON, URL scheme</td><td>Schema validation, size caps, regexes for ids and TTYs, argv-only process spawning, AppleScript parameters</td></tr>
+<tr><td>V6 Stored cryptography</td><td>v2 license key</td><td>Keychain (<code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>)</td></tr>
+<tr><td>V7 Errors &amp; logging</td><td>All</td><td><code>os.Logger</code> with <code>.private</code> for paths, names and targets; no content, inputs or commands in logs; Diagnostics redaction</td></tr>
+<tr><td>V8 Data protection</td><td>Snapshot, config, cursors</td><td>Data minimization (no content), <code>0600</code> / <code>0700</code> permissions, minimal widget snapshot</td></tr>
+<tr><td>V10 Malicious code / supply chain</td><td>Dependencies, build</td><td>3 pinned SPM deps (<code>Package.resolved</code> committed), Dependabot, Semgrep, gitleaks, signed and notarized builds</td></tr>
+<tr><td>V12 Files &amp; resources</td><td><code>settings.json</code>, transcripts</td><td>Path resolution, symlink and regular-file checks, atomic writes, backups</td></tr>
+<tr><td>V13 API</td><td>IPC, URL scheme</td><td>Versioned envelope, rate limiting, input validation, no data returned</td></tr>
+<tr><td>V14 Configuration</td><td>Build</td><td>Hardened runtime, minimal entitlements (App Group; Apple Events usage strings), no debug entitlements in release</td></tr>
+</tbody>
+</table></div>
+<h3 id="133-authentication">13.3 Authentication<a class="anchor" href="#133-authentication" aria-label="Link to this section">#</a></h3>
+<p>None in v1 — local single-user; IPC is authenticated by filesystem permissions plus a peer uid check. v2: license activation via Lemon Squeezy (license key + instance id; no password).</p>
+<h3 id="134-authorization">13.4 Authorization<a class="anchor" href="#134-authorization" aria-label="Link to this section">#</a></h3>
+<p>Deny-by-default capabilities:</p>
+<ul>
+<li>The bridge can only submit events.</li>
+<li>The app can only read Claude Code data.</li>
+<li>The single write path into Claude Code (the installer) requires explicit consent each time.</li>
+<li>The widget can only read <code>snapshot.json</code>.</li>
+<li>There is no command channel from Kaisha into sessions in v1.</li>
+</ul>
+<h3 id="135-data-classification">13.5 Data classification<a class="anchor" href="#135-data-classification" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>Field / data</th><th>Classification</th><th>Controls</th></tr></thead>
+<tbody>
+<tr><td>Transcript content, prompts, tool inputs and outputs</td><td><strong>Confidential</strong></td><td>Never persisted, logged, or displayed (except redacted target)</td></tr>
+<tr><td>Original status line command</td><td>Confidential</td><td><code>config.json</code> <code>0600</code>; not logged</td></tr>
+<tr><td><code>cwd</code>, paths, root paths, hostname</td><td>Sensitive-internal</td><td>Displayed <code>~</code>-abbreviated; <code>.private</code> in logs; excluded from the widget</td></tr>
+<tr><td>Session names, aliases, branch, PR title</td><td>Sensitive</td><td>Displayed in the app; widget labels truncated; <code>.private</code> in logs</td></tr>
+<tr><td>Activity states, counts, tokens, cost, limits</td><td>Internal</td><td>Persisted as aggregates</td></tr>
+<tr><td>v2 license key</td><td>Secret</td><td>Keychain only</td></tr>
+<tr><td>Signing / notarization / Sparkle keys</td><td>Secret</td><td>Keychain locally; GitHub encrypted secrets in CI</td></tr>
+</tbody>
+</table></div>
+<h3 id="136-secrets-management">13.6 Secrets management<a class="anchor" href="#136-secrets-management" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>v1 runtime:</strong> none required. The UDS design removes the need for an IPC token.</li>
+<li><strong>Build/release (v1.1):</strong>
+<ul>
+<li>Developer ID <code>.p12</code> + password, App Store Connect API key (<code>notarytool</code>), and the Sparkle EdDSA private key.</li>
+<li>Stored in the macOS Keychain locally and in GitHub Actions encrypted secrets (environment <code>release</code>, required reviewer = Ian).</li>
+<li>Rotated yearly or on suspected exposure; rotation is documented in <code>docs/runbooks/</code> (v1.1).</li>
+</ul></li>
+<li><strong>Never:</strong> secrets in the repo, <code>project.yml</code>, or logs; gitleaks runs as a pre-commit hook and in CI.</li>
+</ul>
+<h3 id="137-logging--audit">13.7 Logging &amp; audit<a class="anchor" href="#137-logging--audit" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>Logged:</strong> source health, event kinds, state transitions (ids only), installer actions (backup path, result), errors.</li>
+<li><strong>Never logged:</strong> message content, prompts, tool inputs, commands, file contents, tokens, or keys.</li>
+<li><strong>Retention:</strong> unified log (OS-managed) plus an in-memory ring of 200 events.</li>
+<li><strong>Installer audit:</strong> each backup file is the immutable record of a change.</li>
+</ul>
+<h3 id="138-compliance-mapping">13.8 Compliance mapping<a class="anchor" href="#138-compliance-mapping" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>v1:</strong> no regulated data and no data leaves the machine, so GDPR, SOC 2, HIPAA and PCI do not apply.</li>
+<li><strong>v2 (selling):</strong> see <code>docs/compliance-roadmap.md</code>. It covers the EULA, a privacy policy ("collects nothing; license activation via Lemon Squeezy"), Lemon Squeezy as Merchant of Record (VAT and sales tax; GDPR processor for buyer email), Apple notarization requirements, and trademark guidance (nominative "for Claude Code" only, no Anthropic marks).</li>
+</ul>
+<h3 id="139-vulnerability-management">13.9 Vulnerability management<a class="anchor" href="#139-vulnerability-management" aria-label="Link to this section">#</a></h3>
+<ul>
+<li>Dependabot for SPM and GitHub Actions, weekly.</li>
+<li>Semgrep on every PR; gitleaks on commit and PR.</li>
+<li>Fix SLAs: critical 48 h, high 7 d, medium 30 d, low next release.</li>
+<li>Security fixes ship as patch releases via Sparkle.</li>
+</ul>
+<h2 id="14-git-workflow--standards">14. Git Workflow &amp; Standards<a class="anchor" href="#14-git-workflow--standards" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Branching:</strong> GitHub Flow. Short-lived <code>feat/…</code>, <code>fix/…</code>, <code>docs/…</code>, <code>chore/…</code>, <code>refactor/…</code>, <code>test/…</code> branches are cut from <code>main</code> → PR → squash-merge → delete the branch. Never commit to <code>main</code> directly.</li>
+<li><strong>Commits:</strong> Conventional Commits. Examples:
+<ul>
+<li><code>feat(core): map PermissionRequest hook to needsPermission activity</code></li>
+<li><code>fix(installer): keep existing statusLine padding when wrapping</code></li>
+<li><code>docs(art): add copier and shredder animation prompts</code></li>
+</ul></li>
+<li><strong>Signed commits:</strong> SSH signing (<code>git config gpg.format ssh</code>, <code>commit.gpgsign true</code>). Recommended now; required once the repo goes public or gains collaborators.</li>
+<li><strong>PR rules:</strong>
+<ul>
+<li>aim for ≤ 400 changed lines;</li>
+<li>use the template (summary, change type, testing, screenshots/GIF for UI, security considerations, breaking-change flag, rollback plan);</li>
+<li>required checks: <code>lint</code>, <code>core-tests</code>, <code>app-build</code>;</li>
+<li><code>CODEOWNERS</code>: <code>* @denismapa</code>;</li>
+<li>self-merge allowed (solo).</li>
+</ul></li>
+<li><strong>Branch protection:</strong> GitHub Free does not enforce branch protection or rulesets on private repos. Until upgrading (Pro) or going public, the ship-it flow (tests green → PR → merge) is the control. When available, enable: required status checks, linear history, no force push, and dismissal of stale approvals.</li>
+<li><strong>Releases:</strong>
+<ul>
+<li>release-please opens a release PR from Conventional Commits; merging it tags <code>vX.Y.Z</code>.</li>
+<li><code>release.yml</code> then archives, signs, notarizes, staples, builds the DMG, generates the Sparkle appcast, and publishes a GitHub Release.</li>
+<li><code>MARKETING_VERSION</code> follows semver; <code>CURRENT_PROJECT_VERSION</code> is the CI run number.</li>
+</ul></li>
+<li><strong>Hotfix:</strong> cut <code>fix/…</code> from <code>main</code>, open a PR, then release-please produces a patch release; Sparkle delivers it within 24 h.</li>
+</ul>
+<h2 id="15-cicd-pipeline">15. CI/CD Pipeline<a class="anchor" href="#15-cicd-pipeline" aria-label="Link to this section">#</a></h2>
+<div class="table"><table>
+<thead><tr><th>Stage</th><th>Runner</th><th>Required</th><th>Tooling</th></tr></thead>
+<tbody>
+<tr><td>1. Secrets scan</td><td>ubuntu</td><td>✅</td><td>gitleaks 8.30.1</td></tr>
+<tr><td>2. Lint + format check</td><td>ubuntu</td><td>✅</td><td>SwiftLint 0.65.1 (container), <code>swift format lint</code></td></tr>
+<tr><td>3. SAST</td><td>ubuntu</td><td>✅</td><td>Semgrep 1.185.0 (<code>p/default</code>)</td></tr>
+<tr><td>4. Core unit tests</td><td>macos-26</td><td>✅</td><td><code>swift test --package-path Packages/KaishaCore</code></td></tr>
+<tr><td>5. App build + UI smoke</td><td>macos-26</td><td>✅</td><td><code>xcodegen generate</code> → <code>xcodebuild build test</code> (unsigned)</td></tr>
+<tr><td>6. Snapshot tests</td><td>macos-26</td><td>✅ (v1+)</td><td>swift-snapshot-testing</td></tr>
+<tr><td>7. Performance budget</td><td>macos-26</td><td>Optional (nightly)</td><td>XCTest metrics</td></tr>
+<tr><td>8. Package (tags only)</td><td>macos-26</td><td>✅ for release</td><td>archive → sign → notarize → staple → DMG → appcast</td></tr>
+<tr><td>9. Publish</td><td>ubuntu</td><td>Manual approval (env <code>release</code>)</td><td>GitHub Release + appcast upload</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Environments:</strong> <code>dev</code> (local Debug), <code>beta</code> (Sparkle beta channel, v1.1), <code>release</code> (stable channel; manual approval).</li>
+<li><strong>Cost control:</strong> macOS minutes cost 10× on private repos. macOS jobs run only when <code>**/*.swift</code>, <code>project.yml</code> or <code>Packages/**</code> change (<code>paths</code> filter), with <code>concurrency: cancel-in-progress</code>, and the SPM cache is keyed on <code>Package.resolved</code>.</li>
+<li><strong>No long-lived cloud credentials:</strong> there is no cloud. Signing secrets are scoped to the <code>release</code> environment.</li>
+</ul>
+<p>Skeletal <code>ci.yml</code>:</p>
+<div class="code"><span class="code-lang">yaml</span><pre><code class="language-yaml">name: ci
+on:
+  pull_request:
+  push: { branches: [main] }
+concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: gitleaks/gitleaks-action@v2
+      - run: docker run --rm -v &quot;$PWD:/w&quot; -w /w ghcr.io/realm/swiftlint:0.65.1 swiftlint --strict
+      - run: pipx run semgrep==1.185.0 scan --config p/default --error
+  core-tests:
+    needs: lint
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - run: swift test --package-path Packages/KaishaCore --parallel
+  app-build:
+    needs: core-tests
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: xcodebuild -scheme Kaisha -destination &#x27;platform=macOS&#x27; test CODE_SIGNING_ALLOWED=NO</code></pre></div>
+<p>(Pin third-party actions by commit SHA when the workflow is created.)</p>
+<p><strong>Rollback:</strong></p>
+<ul>
+<li><strong>Bad release:</strong> publish <code>vX.Y.Z+1</code> that reverts the change; Sparkle never downgrades automatically. The previous DMG stays on GitHub Releases for manual reinstall.</li>
+<li><strong>Bad Enhanced Mode change:</strong> users run Disable or <code>kaisha-bridge uninstall</code>, which restores from backup.</li>
+</ul>
+<h2 id="16-testing-strategy">16. Testing Strategy<a class="anchor" href="#16-testing-strategy" aria-label="Link to this section">#</a></h2>
+<div class="table"><table>
+<thead><tr><th>Layer</th><th>Scope</th><th>Tools</th><th>Coverage target</th></tr></thead>
+<tbody>
+<tr><td>Unit (KaishaCore)</td><td>Parsers (registry, agents, hooks, status line, transcripts), ActivityClassifier, StateEngine precedence and freshness, DeskAllocator, UsageEngine and PriceTable math, Redactor, Frame codec</td><td>Swift Testing (parameterized, table-driven)</td><td>≥ 80% Core</td></tr>
+<tr><td>Security-critical unit</td><td>SettingsMerger, EnhancedModeInstaller (install, uninstall, idempotence, invalid JSON, symlink, managed policy), IngestServer (peer uid, caps, allow-list), bridge stdout-empty contract</td><td>Swift Testing + golden files</td><td>≥ 90%</td></tr>
+<tr><td>Integration</td><td>Bridge → socket → StateEngine end to end; wrapper script preserves the original status line output byte for byte; <code>gh</code> stubbed via a fake binary on <code>PATH</code></td><td>XCTest + temp dirs (<code>KAISHA_CLAUDE_ROOT</code>, <code>KAISHA_HOME</code> overrides — tests never touch the real <code>~/.claude</code>)</td><td>Every flow in §9.2</td></tr>
+<tr><td>Snapshot</td><td>Hover card, time card, menu dropdown, widget S/M/L, light/dark</td><td>swift-snapshot-testing 1.19.7</td><td>All views</td></tr>
+<tr><td>UI smoke</td><td>App launches, menu bar item exists, panel opens and closes, simulator timeline renders</td><td>XCUITest</td><td>Critical paths</td></tr>
+<tr><td>Accuracy</td><td>Scripted 50-transition timeline vs. expected activity, zero-config and Enhanced</td><td><code>Tests/Accuracy</code></td><td>≥ 95% / ≥ 85%</td></tr>
+<tr><td>Performance</td><td>16 synthetic sessions × 50 events/s for 10 min: CPU, RSS, dropped critical events = 0; bridge p95</td><td>XCTest <code>measure</code>, <code>Tests/Performance</code></td><td>Budgets in §7</td></tr>
+<tr><td>Security</td><td>SAST (Semgrep), secrets (gitleaks), dependencies (Dependabot), fuzzing of IPC frames, transcript lines and settings shapes (incl. JSONC, 10 MB files). DAST and IaC are N/A.</td><td>Swift Testing fuzz loops</td><td>Every release</td></tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Test data:</strong> <code>scripts/capture-fixtures.sh</code> records real payloads from Ian's machine (registry, <code>claude agents --json</code>, hook stdin, status line stdin, transcript slices) and redacts paths, names, commands and content before saving them to <code>Fixtures/</code>. Re-capture on each Claude Code minor version; contract tests fail loudly on new or removed fields.</li>
+<li><strong>Manual:</strong> dogfood daily; a release checklist covers notarization and Gatekeeper on a clean macOS user account.</li>
+</ul>
+<h2 id="17-observability--sre">17. Observability &amp; SRE<a class="anchor" href="#17-observability--sre" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Logging:</strong> <code>os.Logger(subsystem: &quot;com.ianmapa.kaisha&quot;, category: ingest|state|usage|installer|focus|ui|widget)</code>, structured messages with privacy annotations. View with <code>log stream --predicate &#x27;subsystem == &quot;com.ianmapa.kaisha&quot;&#x27;</code>.</li>
+<li><strong>Metrics (local, Diagnostics window):</strong>
+<ul>
+<li>Golden signals per source: last success, error count, latency (e.g. bridge round-trip, <code>agents</code> poll duration), and event rate.</li>
+<li>Business metrics: needs-you count, time-to-notice histogram, sessions per day, daily-use counter.</li>
+</ul></li>
+<li><strong>Tracing:</strong> <code>OSSignposter</code> intervals for ingest → state → render, viewable in Instruments.</li>
+<li><strong>SLOs (local):</strong>
+<ul>
+<li>99% of state transitions rendered within 2 s (Enhanced) / 5 s (zero-config).</li>
+<li>0 dropped critical events.</li>
+<li>Crash-free sessions ≥ 99.5%.</li>
+<li>The error budget is reviewed at each release.</li>
+</ul></li>
+<li><strong>Alerting / on-call:</strong> none — best-effort personal software. Crash reports come via Apple's crash reporter (the user shares them); opt-in Sentry is considered for v2.</li>
+<li><strong>Runbooks (top 3):</strong>
+<ol>
+<li><strong>Sessions don't appear:</strong>
+<ul>
+<li>Check Diagnostics → Registry; confirm <code>~/.claude/sessions</code> exists and any <code>CLAUDE_CONFIG_DIR</code> root is added.</li>
+<li>Run <code>claude agents --json</code>.</li>
+<li>Check the Claude Code version and re-capture fixtures if the schema changed.</li>
+</ul></li>
+<li><strong>Claude Code status line is blank after Enhanced Mode:</strong>
+<ul>
+<li>Run <code>~/.kaisha/bin/kaisha-statusline.sh &lt; sample.json</code> to reproduce.</li>
+<li>Run <code>kaisha-bridge doctor</code>.</li>
+<li>Disable Enhanced Mode, or restore from <code>~/Library/Application Support/Kaisha/backups/</code>.</li>
+</ul></li>
+<li><strong>High CPU:</strong>
+<ul>
+<li>Check Diagnostics for event rates.</li>
+<li>Lower the panel fps or scale; pause animations.</li>
+<li>Check for a transcript rescan loop (cursor inode mismatch).</li>
+<li>Capture an Instruments trace.</li>
+</ul></li>
+</ol></li>
+</ul>
+<h2 id="18-tooling--plugins">18. Tooling &amp; Plugins<a class="anchor" href="#18-tooling--plugins" aria-label="Link to this section">#</a></h2>
+<h3 id="developer-tooling">Developer tooling<a class="anchor" href="#developer-tooling" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>Tool</th><th>Version</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td>Xcode</td><td>27.2</td><td>Build, sign, Instruments</td></tr>
+<tr><td>Swift</td><td>6.4</td><td>Toolchain (includes <code>swift format</code>)</td></tr>
+<tr><td>XcodeGen</td><td>2.46.0</td><td>Generate <code>Kaisha.xcodeproj</code> from <code>project.yml</code></td></tr>
+<tr><td>SwiftLint</td><td>0.65.1</td><td>Lint</td></tr>
+<tr><td>swift-format</td><td>bundled</td><td>Formatting (<code>.swift-format</code>)</td></tr>
+<tr><td>pre-commit</td><td>4.7.0</td><td>Git hooks: gitleaks, swift format, SwiftLint, commitlint</td></tr>
+<tr><td>gitleaks</td><td>8.30.1</td><td>Secrets scan</td></tr>
+<tr><td>Semgrep CE</td><td>1.185.0</td><td>SAST</td></tr>
+<tr><td>create-dmg</td><td>1.3.0</td><td>DMG packaging</td></tr>
+<tr><td>Sparkle</td><td>2.10.1</td><td>Updates + <code>generate_appcast</code></td></tr>
+<tr><td>swift-argument-parser</td><td>1.8.2</td><td>Bridge CLI</td></tr>
+<tr><td>swift-snapshot-testing</td><td>1.19.7</td><td>Snapshot tests</td></tr>
+<tr><td>Aseprite</td><td>latest</td><td>Sprite cleanup and export (art)</td></tr>
+</tbody>
+</table></div>
+<p>All CLI tools are installed via <code>Brewfile</code> (<code>brew bundle</code>). SPM dependencies are pinned with <code>exact:</code> versions and <code>Package.resolved</code> is committed.</p>
+<h3 id="mcp-servers-claude-code">MCP servers (Claude Code)<a class="anchor" href="#mcp-servers-claude-code" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>MCP Server</th><th>Justification</th></tr></thead>
+<tbody>
+<tr><td><code>github</code></td><td>PR, issue and repo operations during the ship-it flow</td></tr>
+<tr><td><code>XcodeBuildMCP</code> (2.7.1)</td><td>Build, test, run and read logs of the macOS app and widget from Claude Code</td></tr>
+<tr><td><code>filesystem</code></td><td>Built-in tools suffice; no extra server</td></tr>
+<tr><td>Database / Sentry</td><td>N/A in v1 (no database, no Sentry)</td></tr>
+</tbody>
+</table></div>
+<h3 id="claude-code-project-setup">Claude Code project setup<a class="anchor" href="#claude-code-project-setup" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong><code>CLAUDE.md</code>:</strong> what Kaisha is; key commands (<code>scripts/bootstrap.sh</code>, <code>xcodegen generate</code>, <code>swift test --package-path Packages/KaishaCore</code>, <code>xcodebuild … test</code>); architecture map; security boundaries (bridge stdout contract, installer rules, never touch the real <code>~/.claude</code> in tests); art pipeline; gotchas (macOS 15 App Group prompts, CI cost).</li>
+<li><strong>Commands</strong> (<code>.claude/commands/</code>):
+<ul>
+<li><code>/simulate &lt;timeline&gt;</code> — run the office simulator.</li>
+<li><code>/capture-fixtures</code> — record and redact payloads.</li>
+<li><code>/release-check</code> — run the pre-release checklist.</li>
+</ul></li>
+<li><strong>Subagents</strong> (<code>.claude/agents/</code>):
+<ul>
+<li><code>security-reviewer</code> — reviews the installer, IPC, redaction and focus code against §13.</li>
+<li><code>swift-test-writer</code> — writes Swift Testing tests from fixtures.</li>
+<li><code>sprite-integrator</code> — validates sprite names, sizes and palette against the art spec, and wires <code>AnimationCatalog</code>.</li>
+</ul></li>
+<li><strong>Hooks:</strong> a <code>PostToolUse</code> hook on <code>Edit|Write</code> of <code>*.swift</code> runs <code>swift format --in-place</code> so formatting never drifts.</li>
+<li><strong><code>.claude/settings.json</code>:</strong> allow <code>xcodegen</code>, <code>xcodebuild</code>, <code>swift build/test/format</code>, <code>swiftlint</code>, <code>git</code> (non-destructive), <code>gh pr</code>; deny <code>rm -rf</code>, <code>sudo</code>, piping <code>curl</code> into a shell, and reading <code>~/.claude/sessions/*.key</code>.</li>
+<li><strong>Global <code>/build</code> skill</strong> (<code>~/.claude/commands/build.md</code>) reads this PRD and <code>docs/implementation-plan.md</code> to drive phased implementation.</li>
+</ul>
+<h2 id="19-risks--mitigations">19. Risks &amp; Mitigations<a class="anchor" href="#19-risks--mitigations" aria-label="Link to this section">#</a></h2>
+<div class="table"><table>
+<thead><tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td>Undocumented <code>~/.claude/sessions</code> format changes</td><td>High</td><td>Medium</td><td>Tolerant decoding; documented <code>claude agents --json</code> as fallback; fixture contract tests per Claude Code release; Diagnostics health</td><td>Ian</td></tr>
+<tr><td>Hook or status line semantics change</td><td>Medium</td><td>High</td><td>Version detection; integration tests; one-click Disable; wrapper always falls back to the original status line</td><td>Ian</td></tr>
+<tr><td>Enhanced Mode breaks the user's Claude Code setup</td><td>Low</td><td>High</td><td>Diff + consent, backups, atomic writes, golden tests, uninstall CLI that survives app deletion</td><td>Ian</td></tr>
+<tr><td>Hook overhead slows Claude Code</td><td>Medium</td><td>Medium</td><td>Native bridge with a 150 ms hard budget; p95 ≤ 25 ms perf test; option to subscribe to fewer events</td><td>Ian</td></tr>
+<tr><td>Plan limits only available via the status line</td><td>High</td><td>Low</td><td>"As of" staleness; never call undocumented OAuth usage endpoints or read Claude credentials (ADR-0004)</td><td>Ian</td></tr>
+<tr><td>WidgetKit reload budget delays widget updates</td><td>High</td><td>Low</td><td>Panel and menu are primary; widget shows "as of"; throttled reloads</td><td>Ian</td></tr>
+<tr><td>Isometric art takes long or looks inconsistent</td><td>High</td><td>Medium</td><td>Placeholder-first; art-agnostic <code>AnimationCatalog</code>; palette swaps cut the frame count; prompt guide + <code>check-sprites.sh</code></td><td>Ian</td></tr>
+<tr><td>Trademark ("Claude")</td><td>Medium</td><td>High (for sales)</td><td>Brand is Kaisha; nominative "for Claude Code" only; no Anthropic marks in art or icon</td><td>Ian</td></tr>
+<tr><td>macOS 15+ App Group / Apple Events prompts confuse users</td><td>Medium</td><td>Medium</td><td>Team-ID-prefixed group; lazy, explained permission requests; onboarding copy</td><td>Ian</td></tr>
+<tr><td>Click-to-focus unreliable across terminals</td><td>Medium</td><td>Low</td><td>Tiered focusers; graceful fallback (copy session id)</td><td>Ian</td></tr>
+<tr><td>Undocumented desktop deep-link route changes</td><td>Medium</td><td>Low</td><td>Validate <code>hostSessionId</code> against <code>^local_[A-Za-z0-9-]{1,64}$</code>; fall back to activating Claude.app; re-check the route on each Claude desktop update</td><td>Ian</td></tr>
+<tr><td>Platform competition (Anthropic or editor extensions ship similar views)</td><td>Medium</td><td>High (for sales)</td><td>Differentiate on a native ambient widget, usage + PR in one place, Japanese office charm, multi-agent adapters (v2)</td><td>Ian</td></tr>
+<tr><td>Private-repo macOS CI cost</td><td>High</td><td>Low</td><td>Linux lint; path filters; cancel-in-progress; nightly-only performance tests</td><td>Ian</td></tr>
+</tbody>
+</table></div>
+<h2 id="20-roadmap--milestones">20. Roadmap &amp; Milestones<a class="anchor" href="#20-roadmap--milestones" aria-label="Link to this section">#</a></h2>
+<h3 id="v0--foundation-weeks-13-20-hrs">v0 — Foundation (Weeks 1–3, ~20 hrs)<a class="anchor" href="#v0--foundation-weeks-13-20-hrs" aria-label="Link to this section">#</a></h3>
+<p><strong>Scope:</strong></p>
+<ul>
+<li>Repo hygiene: Brewfile, pre-commit, SwiftLint, swift-format, PR template, Dependabot.</li>
+<li>XcodeGen project (App, Widget stub, Bridge stub, <code>KaishaCore</code> package) and CI (<code>lint</code>, <code>core-tests</code>, <code>app-build</code>).</li>
+<li><code>MenuBarExtra</code> with a badge.</li>
+<li>RegistryWatcher + liveness, AgentsPoller, and a v0 StateEngine (<code>thinking</code>, <code>needsPermission</code>, <code>needsAnswer</code>, <code>idle</code>, <code>error</code>, <code>arriving</code> / <code>leaving</code>) plus DeskAllocator.</li>
+<li>Floating <code>NSPanel</code> with a placeholder isometric office (12 desks) and colored placeholder salarymen with bubbles; session list in the menu.</li>
+<li>Spikes:
+<ul>
+<li><strong>S1</strong> <code>claude://</code> deep link to a session</li>
+<li><strong>S2</strong> hook <code>~</code> expansion, <code>async</code>, empty-stdout no-op, bridge latency</li>
+<li><strong>S3</strong> status line wrapper fidelity</li>
+<li><strong>S4</strong> IDE sessions in the registry</li>
+<li><strong>S5</strong> App Group with the dev signing identity on macOS 15+</li>
+</ul></li>
+</ul>
+<p><strong>Exit criteria:</strong> A user can launch Kaisha and, within 3 seconds, see every live local Claude Code session at its own desk with a correct busy / waiting / idle state, and the menu bar shows how many need them. <em>(The skill's "logged-in user" template does not apply — Kaisha has no accounts.)</em>
+<strong>Effort:</strong> ~20 h.</p>
+<h3 id="v1--core-features-weeks-48-40-hrs">v1 — Core Features (Weeks 4–8, ~40 hrs)<a class="anchor" href="#v1--core-features-weeks-48-40-hrs" aria-label="Link to this section">#</a></h3>
+<p><strong>Scope:</strong></p>
+<ul>
+<li>FR-3 to FR-30: transcript tailer and UsageEngine; Enhanced Mode (bridge, installer, uninstall, IngestServer, status line wrapper).</li>
+<li>Full activity map with placeholder animations; PRWatcher.</li>
+<li>Time card and expense slip; hover card; click-to-focus and right-click menu; alerts.</li>
+<li>Widget (small, medium, large); Settings; Diagnostics; simulator; redaction; accessibility basics.</li>
+</ul>
+<p><strong>Exit criteria:</strong> The end-to-end primary journey works on Ian's Mac in daily use: an agent asks for permission → Kaisha shows it within 1 s (Enhanced) → one click focuses that session; plan limits, tokens/cost and PR status are visible.
+<strong>Effort:</strong> ~40 h.</p>
+<h3 id="v11--polish-weeks-911-15-hrs">v1.1 — Polish (Weeks 9–11, ~15 hrs)<a class="anchor" href="#v11--polish-weeks-911-15-hrs" aria-label="Link to this section">#</a></h3>
+<p><strong>Scope:</strong></p>
+<ul>
+<li>Integrate Ian's final art (atlases, palette-swap shader, <code>check-sprites.sh</code>).</li>
+<li>Onboarding, sounds, day/night skyline.</li>
+<li>Daily office report export (CSV / Markdown), launch at login.</li>
+<li>VoiceOver and Reduce Motion audit; performance audit against the §7 budgets.</li>
+<li>Snapshot and E2E suites complete.</li>
+<li>Developer ID signing, notarized DMG and Sparkle beta channel.</li>
+</ul>
+<p><strong>Exit criteria:</strong> Kaisha is stable, tested, and usable daily without frustration, installed from a notarized DMG with auto-updates.
+<strong>Effort:</strong> ~15 h.</p>
+<h3 id="v2--scale--sell-future-80-hrs">v2 — Scale / Sell (Future, ~80 hrs)<a class="anchor" href="#v2--scale--sell-future-80-hrs" aria-label="Link to this section">#</a></h3>
+<p><strong>Scope:</strong></p>
+<ul>
+<li>Lemon Squeezy licensing + 14-day trial, a landing page, EULA and privacy policy, Homebrew cask.</li>
+<li>Japanese localization.</li>
+<li>Kōhai subagent sprites; skins and sprite packs; global hotkey.</li>
+<li><code>SessionSource</code> adapters for other coding agents; cloud sessions if an official API exists.</li>
+<li>Approve/deny from Kaisha (after a dedicated security review).</li>
+<li>Opt-in multi-Mac team office (CloudKit); opt-in crash reporting.</li>
+</ul>
+<p><strong>Exit criteria:</strong> Kaisha can be sold to paying customers with license activation, auto-updates, a support policy and documented privacy and EULA terms.
+<strong>Effort:</strong> ~80 h.</p>
+<h2 id="21-open-questions">21. Open Questions<a class="anchor" href="#21-open-questions" aria-label="Link to this section">#</a></h2>
+<div class="table"><table>
+<thead><tr><th>#</th><th>Question</th><th>Options considered</th><th>Decide by</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><del>Can <code>claude://</code> open a specific Code-tab session?</del> <strong>Answered 2026-11-16:</strong> yes, via <code>claude://code/continue?session=&lt;hostSessionId&gt;</code> (Ian confirmed it opened the exact session)</td><td>Deep link / activate app only / Accessibility-API window match</td><td>Done</td></tr>
+<tr><td>2</td><td><del>Do command hooks expand <code>~</code>, support <code>async</code>, and is empty stdout a guaranteed no-op for <code>PermissionRequest</code> / <code>PreToolUse</code>?</del> <strong>Answered 2026-11-16:</strong> yes. <code>~</code> expands; <code>&quot;async&quot;: true</code> hooks fired for SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse, Stop and SessionEnd in a live sandbox session; the permission prompt behaved normally. Bridge spawn p95 4.6 ms.</td><td>Absolute paths; <code>async: true</code>; restrict to observational events if unsure</td><td>2026-12-07 (Spike S2)</td></tr>
+<tr><td>3</td><td>Do IDE-extension sessions register in <code>~/.claude/sessions</code>?</td><td>Free support / separate adapter / out of scope</td><td>2026-12-07 (Spike S4)</td></tr>
+<tr><td>4</td><td>Bundle ID and domain: <code>com.ianmapa.kaisha</code> vs. a purchased product domain</td><td>Personal reverse-DNS / product domain</td><td>2027-01-15 (before signing)</td></tr>
+<tr><td>5</td><td>Pricing for v2</td><td>One-time $19–29 / subscription / Setapp</td><td>v2 kickoff</td></tr>
+<tr><td>6</td><td>Apple Developer Program enrollment timing ($99/yr)</td><td>Before v1.1 / at v2</td><td>2027-01-15</td></tr>
+<tr><td>7</td><td>Other coding agents in v2?</td><td>Claude Code only / adapters for Codex CLI, Gemini CLI</td><td>v2 kickoff</td></tr>
+<tr><td>8</td><td>Art timeline (Ian via Claude Design + image tools)</td><td>Art-complete before v1.1 / ship v1.1 with partial art</td><td>2027-01-05</td></tr>
+</tbody>
+</table></div>
+<h2 id="22-appendices">22. Appendices<a class="anchor" href="#22-appendices" aria-label="Link to this section">#</a></h2>
+<p><strong>Glossary</strong></p>
+<ul>
+<li><strong>Kaisha (会社):</strong> "company"; the product.</li>
+<li><strong>Bucho (部長):</strong> department head — you; your desk sits at the front of the office.</li>
+<li><strong>Hanko (判子):</strong> personal seal used to approve documents. Waiting for the hanko = waiting for your permission.</li>
+<li><strong>Ringi-sho (稟議書):</strong> a circulating approval document. Here it is the PR in the review tray.</li>
+<li><strong>Inemuri (居眠り):</strong> dozing at work; long-idle sessions.</li>
+<li><strong>Ojigi (お辞儀):</strong> bow; a turn finished.</li>
+<li><strong>Kōhai (後輩):</strong> junior colleague; subagents (v2).</li>
+<li><strong>Enhanced Mode:</strong> opt-in hooks + status line wrapper.</li>
+<li><strong>Claude root:</strong> a Claude Code config dir (<code>~/.claude</code> or <code>CLAUDE_CONFIG_DIR</code>).</li>
+<li><strong>Bridge:</strong> the <code>kaisha-bridge</code> helper.</li>
+<li><strong>Needs you:</strong> <code>needsPermission</code> ∪ <code>needsAnswer</code>.</li>
+</ul>
+<p><strong>ADR index</strong></p>
+<ul>
+<li><code>docs/adr/0001-native-swift-spritekit.md</code> — native Swift/SwiftUI/SpriteKit over Tauri or Electron.</li>
+<li><code>docs/adr/0002-tiered-data-sources-and-bridge.md</code> — zero-config tier plus opt-in Enhanced Mode; a command-hook bridge over a Unix socket instead of HTTP hooks.</li>
+<li><code>docs/adr/0003-direct-distribution-no-sandbox.md</code> — notarized DMG + Sparkle; no App Store.</li>
+<li><code>docs/adr/0004-no-undocumented-usage-api.md</code> — plan limits only from the status line; never read Claude credentials.</li>
+</ul>
+<p><strong>References</strong></p>
+<ul>
+<li>Claude Code hooks: <a href="https://code.claude.com/docs/en/hooks.md" rel="noopener noreferrer">https://code.claude.com/docs/en/hooks.md</a></li>
+<li>Status line: <a href="https://code.claude.com/docs/en/statusline.md" rel="noopener noreferrer">https://code.claude.com/docs/en/statusline.md</a></li>
+<li>Monitoring / OpenTelemetry: <a href="https://code.claude.com/docs/en/monitoring-usage.md" rel="noopener noreferrer">https://code.claude.com/docs/en/monitoring-usage.md</a></li>
+<li>Costs and <code>/usage</code>: <a href="https://code.claude.com/docs/en/costs.md" rel="noopener noreferrer">https://code.claude.com/docs/en/costs.md</a></li>
+<li>Sessions and transcripts: <a href="https://code.claude.com/docs/en/sessions.md" rel="noopener noreferrer">https://code.claude.com/docs/en/sessions.md</a></li>
+<li>Agent view (<code>claude agents</code>): <a href="https://code.claude.com/docs/en/agent-view.md" rel="noopener noreferrer">https://code.claude.com/docs/en/agent-view.md</a></li>
+<li>Agent SDK sessions: <a href="https://code.claude.com/docs/en/agent-sdk/sessions.md" rel="noopener noreferrer">https://code.claude.com/docs/en/agent-sdk/sessions.md</a></li>
+<li>Art &amp; prompt guide: <code>docs/art/prompt-guide.md</code></li>
+<li>Implementation plan: <code>docs/implementation-plan.md</code></li>
+</ul>
+</article>
+<footer class="page-footer">Generated from <code>PRD.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#1-executive-summary">1. Executive Summary</a></li><li class="toc-2"><a href="#2-problem--opportunity">2. Problem &amp; Opportunity</a></li><li class="toc-2"><a href="#3-goals--success-metrics">3. Goals &amp; Success Metrics</a></li><li class="toc-2"><a href="#4-users--personas">4. Users &amp; Personas</a></li><li class="toc-2"><a href="#5-user-journeys">5. User Journeys</a></li><li class="toc-2"><a href="#6-functional-requirements">6. Functional Requirements</a></li><li class="toc-3"><a href="#61-must-have-v1--each-item-is-testable">6.1 Must-have (v1) — each item is testable</a></li><li class="toc-3"><a href="#62-nice-to-have-post-v1">6.2 Nice-to-have (post-v1)</a></li><li class="toc-3"><a href="#63-external-integrations">6.3 External integrations</a></li><li class="toc-2"><a href="#7-non-functional-requirements">7. Non-Functional Requirements</a></li><li class="toc-2"><a href="#8-recommended-tech-stack">8. Recommended Tech Stack</a></li><li class="toc-2"><a href="#9-system-architecture">9. System Architecture</a></li><li class="toc-3"><a href="#91-components">9.1 Components</a></li><li class="toc-3"><a href="#92-data-flows">9.2 Data flows</a></li><li class="toc-3"><a href="#93-trust-boundaries">9.3 Trust boundaries</a></li><li class="toc-3"><a href="#94-state-model">9.4 State model</a></li><li class="toc-3"><a href="#95-activity--office-scene">9.5 Activity → office scene</a></li><li class="toc-3"><a href="#96-concurrency">9.6 Concurrency</a></li><li class="toc-2"><a href="#10-file--folder-structure">10. File &amp; Folder Structure</a></li><li class="toc-2"><a href="#11-data-model">11. Data Model</a></li><li class="toc-2"><a href="#12-api-design">12. API Design</a></li><li class="toc-2"><a href="#13-security-architecture">13. Security Architecture</a></li><li class="toc-3"><a href="#131-threat-model-stride">13.1 Threat model (STRIDE)</a></li><li class="toc-3"><a href="#132-owasp-asvs-l2-mapping">13.2 OWASP ASVS L2 mapping</a></li><li class="toc-3"><a href="#133-authentication">13.3 Authentication</a></li><li class="toc-3"><a href="#134-authorization">13.4 Authorization</a></li><li class="toc-3"><a href="#135-data-classification">13.5 Data classification</a></li><li class="toc-3"><a href="#136-secrets-management">13.6 Secrets management</a></li><li class="toc-3"><a href="#137-logging--audit">13.7 Logging &amp; audit</a></li><li class="toc-3"><a href="#138-compliance-mapping">13.8 Compliance mapping</a></li><li class="toc-3"><a href="#139-vulnerability-management">13.9 Vulnerability management</a></li><li class="toc-2"><a href="#14-git-workflow--standards">14. Git Workflow &amp; Standards</a></li><li class="toc-2"><a href="#15-cicd-pipeline">15. CI/CD Pipeline</a></li><li class="toc-2"><a href="#16-testing-strategy">16. Testing Strategy</a></li><li class="toc-2"><a href="#17-observability--sre">17. Observability &amp; SRE</a></li><li class="toc-2"><a href="#18-tooling--plugins">18. Tooling &amp; Plugins</a></li><li class="toc-3"><a href="#developer-tooling">Developer tooling</a></li><li class="toc-3"><a href="#mcp-servers-claude-code">MCP servers (Claude Code)</a></li><li class="toc-3"><a href="#claude-code-project-setup">Claude Code project setup</a></li><li class="toc-2"><a href="#19-risks--mitigations">19. Risks &amp; Mitigations</a></li><li class="toc-2"><a href="#20-roadmap--milestones">20. Roadmap &amp; Milestones</a></li><li class="toc-3"><a href="#v0--foundation-weeks-13-20-hrs">v0 — Foundation (Weeks 1–3, 20 hrs)</a></li><li class="toc-3"><a href="#v1--core-features-weeks-48-40-hrs">v1 — Core Features (Weeks 4–8, 40 hrs)</a></li><li class="toc-3"><a href="#v11--polish-weeks-911-15-hrs">v1.1 — Polish (Weeks 9–11, 15 hrs)</a></li><li class="toc-3"><a href="#v2--scale--sell-future-80-hrs">v2 — Scale / Sell (Future, 80 hrs)</a></li><li class="toc-2"><a href="#21-open-questions">21. Open Questions</a></li><li class="toc-2"><a href="#22-appendices">22. Appendices</a></li></ul></aside>
+</div>
+</body>
+</html>

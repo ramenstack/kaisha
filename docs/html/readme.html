@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>README — Kaisha docs</title>
+<style>
+/* Kaisha docs — design-profile palette (washi paper / night office), no external resources. */
+:root {
+  --page: #F3EAD8; --surface: #FBF6EC; --text: #2B2622; --muted: #6E6357; --border: #D8CBB3;
+  --accent: #C8372D; --warning: #A86F12; --done: #2F7D49; --glow: #1F7F8C; --code: #EFE4CF;
+  --row: rgba(43, 38, 34, 0.035);
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #2B2622; --surface: #342E29; --text: #F3EAD8; --muted: #B3A796; --border: #4A4139;
+    --accent: #E0574C; --warning: #F0B848; --done: #62C47F; --glow: #5FD0E0; --code: #3F3832;
+    --row: rgba(243, 234, 216, 0.04);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 var(--sans); }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { text-decoration-thickness: 2px; }
+code, pre { font-family: var(--mono); font-size: 0.88em; }
+.muted { color: var(--muted); font-weight: 400; }
+.small { font-size: 0.85em; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 6px 10px; z-index: 10; }
+
+.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: 48px; padding: 0 20px;
+  background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { color: var(--text); text-decoration: none; font-weight: 650; letter-spacing: 0.01em; }
+.brand .kanji { color: var(--accent); margin-right: 4px; }
+
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0; max-width: 1360px; margin: 0 auto; }
+.layout.with-toc { grid-template-columns: 230px minmax(0, 1fr) 230px; }
+.sidebar, .toc { position: sticky; top: 48px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
+  padding: 20px 16px; font-size: 13.5px; }
+.sidebar ul, .toc ul { list-style: none; margin: 0 0 14px; padding: 0; }
+.sidebar li a, .toc li a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--text); text-decoration: none; }
+.sidebar li a:hover, .toc li a:hover { background: var(--row); }
+.sidebar a[aria-current="page"] { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
+.nav-group, .toc-title { margin: 0 0 6px 8px; color: var(--muted); font-size: 11.5px; font-weight: 650;
+  letter-spacing: 0.06em; text-transform: uppercase; }
+.toc li.toc-3 a { padding-left: 20px; color: var(--muted); }
+
+.doc { min-width: 0; padding: 24px 28px 48px; }
+article { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 28px 36px; }
+article > :first-child { margin-top: 0; }
+h1, h2, h3, h4 { line-height: 1.25; scroll-margin-top: 64px; }
+h1 { font-size: 1.85em; margin: 0 0 0.6em; }
+h2 { font-size: 1.4em; margin: 1.8em 0 0.6em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.15em; margin: 1.5em 0 0.5em; }
+h4 { font-size: 1em; margin: 1.3em 0 0.4em; }
+.anchor { margin-left: 8px; color: var(--muted); text-decoration: none; opacity: 0; font-weight: 400; }
+h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
+p, ul, ol, blockquote, .table, .code { margin: 0 0 1em; }
+ul, ol { padding-left: 1.5em; }
+li { margin: 0.2em 0; }
+li > ul, li > ol { margin: 0.2em 0 0.3em; }
+hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
+blockquote { margin-left: 0; padding: 0.4em 1em; border-left: 3px solid var(--border); color: var(--muted); }
+:not(pre) > code { background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+.code { position: relative; }
+.code pre { margin: 0; padding: 14px 16px; background: var(--code); border-radius: 6px; overflow-x: auto; line-height: 1.45; }
+.code-lang { position: absolute; top: 6px; right: 10px; color: var(--muted); font: 600 10.5px var(--sans);
+  letter-spacing: 0.06em; text-transform: uppercase; }
+
+.table { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
+th { background: var(--row); font-weight: 650; white-space: nowrap; }
+tbody tr:nth-child(even) td { background: var(--row); }
+tbody tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+ul.tasks { list-style: none; padding-left: 0.2em; }
+ul.tasks ul { list-style: disc; padding-left: 1.5em; }
+li.task { position: relative; padding-left: 1.75em; }
+.checkbox { position: absolute; left: 0; top: 0.2em; width: 1.15em; height: 1.15em; border: 1.5px solid var(--muted);
+  border-radius: 3px; font: 700 0.75em/1.35 var(--sans); text-align: center; }
+.task-done .checkbox { border-color: var(--done); background: var(--done); color: var(--surface); }
+.task-manual .checkbox { border-color: var(--warning); color: var(--warning); }
+.task-done { color: var(--muted); }
+
+.lede { font-size: 1.08em; color: var(--muted); max-width: 46em; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 1em; }
+.card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--page);
+  color: var(--text); text-decoration: none; }
+.card:hover { border-color: var(--accent); }
+.card-title { display: block; font-weight: 650; margin-bottom: 4px; }
+.card-blurb { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+.bar { display: inline-block; width: 140px; height: 8px; border-radius: 4px; background: var(--border); vertical-align: middle; }
+.bar span { display: block; height: 100%; border-radius: 4px; background: var(--done); }
+.page-footer { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
+
+@media (max-width: 1100px) {
+  .layout.with-toc { grid-template-columns: 230px minmax(0, 1fr); }
+  .toc { display: none; }
+}
+@media (max-width: 760px) {
+  .layout, .layout.with-toc { display: block; }
+  .sidebar { position: static; max-height: none; border-bottom: 1px solid var(--border); }
+  .sidebar ul { display: flex; flex-wrap: wrap; gap: 2px 6px; }
+  .doc { padding: 16px; }
+  article { padding: 20px 16px; }
+}
+@media print {
+  .topbar, .sidebar, .toc, .anchor, .skip { display: none !important; }
+  body { background: #fff; color: #000; }
+  .layout, .layout.with-toc { display: block; }
+  article { border: 0; padding: 0; background: none; }
+  a { color: inherit; }
+  .table { overflow: visible; }
+  h2, h3 { break-after: avoid; }
+  tr, .code { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header class="topbar"><a class="brand" href="index.html"><span class="kanji">会社</span> Kaisha <span class="muted">docs</span></a></header>
+<div class="layout with-toc">
+<nav class="sidebar" aria-label="Documents"><p class="nav-group">Overview</p><ul><li><a href="readme.html" aria-current="page">README</a></li></ul><p class="nav-group">Product</p><ul><li><a href="prd.html">Product requirements</a></li></ul><p class="nav-group">Delivery</p><ul><li><a href="implementation-plan.html">Implementation plan</a></li><li><a href="progress-log.html">Progress log</a></li><li><a href="compliance-roadmap.html">Compliance roadmap</a></li></ul><p class="nav-group">Design</p><ul><li><a href="art-prompt-guide.html">Art prompt guide</a></li><li><a href="art-references.html">Art references</a></li><li><a href="design-profile.html">Design profile</a></li></ul><p class="nav-group">Decisions</p><ul><li><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a></li><li><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a></li><li><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a></li><li><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a></li></ul><p class="nav-group">Engineering</p><ul><li><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></li></ul></nav>
+<main id="content" class="doc">
+<article>
+<h1 id="kaisha-会社">Kaisha (会社)<a class="anchor" href="#kaisha-会社" aria-label="Link to this section">#</a></h1>
+<blockquote>
+<p>Your coding agents, at their desks. A native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office — plus your plan usage on a time card.</p>
+</blockquote>
+<p><strong>Status:</strong> pre-alpha. Phase 1 (core features) is built: the office, opt-in Enhanced Mode, plan limits, tokens and cost, PR status, click to focus, alerts, the widget, Diagnostics and the simulator. The art is still placeholder (final sprites are Phase 1.1), and Ian is dogfooding Enhanced Mode. See <a href="implementation-plan.html"><code>docs/implementation-plan.md</code></a>.</p>
+<h2 id="what-it-does">What it does<a class="anchor" href="#what-it-does" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><p><strong>Office panel</strong>: an always-on-top, animated isometric office. Each live session is an employee at a desk whose pose shows what it is doing:</p>
+<div class="table"><table>
+<thead><tr><th>Pose</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>Typing</td><td>Coding</td></tr>
+<tr><td>At the copier</td><td>Running a command</td></tr>
+<tr><td>At the filing cabinet</td><td>Reading or searching</td></tr>
+<tr><td>Hand on chin, "…" bubble</td><td>Thinking</td></tr>
+<tr><td>At your desk holding a document for your <strong>hanko</strong></td><td>Needs your permission</td></tr>
+<tr><td>Hand raised</td><td>Has a question</td></tr>
+<tr><td><strong>Ringi-sho</strong> in the tray, checking watch</td><td>Waiting on PR / CI</td></tr>
+<tr><td>Sipping tea, or <strong>inemuri</strong> (dozing)</td><td>Idle</td></tr>
+<tr><td>Bows</td><td>Turn done</td></tr>
+<tr><td>Sweat drop</td><td>Error</td></tr>
+<tr><td>At the shredder</td><td>Compacting context</td></tr>
+</tbody>
+</table></div></li>
+<li><strong>Menu bar</strong>: a badge with how many agents need you, plus a session list.</li>
+<li><strong>Time card</strong>: 5-hour and weekly plan usage with reset countdowns, and tokens / estimated cost per session and per day.</li>
+<li><strong>Widget</strong>: small, medium, and large desktop widgets with an office snapshot and usage bars.</li>
+<li><strong>One click</strong>: jump to the session's terminal tab or the Claude desktop app.</li>
+</ul>
+<h2 id="principles">Principles<a class="anchor" href="#principles" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Local-only.</strong> Nothing leaves your Mac. No accounts, no analytics.</li>
+<li><strong>Read-only toward Claude Code.</strong> Kaisha observes; it never approves, sends, or stops anything.</li>
+<li><strong>Zero-config by default.</strong> Enhanced Mode (per-tool animation + plan limits) is opt-in, shows you the exact <code>settings.json</code> diff first, backs it up, and uninstalls cleanly.</li>
+</ul>
+<h2 id="docs">Docs<a class="anchor" href="#docs" aria-label="Link to this section">#</a></h2>
+<p>Browse every doc as HTML: open <a href="index.html"><code>docs/html/index.html</code></a>. The pages are generated from the Markdown below by <code>scripts/build-docs.sh</code>.</p>
+<div class="table"><table>
+<thead><tr><th>Doc</th><th>Purpose</th></tr></thead>
+<tbody>
+<tr><td><a href="prd.html"><code>PRD.md</code></a></td><td>Product requirements: architecture, state model, security, roadmap</td></tr>
+<tr><td><a href="implementation-plan.html"><code>docs/implementation-plan.md</code></a></td><td>Phased checklist driven by <code>/build</code></td></tr>
+<tr><td><a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a></td><td>Art style bible and prompts for producing all sprites and UI</td></tr>
+<tr><td><a href="../adr"><code>docs/adr/</code></a></td><td>Architecture decision records</td></tr>
+<tr><td><a href="compliance-roadmap.html"><code>docs/compliance-roadmap.md</code></a></td><td>What's needed before selling</td></tr>
+<tr><td><a href="progress-log.html"><code>docs/progress-log.md</code></a></td><td>Dated progress notes</td></tr>
+</tbody>
+</table></div>
+<h2 id="requirements">Requirements<a class="anchor" href="#requirements" aria-label="Link to this section">#</a></h2>
+<ul>
+<li>macOS 15 Sequoia or later</li>
+<li>Claude Code 2.1.300+ (the CLI and/or the Claude desktop app's Code tab)</li>
+<li>Optional: <code>gh</code> (GitHub CLI), signed in, for PR and CI status</li>
+</ul>
+<h2 id="setup">Setup<a class="anchor" href="#setup" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Build and run Kaisha (see Development). A 会社 icon appears in the menu bar and the office panel opens.</li>
+<li>Every running Claude Code session takes a desk, with no setup.
+<ul>
+<li>Tokens and cost appear right away for live sessions. The full 7-day history fills in over a few minutes on first launch: Kaisha reads transcripts at 2 MB/s at low priority.</li>
+</ul></li>
+<li>Optional: add the <strong>Kaisha Office</strong> widget (right-click the desktop → Edit Widgets) in small, medium or large.</li>
+</ol>
+<h3 id="enhanced-mode-optional">Enhanced Mode (optional)<a class="anchor" href="#enhanced-mode-optional" aria-label="Link to this section">#</a></h3>
+<p>Without it, Kaisha polls <code>claude agents</code> every 10 s, so a short permission prompt can come and go unseen. Enhanced Mode adds background hooks and a status line wrapper. With it:</p>
+<ul>
+<li>you're notified of a permission prompt within a second;</li>
+<li>you see exactly what each session is doing (file, program or host);</li>
+<li>you get your plan limits and live per-session cost.</li>
+</ul>
+<ol>
+<li><strong>Settings… → Enhanced Mode</strong>, review the exact <code>settings.json</code> change, then click <strong>Enable Enhanced Mode</strong>.</li>
+<li>Restart running sessions so they pick up the hooks.</li>
+</ol>
+<p>What it changes:</p>
+<ul>
+<li>Every hook is <code>async: true</code>, so it can't block, approve or change a session.</li>
+<li>The bridge prints nothing and always exits 0.</li>
+<li>Your own status line still renders exactly as before.</li>
+<li>Your settings are backed up first; backups are kept in <code>~/Library/Application Support/Kaisha/backups/</code>.</li>
+</ul>
+<h3 id="using-it">Using it<a class="anchor" href="#using-it" aria-label="Link to this section">#</a></h3>
+<ul>
+<li><strong>Hover</strong> a salaryman for the session card: project, branch, activity, model, context, tokens, cost and PR.</li>
+<li><strong>Click</strong> to jump to the session: its Terminal/iTerm2 tab, its tmux pane, or the exact session in the Claude desktop app.</li>
+<li><strong>Right-click</strong> for Open PR, Reveal Project, Copy Session ID, Rename Label and Pin Desk.</li>
+<li><strong>Keyboard:</strong> click the office, then use the arrow keys, Return (focus) and Space (card).</li>
+<li><strong>Alerts:</strong> notifications, sound and plan-limit alerts are off by default. Turn them on in <strong>Settings → General → Alerts</strong>.</li>
+<li><strong>Diagnostics…</strong> in the menu shows each data source's health and recent events. <strong>Copy diagnostics</strong> produces a report with no names, paths or content.</li>
+</ul>
+<h2 id="uninstalling-enhanced-mode">Uninstalling Enhanced Mode<a class="anchor" href="#uninstalling-enhanced-mode" aria-label="Link to this section">#</a></h2>
+<p>In-app: <strong>Settings → Enhanced Mode → Disable</strong>. That removes exactly Kaisha's hook entries and restores your original status line. If the app is already deleted:</p>
+<div class="code"><span class="code-lang">bash</span><pre><code class="language-bash">~/.kaisha/bin/kaisha-bridge uninstall</code></pre></div>
+<p><code>~/.kaisha/bin/kaisha-bridge doctor</code> shows what's installed. Backups of your settings live in <code>~/Library/Application Support/Kaisha/backups/</code>.</p>
+<h2 id="development">Development<a class="anchor" href="#development" aria-label="Link to this section">#</a></h2>
+<div class="code"><span class="code-lang">bash</span><pre><code class="language-bash">scripts/bootstrap.sh                                   # brew bundle, pre-commit install, xcodegen generate
+swift test --package-path Packages/KaishaCore          # Core tests (fast)
+xcodegen generate &amp;&amp; xcodebuild -scheme Kaisha -destination &#x27;platform=macOS&#x27; build
+scripts/test-bridge-contract.sh &lt;Kaisha.app&gt;/Contents/Helpers/kaisha-bridge
+scripts/test-statusline-wrapper.sh &lt;Kaisha.app&gt;/Contents/Helpers/kaisha-bridge
+scripts/e2e-check.sh &lt;Debug Kaisha.app&gt;                # isolated end-to-end check (fake session, real bridge)</code></pre></div>
+<p>Dev and test runs never touch the real <code>~/.claude</code>. Set <code>KAISHA_HOME</code> and <code>KAISHA_CLAUDE_ROOT</code> to temp dirs. Debug-build helpers:</p>
+<ul>
+<li><code>KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json</code> replays a scripted office (or use <code>/simulate</code>, or the menu's Simulator row, or hold ⌥ in release builds);</li>
+<li><code>KAISHA_DEBUG_RENDER=&lt;png&gt;</code> renders the office offscreen;</li>
+<li><code>KAISHA_DEBUG_GALLERY=&lt;dir&gt;</code> renders the settings, menu, cards and widgets in light and dark.</li>
+</ul>
+<h2 id="license">License<a class="anchor" href="#license" aria-label="Link to this section">#</a></h2>
+<p>Proprietary — all rights reserved. See <a href="../../LICENSE"><code>LICENSE</code></a>.</p>
+<p><em>Kaisha is an independent project and is not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, used here only to describe compatibility.</em></p>
+</article>
+<footer class="page-footer">Generated from <code>README.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
+</main>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#what-it-does">What it does</a></li><li class="toc-2"><a href="#principles">Principles</a></li><li class="toc-2"><a href="#docs">Docs</a></li><li class="toc-2"><a href="#requirements">Requirements</a></li><li class="toc-2"><a href="#setup">Setup</a></li><li class="toc-3"><a href="#enhanced-mode-optional">Enhanced Mode (optional)</a></li><li class="toc-3"><a href="#using-it">Using it</a></li><li class="toc-2"><a href="#uninstalling-enhanced-mode">Uninstalling Enhanced Mode</a></li><li class="toc-2"><a href="#development">Development</a></li><li class="toc-2"><a href="#license">License</a></li></ul></aside>
+</div>
+</body>
+</html>

@@ -19,6 +19,18 @@ repos:
         language: system
         types: [swift]
         pass_filenames: false
+      - id: docs-html
+        name: docs/html up to date (regenerates; re-stage if it changed)
+        entry: scripts/build-docs.sh
+        language: script
+        files: '(\.md$|^scripts/docs/)'
+        pass_filenames: false
+      - id: docs-converter-tests
+        name: docs converter tests
+        entry: python3 -I scripts/docs/test_markdown.py
+        language: system
+        files: '^scripts/docs/'
+        pass_filenames: false
       - id: commit-msg-check
         name: conventional commit + no AI attribution
         entry: scripts/commit-msg-check.sh

@@ -275,3 +275,19 @@
   3. **Click-to-focus check:** click a Terminal/tmux session and a desktop-app session. The first Terminal click shows macOS's Automation prompt for Terminal; allow it.
   4. **S4:** start a session from the VS Code extension and tell me its `entrypoint` from `claude agents --json`.
   5. **Optional:** turn on the alerts you want (Settings → General → Alerts).
+
+## 2026-11-17 — Docs as HTML
+- **What:** every doc is now also a static HTML page in `docs/html/`. Open `docs/html/index.html` for the docs home: a phase progress table read from the plan's checkboxes, plus cards for every doc.
+  - **Docs covered:** README, PRD, implementation plan, progress log, compliance roadmap, art prompt guide, art references, design profile, the four ADRs, and the agent guide (`CLAUDE.md`).
+  - **Each page has:** a sidebar of all docs, an "On this page" outline, the design-profile palette with automatic dark mode, print styles (no navigation, page-break rules), and heading anchors.
+  - **Rendering:** task lists render as ✓ (done), ~ (manual) and empty boxes. Cross-doc `.md` links point at the HTML pages.
+  - **Privacy:** pages inline their CSS and load nothing from the network.
+- **How:**
+  - `scripts/docs/markdown.py` is a small stdlib-only GFM converter (no new dependencies): headings with GitHub ids, nested and ordered lists, task lists, aligned tables, fenced code, blockquotes, rules, inline formatting, links. Raw HTML is escaped.
+  - `scripts/docs/build.py` builds the site; `scripts/build-docs.sh` wraps it, and `--check` reports drift.
+- **Kept in sync:** a pre-commit hook regenerates `docs/html/` whenever Markdown changes (re-stage if it did). Output has no timestamps, so rebuilding unchanged docs changes nothing. A CI step (converter tests + `--check`) comes in a separate PR: any workflow change triggers the macOS job, and GitHub's macOS runners weren't picking up jobs on 2026-11-17.
+- **Verified:**
+  - 12 converter unit tests pass.
+  - Every page scanned for unconverted Markdown: none.
+  - Source vs. HTML counts match: 23/23 PRD tables, 15/15 and 21/21 tables and code blocks in the art guide, and 95 plan checkboxes (6 manual).
+  - Visual check in the in-app browser: index, PRD, plan, progress log, and a forced-dark copy of the PRD.
