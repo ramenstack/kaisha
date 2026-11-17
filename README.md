@@ -127,6 +127,13 @@ Quality gates:
 
 Art: `scripts/check-sprites.sh` validates `App/Resources/Sprites` against [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md), and `python3 -I -B scripts/sprites/generate_placeholders.py` regenerates the placeholder frames. It never overwrites final art. `python3 -I -B scripts/sounds/synthesize.py` regenerates the office sounds in `App/Resources/Sounds/`.
 
+## Releases
+
+Kaisha ships as a notarized DMG with Sparkle 2 updates (stable and beta channels; Settings → General → Updates).
+- `scripts/release.sh --unsigned` does a local dry run: a universal app, a DMG and an appcast entry.
+- Real releases go through release-please (run by hand), then `.github/workflows/release.yml`. That workflow signs with Developer ID, notarizes, staples, signs the appcast (EdDSA) and publishes, gated by the `release` environment's approval.
+- The one-time setup (certificates, keys, secrets, the public appcast host) is in [`docs/progress-log.md`](docs/progress-log.md) under "Phase 1.1 · D".
+
 ## License
 
 Proprietary — all rights reserved. See [`LICENSE`](LICENSE).

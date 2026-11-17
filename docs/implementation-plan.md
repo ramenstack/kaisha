@@ -110,11 +110,11 @@
 - [x] ✓ completed 2026-11-17 Performance audit: 16 synthetic sessions × 50 events/s for 10 min within the PRD §7 budgets; fix regressions
 - [x] ✓ completed 2026-11-17 Accessibility audit: VoiceOver walk-through, keyboard-only, Reduce Motion/Transparency, contrast
 - [x] ✓ completed 2026-11-17 Complete snapshot + XCUITest smoke suites; audit all empty/error states
-- [ ] [MANUAL] Enroll in the Apple Developer Program; create a Developer ID Application certificate and an App Store Connect API key for notarytool
-- [ ] [MANUAL] Generate the Sparkle EdDSA key pair; store the private key in the Keychain + GitHub `release` environment secrets
-- [ ] Add `.github/workflows/release.yml` (release-please, archive, sign, notarize, staple, create-dmg, `generate_appcast`, GitHub Release) + `scripts/release.sh`
-- [ ] Integrate Sparkle 2.10.1 (beta + stable channels)
-- [ ] [MANUAL] Install the notarized DMG on a clean macOS user account; verify Gatekeeper, App Group, Enhanced Mode, uninstall
+- [~] MANUAL: Enroll in the Apple Developer Program; create a Developer ID Application certificate and an App Store Connect API key for notarytool — steps in the progress log, "Phase 1.1 · D … Needs Ian"
+- [~] MANUAL: Generate the Sparkle EdDSA key pair; store the private key in the Keychain + GitHub `release` environment secrets — steps in the progress log, "Phase 1.1 · D … Needs Ian"
+- [x] ✓ completed 2026-11-17 Add `.github/workflows/release.yml` (release-please, archive, sign, notarize, staple, create-dmg, `generate_appcast`, GitHub Release) + `scripts/release.sh`
+- [x] ✓ completed 2026-11-17 Integrate Sparkle 2.10.1 (beta + stable channels)
+- [~] MANUAL: Install the notarized DMG on a clean macOS user account; verify Gatekeeper, App Group, Enhanced Mode, uninstall — steps in the progress log, "Phase 1.1 · D … Needs Ian"
 
 ### Phase 2 — Scale / Sell
 **Exit criteria:** Kaisha can be sold to paying customers with license activation, auto-updates, a support policy and documented privacy/EULA terms. ✗ Not started

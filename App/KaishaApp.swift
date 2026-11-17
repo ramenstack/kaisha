@@ -39,6 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // `KAISHA_PERF_PANEL=hidden` (perf audit): measure with the panel never shown.
         if ProcessInfo.processInfo.environment["KAISHA_PERF_PANEL"] != "hidden" { panelController.show() }
         OnboardingController.shared.showIfNeeded(store: store)
+        Updater.shared.start()
         #if DEBUG
             renderGallery()
             renderPhaseOneOneChecks()

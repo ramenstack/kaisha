@@ -254,13 +254,20 @@ scripts/e2e-check.sh &lt;Debug Kaisha.app&gt;                # isolated end-to-e
 <li>The <code>KaishaUITests</code> smoke suite covers onboarding and the office's VoiceOver labels; it runs in CI.</li>
 </ul>
 <p>Art: <code>scripts/check-sprites.sh</code> validates <code>App/Resources/Sprites</code> against <a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a>, and <code>python3 -I -B scripts/sprites/generate_placeholders.py</code> regenerates the placeholder frames. It never overwrites final art. <code>python3 -I -B scripts/sounds/synthesize.py</code> regenerates the office sounds in <code>App/Resources/Sounds/</code>.</p>
+<h2 id="releases">Releases<a class="anchor" href="#releases" aria-label="Link to this section">#</a></h2>
+<p>Kaisha ships as a notarized DMG with Sparkle 2 updates (stable and beta channels; Settings → General → Updates).</p>
+<ul>
+<li><code>scripts/release.sh --unsigned</code> does a local dry run: a universal app, a DMG and an appcast entry.</li>
+<li>Real releases go through release-please (run by hand), then <code>.github/workflows/release.yml</code>. That workflow signs with Developer ID, notarizes, staples, signs the appcast (EdDSA) and publishes, gated by the <code>release</code> environment's approval.</li>
+<li>The one-time setup (certificates, keys, secrets, the public appcast host) is in <a href="progress-log.html"><code>docs/progress-log.md</code></a> under "Phase 1.1 · D".</li>
+</ul>
 <h2 id="license">License<a class="anchor" href="#license" aria-label="Link to this section">#</a></h2>
 <p>Proprietary — all rights reserved. See <a href="../../LICENSE"><code>LICENSE</code></a>.</p>
 <p><em>Kaisha is an independent project and is not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, used here only to describe compatibility.</em></p>
 </article>
 <footer class="page-footer">Generated from <code>README.md</code> by <code>scripts/build-docs.sh</code>. Edit the Markdown, not this file.</footer>
 </main>
-<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#what-it-does">What it does</a></li><li class="toc-2"><a href="#principles">Principles</a></li><li class="toc-2"><a href="#docs">Docs</a></li><li class="toc-2"><a href="#requirements">Requirements</a></li><li class="toc-2"><a href="#setup">Setup</a></li><li class="toc-3"><a href="#enhanced-mode-optional">Enhanced Mode (optional)</a></li><li class="toc-3"><a href="#using-it">Using it</a></li><li class="toc-2"><a href="#uninstalling-enhanced-mode">Uninstalling Enhanced Mode</a></li><li class="toc-2"><a href="#development">Development</a></li><li class="toc-2"><a href="#license">License</a></li></ul></aside>
+<aside class="toc" aria-label="On this page"><p class="toc-title">On this page</p><ul><li class="toc-2"><a href="#what-it-does">What it does</a></li><li class="toc-2"><a href="#principles">Principles</a></li><li class="toc-2"><a href="#docs">Docs</a></li><li class="toc-2"><a href="#requirements">Requirements</a></li><li class="toc-2"><a href="#setup">Setup</a></li><li class="toc-3"><a href="#enhanced-mode-optional">Enhanced Mode (optional)</a></li><li class="toc-3"><a href="#using-it">Using it</a></li><li class="toc-2"><a href="#uninstalling-enhanced-mode">Uninstalling Enhanced Mode</a></li><li class="toc-2"><a href="#development">Development</a></li><li class="toc-2"><a href="#releases">Releases</a></li><li class="toc-2"><a href="#license">License</a></li></ul></aside>
 </div>
 </body>
 </html>

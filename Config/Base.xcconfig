@@ -4,3 +4,8 @@
 #include? "Local.xcconfig"
 
 KAISHA_APP_GROUP = $(TeamIdentifierPrefix)com.ianmapa.kaisha
+
+// Sparkle update feed and EdDSA public key. Empty = updates off (dev builds). Release builds get
+// them from scripts/release.sh (CI: repository variables / secrets, see docs/progress-log.md).
+KAISHA_APPCAST_URL =
+KAISHA_SPARKLE_PUBLIC_KEY =

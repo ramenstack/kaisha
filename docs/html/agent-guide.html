@@ -139,6 +139,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>Generate project: <code>xcodegen generate</code> (<code>project.yml</code> is the source of truth; <code>.xcodeproj</code> is git-ignored)</li>
 <li>Core tests (fast, run often): <code>swift test --package-path Packages/KaishaCore</code></li>
 <li>App build + tests: <code>xcodebuild -scheme Kaisha -destination &#x27;platform=macOS&#x27; test CODE_SIGNING_ALLOWED=NO</code> (snapshot suite <code>KaishaTests</code> + XCUITest smoke <code>KaishaUITests</code>; locally use <code>-only-testing:KaishaTests</code> unless macOS Automation Mode is enabled; record snapshots with <code>TEST_RUNNER_KAISHA_RECORD_SNAPSHOTS=1</code>)</li>
+<li>Release dry run: <code>scripts/release.sh --unsigned</code> (universal app + DMG + signed-with-a-throwaway-key appcast in <code>build/release/&lt;version&gt;</code>); signed releases only via <code>.github/workflows/release.yml</code> (never publish or push tags by hand)</li>
 <li>Perf audit (PRD §7): <code>python3 -I -B scripts/perf/audit.py --app &lt;Release Kaisha.app&gt;</code> (isolated; ~16 min); contrast: <code>python3 -I -B scripts/a11y/contrast.py</code></li>
 <li>Lint: <code>scripts/lint.sh</code> (SwiftLint + <code>swift format lint</code> over App, AppTests, UITests, Widget, Bridge, Packages)</li>
 <li>Live data check: <code>claude agents --json</code>, <code>ls ~/.claude/sessions/*.json</code></li>
