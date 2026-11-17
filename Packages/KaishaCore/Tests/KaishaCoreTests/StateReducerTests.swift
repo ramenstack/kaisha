@@ -135,4 +135,42 @@ struct StateReducerTests {
             ]), now: .t0)
         #expect(reducer.orderedSessions.map(\.id) == [idA, idB])
     }
+
+    @Test("a transcript's in-flight tool refines busy, never idle, and goes stale")
+    func transcriptRefinement() {
+        var reducer = StateReducer()
+        reducer.applyRegistry(scan([registryEntry(sessionId: idA, status: "busy")]), now: .t0)
+        var info = TranscriptSessionInfo(rootId: root, sessionId: idA)
+        info.inFlightTool = "Edit"
+        info.inFlightSince = .t0
+        info.gitBranch = "feature/x"
+        info.model = "claude-opus-5-5"
+        reducer.applyTranscript([info], now: .t0)
+        #expect(reducer.sessions[idA]?.activity == .coding(target: nil))
+        #expect(reducer.sessions[idA]?.gitBranch == "feature/x")
+        #expect(reducer.sessions[idA]?.model == "claude-opus-5-5")
+
+        reducer.tick(now: .t0.plus(11 * 60))
+        #expect(reducer.sessions[idA]?.activity == .thinking)
+
+        reducer.applyRegistry(scan([registryEntry(sessionId: idA, status: "idle")]), now: .t0.plus(12 * 60))
+        reducer.applyTranscript([info], now: .t0.plus(12 * 60))
+        #expect(reducer.sessions[idA]?.activity != .coding(target: nil))
+    }
+
+    @Test(
+        "tool names map to activities",
+        arguments: [
+            ("Edit", Activity.coding(target: nil)), ("Bash", .running(target: nil)),
+            ("mcp__github__create_pr", .running(target: nil)), ("Grep", .reading(target: nil)),
+            ("Agent", .delegating(count: 1)), ("AskUserQuestion", .needsAnswer), ("ExitPlanMode", .needsAnswer),
+        ])
+    func toolMapping(tool: String, expected: Activity) {
+        #expect(ActivityClassifier.activity(forTool: tool) == expected)
+    }
+
+    @Test("unknown tools leave the session thinking")
+    func unknownTool() {
+        #expect(ActivityClassifier.activity(forTool: "TodoWrite") == nil)
+    }
 }

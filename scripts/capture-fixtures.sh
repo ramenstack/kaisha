@@ -122,8 +122,13 @@ for i, f in enumerate(files, 1):
             if msg.get("model"): m["model"] = msg["model"]
             if msg.get("id"): m["id"] = fake("msg", msg["id"])
             if isinstance(msg.get("usage"), dict):
-                m["usage"] = {k: v for k, v in msg["usage"].items()
-                              if k in ("input_tokens", "output_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")}
+                u = msg["usage"]
+                m["usage"] = {k: v for k, v in u.items()
+                              if k in ("input_tokens", "output_tokens", "cache_creation_input_tokens",
+                                       "cache_read_input_tokens", "speed")}
+                if isinstance(u.get("cache_creation"), dict):
+                    m["usage"]["cache_creation"] = {k: v for k, v in u["cache_creation"].items()
+                                                    if k in ("ephemeral_5m_input_tokens", "ephemeral_1h_input_tokens")}
             m["content"] = redact_content(msg.get("content"))
             r["message"] = m
         outl.append(json.dumps(r, sort_keys=True))

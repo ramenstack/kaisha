@@ -8,6 +8,9 @@ public struct SourceHealth: Sendable, Equatable {
     public var agentsLastSuccess: Date?
     public var agentsLastError: String?
     public var claudeCLIPath: String?
+    public var transcriptsLastRead: Date?
+    /// Unread transcript bytes (non-zero while the first usage scan catches up).
+    public var transcriptBacklogBytes: UInt64 = 0
 
     public init() {}
 }
@@ -20,15 +23,18 @@ public struct OfficeSnapshot: Sendable, Equatable {
     public var overflow: [SessionState]
     public var needsYouCount: Int
     public var health: SourceHealth
+    public var usage: UsageSummary
     public var generatedAt: Date
 
     public init(
-        seated: [SessionState], overflow: [SessionState], needsYouCount: Int, health: SourceHealth, generatedAt: Date
+        seated: [SessionState], overflow: [SessionState], needsYouCount: Int, health: SourceHealth,
+        usage: UsageSummary = .empty, generatedAt: Date
     ) {
         self.seated = seated
         self.overflow = overflow
         self.needsYouCount = needsYouCount
         self.health = health
+        self.usage = usage
         self.generatedAt = generatedAt
     }
 

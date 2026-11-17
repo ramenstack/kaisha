@@ -44,10 +44,10 @@
 **Exit criteria:** The end-to-end primary journey works on Ian's Mac in daily use: an agent asks for permission → Kaisha shows it within 1 s (Enhanced) → one click focuses that session; plan limits, tokens/cost and PR status are visible. ✗ Not complete
 
 **Transcripts & usage (FR-3, FR-15)**
-- [ ] Implement `TranscriptTailer` (per-session cursor: path + inode + offset, `cursors.json`, rotation/truncation handling, 2 MB/s first-scan cap, utility QoS)
-- [ ] Parse assistant records → `UsageDelta` (dedupe by `message.id` + `requestId`, `isSidechain` aware) and the in-flight `tool_use` → best-effort activity; fixture tests
-- [ ] Add `PriceTable.json` (per-model input/output/cache-write/cache-read per MTok) + `PriceTable` loader with an unknown-model fallback (tokens only)
-- [ ] Implement the `UsageEngine` actor: per-session totals, `DailyUsage` ledger (`usage-ledger.json`, 400-day retention), today + 7-day aggregates; tests for cost math and dedup
+- [x] ✓ completed 2026-11-16 Implement `TranscriptTailer` (per-session cursor: path + inode + offset, `cursors.json`, rotation/truncation handling, 2 MB/s first-scan cap, utility QoS)
+- [x] ✓ completed 2026-11-16 Parse assistant records → `UsageDelta` (dedupe by `message.id` + `requestId`, `isSidechain` aware) and the in-flight `tool_use` → best-effort activity; fixture tests
+- [x] ✓ completed 2026-11-16 Add `PriceTable.json` (per-model input/output/cache-write/cache-read per MTok) + `PriceTable` loader with an unknown-model fallback (tokens only)
+- [x] ✓ completed 2026-11-16 Implement the `UsageEngine` actor: per-session totals, `DailyUsage` ledger (`usage-ledger.json`, 400-day retention), today + 7-day aggregates; tests for cost math and dedup
 
 **Enhanced Mode (FR-6 – FR-11)**
 - [ ] Implement `Frame` codec (length-prefixed JSON, 256 KB cap, envelope v1) + tests
