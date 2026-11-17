@@ -376,7 +376,7 @@
   | Hook → sprite (p50/p95/p99) | 9 / 12 / 17 ms (n = 18,758, 0 missed) | 60 / 250 / 500 ms | pass |
   | Registry → sprite | 17 / 22 / 216 ms (n = 148) | 0.4 / 1.5 / 3 s | pass |
   | `kaisha-bridge hook` wall time | 8 / 9 / 13 ms (n = 29,994; 0 non-zero exits, 0 stdout bytes) | 8 / 25 / 60 ms | pass |
-  | Status line added latency | 7 / 8 / 10 ms | 10 / 30 / 80 ms | pass (after a fix, below) |
+  | Status line added latency | 9 / 10 / 11 ms | 10 / 30 / 80 ms | pass (after a fix, below) |
   | Cold launch → first frame | 211, 195, 196 ms | < 1 s | pass |
   | CPU, panel visible (typical office, 2 events/s) | 3.9 % | < 5 % | pass |
   | CPU, panel hidden (1 event/s) | 0.7 % | < 1 % | pass |
@@ -388,7 +388,8 @@
   - **Real first scan:** read-only against the real `~/.claude` (914 MB of transcripts from the last 8 days, 121 files): RSS peaks at 118 MB and the scan takes about 5 s of CPU in its first minute. Phase 0 had seen up to 179 MB.
 - **Regressions found and fixed:**
   - **Menu bar badge redraws:** about a quarter of main-thread time under load went to `NSStatusItem` replicant redraws, because the badge view read the whole `store.snapshot`. The badge now reads a separate `needsYouCount` that changes only when the count does, at most every 250 ms (leading edge immediate). Stress CPU fell from 37 % to 18.7 %.
-  - **Status line wrapper** was right at its 10 ms p50 budget. It now creates its temp file with noclobber instead of `mktemp`, and reads the saved command with shell builtins instead of `cat`, saving two fork/execs. It is still byte-identical (`scripts/test-statusline-wrapper.sh`). p50 10 → 7 ms.
+  - **Status line wrapper** was just over its 10 ms p50 budget. It now reads the saved command with shell builtins instead of `cat`, saving one fork/exec. It is still byte-identical, and the wrapper test gained a multi-line original command case. p50 10.4 → 8.8 ms.
+    - A faster noclobber temp file (7.4 ms) was tried and reverted after the security review: noclobber isn't O_EXCL for FIFOs or symlinks, and with `TMPDIR` unset the name in `/tmp` would be predictable. `mktemp` stays.
   - **Harness fixes**, caught before recording:
     - A busy → idle registry flip correctly shows the 4 s "done" bow first, so the audit accepts it.
     - Visible-CPU and first-frame numbers are only valid with the display awake. While the display slept, the scene paused, and one run's 7.9 % came from the display waking mid-phase. The audit now detects this and reports "not measured".

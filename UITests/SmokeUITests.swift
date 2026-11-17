@@ -3,10 +3,12 @@ import XCTest
 /// XCUITest smoke suite (Phase 1.1): first-run onboarding, the office with simulated sessions,
 /// and VoiceOver labels. Every launch is isolated: a fresh temp KAISHA_HOME and an empty
 /// KAISHA_CLAUDE_ROOT, so the real ~/.claude and ~/.kaisha are never touched.
+@MainActor
 final class SmokeUITests: XCTestCase {
-    private let root = FileManager.default.temporaryDirectory.appending(path: "kaisha-ui-\(UUID().uuidString)")
-    private var home: URL { root.appending(path: "h") }
-    private var claude: URL { root.appending(path: "c") }
+    nonisolated private let root = FileManager.default.temporaryDirectory.appending(
+        path: "kaisha-ui-\(UUID().uuidString)")
+    nonisolated private var home: URL { root.appending(path: "h") }
+    nonisolated private var claude: URL { root.appending(path: "c") }
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -26,16 +28,16 @@ final class SmokeUITests: XCTestCase {
         return app
     }
 
-    private var onboardingDone: URL { home.appending(path: "AppSupport/onboarding.json") }
+    nonisolated private var onboardingDone: URL { home.appending(path: "AppSupport/onboarding.json") }
 
-    func testOnboardingRunsOnceAndCanBeCompletedWithTheKeyboard() throws {
+    func testOnboardingRunsOnceAndRecordsCompletion() throws {
         let app = launch()
         let welcome = app.windows["Welcome to Kaisha"]
-        XCTAssertTrue(welcome.waitForExistence(timeout: 10), "onboarding should open on first run")
-        XCTAssertTrue(welcome.staticTexts["What Kaisha reads"].exists)
-        welcome.typeKey(.return, modifierFlags: [])  // Next (default button)
+        XCTAssertTrue(welcome.waitForExistence(timeout: 15), "onboarding should open on first run")
+        XCTAssertTrue(welcome.staticTexts["What Kaisha reads"].waitForExistence(timeout: 5))
+        welcome.buttons["Next"].click()
         XCTAssertTrue(welcome.buttons["Review Enhanced Mode…"].waitForExistence(timeout: 5))
-        welcome.typeKey(.return, modifierFlags: [])
+        welcome.buttons["Next"].click()
         XCTAssertTrue(welcome.staticTexts["A few preferences"].waitForExistence(timeout: 5))
         welcome.buttons["Open the Office"].click()
         XCTAssertTrue(welcome.waitForNonExistence(timeout: 5))

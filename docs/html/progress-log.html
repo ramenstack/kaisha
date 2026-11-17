@@ -657,7 +657,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <tr><td>Hook → sprite (p50/p95/p99)</td><td>9 / 12 / 17 ms (n = 18,758, 0 missed)</td><td>60 / 250 / 500 ms</td><td>pass</td></tr>
 <tr><td>Registry → sprite</td><td>17 / 22 / 216 ms (n = 148)</td><td>0.4 / 1.5 / 3 s</td><td>pass</td></tr>
 <tr><td><code>kaisha-bridge hook</code> wall time</td><td>8 / 9 / 13 ms (n = 29,994; 0 non-zero exits, 0 stdout bytes)</td><td>8 / 25 / 60 ms</td><td>pass</td></tr>
-<tr><td>Status line added latency</td><td>7 / 8 / 10 ms</td><td>10 / 30 / 80 ms</td><td>pass (after a fix, below)</td></tr>
+<tr><td>Status line added latency</td><td>9 / 10 / 11 ms</td><td>10 / 30 / 80 ms</td><td>pass (after a fix, below)</td></tr>
 <tr><td>Cold launch → first frame</td><td>211, 195, 196 ms</td><td>&lt; 1 s</td><td>pass</td></tr>
 <tr><td>CPU, panel visible (typical office, 2 events/s)</td><td>3.9 %</td><td>&lt; 5 %</td><td>pass</td></tr>
 <tr><td>CPU, panel hidden (1 event/s)</td><td>0.7 %</td><td>&lt; 1 %</td><td>pass</td></tr>
@@ -673,7 +673,10 @@ li.task { position: relative; padding-left: 1.75em; }
 <li><strong>Regressions found and fixed:</strong>
 <ul>
 <li><strong>Menu bar badge redraws:</strong> about a quarter of main-thread time under load went to <code>NSStatusItem</code> replicant redraws, because the badge view read the whole <code>store.snapshot</code>. The badge now reads a separate <code>needsYouCount</code> that changes only when the count does, at most every 250 ms (leading edge immediate). Stress CPU fell from 37 % to 18.7 %.</li>
-<li><strong>Status line wrapper</strong> was right at its 10 ms p50 budget. It now creates its temp file with noclobber instead of <code>mktemp</code>, and reads the saved command with shell builtins instead of <code>cat</code>, saving two fork/execs. It is still byte-identical (<code>scripts/test-statusline-wrapper.sh</code>). p50 10 → 7 ms.</li>
+<li><strong>Status line wrapper</strong> was just over its 10 ms p50 budget. It now reads the saved command with shell builtins instead of <code>cat</code>, saving one fork/exec. It is still byte-identical, and the wrapper test gained a multi-line original command case. p50 10.4 → 8.8 ms.
+<ul>
+<li>A faster noclobber temp file (7.4 ms) was tried and reverted after the security review: noclobber isn't O_EXCL for FIFOs or symlinks, and with <code>TMPDIR</code> unset the name in <code>/tmp</code> would be predictable. <code>mktemp</code> stays.</li>
+</ul></li>
 <li><strong>Harness fixes</strong>, caught before recording:
 <ul>
 <li>A busy → idle registry flip correctly shows the 4 s "done" bow first, so the audit accepts it.</li>

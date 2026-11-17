@@ -90,7 +90,10 @@ jobs:
         # runner's macOS version (AppTests/__Snapshots__/macos-<major>); otherwise render-only.
         run: |
           xcodebuild -project Kaisha.xcodeproj -scheme Kaisha -destination 'platform=macOS' -quiet \
-            -derivedDataPath build/DerivedData test CODE_SIGNING_ALLOWED=NO
+            -derivedDataPath build/DerivedData -resultBundlePath build/AppTests.xcresult test CODE_SIGNING_ALLOWED=NO
+      - name: App test failures
+        if: failure()
+        run: xcrun xcresulttool get test-results summary --path build/AppTests.xcresult --compact || true
       - name: Bridge contract (no stdout, exit 0, budget, no secrets on the socket)
         run: scripts/test-bridge-contract.sh build/DerivedData/Build/Products/Debug/Kaisha.app/Contents/Helpers/kaisha-bridge
       - name: Status line wrapper is byte-identical
