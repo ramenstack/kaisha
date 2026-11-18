@@ -505,3 +505,21 @@
      4. With Claude Code installed there: Settings → Enhanced Mode → Enable, start a session (the office reacts live), then Disable. `~/.claude/settings.json` should match the backup.
      5. Quit and delete `/Applications/Kaisha.app`, `~/Library/Application Support/Kaisha` and `~/.kaisha`. Nothing of Kaisha should remain in `~/.claude/settings.json`.
      6. After a second release, Settings → Updates → **Check for Updates…** should install it. Then delete the test user.
+
+## 2026-11-17 — Phase 1.1 · Verification
+- **`main` after the last section merge (bf6bea7):**
+  - The loop's build, lint and test commands all exit 0 (214 Core tests).
+  - `main`'s own CI run is green: lint, macOS build, Core tests, snapshot and XCUITest suites, bridge contract, status line wrapper.
+  - The section PRs all merged with a green `ci-ok` on their head commit: A #14, B #15, C #18, D #19. The docs PRs #16 and #17 (Midjourney guide) did too.
+- **Live read-only run** (the Debug build from `main`; real `~/.claude` read-only; isolated `KAISHA_HOME`; fake `gh`, no network):
+  - The office showed all 8 live sessions at desks as sprite frames from the compiled atlas, with palette-swapped hair, suits and ties (sessions in one repo share a tie) and the day skyline. Needs-answer and thinking bubbles showed on the right sessions.
+  - First-run onboarding opened for the fresh home; its pages rendered in the Debug gallery, light and dark.
+  - Today's office report exported as CSV and Markdown.
+  - Kaisha wrote only into the isolated `KAISHA_HOME`: `cursors.json`, `desks.json`, `office-time.json`, `snapshot.json`, `usage-ledger.json` and `debug-state.json`. Updates stayed off (isolated run). The first frame arrived as in the audit.
+- **Performance:** every PRD §7 budget is met; the numbers are in the "Phase 1.1 · C" entry above, from the 16 sessions × 50 events/s × 10 min audit plus the typical, hidden and real-data runs.
+- **Release:** `scripts/release.sh --unsigned` produced a universal app, a DMG and a verified appcast entry ("Phase 1.1 · D").
+- **Needs Ian**, all in one place:
+  1. Final art, with prompts in `docs/art/prompt-guide.md` or the Midjourney guide `docs/art/midjourney-guide.html` (steps in "Phase 1.1 · A").
+  2. Developer ID, the App Store Connect API key, the Sparkle keys, the `release` environment, the public appcast host, then the first release and the clean-account install ("Phase 1.1 · D").
+  3. Optional: a live VoiceOver listen-through, and running the UI tests locally with Automation Mode ("Phase 1.1 · C").
+  4. From Phase 1: enable Enhanced Mode and dogfood for 3 days, the click-to-focus check, and S4 (the VS Code session entrypoint).

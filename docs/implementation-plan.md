@@ -99,6 +99,7 @@
 
 ### Phase 1.1 — Polish
 **Exit criteria:** Kaisha is stable, tested, and usable daily without frustration, installed from a notarized DMG with auto-updates. ✗ Not complete
+**Status (2026-11-17):** every step is done or marked manual, and everything is verified up to the signing steps. The notarized-DMG install with auto-updates waits on Ian's Developer ID, Sparkle keys and appcast host (progress log, "Phase 1.1 · D … Needs Ian").
 
 - [~] MANUAL: Produce final art with `docs/art/prompt-guide.md` (tileset, props, salaryman base + all animations, UI overlays, app icon, menu bar icon) — steps in the progress log, "Phase 1.1 · A … Needs Ian"
 - [x] ✓ completed 2026-11-17 Write `scripts/check-sprites.sh` (names, frame sizes, anchor, palette indices vs. the art spec) + run it in CI when `App/Resources/Sprites/**` changes
