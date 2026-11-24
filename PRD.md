@@ -7,7 +7,7 @@
 | Author | Ian Mapa |
 | Status | Draft — approved for v0 build |
 | Owners | Product / Engineering / Security: Ian Mapa |
-| Repo | `github.com/denismapa/kaisha` (private) |
+| Repo | `github.com/ramenstack/kaisha` (private) |
 
 > **One-liner:** Kaisha is a native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office, so you can see at a glance who is coding, who needs your stamp (a decision), who is waiting on a PR, and how much of your plan you have used.
 
@@ -771,7 +771,7 @@ Deny-by-default capabilities:
   - aim for ≤ 400 changed lines;
   - use the template (summary, change type, testing, screenshots/GIF for UI, security considerations, breaking-change flag, rollback plan);
   - required checks: `lint`, `core-tests`, `app-build`;
-  - `CODEOWNERS`: `* @denismapa`;
+  - `CODEOWNERS`: `* @ramenstack`;
   - self-merge allowed (solo).
 - **Branch protection:** GitHub Free does not enforce branch protection or rulesets on private repos. Until upgrading (Pro) or going public, the ship-it flow (tests green → PR → merge) is the control. When available, enable: required status checks, linear history, no force push, and dismissal of stale approvals.
 - **Releases:**
