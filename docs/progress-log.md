@@ -523,3 +523,8 @@
   2. Developer ID, the App Store Connect API key, the Sparkle keys, the `release` environment, the public appcast host, then the first release and the clean-account install ("Phase 1.1 · D").
   3. Optional: a live VoiceOver listen-through, and running the UI tests locally with Automation Mode ("Phase 1.1 · C").
   4. From Phase 1: enable Enhanced Mode and dogfood for 3 days, the click-to-focus check, and S4 (the VS Code session entrypoint).
+
+## 2026-11-23 — GitHub account renamed to ramenstack
+- **What:** Ian's GitHub account `denismapa` is now `ramenstack`, so the repo is `ramenstack/kaisha`. `.github/CODEOWNERS` and the PRD's repo row and CODEOWNERS rule now name `@ramenstack`.
+- **Why:** GitHub redirects old repo URLs but does not rewrite CODEOWNERS, so `@denismapa` no longer matched anyone and review requests stopped.
+- **Next:** if the appcast goes on GitHub Pages ("Phase 1.1 · D"), the host is `ramenstack/kaisha-releases` and `KAISHA_APPCAST_URL` = `https://ramenstack.github.io/kaisha-releases/appcast.xml`; Pages URLs do not redirect from the old name.
