@@ -125,6 +125,7 @@ xcodegen generate && xcodebuild -scheme Kaisha -destination 'platform=macOS' bui
 scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/test-statusline-wrapper.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/e2e-check.sh <Debug Kaisha.app>                # isolated end-to-end check (fake session, real bridge)
+scripts/desk-zones-check.sh <Debug Kaisha.app> [dir]   # isolated live check: desks by activity, waiting room
 ```
 
 Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT` to temp dirs. Debug-build helpers:

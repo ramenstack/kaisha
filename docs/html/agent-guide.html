@@ -439,6 +439,7 @@ html { -webkit-text-size-adjust: 100%; }
 <li>Perf audit (PRD §7): <code>python3 -I -B scripts/perf/audit.py --app &lt;Release Kaisha.app&gt;</code> (isolated; ~16 min); contrast: <code>python3 -I -B scripts/a11y/contrast.py</code></li>
 <li>Lint: <code>scripts/lint.sh</code> (SwiftLint + <code>swift format lint</code> over App, AppTests, UITests, Widget, Bridge, Packages)</li>
 <li>Live data check: <code>claude agents --json</code>, <code>ls ~/.claude/sessions/*.json</code></li>
+<li>Live desk/waiting-room check (isolated, Debug build): <code>scripts/desk-zones-check.sh &lt;Kaisha.app&gt; [renders-dir]</code></li>
 <li>Sprites: <code>scripts/check-sprites.sh</code> (art spec checks); placeholder frames: <code>python3 -I -B scripts/sprites/generate_placeholders.py</code></li>
 <li>Sounds: <code>python3 -I -B scripts/sounds/synthesize.py</code> (writes <code>App/Resources/Sounds/*.wav</code>); tests: <code>scripts/sounds/test_sounds.py</code></li>
 </ul>

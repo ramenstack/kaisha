@@ -57,4 +57,12 @@ Changes apply at once: sessions move within a second. The 5-minute window-desk r
 | `App/Office/OfficeLayout.swift` | `desksByWindowDistance`: desks ranked by distance to the windows |
 | `App/WaitingRoom/WaitingRoomView.swift`, `WaitingRoomScene.swift` | The window and the 2F floor (placeholder art) |
 
+**Check it live.** `scripts/desk-zones-check.sh <Debug Kaisha.app> [renders-dir]` runs the real app against fake sessions in temp folders (never your `~/.claude`). It checks each step:
+1. At launch: the working session sits by a window, the one quiet 10 minutes at the back, the one quiet 13 hours in the waiting room, and the one quiet 61 hours is gone.
+2. The two at desks swap zones when one starts working and the other goes quiet.
+3. A newcomer takes a free window desk.
+4. The Waiting Room window is on screen.
+
+Pass a folder to keep the office and floor renders. It takes about 45 seconds.
+
 Requirements: PRD **FR-32** (waiting room) and **FR-33** (desks by activity). Art for the floors: [art prompt guide §3.9](../art/prompt-guide.md) and section 8 of the [Midjourney guide](../art/midjourney-guide.html). The `busy-morning` simulator timeline starts with two sessions in the waiting room.

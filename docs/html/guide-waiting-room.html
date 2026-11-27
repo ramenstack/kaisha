@@ -486,6 +486,14 @@ html { -webkit-text-size-adjust: 100%; }
 <tr><td><code>App/WaitingRoom/WaitingRoomView.swift</code>, <code>WaitingRoomScene.swift</code></td><td>The window and the 2F floor (placeholder art)</td></tr>
 </tbody>
 </table></div>
+<p><strong>Check it live.</strong> <code>scripts/desk-zones-check.sh &lt;Debug Kaisha.app&gt; [renders-dir]</code> runs the real app against fake sessions in temp folders (never your <code>~/.claude</code>). It checks each step:</p>
+<ol>
+<li>At launch: the working session sits by a window, the one quiet 10 minutes at the back, the one quiet 13 hours in the waiting room, and the one quiet 61 hours is gone.</li>
+<li>The two at desks swap zones when one starts working and the other goes quiet.</li>
+<li>A newcomer takes a free window desk.</li>
+<li>The Waiting Room window is on screen.</li>
+</ol>
+<p>Pass a folder to keep the office and floor renders. It takes about 45 seconds.</p>
 <p>Requirements: PRD <strong>FR-32</strong> (waiting room) and <strong>FR-33</strong> (desks by activity). Art for the floors: <a href="art-prompt-guide.html">art prompt guide §3.9</a> and section 8 of the <a href="../art/midjourney-guide.html">Midjourney guide</a>. The <code>busy-morning</code> simulator timeline starts with two sessions in the waiting room.</p>
 </article>
 <footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>

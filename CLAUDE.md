@@ -12,6 +12,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Perf audit (PRD §7): `python3 -I -B scripts/perf/audit.py --app <Release Kaisha.app>` (isolated; ~16 min); contrast: `python3 -I -B scripts/a11y/contrast.py`
 - Lint: `scripts/lint.sh` (SwiftLint + `swift format lint` over App, AppTests, UITests, Widget, Bridge, Packages)
 - Live data check: `claude agents --json`, `ls ~/.claude/sessions/*.json`
+- Live desk/waiting-room check (isolated, Debug build): `scripts/desk-zones-check.sh <Kaisha.app> [renders-dir]`
 - Sprites: `scripts/check-sprites.sh` (art spec checks); placeholder frames: `python3 -I -B scripts/sprites/generate_placeholders.py`
 - Sounds: `python3 -I -B scripts/sounds/synthesize.py` (writes `App/Resources/Sounds/*.wav`); tests: `scripts/sounds/test_sounds.py`
 

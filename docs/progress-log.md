@@ -665,3 +665,17 @@
     - First renders showed sessions hidden behind the bench (seat depth and isometric sorting); fixed by seating them on the front edge, layered above their bench.
   - The sprite checker and its tests pass.
 - **Not verified:** the window-desk moves in the real office. The simulator seats by index, so they show only with live sessions after a rebuild.
+
+## 2026-11-27 — Desks by activity and the waiting room, checked live
+- **What:** The last entry left the window-desk moves unverified in the real office. Added `scripts/desk-zones-check.sh`, an isolated live check modeled on `e2e-check.sh`:
+  - it runs the real Debug app with temp `KAISHA_HOME`/`KAISHA_CLAUDE_ROOT` and no `claude` on PATH;
+  - fake sessions are `sleep` processes with registry entries, rewritten atomically while the app runs;
+  - it reads `debug-state.json` and asserts each session's zone.
+- **Verified (main `a803706`, Debug build), all steps pass:**
+  1. **At launch:** Busy (working) at desk 2, a window desk; Quiet (idle 10 min) at desk 11 at the back; Longwait (idle 13 h) in the waiting room; Gone (idle 61 h) not shown.
+  2. **Within 5 s of Quiet starting work and Busy going 6 min quiet:** Quiet walked to window desk 6 and Busy to back desk 11.
+  3. **Newbie arrives working:** takes window desk 2, the one Busy left.
+  4. **Waiting Room window:** on screen beside the office panel (`CGWindowList` on-screen windows: "Kaisha Office", "Waiting Room"). Its 2F floor rendered with Longwait dozing on a bench and "Leaves after 48 h here".
+  - Office renders before and after match: Quiet moves from the far island by the door to the windows, and Busy goes the other way.
+  - The check fails as it should on a wrong expectation (tested against a hand-made state file).
+- **Not verified:** a screenshot of the window itself. `screencapture` needs Screen Recording, which the shell doesn't have.
