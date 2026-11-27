@@ -24,11 +24,12 @@
 
   Sessions in the same repo wear the same tie color, and hair and suit vary by session. The city outside the windows follows your local clock: day, dusk, then night.
 
-- **Menu bar**: a badge with how many agents need you, plus a session list.
+- **Menu bar**: a badge with how many agents need you, plus a session list. Click a session to go to its window, the same as clicking its salaryman.
 - **First run**: a three-page welcome that shows what Kaisha reads, offers Enhanced Mode (nothing is installed until you review and enable it in Settings), and explains which permissions macOS may ask for later and when. Reopen it from the menu's **Welcome Tour…**.
 - **Office sounds** (off by default): a chime when a session needs you, and a hanko thump when a permission request is answered. Turn them on in Settings → General → Alerts. The sounds are synthesized by a script; no downloaded audio.
 - **Daily office report**: **Export Today's Report…** in the menu writes `kaisha-report-YYYY-MM-DD.csv` and `.md` into a folder you pick. Each session gets hours per state (working, needs you, waiting on PR, idle, blocked), tokens and estimated cost. Hours count only while Kaisha runs. The report holds names, projects, branches and numbers, never prompts or paths.
-- **Time card**: 5-hour and weekly plan usage with reset countdowns, and tokens / estimated cost per session and per day.
+- **Time card**: 5-hour and weekly plan usage with reset countdowns.
+- **Expense slip (経費)**: click the 会社 icon in the menu bar; it sits under the time card. Today's and the last 7 days' API-equivalent cost and tokens, per model and per session. Where to find it and exactly how it's calculated: [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md).
 - **Widget**: small, medium, and large desktop widgets with an office snapshot and usage bars.
 - **One click**: jump to the session's terminal tab or the Claude desktop app.
 
@@ -40,10 +41,12 @@
 
 ## Docs
 
-Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). The pages are generated from the Markdown below by `scripts/build-docs.sh`.
+Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). The pages are generated from the Markdown below by `scripts/build-docs.sh` and use Ian's **Almanac** design system (Paper, with Night in dark mode).
 
 | Doc | Purpose |
 |---|---|
+| [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md) | **Expense slip: where to find it and how cost is calculated** |
+| [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md) | Turning on Enhanced Mode, and what to do when it won't |
 | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
 | [`docs/implementation-plan.md`](docs/implementation-plan.md) | Phased checklist driven by `/build` |
 | [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md) | Art style bible and prompts for producing all sprites and UI |
@@ -72,8 +75,10 @@ Without it, Kaisha polls `claude agents` every 10 s, so a short permission promp
 - you see exactly what each session is doing (file, program or host);
 - you get your plan limits and live per-session cost.
 
-1. **Settings… → Enhanced Mode**, review the exact `settings.json` change, then click **Enable Enhanced Mode**.
+1. **Settings… → Enhanced Mode** (or **Enable Enhanced Mode…** on the time card), review the exact `settings.json` change, then click **Enable Enhanced Mode**.
 2. Restart running sessions so they pick up the hooks.
+
+Won't turn on? See [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md). Builds before 2026-11-27 couldn't open the Enhanced Mode tab at all; update and relaunch.
 
 What it changes:
 - Every hook is `async: true`, so it can't block, approve or change a session.

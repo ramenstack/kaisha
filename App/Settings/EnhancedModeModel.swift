@@ -33,10 +33,18 @@ final class EnhancedModeModel {
         let installer = self.installer
         Task {
             let (status, preview) = await Task.detached {
-                (installer.status(), try? installer.previewInstall())
+                (installer.status(), Result { try installer.previewInstall() })
             }.value
             apply(status)
-            self.preview = phase == .on ? nil : preview
+            switch preview {
+            case .success(let preview):
+                self.preview = phase == .on ? nil : preview
+            case .failure(let error):
+                // Say why Enable is unavailable instead of leaving a silently disabled button.
+                self.preview = nil
+                if phase == .off { phase = .problem(Self.explain(error)) }
+                Log.installer.error("Enhanced Mode preview failed: \(String(describing: error), privacy: .private)")
+            }
         }
     }
 
@@ -68,7 +76,9 @@ final class EnhancedModeModel {
             busy = false
             switch result {
             case .success(let text): message = text
-            case .failure(let error): message = Self.explain(error)
+            case .failure(let error):
+                message = Self.explain(error)
+                Log.installer.error("Enhanced Mode change failed: \(String(describing: error), privacy: .private)")
             }
             refresh()
             onChange()
@@ -99,8 +109,8 @@ final class EnhancedModeModel {
         case .merge: "settings.json has an unexpected shape, so Kaisha left it alone."
         case .missingBinaries: "This copy of Kaisha is missing its bridge. Reinstall Kaisha."
         case .validationFailed: "The change didn't validate, so your original settings were restored."
-        case .io(let detail): "Couldn't write the change (\(detail)). Nothing was left half-done."
-        case nil: error.localizedDescription
+        case .io: "Couldn't write the change. Nothing was left half-done; details are in Kaisha's log."
+        case nil: "Something went wrong, and your settings weren't changed. Details are in Kaisha's log."
         }
     }
 }

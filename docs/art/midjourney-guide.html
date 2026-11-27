@@ -6,73 +6,354 @@
 <meta name="color-scheme" content="light dark">
 <title>Midjourney prompts — Kaisha art</title>
 <style>
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* Almanac docs.css — generated 2026-11-18 from the Almanac design system (tokens.json + components/bundle.css).
+   Themes: Paper (default), Night (dark: follows the OS, or set data-theme="dark"), Concrete (data-theme="concrete").
+   Use: <link rel="stylesheet" href="docs.css"> then wrap rendered Markdown in <article class="al-doc">. */
+
 :root {
-  --page: #F3EAD8; --surface: #FBF6EC; --text: #2B2622; --muted: #6E6357; --border: #D8CBB3;
-  --accent: #B4322A; --accent-fill: #C8372D; --code: #EFE4CF; --done: #2B7343; --warn: #8A5A00;
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+  --canvas: #F2ECDC;
+  --surface-1: #F8F4EA;
+  --surface-2: #E9E2CF;
+  --tint: #F6DED3;
+  --inverse: #141614;
+  --on-inverse: #F2ECDC;
+  --line: #D8D0BC;
+  --line-strong: #141614;
+  --text: #141614;
+  --text-2: #4A4A43;
+  --text-3: #625F55;
+  --accent-300: #F58A70;
+  --accent-400: #F2603F;
+  --accent-500: #E8401C;
+  --accent-600: #C6330F;
+  --accent-700: #A12A0C;
+  --accent-text: var(--accent-700);
+  --accent-fill: #C6330F;
+  --on-accent: #FFFFFF;
+  --success: #3F6B35;
+  --warning: #7A5000;
+  --shadow-contact: 0 18px 24px -12px rgba(20, 22, 20, 0.22);
+  --shadow-pop: 0 8px 24px rgba(20, 22, 20, 0.12);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --radius-0: 0;
+  --radius-round: 9999px;
+  --stroke-hairline: 1px;
+  --stroke-rule: 4px;
+  --stroke-bar: 8px;
+  --stroke-mast: 12px;
+  --opacity-band: 0.85;
+  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-text: Inter, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 }
+
 @media (prefers-color-scheme: dark) {
-  :root { --page: #2B2622; --surface: #342E29; --text: #F3EAD8; --muted: #B3A796; --border: #4A4139;
-    --accent: #F2867D; --code: #3F3832; --done: #62C47F; --warn: #F0B848; }
+  :root:not([data-theme="light"]):not([data-theme="concrete"]) {
+    --canvas: #121412;
+    --surface-1: #1A1C19;
+    --surface-2: #232521;
+    --tint: #2A1B16;
+    --inverse: #F2ECDC;
+    --on-inverse: #141614;
+    --line: #2E302C;
+    --line-strong: #ECE6D6;
+    --text: #ECE6D6;
+    --text-2: #B8B2A3;
+    --text-3: #9C9789;
+    --accent-text: var(--accent-400);
+    --success: #8DBF7E;
+    --warning: #E2A93B;
+    --shadow-contact: 0 18px 24px -12px rgba(0, 0, 0, 0.6);
+    --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+  }
+  :root:not([data-theme="light"]):not([data-theme="concrete"]) .al-band { mix-blend-mode: screen; opacity: 0.7; }
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 var(--sans); }
-a { color: var(--accent); }
-code, pre { font-family: var(--mono); font-size: 0.86em; }
-:not(pre) > code { background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
-.wrap { max-width: 980px; margin: 0 auto; padding: 28px 20px 64px; }
-.hero { display: flex; gap: 16px; align-items: center; margin-bottom: 8px; }
-.seal { flex: none; width: 52px; height: 52px; border-radius: 8px; background: var(--accent-fill); color: #fff;
-  display: grid; place-items: center; font-size: 28px; font-weight: 700; }
-h1 { margin: 0; font-size: 1.9em; line-height: 1.2; }
-.lede { color: var(--muted); margin: 6px 0 0; }
-h2 { margin: 2.2em 0 0.4em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); font-size: 1.35em; }
-.intro { max-width: 62em; }
-nav.toc { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px 18px; margin: 20px 0; }
-nav.toc ul { margin: 6px 0 0; padding-left: 1.2em; columns: 2; }
-.progress { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--muted); }
-.bar { flex: 1; height: 8px; border-radius: 4px; background: var(--border); overflow: hidden; }
-.bar span { display: block; height: 100%; width: 0; background: var(--done); }
-.callout { border-left: 4px solid var(--warn); background: var(--surface); padding: 10px 16px; border-radius: 0 6px 6px 0; margin: 16px 0; }
-.callout strong { color: var(--warn); }
-.block { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; margin: 14px 0; }
-.asset { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 12px 16px 10px; margin: 14px 0; }
-.asset header { margin-bottom: 8px; font-weight: 650; }
-.done { display: inline-flex; gap: 8px; align-items: center; cursor: pointer; }
-.done input { width: 17px; height: 17px; accent-color: var(--done); }
-.asset.is-done { opacity: 0.65; }
-.prompt { position: relative; }
-.prompt pre { margin: 0; padding: 12px 70px 12px 14px; background: var(--code); border-radius: 6px; white-space: pre-wrap;
-  word-break: break-word; line-height: 1.5; }
-.copy { position: absolute; top: 8px; right: 8px; font: 600 12px var(--sans); padding: 4px 10px; border-radius: 5px;
-  border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
-.copy:focus-visible, .done input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.copy.ok { border-color: var(--done); color: var(--done); }
-dl { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 10px 0 4px; font-size: 13.5px; }
-dl div { display: grid; grid-template-columns: 120px 1fr; gap: 8px; }
-dt { color: var(--muted); }
-dd { margin: 0; }
-details { font-size: 13.5px; margin: 6px 0 2px; }
-summary { cursor: pointer; color: var(--muted); }
-.note { font-size: 13.5px; color: var(--muted); margin: 6px 0 0; }
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-th, td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--border); }
-td:first-child { white-space: nowrap; }
-ol.steps li { margin: 4px 0; }
-footer { margin-top: 40px; color: var(--muted); font-size: 12.5px; }
-@media (max-width: 640px) { nav.toc ul { columns: 1; } dl div { grid-template-columns: 1fr; } td:first-child { white-space: normal; } }
+
+:root[data-theme="dark"] {
+  --canvas: #121412;
+  --surface-1: #1A1C19;
+  --surface-2: #232521;
+  --tint: #2A1B16;
+  --inverse: #F2ECDC;
+  --on-inverse: #141614;
+  --line: #2E302C;
+  --line-strong: #ECE6D6;
+  --text: #ECE6D6;
+  --text-2: #B8B2A3;
+  --text-3: #9C9789;
+  --accent-text: var(--accent-400);
+  --success: #8DBF7E;
+  --warning: #E2A93B;
+  --shadow-contact: 0 18px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+:root[data-theme="dark"] .al-band { mix-blend-mode: screen; opacity: 0.7; }
+
+:root[data-theme="concrete"] {
+  --canvas: #E5E5E3;
+  --surface-1: #F2F2F0;
+  --surface-2: #E0E0DD;
+  --line: #C8C8C4;
+}
+
+/* Print: always Paper, 20mm margins. */
 @media print {
-  body { background: #fff; color: #000; }
+  @page { margin: 20mm; }
+  :root, :root[data-theme] {
+    --canvas: #F2ECDC;
+    --surface-1: #F8F4EA;
+    --surface-2: #E9E2CF;
+    --tint: #F6DED3;
+    --inverse: #141614;
+    --on-inverse: #F2ECDC;
+    --line: #D8D0BC;
+    --line-strong: #141614;
+    --text: #141614;
+    --text-2: #4A4A43;
+    --text-3: #625F55;
+    --accent-300: #F58A70;
+    --accent-400: #F2603F;
+    --accent-500: #E8401C;
+    --accent-600: #C6330F;
+    --accent-700: #A12A0C;
+    --accent-text: var(--accent-700);
+    --accent-fill: #C6330F;
+    --on-accent: #FFFFFF;
+    --success: #3F6B35;
+    --warning: #7A5000;
+    color-scheme: light;
+  }
+  .al-running { writing-mode: horizontal-tb; }
+  .al-code__copy, .al-search { display: none; }
+}
+
+/* Almanac — component styles. Load after tokens.css. Every value comes from a token. */
+
+body { margin: 0; background: var(--canvas); color: var(--text); font-family: var(--font-text); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Doc scope: plain Markdown HTML ---------- */
+.al-doc { max-width: 720px; color: var(--text); font-family: var(--font-text); font-size: 17px; line-height: 1.6; }
+.al-doc > * + * { margin-top: var(--space-5); }
+.al-doc h1 { font-family: var(--font-display); font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+.al-doc h2 { font-family: var(--font-display); font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; margin-top: var(--space-7); padding-top: var(--space-4); border-top: var(--stroke-bar) solid var(--line-strong); text-wrap: balance; }
+.al-doc h3 { font-size: 20px; line-height: 1.35; font-weight: 600; margin-top: var(--space-6); }
+.al-doc p, .al-doc li { max-width: 68ch; }
+.al-doc a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-thickness 120ms cubic-bezier(.2,.7,.2,1); }
+.al-doc a:hover { text-decoration-thickness: 2px; }
+.al-doc ul, .al-doc ol { padding-left: 1.25em; }
+.al-doc ul { list-style: square; }
+.al-doc ul li::marker { color: var(--accent-500); }
+.al-doc code { font-family: var(--font-mono); font-size: 0.85em; background: var(--surface-2); padding: 1px 5px; }
+.al-doc pre { background: var(--surface-1); padding: var(--space-4); overflow-x: auto; font-family: var(--font-mono); font-size: 14px; line-height: 1.6; border-top: var(--stroke-hairline) solid var(--line); }
+.al-doc pre code { background: none; padding: 0; font-size: inherit; }
+.al-doc blockquote { margin-left: 0; padding-left: var(--space-5); color: var(--text-2); font-style: italic; border-left: var(--stroke-hairline) solid var(--line-strong); }
+.al-doc hr { border: 0; height: var(--stroke-bar); width: 96px; background: var(--line-strong); margin: var(--space-7) 0; }
+.al-doc img { max-width: 100%; }
+.al-doc table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.al-doc th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--surface-2); padding: var(--space-3) var(--space-4); }
+.al-doc td { padding: var(--space-3) var(--space-4); border-bottom: var(--stroke-hairline) solid var(--line); vertical-align: top; }
+
+/* ---------- Shared bits ---------- */
+.al-eyebrow { font-family: var(--font-text); font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+.al-meta-line { font-size: 12px; line-height: 1.4; color: var(--text-3); }
+.al-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- Numeral masthead ---------- */
+.al-mast { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-5); align-items: start; font-variant-numeric: tabular-nums; }
+.al-mast__side { display: flex; align-items: flex-start; gap: var(--space-2); }
+.al-mast__side--right { flex-direction: row-reverse; text-align: right; }
+.al-mast__num { font-family: var(--font-display); font-weight: 800; font-size: 128px; line-height: 0.85; letter-spacing: -0.05em; color: var(--text); }
+.al-mast__word { font-size: 20px; line-height: 1; color: var(--text-2); padding-top: 6px; }
+.al-mast__mid { display: flex; flex-direction: column; gap: var(--space-3); padding-top: 52px; }
+.al-mast__bar { height: var(--stroke-mast); background: var(--line-strong); }
+.al-mast__metas { display: flex; justify-content: space-between; gap: var(--space-5); }
+
+/* ---------- Meta stack ---------- */
+.al-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; }
+.al-meta > div { display: flex; flex-direction: column; gap: 2px; }
+.al-meta dt { font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+.al-meta dd { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* ---------- Doc ID tag ---------- */
+.al-docid { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; color: var(--text); text-decoration: none; font-variant-numeric: tabular-nums; }
+.al-docid:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* ---------- Ink bar ---------- */
+.al-bar { display: block; height: var(--stroke-bar); background: var(--line-strong); border: 0; margin: 0; }
+.al-bar--short { width: 96px; }
+.al-bar--medium { width: 240px; }
+.al-bar--long { width: 400px; max-width: 100%; }
+.al-bar--mast { height: var(--stroke-mast); }
+
+/* ---------- The Disc ---------- */
+.al-disc { display: block; aspect-ratio: 1; border-radius: var(--radius-round); background: var(--accent-500); }
+
+/* ---------- Highlight band ---------- */
+.al-band { position: absolute; background: var(--accent-500); opacity: var(--opacity-band); mix-blend-mode: multiply; pointer-events: none; }
+
+/* ---------- Inverse badge ---------- */
+.al-badge { display: inline-flex; align-items: baseline; gap: var(--space-2); background: var(--inverse); color: var(--on-inverse); font-family: var(--font-mono); font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: 0.04em; padding: 6px 8px; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.al-badge b { font-family: var(--font-text); font-weight: 700; }
+.al-badge--outline { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* ---------- Running title ---------- */
+.al-running { writing-mode: vertical-rl; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+@media (max-width: 1023px) { .al-running--auto { display: none; } }
+
+/* ---------- End mark ---------- */
+.al-end { display: flex; align-items: flex-end; gap: var(--space-4); }
+.al-end__block { width: 48px; height: 32px; background: var(--accent-500); }
+.al-end__bar { width: 96px; height: var(--stroke-bar); background: var(--line-strong); }
+.al-end__note { font-size: 12px; color: var(--text-3); font-family: var(--font-mono); }
+
+/* ---------- Callout ---------- */
+.al-callout { background: var(--surface-2); border-top: var(--stroke-rule) solid var(--line-strong); padding: var(--space-4); font-size: 15px; line-height: 1.55; color: var(--text); max-width: 68ch; }
+.al-callout__label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: var(--space-1); }
+.al-callout p { margin: 0; }
+.al-callout--important { background: var(--tint); border-top-color: var(--accent-500); }
+.al-callout--important .al-callout__label { color: var(--accent-text); }
+.al-callout--warning .al-callout__label { color: var(--warning); }
+.al-callout--success .al-callout__label { color: var(--success); }
+
+/* ---------- Code block ---------- */
+.al-code { margin: 0; background: var(--surface-1); border-top: var(--stroke-hairline) solid var(--line); }
+.al-code__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: var(--stroke-hairline) solid var(--line); }
+.al-code__head .al-eyebrow { color: var(--text-3); }
+.al-code pre { margin: 0; padding: var(--space-4); overflow-x: auto; font-family: var(--font-mono); font-size: 14px; line-height: 1.6; color: var(--text); }
+.al-code__copy { font: inherit; font-family: var(--font-text); font-size: 12px; font-weight: 600; color: var(--text); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Data table ---------- */
+.al-table-wrap { overflow-x: auto; }
+.al-table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--text); }
+.al-table th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--surface-2); padding: var(--space-3) var(--space-4); }
+.al-table td { padding: var(--space-3) var(--space-4); border-bottom: var(--stroke-hairline) solid var(--line); }
+.al-table .num { text-align: right; font-family: var(--font-mono); font-size: 14px; }
+
+/* ---------- Checklist ---------- */
+.al-check { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); font-size: 15px; }
+.al-check li { display: grid; grid-template-columns: 16px 1fr; gap: var(--space-3); align-items: start; }
+.al-check__box { width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid var(--line-strong); margin-top: 3px; display: grid; place-items: center; }
+.al-check__box svg { width: 12px; height: 12px; stroke: var(--on-inverse); stroke-width: 2; fill: none; }
+.al-check li.done .al-check__box { background: var(--inverse); border-color: var(--inverse); }
+.al-check li.done span:last-child { color: var(--text-3); text-decoration: line-through; }
+
+/* ---------- Figure ---------- */
+.al-figure { margin: 0; display: grid; gap: var(--space-2); }
+.al-figure__frame { position: relative; border: var(--stroke-hairline) solid var(--line); background: var(--surface-1); overflow: hidden; }
+.al-figure__frame--cutout { border: 0; background: none; }
+.al-figure figcaption { font-size: 12px; line-height: 1.4; color: var(--text-3); }
+.al-figure figcaption b { font-family: var(--font-mono); font-weight: 500; color: var(--text); }
+
+/* ---------- Changelog entry ---------- */
+.al-change { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-5); padding-top: var(--space-4); border-top: var(--stroke-hairline) solid var(--line); }
+.al-change__date { font-family: var(--font-mono); font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.al-change__body { display: grid; gap: var(--space-2); font-size: 15px; }
+.al-change__body ul { margin: 0; padding-left: 1.1em; list-style: square; }
+.al-change__body li::marker { color: var(--accent-500); }
+.al-change__breaking { color: var(--accent-text); font-weight: 600; }
+@media (max-width: 560px) { .al-change { grid-template-columns: 1fr; } }
+
+/* ---------- Sidebar TOC ---------- */
+.al-toc { display: grid; gap: var(--space-5); font-size: 15px; }
+.al-toc__group { display: grid; gap: var(--space-2); }
+.al-toc__group .al-eyebrow { color: var(--text-3); }
+.al-toc a { color: var(--text-2); text-decoration: none; display: flex; align-items: center; gap: var(--space-2); }
+.al-toc a::before { content: ""; width: 8px; height: 8px; flex: none; }
+.al-toc a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.al-toc a[aria-current="page"] { color: var(--accent-text); font-weight: 600; }
+.al-toc a[aria-current="page"]::before { background: var(--accent-500); }
+
+/* ---------- Button ---------- */
+.al-btn { font-family: var(--font-text); font-size: 15px; font-weight: 600; height: 40px; padding: 0 var(--space-5); border-radius: var(--radius-0); border: 2px solid var(--line-strong); background: transparent; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2); transition: background 120ms cubic-bezier(.2,.7,.2,1), color 120ms cubic-bezier(.2,.7,.2,1); }
+.al-btn:hover { background: var(--inverse); color: var(--on-inverse); }
+.al-btn--primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.al-btn--primary:hover { background: var(--accent-700); border-color: var(--accent-700); color: var(--on-accent); }
+.al-btn--ghost { border-color: transparent; padding: 0 var(--space-1); text-decoration: underline; text-underline-offset: 4px; }
+.al-btn--ghost:hover { background: transparent; color: var(--text); text-decoration-thickness: 2px; }
+.al-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- Search ---------- */
+.al-search { display: flex; align-items: center; gap: var(--space-3); border-bottom: var(--stroke-hairline) solid var(--line-strong); padding: var(--space-2) 0; max-width: 420px; }
+.al-search input { flex: 1; min-width: 0; border: 0; background: transparent; font-family: var(--font-mono); font-size: 14px; color: var(--text); padding: 4px 0; }
+.al-search input::placeholder { color: var(--text-3); }
+.al-search input:focus-visible { outline: none; }
+.al-search:focus-within { box-shadow: 0 2px 0 0 var(--line-strong); }
+
+/* ---------- Preview helpers ---------- */
+.al-pv { padding: var(--space-5); box-sizing: border-box; }
+.al-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+.al-stack { display: grid; gap: var(--space-4); }
+
+/* Midjourney guide — layer on Almanac (docs.css above, verbatim). Tokens only. */
+.wrap.al-doc { max-width: 980px; margin: 0 auto; padding: var(--space-7) var(--space-8) var(--space-9); }
+.hero { display: flex; gap: var(--space-4); align-items: flex-start; }
+.seal { flex: none; width: 56px; height: 56px; display: grid; place-items: center; background: var(--inverse);
+  color: var(--on-inverse); font-family: var(--font-display); font-size: 30px; font-weight: 800; }
+.al-doc .lede { margin: var(--space-2) 0 0; color: var(--text-2); }
+.progress { display: flex; align-items: center; gap: var(--space-3); font-family: var(--font-mono); font-size: 12px;
+  color: var(--text-3); font-variant-numeric: tabular-nums; }
+.bar { flex: 1; height: var(--stroke-bar); background: var(--line); }
+.bar span { display: block; height: 100%; width: 0; background: var(--line-strong); }
+nav.toc { font-size: 15px; }
+nav.toc strong { display: block; margin-bottom: var(--space-2); font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-3); }
+.al-doc nav.toc ul { margin: 0; columns: 2; column-gap: var(--space-6); }
+.callout { background: var(--surface-2); border-top: var(--stroke-rule) solid var(--line-strong); padding: var(--space-4);
+  font-size: 15px; line-height: 1.55; max-width: 68ch; }
+.block > :first-child { margin-top: 0; }
+.asset { margin-top: var(--space-5); padding-top: var(--space-4); border-top: var(--stroke-hairline) solid var(--line); }
+.asset header { margin-bottom: var(--space-3); font-weight: 600; }
+.done { display: inline-flex; gap: var(--space-3); align-items: center; cursor: pointer; }
+.done input { width: 16px; height: 16px; margin: 0; accent-color: var(--inverse); }
+.asset.is-done header { color: var(--text-3); text-decoration: line-through; }
+.prompt { position: relative; background: var(--surface-1); border-top: var(--stroke-hairline) solid var(--line); }
+.al-doc .prompt pre { margin: 0; padding: var(--space-4) 112px var(--space-4) var(--space-4); background: none; border-top: 0;
+  white-space: pre-wrap; word-break: break-word; }
+.copy { position: absolute; top: var(--space-3); right: var(--space-4); font: 600 12px var(--font-text); color: var(--text);
+  background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.copy.ok { color: var(--success); }
+.al-doc dl { display: grid; gap: var(--space-2); margin: var(--space-3) 0 0; font-size: 15px; }
+.al-doc dl div { display: grid; grid-template-columns: 140px 1fr; gap: var(--space-3); }
+.al-doc dt { padding-top: 3px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.al-doc dd { margin: 0; color: var(--text-2); }
+details { margin-top: var(--space-2); font-size: 15px; }
+summary { cursor: pointer; color: var(--text-3); }
+.al-doc .note { font-size: 15px; color: var(--text-3); }
+.al-doc td:first-child { white-space: nowrap; }
+.al-doc :not(pre) > code, .al-doc a { overflow-wrap: anywhere; }
+.wrap > footer.al-end { margin-top: var(--space-9); }
+@media (max-width: 860px) { .wrap.al-doc { padding: var(--space-6) 20px var(--space-7); } }
+@media (max-width: 640px) {
+  .al-doc nav.toc ul { columns: 1; }
+  .al-doc dl div { grid-template-columns: 1fr; }
+  .al-doc td:first-child { white-space: normal; }
+  .al-doc .prompt pre { padding: var(--space-7) var(--space-4) var(--space-4); }
+}
+@media print {
   .copy, .progress, nav.toc { display: none; }
-  .asset, .block { break-inside: avoid; border-color: #bbb; }
-  .prompt pre { background: #f4f4f4; padding-right: 14px; }
+  .asset { break-inside: avoid; }
   details > *:not(summary) { display: block; }
 }
 </style>
 </head>
 <body>
-<main class="wrap">
+<main class="wrap al-doc">
 <div class="hero"><div class="seal" aria-hidden="true">会</div><div>
 <h1>Midjourney prompts for Kaisha's art</h1>
 <p class="lede">Copy-paste prompts for every sprite, tile, prop and icon in the art spec, adapted to Midjourney. Source of truth for sizes, names and the palette: <a href="../html/art-prompt-guide.html">the art prompt guide</a> · <a href="../html/index.html">Kaisha docs home</a>.</p>
@@ -401,7 +682,7 @@ footer { margin-top: 40px; color: var(--muted); font-size: 12.5px; }
 </ol>
 </section>
 
-<footer>Kaisha · Midjourney prompt guide · 2026-11-17 · built from docs/art/prompt-guide.md. Checkbox progress is saved in this browser only.</footer>
+<footer class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span><span class="al-end__note">Kaisha · Midjourney prompt guide · 2026-11-17 · built from docs/art/prompt-guide.md. Checkbox progress is saved in this browser only.</span></footer>
 </main>
 <script>
 (function () {

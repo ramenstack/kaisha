@@ -6,136 +6,454 @@
 <meta name="color-scheme" content="light dark">
 <title>Home — Kaisha docs</title>
 <style>
-/* Kaisha docs — design-profile palette (washi paper / night office), no external resources. */
+@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+/* Almanac docs.css — generated 2026-11-18 from the Almanac design system (tokens.json + components/bundle.css).
+   Themes: Paper (default), Night (dark: follows the OS, or set data-theme="dark"), Concrete (data-theme="concrete").
+   Use: <link rel="stylesheet" href="docs.css"> then wrap rendered Markdown in <article class="al-doc">. */
+
 :root {
-  --page: #F3EAD8; --surface: #FBF6EC; --text: #2B2622; --muted: #6E6357; --border: #D8CBB3;
-  --accent: #C8372D; --warning: #A86F12; --done: #2F7D49; --glow: #1F7F8C; --code: #EFE4CF;
-  --row: rgba(43, 38, 34, 0.035);
-  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
+  --canvas: #F2ECDC;
+  --surface-1: #F8F4EA;
+  --surface-2: #E9E2CF;
+  --tint: #F6DED3;
+  --inverse: #141614;
+  --on-inverse: #F2ECDC;
+  --line: #D8D0BC;
+  --line-strong: #141614;
+  --text: #141614;
+  --text-2: #4A4A43;
+  --text-3: #625F55;
+  --accent-300: #F58A70;
+  --accent-400: #F2603F;
+  --accent-500: #E8401C;
+  --accent-600: #C6330F;
+  --accent-700: #A12A0C;
+  --accent-text: var(--accent-700);
+  --accent-fill: #C6330F;
+  --on-accent: #FFFFFF;
+  --success: #3F6B35;
+  --warning: #7A5000;
+  --shadow-contact: 0 18px 24px -12px rgba(20, 22, 20, 0.22);
+  --shadow-pop: 0 8px 24px rgba(20, 22, 20, 0.12);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+  --radius-0: 0;
+  --radius-round: 9999px;
+  --stroke-hairline: 1px;
+  --stroke-rule: 4px;
+  --stroke-bar: 8px;
+  --stroke-mast: 12px;
+  --opacity-band: 0.85;
+  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --font-text: Inter, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 }
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --page: #2B2622; --surface: #342E29; --text: #F3EAD8; --muted: #B3A796; --border: #4A4139;
-    --accent: #E0574C; --warning: #F0B848; --done: #62C47F; --glow: #5FD0E0; --code: #3F3832;
-    --row: rgba(243, 234, 216, 0.04);
+  :root:not([data-theme="light"]):not([data-theme="concrete"]) {
+    --canvas: #121412;
+    --surface-1: #1A1C19;
+    --surface-2: #232521;
+    --tint: #2A1B16;
+    --inverse: #F2ECDC;
+    --on-inverse: #141614;
+    --line: #2E302C;
+    --line-strong: #ECE6D6;
+    --text: #ECE6D6;
+    --text-2: #B8B2A3;
+    --text-3: #9C9789;
+    --accent-text: var(--accent-400);
+    --success: #8DBF7E;
+    --warning: #E2A93B;
+    --shadow-contact: 0 18px 24px -12px rgba(0, 0, 0, 0.6);
+    --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
     color-scheme: dark;
   }
+  :root:not([data-theme="light"]):not([data-theme="concrete"]) .al-band { mix-blend-mode: screen; opacity: 0.7; }
 }
-* { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--page); color: var(--text); font: 15px/1.6 var(--sans); }
-a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
-a:hover { text-decoration-thickness: 2px; }
-code, pre { font-family: var(--mono); font-size: 0.88em; }
-.muted { color: var(--muted); font-weight: 400; }
-.small { font-size: 0.85em; }
-.skip { position: absolute; left: -999px; }
-.skip:focus { left: 12px; top: 12px; background: var(--surface); padding: 6px 10px; z-index: 10; }
 
-.topbar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: 48px; padding: 0 20px;
-  background: var(--surface); border-bottom: 1px solid var(--border); }
-.brand { color: var(--text); text-decoration: none; font-weight: 650; letter-spacing: 0.01em; }
-.brand .kanji { color: var(--accent); margin-right: 4px; }
-
-.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 0; max-width: 1360px; margin: 0 auto; }
-.layout.with-toc { grid-template-columns: 230px minmax(0, 1fr) 230px; }
-.sidebar, .toc { position: sticky; top: 48px; align-self: start; max-height: calc(100vh - 48px); overflow: auto;
-  padding: 20px 16px; font-size: 13.5px; }
-.sidebar ul, .toc ul { list-style: none; margin: 0 0 14px; padding: 0; }
-.sidebar li a, .toc li a { display: block; padding: 3px 8px; border-radius: 5px; color: var(--text); text-decoration: none; }
-.sidebar li a:hover, .toc li a:hover { background: var(--row); }
-.sidebar a[aria-current="page"] { background: var(--surface); box-shadow: inset 2px 0 0 var(--accent); font-weight: 600; }
-.nav-group, .toc-title { margin: 0 0 6px 8px; color: var(--muted); font-size: 11.5px; font-weight: 650;
-  letter-spacing: 0.06em; text-transform: uppercase; }
-.toc li.toc-3 a { padding-left: 20px; color: var(--muted); }
-
-.doc { min-width: 0; padding: 24px 28px 48px; }
-article { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; padding: 28px 36px; }
-article > :first-child { margin-top: 0; }
-h1, h2, h3, h4 { line-height: 1.25; scroll-margin-top: 64px; }
-h1 { font-size: 1.85em; margin: 0 0 0.6em; }
-h2 { font-size: 1.4em; margin: 1.8em 0 0.6em; padding-bottom: 0.25em; border-bottom: 1px solid var(--border); }
-h3 { font-size: 1.15em; margin: 1.5em 0 0.5em; }
-h4 { font-size: 1em; margin: 1.3em 0 0.4em; }
-.anchor { margin-left: 8px; color: var(--muted); text-decoration: none; opacity: 0; font-weight: 400; }
-h1:hover .anchor, h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus { opacity: 1; }
-p, ul, ol, blockquote, .table, .code { margin: 0 0 1em; }
-ul, ol { padding-left: 1.5em; }
-li { margin: 0.2em 0; }
-li > ul, li > ol { margin: 0.2em 0 0.3em; }
-hr { border: 0; border-top: 1px solid var(--border); margin: 2em 0; }
-blockquote { margin-left: 0; padding: 0.4em 1em; border-left: 3px solid var(--border); color: var(--muted); }
-:not(pre) > code { background: var(--code); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
-.code { position: relative; }
-.code pre { margin: 0; padding: 14px 16px; background: var(--code); border-radius: 6px; overflow-x: auto; line-height: 1.45; }
-.code-lang { position: absolute; top: 6px; right: 10px; color: var(--muted); font: 600 10.5px var(--sans);
-  letter-spacing: 0.06em; text-transform: uppercase; }
-
-.table { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-th, td { padding: 7px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--border); }
-th { background: var(--row); font-weight: 650; white-space: nowrap; }
-tbody tr:nth-child(even) td { background: var(--row); }
-tbody tr:last-child td { border-bottom: 0; }
-td.num { text-align: right; font-variant-numeric: tabular-nums; }
-
-ul.tasks { list-style: none; padding-left: 0.2em; }
-ul.tasks ul { list-style: disc; padding-left: 1.5em; }
-li.task { position: relative; padding-left: 1.75em; }
-.checkbox { position: absolute; left: 0; top: 0.2em; width: 1.15em; height: 1.15em; border: 1.5px solid var(--muted);
-  border-radius: 3px; font: 700 0.75em/1.35 var(--sans); text-align: center; }
-.task-done .checkbox { border-color: var(--done); background: var(--done); color: var(--surface); }
-.task-manual .checkbox { border-color: var(--warning); color: var(--warning); }
-.task-done { color: var(--muted); }
-
-.lede { font-size: 1.08em; color: var(--muted); max-width: 46em; }
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0 0 1em; }
-.card { display: block; padding: 14px 16px; border: 1px solid var(--border); border-radius: 6px; background: var(--page);
-  color: var(--text); text-decoration: none; }
-.card:hover { border-color: var(--accent); }
-.card-title { display: block; font-weight: 650; margin-bottom: 4px; }
-.card-blurb { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
-.bar { display: inline-block; width: 140px; height: 8px; border-radius: 4px; background: var(--border); vertical-align: middle; }
-.bar span { display: block; height: 100%; border-radius: 4px; background: var(--done); }
-.page-footer { margin-top: 14px; color: var(--muted); font-size: 12.5px; }
-
-@media (max-width: 1100px) {
-  .layout.with-toc { grid-template-columns: 230px minmax(0, 1fr); }
-  .toc { display: none; }
+:root[data-theme="dark"] {
+  --canvas: #121412;
+  --surface-1: #1A1C19;
+  --surface-2: #232521;
+  --tint: #2A1B16;
+  --inverse: #F2ECDC;
+  --on-inverse: #141614;
+  --line: #2E302C;
+  --line-strong: #ECE6D6;
+  --text: #ECE6D6;
+  --text-2: #B8B2A3;
+  --text-3: #9C9789;
+  --accent-text: var(--accent-400);
+  --success: #8DBF7E;
+  --warning: #E2A93B;
+  --shadow-contact: 0 18px 24px -12px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
 }
-@media (max-width: 760px) {
-  .layout, .layout.with-toc { display: block; }
-  .sidebar { position: static; max-height: none; border-bottom: 1px solid var(--border); }
-  .sidebar ul { display: flex; flex-wrap: wrap; gap: 2px 6px; }
-  .doc { padding: 16px; }
-  article { padding: 20px 16px; }
+:root[data-theme="dark"] .al-band { mix-blend-mode: screen; opacity: 0.7; }
+
+:root[data-theme="concrete"] {
+  --canvas: #E5E5E3;
+  --surface-1: #F2F2F0;
+  --surface-2: #E0E0DD;
+  --line: #C8C8C4;
 }
+
+/* Print: always Paper, 20mm margins. */
 @media print {
-  .topbar, .sidebar, .toc, .anchor, .skip { display: none !important; }
-  body { background: #fff; color: #000; }
-  .layout, .layout.with-toc { display: block; }
-  article { border: 0; padding: 0; background: none; }
-  a { color: inherit; }
-  .table { overflow: visible; }
-  h2, h3 { break-after: avoid; }
-  tr, .code { break-inside: avoid; }
+  @page { margin: 20mm; }
+  :root, :root[data-theme] {
+    --canvas: #F2ECDC;
+    --surface-1: #F8F4EA;
+    --surface-2: #E9E2CF;
+    --tint: #F6DED3;
+    --inverse: #141614;
+    --on-inverse: #F2ECDC;
+    --line: #D8D0BC;
+    --line-strong: #141614;
+    --text: #141614;
+    --text-2: #4A4A43;
+    --text-3: #625F55;
+    --accent-300: #F58A70;
+    --accent-400: #F2603F;
+    --accent-500: #E8401C;
+    --accent-600: #C6330F;
+    --accent-700: #A12A0C;
+    --accent-text: var(--accent-700);
+    --accent-fill: #C6330F;
+    --on-accent: #FFFFFF;
+    --success: #3F6B35;
+    --warning: #7A5000;
+    color-scheme: light;
+  }
+  .al-running { writing-mode: horizontal-tb; }
+  .al-code__copy, .al-search { display: none; }
+}
+
+/* Almanac — component styles. Load after tokens.css. Every value comes from a token. */
+
+body { margin: 0; background: var(--canvas); color: var(--text); font-family: var(--font-text); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- Doc scope: plain Markdown HTML ---------- */
+.al-doc { max-width: 720px; color: var(--text); font-family: var(--font-text); font-size: 17px; line-height: 1.6; }
+.al-doc > * + * { margin-top: var(--space-5); }
+.al-doc h1 { font-family: var(--font-display); font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
+.al-doc h2 { font-family: var(--font-display); font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; margin-top: var(--space-7); padding-top: var(--space-4); border-top: var(--stroke-bar) solid var(--line-strong); text-wrap: balance; }
+.al-doc h3 { font-size: 20px; line-height: 1.35; font-weight: 600; margin-top: var(--space-6); }
+.al-doc p, .al-doc li { max-width: 68ch; }
+.al-doc a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-thickness 120ms cubic-bezier(.2,.7,.2,1); }
+.al-doc a:hover { text-decoration-thickness: 2px; }
+.al-doc ul, .al-doc ol { padding-left: 1.25em; }
+.al-doc ul { list-style: square; }
+.al-doc ul li::marker { color: var(--accent-500); }
+.al-doc code { font-family: var(--font-mono); font-size: 0.85em; background: var(--surface-2); padding: 1px 5px; }
+.al-doc pre { background: var(--surface-1); padding: var(--space-4); overflow-x: auto; font-family: var(--font-mono); font-size: 14px; line-height: 1.6; border-top: var(--stroke-hairline) solid var(--line); }
+.al-doc pre code { background: none; padding: 0; font-size: inherit; }
+.al-doc blockquote { margin-left: 0; padding-left: var(--space-5); color: var(--text-2); font-style: italic; border-left: var(--stroke-hairline) solid var(--line-strong); }
+.al-doc hr { border: 0; height: var(--stroke-bar); width: 96px; background: var(--line-strong); margin: var(--space-7) 0; }
+.al-doc img { max-width: 100%; }
+.al-doc table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
+.al-doc th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--surface-2); padding: var(--space-3) var(--space-4); }
+.al-doc td { padding: var(--space-3) var(--space-4); border-bottom: var(--stroke-hairline) solid var(--line); vertical-align: top; }
+
+/* ---------- Shared bits ---------- */
+.al-eyebrow { font-family: var(--font-text); font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+.al-meta-line { font-size: 12px; line-height: 1.4; color: var(--text-3); }
+.al-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- Numeral masthead ---------- */
+.al-mast { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-5); align-items: start; font-variant-numeric: tabular-nums; }
+.al-mast__side { display: flex; align-items: flex-start; gap: var(--space-2); }
+.al-mast__side--right { flex-direction: row-reverse; text-align: right; }
+.al-mast__num { font-family: var(--font-display); font-weight: 800; font-size: 128px; line-height: 0.85; letter-spacing: -0.05em; color: var(--text); }
+.al-mast__word { font-size: 20px; line-height: 1; color: var(--text-2); padding-top: 6px; }
+.al-mast__mid { display: flex; flex-direction: column; gap: var(--space-3); padding-top: 52px; }
+.al-mast__bar { height: var(--stroke-mast); background: var(--line-strong); }
+.al-mast__metas { display: flex; justify-content: space-between; gap: var(--space-5); }
+
+/* ---------- Meta stack ---------- */
+.al-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; }
+.al-meta > div { display: flex; flex-direction: column; gap: 2px; }
+.al-meta dt { font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
+.al-meta dd { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+/* ---------- Doc ID tag ---------- */
+.al-docid { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; color: var(--text); text-decoration: none; font-variant-numeric: tabular-nums; }
+.al-docid:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+
+/* ---------- Ink bar ---------- */
+.al-bar { display: block; height: var(--stroke-bar); background: var(--line-strong); border: 0; margin: 0; }
+.al-bar--short { width: 96px; }
+.al-bar--medium { width: 240px; }
+.al-bar--long { width: 400px; max-width: 100%; }
+.al-bar--mast { height: var(--stroke-mast); }
+
+/* ---------- The Disc ---------- */
+.al-disc { display: block; aspect-ratio: 1; border-radius: var(--radius-round); background: var(--accent-500); }
+
+/* ---------- Highlight band ---------- */
+.al-band { position: absolute; background: var(--accent-500); opacity: var(--opacity-band); mix-blend-mode: multiply; pointer-events: none; }
+
+/* ---------- Inverse badge ---------- */
+.al-badge { display: inline-flex; align-items: baseline; gap: var(--space-2); background: var(--inverse); color: var(--on-inverse); font-family: var(--font-mono); font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: 0.04em; padding: 6px 8px; font-variant-numeric: tabular-nums; text-transform: uppercase; }
+.al-badge b { font-family: var(--font-text); font-weight: 700; }
+.al-badge--outline { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+
+/* ---------- Running title ---------- */
+.al-running { writing-mode: vertical-rl; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
+@media (max-width: 1023px) { .al-running--auto { display: none; } }
+
+/* ---------- End mark ---------- */
+.al-end { display: flex; align-items: flex-end; gap: var(--space-4); }
+.al-end__block { width: 48px; height: 32px; background: var(--accent-500); }
+.al-end__bar { width: 96px; height: var(--stroke-bar); background: var(--line-strong); }
+.al-end__note { font-size: 12px; color: var(--text-3); font-family: var(--font-mono); }
+
+/* ---------- Callout ---------- */
+.al-callout { background: var(--surface-2); border-top: var(--stroke-rule) solid var(--line-strong); padding: var(--space-4); font-size: 15px; line-height: 1.55; color: var(--text); max-width: 68ch; }
+.al-callout__label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: var(--space-1); }
+.al-callout p { margin: 0; }
+.al-callout--important { background: var(--tint); border-top-color: var(--accent-500); }
+.al-callout--important .al-callout__label { color: var(--accent-text); }
+.al-callout--warning .al-callout__label { color: var(--warning); }
+.al-callout--success .al-callout__label { color: var(--success); }
+
+/* ---------- Code block ---------- */
+.al-code { margin: 0; background: var(--surface-1); border-top: var(--stroke-hairline) solid var(--line); }
+.al-code__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: var(--stroke-hairline) solid var(--line); }
+.al-code__head .al-eyebrow { color: var(--text-3); }
+.al-code pre { margin: 0; padding: var(--space-4); overflow-x: auto; font-family: var(--font-mono); font-size: 14px; line-height: 1.6; color: var(--text); }
+.al-code__copy { font: inherit; font-family: var(--font-text); font-size: 12px; font-weight: 600; color: var(--text); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Data table ---------- */
+.al-table-wrap { overflow-x: auto; }
+.al-table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--text); }
+.al-table th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--surface-2); padding: var(--space-3) var(--space-4); }
+.al-table td { padding: var(--space-3) var(--space-4); border-bottom: var(--stroke-hairline) solid var(--line); }
+.al-table .num { text-align: right; font-family: var(--font-mono); font-size: 14px; }
+
+/* ---------- Checklist ---------- */
+.al-check { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); font-size: 15px; }
+.al-check li { display: grid; grid-template-columns: 16px 1fr; gap: var(--space-3); align-items: start; }
+.al-check__box { width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid var(--line-strong); margin-top: 3px; display: grid; place-items: center; }
+.al-check__box svg { width: 12px; height: 12px; stroke: var(--on-inverse); stroke-width: 2; fill: none; }
+.al-check li.done .al-check__box { background: var(--inverse); border-color: var(--inverse); }
+.al-check li.done span:last-child { color: var(--text-3); text-decoration: line-through; }
+
+/* ---------- Figure ---------- */
+.al-figure { margin: 0; display: grid; gap: var(--space-2); }
+.al-figure__frame { position: relative; border: var(--stroke-hairline) solid var(--line); background: var(--surface-1); overflow: hidden; }
+.al-figure__frame--cutout { border: 0; background: none; }
+.al-figure figcaption { font-size: 12px; line-height: 1.4; color: var(--text-3); }
+.al-figure figcaption b { font-family: var(--font-mono); font-weight: 500; color: var(--text); }
+
+/* ---------- Changelog entry ---------- */
+.al-change { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-5); padding-top: var(--space-4); border-top: var(--stroke-hairline) solid var(--line); }
+.al-change__date { font-family: var(--font-mono); font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.al-change__body { display: grid; gap: var(--space-2); font-size: 15px; }
+.al-change__body ul { margin: 0; padding-left: 1.1em; list-style: square; }
+.al-change__body li::marker { color: var(--accent-500); }
+.al-change__breaking { color: var(--accent-text); font-weight: 600; }
+@media (max-width: 560px) { .al-change { grid-template-columns: 1fr; } }
+
+/* ---------- Sidebar TOC ---------- */
+.al-toc { display: grid; gap: var(--space-5); font-size: 15px; }
+.al-toc__group { display: grid; gap: var(--space-2); }
+.al-toc__group .al-eyebrow { color: var(--text-3); }
+.al-toc a { color: var(--text-2); text-decoration: none; display: flex; align-items: center; gap: var(--space-2); }
+.al-toc a::before { content: ""; width: 8px; height: 8px; flex: none; }
+.al-toc a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+.al-toc a[aria-current="page"] { color: var(--accent-text); font-weight: 600; }
+.al-toc a[aria-current="page"]::before { background: var(--accent-500); }
+
+/* ---------- Button ---------- */
+.al-btn { font-family: var(--font-text); font-size: 15px; font-weight: 600; height: 40px; padding: 0 var(--space-5); border-radius: var(--radius-0); border: 2px solid var(--line-strong); background: transparent; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2); transition: background 120ms cubic-bezier(.2,.7,.2,1), color 120ms cubic-bezier(.2,.7,.2,1); }
+.al-btn:hover { background: var(--inverse); color: var(--on-inverse); }
+.al-btn--primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.al-btn--primary:hover { background: var(--accent-700); border-color: var(--accent-700); color: var(--on-accent); }
+.al-btn--ghost { border-color: transparent; padding: 0 var(--space-1); text-decoration: underline; text-underline-offset: 4px; }
+.al-btn--ghost:hover { background: transparent; color: var(--text); text-decoration-thickness: 2px; }
+.al-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- Search ---------- */
+.al-search { display: flex; align-items: center; gap: var(--space-3); border-bottom: var(--stroke-hairline) solid var(--line-strong); padding: var(--space-2) 0; max-width: 420px; }
+.al-search input { flex: 1; min-width: 0; border: 0; background: transparent; font-family: var(--font-mono); font-size: 14px; color: var(--text); padding: 4px 0; }
+.al-search input::placeholder { color: var(--text-3); }
+.al-search input:focus-visible { outline: none; }
+.al-search:focus-within { box-shadow: 0 2px 0 0 var(--line-strong); }
+
+/* ---------- Preview helpers ---------- */
+.al-pv { padding: var(--space-5); box-sizing: border-box; }
+.al-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
+.al-stack { display: grid; gap: var(--space-4); }
+/* Kaisha docs — site layer on Almanac (almanac.css, a verbatim copy of the system's docs.css).
+   Page layout, the index, and Almanac looks for the Markdown converter's classes.
+   Every value is an Almanac token; no colours, radii or shadows of its own. */
+
+html { -webkit-text-size-adjust: 100%; }
+.kd-skip { position: absolute; left: -9999px; }
+.kd-skip:focus { left: var(--space-4); top: var(--space-4); z-index: 10; background: var(--canvas); color: var(--text);
+  padding: var(--space-2) var(--space-3); }
+
+/* ---------- Page frame: top line, left rail, reading column, outline ---------- */
+.kd-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-5);
+  max-width: 1328px; margin: 0 auto; padding: var(--space-5) var(--space-8) 0; }
+.kd-brand { color: var(--text); text-decoration: none; }
+.kd-brand:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.kd-layout { display: grid; grid-template-columns: 200px minmax(0, 720px); gap: var(--space-7);
+  max-width: 1328px; margin: 0 auto; padding: var(--space-7) var(--space-8) var(--space-9); }
+.kd-layout.with-outline { grid-template-columns: 200px minmax(0, 720px) 184px; }
+.kd-rail, .kd-outline { position: sticky; top: var(--space-5); align-self: start;
+  max-height: calc(100vh - var(--space-7)); overflow: auto; }
+.kd-rail .al-toc { font-size: 14px; line-height: 1.4; }
+.kd-outline .al-toc { font-size: 13px; line-height: 1.4; }
+.kd-outline .al-toc a.toc-3 { padding-left: var(--space-4); }
+.kd-main { min-width: 0; }
+.kd-footer { margin-top: var(--space-9); }
+
+/* ---------- Under the H1: inverse badge + meta stack ---------- */
+.al-doc .kd-docmeta { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.al-doc .kd-docmeta .al-meta dd code { font-size: 12px; padding: 0 4px; }
+
+/* ---------- Markdown converter output, in Almanac ---------- */
+.al-doc .anchor { margin-left: var(--space-2); color: var(--text-3); font-weight: 400; text-decoration: none; opacity: 0; }
+.al-doc :is(h1, h2, h3, h4):hover .anchor, .al-doc .anchor:focus-visible { opacity: 1; }
+.al-doc :is(h1, h2, h3, h4) { scroll-margin-top: var(--space-5); }
+.al-doc h4 { font-size: 17px; line-height: 1.4; font-weight: 600; margin-top: var(--space-5); }
+.al-doc li + li { margin-top: var(--space-1); }
+.al-doc li > :is(ul, ol) { margin-top: var(--space-1); }
+.al-doc :not(pre) > code, .al-doc a { overflow-wrap: anywhere; }
+
+/* Code block → al-code (head and copy button are added by the builder) */
+.al-doc .code { background: var(--surface-1); border-top: var(--stroke-hairline) solid var(--line); }
+.al-doc .code pre { margin: 0; border-top: 0; background: none; }
+.al-code__copy[hidden] { display: none; }
+
+/* Tables → al-table look; the wrapper scrolls on narrow screens */
+.al-doc .table { overflow-x: auto; }
+.al-doc tbody tr:hover td { background: var(--surface-2); }
+.al-doc td.num, .al-doc th.num { text-align: right; font-family: var(--font-mono); font-size: 14px; }
+
+/* Task lists → Almanac checklist: square box, ink when done, "~" for manual steps */
+.al-doc ul.tasks { list-style: none; padding-left: 0; }
+.al-doc li.task { position: relative; padding-left: 28px; }
+.al-doc li.task::marker { content: none; }
+.al-doc li.task > .checkbox { position: absolute; left: 0; top: 5px; width: 16px; height: 16px; box-sizing: border-box;
+  border: 1.5px solid var(--line-strong); display: grid; place-items: center;
+  font: 700 11px/1 var(--font-mono); color: var(--on-inverse); }
+.al-doc li.task-done > .checkbox { background: var(--inverse); border-color: var(--inverse); }
+.al-doc li.task-done { color: var(--text-3); }
+.al-doc li.task-manual > .checkbox { color: var(--warning); border-color: var(--warning); }
+
+/* Blockquotes are notes in these docs → Note callout */
+.al-doc blockquote { margin-right: 0; padding: var(--space-4); background: var(--surface-2); color: var(--text);
+  border-left: 0; border-top: var(--stroke-rule) solid var(--line-strong); font-style: normal;
+  font-size: 15px; line-height: 1.55; }
+.al-doc blockquote > * { margin: 0; }
+.al-doc blockquote > * + * { margin-top: var(--space-3); }
+
+/* ---------- Index ---------- */
+.kd-index { max-width: 720px; }
+.kd-hero { display: grid; gap: var(--space-5); }
+.kd-hero .al-mast__metas { flex-wrap: wrap; }
+.al-doc .kd-lede { font-size: 20px; line-height: 1.5; color: var(--text-2); }
+.kd-meter { display: inline-block; width: 120px; height: var(--stroke-bar); background: var(--line); vertical-align: middle; }
+.kd-meter > span { display: block; height: 100%; background: var(--line-strong); }
+.al-doc .kd-list { list-style: none; padding: 0; margin-left: 0; }
+.al-doc .kd-list > li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-4); max-width: none;
+  padding: var(--space-4) 0; margin: 0; border-top: var(--stroke-hairline) solid var(--line); }
+.al-doc .kd-list > li::marker { content: none; }
+.kd-list__id { font-family: var(--font-mono); font-size: 14px; color: var(--text-3); font-variant-numeric: tabular-nums;
+  padding-top: 2px; }
+.al-doc .kd-list a { font-weight: 600; }
+.al-doc .kd-list p { margin: var(--space-1) 0 0; font-size: 15px; line-height: 1.55; color: var(--text-2); }
+
+/* One entrance per page: the index masthead (off with prefers-reduced-motion via almanac.css). */
+@keyframes kd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes kd-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.kd-hero .al-mast__num { animation: kd-rise 360ms cubic-bezier(.2, .7, .2, 1) both; }
+.kd-hero .al-mast__bar { transform-origin: left; animation: kd-grow 360ms cubic-bezier(.2, .7, .2, 1) both; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 1180px) {
+  .kd-layout.with-outline { grid-template-columns: 200px minmax(0, 720px); }
+  .kd-outline { display: none; }
+}
+@media (max-width: 860px) {
+  .kd-top { padding: var(--space-4) 20px 0; }
+  .kd-layout, .kd-layout.with-outline { display: block; padding: var(--space-6) 20px var(--space-7); }
+  .kd-rail { display: none; } /* the top line links back to the index, which lists every doc */
+  .al-doc h1 { font-size: 32px; }
+  .al-doc h2 { font-size: 24px; }
+  .kd-hero .al-mast { grid-template-columns: auto auto; justify-content: space-between; row-gap: var(--space-4); }
+  .kd-hero .al-mast__mid { grid-column: 1 / -1; order: 3; padding-top: 0; }
+  .kd-hero .al-mast__num { font-size: 72px; }
+  .kd-hero .al-mast__word { font-size: 15px; }
+  .al-doc .kd-list > li { grid-template-columns: 56px minmax(0, 1fr); }
+}
+
+@media print {
+  .kd-rail, .kd-outline, .kd-skip, .anchor { display: none !important; }
+  .kd-layout, .kd-layout.with-outline { display: block; padding: 0; }
+  .kd-top { padding: 0 0 var(--space-5); }
+  .al-doc .table { overflow: visible; }
+  .al-doc :is(h2, h3) { break-after: avoid; }
+  .al-doc :is(tr, .code) { break-inside: avoid; }
 }
 </style>
 </head>
 <body>
-<a class="skip" href="#content">Skip to content</a>
-<header class="topbar"><a class="brand" href="index.html"><span class="kanji">会社</span> Kaisha <span class="muted">docs</span></a></header>
-<div class="layout">
-<nav class="sidebar" aria-label="Documents"><p class="nav-group">Overview</p><ul><li><a href="readme.html">README</a></li></ul><p class="nav-group">Product</p><ul><li><a href="prd.html">Product requirements</a></li></ul><p class="nav-group">Delivery</p><ul><li><a href="implementation-plan.html">Implementation plan</a></li><li><a href="progress-log.html">Progress log</a></li><li><a href="compliance-roadmap.html">Compliance roadmap</a></li></ul><p class="nav-group">Design</p><ul><li><a href="art-prompt-guide.html">Art prompt guide</a></li><li><a href="art-references.html">Art references</a></li><li><a href="design-profile.html">Design profile</a></li><li><a href="../art/midjourney-guide.html">Midjourney prompts <span class="muted">↗</span></a></li></ul><p class="nav-group">Decisions</p><ul><li><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a></li><li><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a></li><li><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a></li><li><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a></li><li><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a></li></ul><p class="nav-group">Engineering</p><ul><li><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></li></ul></nav>
-<main id="content" class="doc">
-<article>
-<h1 id="kaisha-docs">Kaisha docs</h1><p class="lede">Kaisha (会社) shows every live Claude Code session as a salaryman in an isometric Japanese office, with plan usage on a time card. These pages are generated from the Markdown in the repository.</p><h2 id="progress">Progress</h2><div class="table"><table><thead><tr><th>Phase</th><th>Progress</th><th style="text-align:right">Done</th><th style="text-align:right">Manual</th><th style="text-align:right">Open</th><th>Status</th></tr></thead><tbody><tr><td>Phase 0 — Foundation</td><td><span class="bar" role="img" aria-label="100% done"><span style="width:100%"></span></span></td><td class="num">22</td><td class="num">4</td><td class="num">0</td><td>complete · 4 manual</td></tr><tr><td>Phase 1 — Core Features</td><td><span class="bar" role="img" aria-label="100% done"><span style="width:100%"></span></span></td><td class="num">38</td><td class="num">2</td><td class="num">0</td><td>complete · 2 manual</td></tr><tr><td>Phase 1.1 — Polish</td><td><span class="bar" role="img" aria-label="100% done"><span style="width:100%"></span></span></td><td class="num">11</td><td class="num">4</td><td class="num">0</td><td>complete · 4 manual</td></tr><tr><td>Phase 2 — Scale / Sell</td><td><span class="bar" role="img" aria-label="6% done"><span style="width:7%"></span></span></td><td class="num">1</td><td class="num">0</td><td class="num">14</td><td>in progress</td></tr></tbody></table></div><p class="muted small">From the checkboxes in <a href="implementation-plan.html">the implementation plan</a>. "Manual" steps need Ian.</p><h2 id="overview">Overview</h2><div class="cards"><a class="card" href="readme.html"><span class="card-title">README</span><span class="card-blurb">What Kaisha is, setup, Enhanced Mode, using it, development.</span></a></div><h2 id="product">Product</h2><div class="cards"><a class="card" href="prd.html"><span class="card-title">Product requirements</span><span class="card-blurb">Goals, requirements, architecture, state model, security, roadmap.</span></a></div><h2 id="delivery">Delivery</h2><div class="cards"><a class="card" href="implementation-plan.html"><span class="card-title">Implementation plan</span><span class="card-blurb">The phased checklist /build works through.</span></a><a class="card" href="progress-log.html"><span class="card-title">Progress log</span><span class="card-blurb">What was built, measured and decided, by date.</span></a><a class="card" href="compliance-roadmap.html"><span class="card-title">Compliance roadmap</span><span class="card-blurb">What&#x27;s needed before selling Kaisha.</span></a></div><h2 id="design">Design</h2><div class="cards"><a class="card" href="art-prompt-guide.html"><span class="card-title">Art prompt guide</span><span class="card-blurb">Style bible and prompts for every sprite and UI screen.</span></a><a class="card" href="art-references.html"><span class="card-title">Art references</span><span class="card-blurb">How reference images are named and used.</span></a><a class="card" href="design-profile.html"><span class="card-title">Design profile</span><span class="card-blurb">Colors, type and UI conventions.</span></a><a class="card" href="../art/midjourney-guide.html"><span class="card-title">Midjourney prompts</span><span class="card-blurb">Every art prompt adapted for Midjourney: copy buttons, export names and a progress checklist.</span></a></div><h2 id="decisions">Decisions</h2><div class="cards"><a class="card" href="adr-0001.html"><span class="card-title">ADR 0001 · Native Swift + SwiftUI + SpriteKit</span><span class="card-blurb">Architecture decision record.</span></a><a class="card" href="adr-0002.html"><span class="card-title">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</span><span class="card-blurb">Architecture decision record.</span></a><a class="card" href="adr-0003.html"><span class="card-title">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</span><span class="card-blurb">Architecture decision record.</span></a><a class="card" href="adr-0004.html"><span class="card-title">ADR 0004 · Plan limits only from the status line; never read Claude credentials</span><span class="card-blurb">Architecture decision record.</span></a><a class="card" href="adr-0005.html"><span class="card-title">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</span><span class="card-blurb">Architecture decision record.</span></a></div><h2 id="engineering">Engineering</h2><div class="cards"><a class="card" href="agent-guide.html"><span class="card-title">Agent guide (CLAUDE.md)</span><span class="card-blurb">Commands, architecture map, security boundaries and rules for coding agents.</span></a></div>
+<a class="kd-skip" href="#content">Skip to content</a>
+<header class="kd-top">
+<a class="kd-brand al-eyebrow" href="index.html">Kaisha 会社 · Docs</a>
+<a class="al-docid" href="index.html">KD-00</a>
+</header>
+<div class="kd-layout">
+<nav class="kd-rail" aria-label="Documents"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">Overview</p><a href="readme.html">README</a></div><div class="al-toc__group"><p class="al-eyebrow">Guides</p><a href="guide-expense-slip.html">Expense slip: where and how</a><a href="guide-enhanced-mode.html">Enhanced Mode</a></div><div class="al-toc__group"><p class="al-eyebrow">Product</p><a href="prd.html">Product requirements</a></div><div class="al-toc__group"><p class="al-eyebrow">Delivery</p><a href="implementation-plan.html">Implementation plan</a><a href="progress-log.html">Progress log</a><a href="compliance-roadmap.html">Compliance roadmap</a></div><div class="al-toc__group"><p class="al-eyebrow">Design</p><a href="art-prompt-guide.html">Art prompt guide</a><a href="art-references.html">Art references</a><a href="design-profile.html">Design profile</a><a href="../art/midjourney-guide.html">Midjourney prompts ↗</a></div><div class="al-toc__group"><p class="al-eyebrow">Decisions</p><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a></div><div class="al-toc__group"><p class="al-eyebrow">Engineering</p><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></div></div></nav>
+<main id="content" class="kd-main">
+<article class="al-doc kd-index">
+<header class="kd-hero"><p class="al-eyebrow">Index · Kaisha 会社</p><div class="al-mast"><div class="al-mast__side"><span class="al-mast__num">17</span><span class="al-mast__word">documents</span></div><div class="al-mast__mid"><div class="al-mast__bar"></div><div class="al-mast__metas"><dl class="al-meta"><div><dt>Project</dt><dd>Kaisha (会社)</dd></div><div><dt>Built from</dt><dd>Markdown in the repo</dd></div></dl><dl class="al-meta"><div><dt>Current phase</dt><dd>Phase 2 — Scale / Sell</dd></div><div><dt>Plan</dt><dd>83 of 97 steps done or manual</dd></div></dl></div></div><div class="al-mast__side al-mast__side--right"><span class="al-mast__num">2</span><span class="al-mast__word">phase</span></div></div><h1 id="kaisha-docs">Kaisha docs</h1><p class="kd-lede">Kaisha (会社) shows every live Claude Code session as a salaryman in an isometric Japanese office, with plan usage on a time card and cost on an expense slip.</p></header><aside class="al-callout al-callout--important"><span class="al-callout__label">Where's the cost? · Expense slip 経費</span><p>Click the <strong>会社</strong> icon in the menu bar. The <strong>Expense slip</strong> sits under the time card: today's and the last 7 days' API-equivalent cost and tokens, by model and by session. <a href="guide-expense-slip.html">Where to find it and how it's calculated</a>.</p></aside><h2 id="progress">Progress</h2><div class="table"><table><thead><tr><th>Phase</th><th>Progress</th><th class="num">Done</th><th class="num">Manual</th><th class="num">Open</th><th>Status</th></tr></thead><tbody><tr><td>Phase 0 — Foundation</td><td><span class="kd-meter" role="img" aria-label="100% done"><span style="width:100%"></span></span></td><td class="num">22</td><td class="num">4</td><td class="num">0</td><td>Complete · 4 manual</td></tr><tr><td>Phase 1 — Core Features</td><td><span class="kd-meter" role="img" aria-label="100% done"><span style="width:100%"></span></span></td><td class="num">38</td><td class="num">2</td><td class="num">0</td><td>Complete · 2 manual</td></tr><tr><td>Phase 1.1 — Polish</td><td><span class="kd-meter" role="img" aria-label="100% done"><span style="width:100%"></span></span></td><td class="num">11</td><td class="num">4</td><td class="num">0</td><td>Complete · 4 manual</td></tr><tr><td>Phase 2 — Scale / Sell</td><td><span class="kd-meter" role="img" aria-label="12% done"><span style="width:12%"></span></span></td><td class="num">2</td><td class="num">0</td><td class="num">14</td><td>In progress</td></tr></tbody></table></div><p class="al-meta-line">From the checkboxes in <a href="implementation-plan.html">the implementation plan</a>. Manual steps need Ian.</p><h2 id="overview">Overview</h2><ol class="kd-list"><li><span class="kd-list__id">KD-01</span><div><a href="readme.html">README</a><p>What Kaisha is, setup, Enhanced Mode, using it, development.</p></div></li></ol><h2 id="guides">Guides</h2><ol class="kd-list"><li><span class="kd-list__id">KD-02</span><div><a href="guide-expense-slip.html">Expense slip: where and how</a><p>Where the cost readout sits in the menu, and exactly how today&#x27;s and 7-day cost are calculated.</p></div></li><li><span class="kd-list__id">KD-03</span><div><a href="guide-enhanced-mode.html">Enhanced Mode</a><p>Turn it on, and what each problem message means when it won&#x27;t.</p></div></li></ol><h2 id="product">Product</h2><ol class="kd-list"><li><span class="kd-list__id">KD-04</span><div><a href="prd.html">Product requirements</a><p>Goals, requirements, architecture, state model, security, roadmap.</p></div></li></ol><h2 id="delivery">Delivery</h2><ol class="kd-list"><li><span class="kd-list__id">KD-05</span><div><a href="implementation-plan.html">Implementation plan</a><p>The phased checklist /build works through.</p></div></li><li><span class="kd-list__id">KD-06</span><div><a href="progress-log.html">Progress log</a><p>What was built, measured and decided, by date.</p></div></li><li><span class="kd-list__id">KD-07</span><div><a href="compliance-roadmap.html">Compliance roadmap</a><p>What&#x27;s needed before selling Kaisha.</p></div></li></ol><h2 id="design">Design</h2><ol class="kd-list"><li><span class="kd-list__id">KD-08</span><div><a href="art-prompt-guide.html">Art prompt guide</a><p>Style bible and prompts for every sprite and UI screen.</p></div></li><li><span class="kd-list__id">KD-09</span><div><a href="art-references.html">Art references</a><p>How reference images are named and used.</p></div></li><li><span class="kd-list__id">KD-10</span><div><a href="design-profile.html">Design profile</a><p>Colors, type and UI conventions.</p></div></li><li><span class="kd-list__id">KD-17</span><div><a href="../art/midjourney-guide.html">Midjourney prompts ↗</a><p>Every art prompt adapted for Midjourney: copy buttons, export names and a progress checklist.</p></div></li></ol><h2 id="decisions">Decisions</h2><ol class="kd-list"><li><span class="kd-list__id">KD-11</span><div><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a><p>Architecture decision record.</p></div></li><li><span class="kd-list__id">KD-12</span><div><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a><p>Architecture decision record.</p></div></li><li><span class="kd-list__id">KD-13</span><div><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a><p>Architecture decision record.</p></div></li><li><span class="kd-list__id">KD-14</span><div><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a><p>Architecture decision record.</p></div></li><li><span class="kd-list__id">KD-15</span><div><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a><p>Architecture decision record.</p></div></li></ol><h2 id="engineering">Engineering</h2><ol class="kd-list"><li><span class="kd-list__id">KD-16</span><div><a href="agent-guide.html">Agent guide (CLAUDE.md)</a><p>Commands, architecture map, security boundaries and rules for coding agents.</p></div></li></ol>
 </article>
-<footer class="page-footer">Generated by <code>scripts/build-docs.sh</code> from the repository's Markdown.</footer>
+<footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>
+<span class="al-end__note">Generated by scripts/build-docs.sh from the repository's Markdown.</span></div></footer>
 </main>
 
 </div>
+<script>
+document.querySelectorAll(".al-code__copy").forEach(function (button) {
+  button.hidden = false;
+  button.addEventListener("click", function () {
+    var text = button.closest(".code").querySelector("pre").innerText;
+    var done = function () {
+      button.textContent = "Copied";
+      setTimeout(function () { button.textContent = "Copy command"; }, 1500);
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done);
+    } else {
+      var area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
+      document.execCommand("copy");
+      area.remove();
+      done();
+    }
+  });
+});
+</script>
 </body>
 </html>

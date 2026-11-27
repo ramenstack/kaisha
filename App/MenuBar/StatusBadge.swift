@@ -14,5 +14,7 @@ struct StatusBadge: View {
             }
         }
         .accessibilityLabel(count > 0 ? "Kaisha: \(count) need you" : "Kaisha")
+        // The menu bar label is on screen from launch, so it hands `openSettings` to the router.
+        .capturesSettingsOpener()
     }
 }

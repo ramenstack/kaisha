@@ -121,6 +121,7 @@
 **Exit criteria:** Kaisha can be sold to paying customers with license activation, auto-updates, a support policy and documented privacy/EULA terms. ✗ Not complete
 
 - [x] ✓ completed 2026-11-26 Close Session for background sessions: `claude stop <id>` after confirmation, from the office and menu bar (FR-31, ADR-0005; requested by Ian)
+- [x] ✓ completed 2026-11-27 Click a session in the menu bar list to go to its window, the same focus as the office (FR-21, FR-23; requested by Ian)
 - [ ] [MANUAL] Decide pricing (PRD Open Question 5) and create a Lemon Squeezy store + product
 - [ ] Implement license activation + 14-day trial (key in Keychain, offline grace period)
 - [ ] Write the EULA and privacy policy (per `docs/compliance-roadmap.md`)

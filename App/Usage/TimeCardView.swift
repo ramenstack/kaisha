@@ -24,7 +24,8 @@ struct TimeCardView: View {
                     Text("Plan limits come from your status line, which needs Enhanced Mode.")
                         .font(.caption).foregroundStyle(Theme.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
-                    SettingsLink { Text("Enable Enhanced Mode…").font(.caption) }
+                    Button("Enable Enhanced Mode…") { SettingsRouter.shared.open(.enhanced) }
+                        .font(.caption)
                         .buttonStyle(.link)
                 }
             case .waitingForData:

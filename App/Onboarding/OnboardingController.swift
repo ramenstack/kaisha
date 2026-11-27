@@ -53,8 +53,6 @@ final class OnboardingController: NSObject, NSWindowDelegate {
     }
 
     private func openEnhancedMode() {
-        SettingsRouter.shared.tab = .enhanced
-        NSApp.activate()
-        NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+        SettingsRouter.shared.open(.enhanced)
     }
 }

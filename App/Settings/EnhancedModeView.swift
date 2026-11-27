@@ -37,6 +37,12 @@ struct EnhancedModeView: View {
 
             Section {
                 actions
+                if case .problem(let reason) = model.phase {
+                    Label(reason, systemImage: "exclamationmark.triangle.fill")
+                        .font(.callout).foregroundStyle(Theme.warningText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
                 if let message = model.message {
                     Text(message).font(.callout).foregroundStyle(Theme.textMuted).textSelection(.enabled)
                 }
@@ -70,14 +76,15 @@ struct EnhancedModeView: View {
             case .on:
                 Button("Disable Enhanced Mode", role: .destructive) { model.disable() }
             case .partial:
+                // No Return default: changing settings.json takes a deliberate click (PRD §13.4), even
+                // when a kaisha:// link opened this pane in front of whatever you were typing in.
                 Button("Repair") { model.enable() }
-                    .buttonStyle(.borderedProminent).tint(Theme.accent).keyboardShortcut(.defaultAction)
+                    .buttonStyle(.borderedProminent).tint(Theme.accent)
                 Button("Disable", role: .destructive) { model.disable() }
             case .off:
                 Button("Enable Enhanced Mode") { model.enable() }
                     .buttonStyle(.borderedProminent)
                     .tint(Theme.accent)
-                    .keyboardShortcut(.defaultAction)
                     .disabled(model.preview == nil)
             case .problem:
                 Button("Try again") { model.refresh() }
