@@ -33,10 +33,18 @@ final class EnhancedModeModel {
         let installer = self.installer
         Task {
             let (status, preview) = await Task.detached {
-                (installer.status(), try? installer.previewInstall())
+                (installer.status(), Result { try installer.previewInstall() })
             }.value
             apply(status)
-            self.preview = phase == .on ? nil : preview
+            switch preview {
+            case .success(let preview):
+                self.preview = phase == .on ? nil : preview
+            case .failure(let error):
+                // Say why Enable is unavailable instead of leaving a silently disabled button.
+                self.preview = nil
+                if phase == .off { phase = .problem(Self.explain(error)) }
+                Log.installer.error("Enhanced Mode preview failed: \(Self.explain(error), privacy: .private)")
+            }
         }
     }
 
@@ -68,7 +76,9 @@ final class EnhancedModeModel {
             busy = false
             switch result {
             case .success(let text): message = text
-            case .failure(let error): message = Self.explain(error)
+            case .failure(let error):
+                message = Self.explain(error)
+                Log.installer.error("Enhanced Mode change failed: \(Self.explain(error), privacy: .private)")
             }
             refresh()
             onChange()

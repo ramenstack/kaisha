@@ -49,10 +49,47 @@ final class SmokeUITests: XCTestCase {
         again.terminate()
     }
 
-    func testOfficeShowsSimulatedSessionsToVoiceOver() throws {
+    private func markOnboardingDone() throws {
         try FileManager.default.createDirectory(
             at: home.appending(path: "AppSupport"), withIntermediateDirectories: true)
         try Data(#"{"version":1000,"completedAt":"2026-01-01T00:00:00Z"}"#.utf8).write(to: onboardingDone)
+    }
+
+    private func waitUntilEnabled(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
+        let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: element)
+        return XCTWaiter().wait(for: [enabled], timeout: timeout) == .completed
+    }
+
+    /// Regression (2026-11-27): the Enhanced Mode tab had no tag and Settings opened through the
+    /// dead `showSettingsWindow:` selector, so "Review Enhanced Mode…" did nothing and Enable was
+    /// unreachable. Goes all the way to On; writes only to this test's temp KAISHA_CLAUDE_ROOT.
+    func testOnboardingOpensEnhancedModeAndEnablesIt() throws {
+        let app = launch()
+        let welcome = app.windows["Welcome to Kaisha"]
+        XCTAssertTrue(welcome.waitForExistence(timeout: 15))
+        welcome.buttons["Next"].click()
+        welcome.buttons["Review Enhanced Mode…"].click()
+        let enable = app.buttons["Enable Enhanced Mode"]
+        XCTAssertTrue(enable.waitForExistence(timeout: 10), "Settings should open on the Enhanced Mode tab")
+        XCTAssertTrue(waitUntilEnabled(enable), "Enable should be available once the change preview loads")
+        enable.click()
+        XCTAssertTrue(app.buttons["Disable Enhanced Mode"].waitForExistence(timeout: 10), "Enhanced Mode should be on")
+        let settings = try String(contentsOf: claude.appending(path: "settings.json"), encoding: .utf8)
+        XCTAssertTrue(settings.contains("kaisha-bridge"), "hooks should be in the temp settings.json")
+        app.terminate()
+    }
+
+    /// `kaisha://settings/enhanced` (PRD §12.3) opens Settings on the Enhanced Mode tab.
+    func testSettingsURLOpensEnhancedMode() throws {
+        try markOnboardingDone()
+        let app = launch()
+        app.open(URL(string: "kaisha://settings/enhanced")!)
+        XCTAssertTrue(app.buttons["Enable Enhanced Mode"].waitForExistence(timeout: 10))
+        app.terminate()
+    }
+
+    func testOfficeShowsSimulatedSessionsToVoiceOver() throws {
+        try markOnboardingDone()
         let timeline = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "Simulator/all-states.json")
         let app = launch(["KAISHA_SIMULATOR_TIMELINE": timeline.path, "KAISHA_DEBUG_REDUCE_MOTION": "1"])

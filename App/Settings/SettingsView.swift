@@ -18,6 +18,8 @@ struct SettingsView: View {
                 health: store.snapshot.health, paths: store.paths
             )
             .tabItem { Label("Enhanced Mode", systemImage: "bolt.horizontal.circle") }
+            // Every tab needs a tag: with `selection:` bound, an untagged tab can't be selected.
+            .tag(SettingsRouter.Tab.enhanced)
         }
         .frame(width: 520, height: 560)
     }
@@ -138,13 +140,4 @@ struct GeneralSettingsView: View {
         .onChange(of: napMinutes) { store.applyOfficeSettings() }
         .onChange(of: privacy) { store.applyOfficeSettings() }
     }
-}
-
-/// Which Settings tab is showing (`kaisha://settings/enhanced` opens Enhanced Mode).
-@MainActor
-@Observable
-final class SettingsRouter {
-    enum Tab: Hashable { case general, enhanced }
-    static let shared = SettingsRouter()
-    var tab: Tab = .general
 }

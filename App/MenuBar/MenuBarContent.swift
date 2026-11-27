@@ -51,7 +51,7 @@ struct MenuBarContent: View {
                     NSApp.activate()
                     openWindow(id: "diagnostics")
                 }
-                SettingsLink { Text("Settings…") }
+                Button("Settings…") { SettingsRouter.shared.open() }
                 Button("Quit") { NSApp.terminate(nil) }
             }
             .buttonStyle(.borderless)

@@ -37,6 +37,12 @@ struct EnhancedModeView: View {
 
             Section {
                 actions
+                if case .problem(let reason) = model.phase {
+                    Label(reason, systemImage: "exclamationmark.triangle.fill")
+                        .font(.callout).foregroundStyle(Theme.warningText)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .textSelection(.enabled)
+                }
                 if let message = model.message {
                     Text(message).font(.callout).foregroundStyle(Theme.textMuted).textSelection(.enabled)
                 }

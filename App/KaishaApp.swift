@@ -137,9 +137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .open:
                 panelController.show()
             case .settings(let tab):
-                SettingsRouter.shared.tab = tab == "enhanced" ? .enhanced : .general
-                NSApp.activate()
-                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+                SettingsRouter.shared.open(tab == "enhanced" ? .enhanced : .general)
             case nil:
                 Log.ui.notice("Ignored an unrecognized kaisha:// URL")
             }

@@ -43,6 +43,8 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Dates ISO 8601. Small files over monoliths. Pin SPM deps with `exact:`; commit `Package.resolved`.
 - Update `docs/progress-log.md` and tick `docs/implementation-plan.md` in the same commit as the code.
 - Docs are also published as HTML in `docs/html/` (open `docs/html/index.html`). After editing any Markdown doc, run `scripts/build-docs.sh` and commit `docs/html/` with it — pre-commit and CI fail when it's stale.
+- Docs use Ian's Almanac design system: `scripts/docs/almanac.css` is a verbatim copy of `~/.claude/skills/almanac/assets/docs.css` (refresh it from there, never hand-edit); site layout lives in `scripts/docs/style.css` and uses Almanac tokens only. The hand-made `docs/art/midjourney-guide.html` embeds the same CSS.
+- Work tracking: Jira board **KAN** at https://kaisha.atlassian.net/jira/software/projects/KAN/boards/2, reached through the project's `jira-kaisha` connector (`.mcp.json`, Atlassian remote MCP v2; authorize once via `/mcp` and pick the **kaisha** site). Move or add KAN items when work lands; `docs/progress-log.md` stays the detailed record.
 
 ## Gotchas
 - `~/.claude/sessions/*.json` is undocumented — decode tolerantly; `claude agents --json` is the documented fallback (~0.1 s CPU per call; don't poll faster than 10 s).

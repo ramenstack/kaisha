@@ -558,3 +558,30 @@
   - Live read-only run (new Debug build, real `~/.claude` read-only, isolated `KAISHA_HOME`, fake `gh`): the stuck Budgeteer agent showed as "Background", and the Terminal and Desktop sessions were unchanged. Nothing was stopped.
   - Local snapshot suite: the same 4 pixel diffs on a clean `main` worktree (office 3.69%, time card 3.85% / 0.75% / 0.83%), so they predate this change; local macOS rendering has drifted since the baselines were recorded. CI is the gate.
 - **Needs Ian:** right-click the "?" Budgeteer salaryman → **Close Session…** → **Close Session** to stop it (relaunch the Debug build first; the running copy is older). That run is also the first real `claude stop` from Kaisha; tell me if the alert shows an error.
+
+## 2026-11-27 — Enhanced Mode wouldn't turn on; expense slip guide; Almanac docs; Jira
+- **What:** Ian couldn't turn Enhanced Mode on.
+  - **Cause:** the Settings `TabView` is bound to `SettingsRouter.tab`, but only the General tab had a tag (since #10). An untagged tab can't be selected through the binding, so clicking **Enhanced Mode** stayed on General and the Enable button was unreachable. Onboarding's **Review Enhanced Mode…** and `kaisha://settings/enhanced` also opened Settings with `showSettingsWindow:`, which macOS 14+ ignores for a SwiftUI `Settings` scene, and the time card's **Enable Enhanced Mode…** opened the General tab.
+  - **Ruled out:** Ian's `settings.json` is strict JSON with a command status line and well-formed hooks, and there's no managed policy. The real installer, run on a copy of it in a temp sandbox, previewed (+157 / −1 lines), installed, validated and backed up cleanly. Nothing touched the real `~/.claude`.
+  - **Fix:**
+    - The Enhanced Mode tab is tagged.
+    - `SettingsRouter.open(_:)` is now the one way to open Settings: it picks the tab, activates the app and calls SwiftUI's `openSettings`, which the always-visible menu bar label hands to the router. Onboarding, the `kaisha://` handler, the time card link and the menu's **Settings…** all use it.
+    - If the change preview fails, the screen now says why (a **Problem** pill with the reason) instead of leaving a silently disabled button. Install and preview failures are logged with private details.
+  - **Tests:** two new XCUITests. One goes onboarding → **Review Enhanced Mode…** → **Enable Enhanced Mode** → **On**, writing only to the test's temp `KAISHA_CLAUDE_ROOT`. The other opens `kaisha://settings/enhanced`. They run in CI; Automation Mode is off on this Mac.
+- **Docs:**
+  - **Expense slip guide** (`docs/guides/expense-slip.md`): where it is, and how cost is calculated, covering the transcript fields, dedup, the price formula, local-day and 7-day windows, the status line override, a worked example, display rules and price overrides.
+  - **Enhanced Mode guide** (`docs/guides/enhanced-mode.md`): turning it on, and a symptom → fix table for every problem message.
+  - The README and the docs home highlight both guides.
+  - **Almanac:** the HTML docs now use Ian's Almanac design system. `scripts/docs/almanac.css` is a verbatim copy of its `docs.css` (the tokens match the live system), and `style.css` maps the converter's output to Almanac components: sidebar TOC, numeral masthead on the index, inverse badge and meta stack under each H1, ink-bar H2s, al-code blocks with **Copy command**, checklist boxes, Note callouts and the end mark. The Midjourney guide embeds the same CSS. The converter and its tests are unchanged.
+- **Jira:**
+  - Board **KAN** at kaisha.atlassian.net. The current Atlassian connection grants only the IBCF site and uses Atlassian's deprecated V1 endpoint, so it can't reach KAN.
+  - Added a project connector, `jira-kaisha` (`.mcp.json`, Atlassian remote MCP v2), so Kaisha's site is authorized separately from IBCF's.
+  - The board seed is ready: 44 items (20 done, 24 to do) with PR links and labels.
+- **Verified:**
+  - Core: 231 tests green.
+  - The app, unit tests and UI tests build. Lint is clean, and `build-docs.sh --check` passes.
+  - All 17 doc pages have no horizontal scroll at 390 px or 1280 px, in Paper and Night. The focus ring is a 2 px `line-strong` outline. No hex colours, radii or shadows outside `almanac.css`.
+  - Local snapshot suite: the same pixel drift as on 2026-11-26 on a clean `main` (time card 3.85% / 0.75% / 0.83%), so this change adds no new diff. CI is the gate.
+- **Needs Ian:**
+  1. Relaunch the new Debug build. Then **Settings… → Enhanced Mode → Enable Enhanced Mode**, and restart running sessions.
+  2. Authorize `jira-kaisha`: run `/mcp` and pick the **kaisha** site. Or sign in to Jira in the browser pane. Either way, the board seed then goes onto KAN.
