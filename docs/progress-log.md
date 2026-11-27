@@ -568,6 +568,10 @@
     - `SettingsRouter.open(_:)` is now the one way to open Settings: it picks the tab, activates the app and calls SwiftUI's `openSettings`, which the always-visible menu bar label hands to the router. Onboarding, the `kaisha://` handler, the time card link and the menu's **Settings…** all use it.
     - If the change preview fails, the screen now says why (a **Problem** pill with the reason) instead of leaving a silently disabled button. Install and preview failures are logged with private details.
   - **Tests:** two new XCUITests. One goes onboarding → **Review Enhanced Mode…** → **Enable Enhanced Mode** → **On**, writing only to the test's temp `KAISHA_CLAUDE_ROOT`. The other opens `kaisha://settings/enhanced`. They run in CI; Automation Mode is off on this Mac.
+  - **CI took four rounds** (merged as #23, `b2f6cb2`):
+    1. On the runner, nothing had handed over `openSettings` yet, so the old selector opened nothing. `SettingsRouter` now falls back to the app menu's **Settings…** item.
+    2. The always-on-top office panel covered the welcome window, so **Review Enhanced Mode…** was never hittable. That test now hides the panel.
+    3. The temp-root guard matched `label`, but macOS static text carries its string in `value`. It now matches either.
 - **Docs:**
   - **Expense slip guide** (`docs/guides/expense-slip.md`): where it is, and how cost is calculated, covering the transcript fields, dedup, the price formula, local-day and 7-day windows, the status line override, a worked example, display rules and price overrides.
   - **Enhanced Mode guide** (`docs/guides/enhanced-mode.md`): turning it on, and a symptom → fix table for every problem message.
@@ -577,7 +581,10 @@
 - **Jira:**
   - Board **KAN** at kaisha.atlassian.net. The current Atlassian connection grants only the IBCF site and uses Atlassian's deprecated V1 endpoint, so it can't reach KAN.
   - Added a project connector, `jira-kaisha` (`.mcp.json`, Atlassian remote MCP v2), so Kaisha's site is authorized separately from IBCF's.
-  - The board seed is ready: 44 items (20 done, 24 to do) with PR links and labels.
+  - **Filled 2026-11-27** once Ian authorized the kaisha site (the existing Atlassian connection now grants that site only, so IBCF's Jira is no longer reachable through it):
+    - Five epics: KAN-4 Phase 0, KAN-5 Phase 1, KAN-6 Phase 1.1 (all Done), KAN-7 Phase 2 (In Progress), KAN-8 Needs Ian (To Do).
+    - 45 tasks, KAN-9 to KAN-53: 21 Done, each with its PR links, and 24 To Do (10 under Needs Ian, 14 for Phase 2). Labels: `phase-0`, `phase-1`, `phase-1.1`, `phase-2`, `needs-ian`, `fix`, `docs`.
+    - Jira's starter samples KAN-1 to KAN-3 are left for Ian to delete.
 - **Security review** (security-reviewer agent):
   - **Fixed, Medium (blocking):** now that `kaisha://settings/enhanced` really opens the Enhanced Mode pane in front, Return could have enabled it from a link (Enable was the default button). Enable and Repair now need a pointer click. A UI test opens the link, presses Return and Enter, and asserts nothing was written.
   - **Fixed, Medium:** `jira-kaisha` content is untrusted data. CLAUDE.md now says nothing local goes into Jira or Confluence, writes need Ian's OK each time, there are no `mcp__jira-kaisha__*` allow rules, and `.mcp.json` changes get a review.
@@ -595,4 +602,4 @@
   - Local snapshot suite: the same pixel drift as on 2026-11-26 on a clean `main` (time card 3.85% / 0.75% / 0.83%), so this change adds no new diff. CI is the gate.
 - **Needs Ian:**
   1. Relaunch the new Debug build. Then **Settings… → Enhanced Mode → Enable Enhanced Mode**, and restart running sessions.
-  2. Authorize `jira-kaisha`: run `/mcp` and pick the **kaisha** site. Or sign in to Jira in the browser pane. Either way, the board seed then goes onto KAN.
+  2. ~~Authorize Jira~~ Done; the board is filled. Delete the KAN-1 to KAN-3 samples if you don't want them. To use the IBCF board through the connector again, re-authorize it for the IBCF site.
