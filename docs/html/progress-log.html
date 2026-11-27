@@ -1227,6 +1227,12 @@ html { -webkit-text-size-adjust: 100%; }
 <li>If the change preview fails, the screen now says why (a <strong>Problem</strong> pill with the reason) instead of leaving a silently disabled button. Install and preview failures are logged with private details.</li>
 </ul></li>
 <li><strong>Tests:</strong> two new XCUITests. One goes onboarding → <strong>Review Enhanced Mode…</strong> → <strong>Enable Enhanced Mode</strong> → <strong>On</strong>, writing only to the test's temp <code>KAISHA_CLAUDE_ROOT</code>. The other opens <code>kaisha://settings/enhanced</code>. They run in CI; Automation Mode is off on this Mac.</li>
+<li><strong>CI took four rounds</strong> (merged as #23, <code>b2f6cb2</code>):
+<ol>
+<li>On the runner, nothing had handed over <code>openSettings</code> yet, so the old selector opened nothing. <code>SettingsRouter</code> now falls back to the app menu's <strong>Settings…</strong> item.</li>
+<li>The always-on-top office panel covered the welcome window, so <strong>Review Enhanced Mode…</strong> was never hittable. That test now hides the panel.</li>
+<li>The temp-root guard matched <code>label</code>, but macOS static text carries its string in <code>value</code>. It now matches either.</li>
+</ol></li>
 </ul></li>
 <li><strong>Docs:</strong>
 <ul>
@@ -1240,7 +1246,12 @@ html { -webkit-text-size-adjust: 100%; }
 <ul>
 <li>Board <strong>KAN</strong> at kaisha.atlassian.net. The current Atlassian connection grants only the IBCF site and uses Atlassian's deprecated V1 endpoint, so it can't reach KAN.</li>
 <li>Added a project connector, <code>jira-kaisha</code> (<code>.mcp.json</code>, Atlassian remote MCP v2), so Kaisha's site is authorized separately from IBCF's.</li>
-<li>The board seed is ready: 44 items (20 done, 24 to do) with PR links and labels.</li>
+<li><strong>Filled 2026-11-27</strong> once Ian authorized the kaisha site (the existing Atlassian connection now grants that site only, so IBCF's Jira is no longer reachable through it):
+<ul>
+<li>Five epics: KAN-4 Phase 0, KAN-5 Phase 1, KAN-6 Phase 1.1 (all Done), KAN-7 Phase 2 (In Progress), KAN-8 Needs Ian (To Do).</li>
+<li>45 tasks, KAN-9 to KAN-53: 21 Done, each with its PR links, and 24 To Do (10 under Needs Ian, 14 for Phase 2). Labels: <code>phase-0</code>, <code>phase-1</code>, <code>phase-1.1</code>, <code>phase-2</code>, <code>needs-ian</code>, <code>fix</code>, <code>docs</code>.</li>
+<li>Jira's starter samples KAN-1 to KAN-3 are left for Ian to delete.</li>
+</ul></li>
 </ul></li>
 <li><strong>Security review</strong> (security-reviewer agent):
 <ul>
@@ -1266,7 +1277,7 @@ html { -webkit-text-size-adjust: 100%; }
 <li><strong>Needs Ian:</strong>
 <ol>
 <li>Relaunch the new Debug build. Then <strong>Settings… → Enhanced Mode → Enable Enhanced Mode</strong>, and restart running sessions.</li>
-<li>Authorize <code>jira-kaisha</code>: run <code>/mcp</code> and pick the <strong>kaisha</strong> site. Or sign in to Jira in the browser pane. Either way, the board seed then goes onto KAN.</li>
+<li><del>Authorize Jira</del> Done; the board is filled. Delete the KAN-1 to KAN-3 samples if you don't want them. To use the IBCF board through the connector again, re-authorize it for the IBCF site.</li>
 </ol></li>
 </ul>
 </article>
