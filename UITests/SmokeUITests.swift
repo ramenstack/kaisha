@@ -88,7 +88,10 @@ final class SmokeUITests: XCTestCase {
         XCTAssertTrue(enable.waitForExistence(timeout: 10), "Settings should open on Enhanced Mode; \(onScreen(app))")
         XCTAssertTrue(waitUntilEnabled(enable), "Enable should be available once the change preview loads")
         // Stop before anything is written unless the pane targets this test's temp Claude root.
-        let target = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", root.lastPathComponent))
+        // macOS static text carries its string in `value` (sometimes `label`), so match either.
+        let folder = root.lastPathComponent
+        let target = app.staticTexts.matching(
+            NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", folder, folder))
         XCTAssertTrue(target.firstMatch.waitForExistence(timeout: 5), "Enhanced Mode must target the temp root")
         enable.click()
         XCTAssertTrue(app.buttons["Disable Enhanced Mode"].waitForExistence(timeout: 10), "Enhanced Mode should be on")
