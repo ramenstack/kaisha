@@ -41,10 +41,24 @@ final class SettingsRouter {
         NSApp.activate()
         if let openAction {
             openAction()
+        } else if Self.performSettingsMenuItem() {
+            Log.ui.notice("Opened Settings through the app menu (opener not captured yet)")
         } else {
-            Log.ui.error("Settings opener not captured yet; falling back to showSettingsWindow:")
+            Log.ui.error("No Settings opener; falling back to showSettingsWindow:")
             NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
         }
+    }
+
+    /// SwiftUI wires the app menu's "Settings…" item (⌘,) to the Settings scene, even in a menu bar
+    /// app whose menu is never shown. Used when no `openSettings` action has been captured.
+    private static func performSettingsMenuItem() -> Bool {
+        guard let menu = NSApp.mainMenu?.items.first?.submenu,
+            let index = menu.items.firstIndex(where: {
+                $0.keyEquivalent == "," && $0.keyEquivalentModifierMask.contains(.command)
+            })
+        else { return false }
+        menu.performActionForItem(at: index)
+        return true
     }
 }
 

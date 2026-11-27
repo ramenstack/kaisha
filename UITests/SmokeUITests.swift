@@ -55,6 +55,18 @@ final class SmokeUITests: XCTestCase {
         try Data(#"{"version":1000,"completedAt":"2026-01-01T00:00:00Z"}"#.utf8).write(to: onboardingDone)
     }
 
+    /// What the app shows, for failure messages: window titles and the first button labels.
+    private func onScreen(_ app: XCUIApplication) -> String {
+        let windows = app.windows.allElementsBoundByIndex.map(\.title)
+        let buttons = app.buttons.allElementsBoundByIndex.prefix(25).map(\.label)
+        return "windows: \(windows) · buttons: \(buttons)"
+    }
+
+    private func waitUntilHittable(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
+        let hittable = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isHittable == true"), object: element)
+        return XCTWaiter().wait(for: [hittable], timeout: timeout) == .completed
+    }
+
     private func waitUntilEnabled(_ element: XCUIElement, timeout: TimeInterval = 10) -> Bool {
         let enabled = XCTNSPredicateExpectation(predicate: NSPredicate(format: "isEnabled == true"), object: element)
         return XCTWaiter().wait(for: [enabled], timeout: timeout) == .completed
@@ -68,9 +80,11 @@ final class SmokeUITests: XCTestCase {
         let welcome = app.windows["Welcome to Kaisha"]
         XCTAssertTrue(welcome.waitForExistence(timeout: 15))
         welcome.buttons["Next"].click()
-        welcome.buttons["Review Enhanced Mode…"].click()
+        let review = welcome.buttons["Review Enhanced Mode…"]
+        XCTAssertTrue(review.waitForExistence(timeout: 5) && waitUntilHittable(review), onScreen(app))
+        review.click()
         let enable = app.buttons["Enable Enhanced Mode"]
-        XCTAssertTrue(enable.waitForExistence(timeout: 10), "Settings should open on the Enhanced Mode tab")
+        XCTAssertTrue(enable.waitForExistence(timeout: 10), "Settings should open on Enhanced Mode; \(onScreen(app))")
         XCTAssertTrue(waitUntilEnabled(enable), "Enable should be available once the change preview loads")
         // Stop before anything is written unless the pane targets this test's temp Claude root.
         let target = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", root.lastPathComponent))
@@ -87,7 +101,9 @@ final class SmokeUITests: XCTestCase {
         try markOnboardingDone()
         let app = launch()
         app.open(URL(string: "kaisha://settings/enhanced")!)
-        XCTAssertTrue(app.buttons["Enable Enhanced Mode"].waitForExistence(timeout: 10))
+        XCTAssertTrue(
+            app.buttons["Enable Enhanced Mode"].waitForExistence(timeout: 10),
+            "The link should open Enhanced Mode; \(onScreen(app))")
         app.terminate()
     }
 
@@ -98,7 +114,7 @@ final class SmokeUITests: XCTestCase {
         let app = launch()
         app.open(URL(string: "kaisha://settings/enhanced")!)
         let enable = app.buttons["Enable Enhanced Mode"]
-        XCTAssertTrue(enable.waitForExistence(timeout: 10))
+        XCTAssertTrue(enable.waitForExistence(timeout: 10), "The link should open Enhanced Mode; \(onScreen(app))")
         XCTAssertTrue(waitUntilEnabled(enable))
         app.typeKey(.return, modifierFlags: [])
         app.typeKey(.enter, modifierFlags: [])
