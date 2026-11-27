@@ -210,7 +210,16 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - the last 200 events (metadata only);
   - a **Copy diagnostics** button (redacted).
 - **FR-30** An office simulator (Debug builds, plus ⌥-click in release) replays scripted timelines from `Simulator/*.json` to preview every state and animation without real sessions.
-- **FR-32** **Waiting room (待合室)** (added 2026-11-27). A session quiet for a threshold (default 12 h; Settings 1–72 h or off) leaves its desk for the waiting room, freeing the desk. Quiet means idle, napping, or idle with an open PR, measured from the registry's `statusUpdatedAt` when the registry says idle (so it survives a relaunch), else from when Kaisha first saw it idle. Sessions that need you, are working, errored or are rate limited never wait. The office shows a walk to the elevator and a "待合室 · N waiting" sign; the menu lists them in a collapsible section whose rows still focus. Any activity brings a session back, to its old desk when free. The widget shows only sessions at work; usage and the report still count waiting sessions.
+- **FR-32** **Waiting room (待合室)** (added 2026-11-27).
+  - **Moving in:** a session quiet for a threshold (default 12 h; Settings 1–72 h, or off) leaves its desk for the waiting room, freeing the desk. Quiet means idle, napping, or idle with an open PR. It's measured from the registry's `statusUpdatedAt` when the registry says idle (so it survives a relaunch), else from when Kaisha first saw it idle. Sessions that need you, are working, errored or are rate limited never wait.
+  - **Removal:** after a second threshold in the waiting room (default 48 h; 1–168 h, or never), a session is removed and isn't shown anywhere until it's active again.
+  - **Where it shows:**
+    - The Waiting Room window: the 2F lounge where they doze, its two thresholds, and a list with "leaves in" times whose rows still focus. It opens from the menu, the waiting-room section and the office panel's toolbar.
+    - The office: a walk to the elevator and a "待合室 · N waiting" sign.
+    - The menu: a collapsible section.
+  - **Coming back:** any activity brings a session back, to its old desk when it's free.
+  - **Widget and totals:** the widget shows only sessions at work; usage and the report still count waiting sessions.
+- **FR-33** **Desks by activity** (added 2026-11-27). The six desks nearest the windows are the window zone. Active sessions (working, needs you, just finished, or quiet under 5 minutes) sit there; sessions quiet 5 minutes or more move to the other six, farthest first. A session keeps its desk while it's in its zone, moves when its zone has a free desk, and stays put when it's full. Pinned desks win over zones.
 - **FR-31** **Close Session** (added 2026-11-26, ADR-0005). A background session (`claude --bg`, `kind: background` in `claude agents --json`) can be closed from the office right-click menu, the menu bar row's context menu, or a VoiceOver action. Kaisha confirms with an alert that names the exact command, then runs `claude stop <id>` (argv only, validated short id, the session's own Claude root). The conversation is kept, and the session leaves the office within 5 s. Interactive sessions are never signalled. Clicking a background session copies `claude attach <id>`, because there's no window to focus. Its card shows "Background" as the host.
 
 ### 6.2 Nice-to-have (post-v1)

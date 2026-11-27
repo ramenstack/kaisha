@@ -17,10 +17,18 @@ final class SettingsRouter {
 
     var tab: Tab = .general
     @ObservationIgnored private var openAction: OpenSettingsAction?
+    @ObservationIgnored private var openWindowAction: OpenWindowAction?
     @ObservationIgnored private var lastLinkOpen: Date?
 
-    func capture(_ action: OpenSettingsAction) {
+    func capture(_ action: OpenSettingsAction, window: OpenWindowAction) {
         openAction = action
+        openWindowAction = window
+    }
+
+    /// Opens the Waiting Room window (FR-32) in front.
+    func openWaitingRoom() {
+        NSApp.activate()
+        openWindowAction?(id: WaitingRoomWindow.id)
     }
 
     /// Opens Settings in front (Kaisha is a menu bar app, so it activates itself first) on `tab`,
@@ -64,9 +72,10 @@ final class SettingsRouter {
 
 private struct CapturesSettingsOpener: ViewModifier {
     @Environment(\.openSettings) private var openSettings
+    @Environment(\.openWindow) private var openWindow
 
     func body(content: Content) -> some View {
-        content.onAppear { SettingsRouter.shared.capture(openSettings) }
+        content.onAppear { SettingsRouter.shared.capture(openSettings, window: openWindow) }
     }
 }
 

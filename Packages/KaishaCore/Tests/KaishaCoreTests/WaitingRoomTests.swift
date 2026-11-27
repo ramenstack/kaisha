@@ -56,6 +56,23 @@ struct WaitingRoomTests {
         #expect(WaitingRoom.threshold(hours: 500) == TimeInterval(259_200))
     }
 
+    @Test("after 48 h in the waiting room a session is removed; 0 hours keeps it")
+    func removal() {
+        let wait = Self.twelveHours
+        let remove = WaitingRoom.removeThreshold(hours: 48)
+        let fresh = Self.session(.napping, quiet: 59 * Self.hour)
+        let old = Self.session(.napping, quiet: 60 * Self.hour)
+        #expect(WaitingRoom.isWaiting(fresh, now: .t0, after: wait))
+        #expect(!WaitingRoom.isRemoved(fresh, now: .t0, after: wait, removeAfter: remove))
+        #expect(WaitingRoom.isRemoved(old, now: .t0, after: wait, removeAfter: remove))
+        #expect(!WaitingRoom.isRemoved(old, now: .t0, after: wait, removeAfter: nil))
+        #expect(!WaitingRoom.isRemoved(old, now: .t0, after: nil, removeAfter: remove))
+        let busy = Self.session(.coding(target: nil), quiet: 90 * Self.hour)
+        #expect(!WaitingRoom.isRemoved(busy, now: .t0, after: wait, removeAfter: remove))
+        #expect(WaitingRoom.removeThreshold(hours: 0) == nil)
+        #expect(WaitingRoom.removeThreshold(hours: 500) == TimeInterval(168 * 3_600))
+    }
+
     @Test("the snapshot lists the waiting room after everyone at work, and it isn't empty")
     func snapshotOrder() {
         var desk = Self.session(.coding(target: nil), quiet: nil, id: "desk")

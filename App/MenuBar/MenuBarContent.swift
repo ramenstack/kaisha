@@ -48,6 +48,7 @@ struct MenuBarContent: View {
             HStack(spacing: 14) {
                 Button("Export Today's Report…") { Task { await ReportExporter.export(store: store) } }
                 Button("Welcome Tour…") { OnboardingController.shared.show() }
+                Button("Waiting Room…") { SettingsRouter.shared.openWaitingRoom() }
                 Spacer()
             }
             .buttonStyle(.link)
@@ -80,6 +81,8 @@ struct MenuBarContent: View {
         DisclosureGroup(isExpanded: $waitingRoomExpanded) {
             VStack(alignment: .leading, spacing: 6) {
                 ForEach(sessions) { session in row(session, since: session.idleStartedAt) }
+                Button("Open the Waiting Room…") { SettingsRouter.shared.openWaitingRoom() }
+                    .buttonStyle(.link).font(.caption)
             }
             .padding(.top, 4)
         } label: {

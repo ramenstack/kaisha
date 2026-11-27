@@ -18,7 +18,7 @@ public struct DeskRecord: Sendable, Equatable, Codable {
 /// Gives each session a stable desk; new sessions take the free desk nearest the front (PRD FR-5).
 public struct DeskAllocator: Sendable, Equatable {
     public let deskCount: Int
-    public private(set) var records: [String: DeskRecord]
+    public internal(set) var records: [String: DeskRecord]
     public let retention: TimeInterval
     public let maxRecords: Int
 
@@ -61,11 +61,11 @@ public struct DeskAllocator: Sendable, Equatable {
             }
         }
 
-        prune(now: now)
+        pruneRecords(now: now)
         return result
     }
 
-    private mutating func prune(now: Date) {
+    mutating func pruneRecords(now: Date) {
         records = records.filter { $0.value.pinned || now.timeIntervalSince($0.value.lastSeenAt) <= retention }
         if records.count > maxRecords {
             let keep = records.sorted { $0.value.lastSeenAt > $1.value.lastSeenAt }.prefix(maxRecords)

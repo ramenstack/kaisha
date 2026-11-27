@@ -35,6 +35,22 @@
             }
         }
 
+        /// `KAISHA_DEBUG_RENDER_WAITING=/path/out.png`: opens the Waiting Room window at launch and
+        /// renders its floor scene there (FR-32).
+        static let waitingTarget: URL? = ProcessInfo.processInfo.environment["KAISHA_DEBUG_RENDER_WAITING"]
+            .flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
+        private static var pendingWaiting: Task<Void, Never>?
+
+        static func scheduleWaitingRoomRender(of scene: SKScene) {
+            guard let waitingTarget, pendingWaiting == nil else { return }
+            pendingWaiting = Task { @MainActor [weak scene] in
+                try? await Task.sleep(for: .seconds(1.5))
+                pendingWaiting = nil
+                guard let scene else { return }
+                render(scene, to: waitingTarget)
+            }
+        }
+
         private static func render(_ scene: SKScene, to url: URL) {
             guard let view = scene.view, let texture = view.texture(from: scene, crop: scene.frame) else {
                 Log.ui.error("Debug render: scene not presented yet")

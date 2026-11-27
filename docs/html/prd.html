@@ -682,7 +682,20 @@ html { -webkit-text-size-adjust: 100%; }
 <li>a <strong>Copy diagnostics</strong> button (redacted).</li>
 </ul></li>
 <li><strong>FR-30</strong> An office simulator (Debug builds, plus ⌥-click in release) replays scripted timelines from <code>Simulator/*.json</code> to preview every state and animation without real sessions.</li>
-<li><strong>FR-32</strong> <strong>Waiting room (待合室)</strong> (added 2026-11-27). A session quiet for a threshold (default 12 h; Settings 1–72 h or off) leaves its desk for the waiting room, freeing the desk. Quiet means idle, napping, or idle with an open PR, measured from the registry's <code>statusUpdatedAt</code> when the registry says idle (so it survives a relaunch), else from when Kaisha first saw it idle. Sessions that need you, are working, errored or are rate limited never wait. The office shows a walk to the elevator and a "待合室 · N waiting" sign; the menu lists them in a collapsible section whose rows still focus. Any activity brings a session back, to its old desk when free. The widget shows only sessions at work; usage and the report still count waiting sessions.</li>
+<li><strong>FR-32</strong> <strong>Waiting room (待合室)</strong> (added 2026-11-27).
+<ul>
+<li><strong>Moving in:</strong> a session quiet for a threshold (default 12 h; Settings 1–72 h, or off) leaves its desk for the waiting room, freeing the desk. Quiet means idle, napping, or idle with an open PR. It's measured from the registry's <code>statusUpdatedAt</code> when the registry says idle (so it survives a relaunch), else from when Kaisha first saw it idle. Sessions that need you, are working, errored or are rate limited never wait.</li>
+<li><strong>Removal:</strong> after a second threshold in the waiting room (default 48 h; 1–168 h, or never), a session is removed and isn't shown anywhere until it's active again.</li>
+<li><strong>Where it shows:</strong>
+<ul>
+<li>The Waiting Room window: the 2F lounge where they doze, its two thresholds, and a list with "leaves in" times whose rows still focus. It opens from the menu, the waiting-room section and the office panel's toolbar.</li>
+<li>The office: a walk to the elevator and a "待合室 · N waiting" sign.</li>
+<li>The menu: a collapsible section.</li>
+</ul></li>
+<li><strong>Coming back:</strong> any activity brings a session back, to its old desk when it's free.</li>
+<li><strong>Widget and totals:</strong> the widget shows only sessions at work; usage and the report still count waiting sessions.</li>
+</ul></li>
+<li><strong>FR-33</strong> <strong>Desks by activity</strong> (added 2026-11-27). The six desks nearest the windows are the window zone. Active sessions (working, needs you, just finished, or quiet under 5 minutes) sit there; sessions quiet 5 minutes or more move to the other six, farthest first. A session keeps its desk while it's in its zone, moves when its zone has a free desk, and stays put when it's full. Pinned desks win over zones.</li>
 <li><strong>FR-31</strong> <strong>Close Session</strong> (added 2026-11-26, ADR-0005). A background session (<code>claude --bg</code>, <code>kind: background</code> in <code>claude agents --json</code>) can be closed from the office right-click menu, the menu bar row's context menu, or a VoiceOver action. Kaisha confirms with an alert that names the exact command, then runs <code>claude stop &lt;id&gt;</code> (argv only, validated short id, the session's own Claude root). The conversation is kept, and the session leaves the office within 5 s. Interactive sessions are never signalled. Clicking a background session copies <code>claude attach &lt;id&gt;</code>, because there's no window to focus. Its card shows "Background" as the host.</li>
 </ul>
 <h3 id="62-nice-to-have-post-v1">6.2 Nice-to-have (post-v1)<a class="anchor" href="#62-nice-to-have-post-v1" aria-label="Link to this section">#</a></h3>

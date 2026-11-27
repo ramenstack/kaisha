@@ -635,3 +635,33 @@
   - App, unit tests and UI tests build, and lint is clean. The local snapshot suite shows only the known time-card drift; `office-all-states` passes unchanged.
   - The isolated Debug run with `busy-morning` rendered the menu's Waiting room row, the Settings controls, and the office with "待合室 · 2 waiting".
 - **Docs:** `docs/guides/waiting-room.md`, plus updates to the README, the docs map, PRD FR-32 and the plan.
+
+## 2026-11-27 — Waiting Room window, removal after 48 h, desks by activity, floor art
+- **What:** Ian asked for:
+  - a way to change the waiting room's idle time;
+  - its own view;
+  - removal after 48 hours there;
+  - active sessions near the windows, and sessions inactive over 5 minutes at desks farther away;
+  - Midjourney prompts for the waiting-room floors.
+- **Waiting Room window** (FR-32):
+  - **Floor:** the 2F lounge in placeholder art on the office grid (`WaitingRoomScene`). It has three benches with nine seats (extras show "+N more"), a navy vending machine, a water cooler, a 受付 counter, a magazine rack, a plant, two tall windows and the 2F elevator. Waiting sessions doze on the benches.
+  - **Controls:** the two thresholds, with the same storage as Settings.
+  - **List:** quiet time and "leaves in N h"; rows focus like the menu's.
+  - **Opening it:** from the menu (**Waiting Room…** and the section's link) and from a lounge-chair button with the count in the office toolbar. `SettingsRouter` now also captures `openWindow`, so AppKit callers can open it.
+- **Removal:** after 48 h in the waiting room (Settings 1–168 h, or never), `WaitingRoom.isRemoved` drops a session from the snapshot until it's active again. `OfficeSnapshot.removedFromWaitingRoom` counts them for the window.
+- **Desks by activity** (FR-33):
+  - `DeskZones` puts working, needs-you, just-finished and recently quiet sessions in the window zone, and sessions quiet 5 min+ in the back zone. Leaving sessions stay put.
+  - `DeskAllocator.assign(zoned:)` assigns in four passes: pins win; sessions in the right zone keep their desk; movers take a free desk in their zone (nearest window, or farthest back) or stay put when it's full; newcomers come last.
+  - `OfficeLayout.desksByWindowDistance` ranks desks by seat distance to the three window centres, and the app sends that order to the pipeline at launch.
+  - The tick now compares a whole `Placement` (waiting, removed, back zone), because all three change with the clock alone.
+- **Art:**
+  - `docs/art/prompt-guide.md` §3.9 adds the 2F waiting room (built) and 3F reading room (planned, for when 2F's nine seats are full): layouts, concepts, 15 tile and prop specs, and a §8.8 checklist.
+  - The Midjourney guide gains section 8 · Waiting-room floors: 17 new prompts (61 in all), with the same copy buttons, checklist and acceptance checks.
+  - No new `salaryman_*` animations, so the sprite checker is unchanged and passing.
+- **Verified:**
+  - Core: 247 tests green (9 new). They cover zone rules, a fresh office, two sessions swapping zones, staying put when the zone is full, pins over zones, leaving sessions keeping their desk, overflow, order completion, the removal rule, and an end-to-end pipeline run. In that run a 61 h quiet session is hidden, the busy one sits at the nearest-window desk, and removal off brings it back.
+  - App, unit tests and UI tests build, and lint is clean.
+  - Isolated Debug run with `busy-morning`: the Waiting Room window rendered the rules, the list ("leaves in 34 h" and "46 h", correct for 26 h and 14 h quiet) and the 2F floor with both sessions on the front bench.
+    - First renders showed sessions hidden behind the bench (seat depth and isometric sorting); fixed by seating them on the front edge, layered above their bench.
+  - The sprite checker and its tests pass.
+- **Not verified:** the window-desk moves in the real office. The simulator seats by index, so they show only with live sessions after a rebuild.

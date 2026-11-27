@@ -359,6 +359,67 @@ macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the
 
 ---
 
+### 3.9 Waiting-room floors (2F 待合室, 3F 読書室)
+
+**Purpose.** Sessions quiet for 12 hours move from the office to the waiting room, a second floor reached by the same elevator (PRD FR-32). It opens in its own window (menu → **Waiting Room…**). Each floor is a 480×320 room on the office's 7×5 grid: same camera, wall height (96 px) and tile size, so every tile and prop above can be reused. The 2F waiting room is built (placeholder art in `App/WaitingRoom/WaitingRoomScene.swift`). The 3F reading room is **planned**: it opens when the 2F benches (nine seats) are full.
+
+**Layout (2F, grid coordinates as in `WaitingRoomLayout`).**
+- Three benches at rows 1.5, 2.7 and 3.9, each 2.5 tiles long and centred on column 3.3, with three seats on the front edge.
+- Vending machine at (6.35, 0.45) and water cooler at (5.45, 0.35) on the back-right wall, under two tall windows.
+- Reception counter at (6.0, 3.4); plant at (0.5, 0.5); magazine rack at (0.3, 2.6).
+- The elevator on the left wall, as in the office, with the floor indicator above it.
+- Waiting sessions use the existing nap pose (`salaryman_nap_*`): no new character animations.
+
+**Rules for both floors.**
+- Calmer than the office: sage-green carpet on 2F; honey wood and tatami on 3F.
+- Signs stay blank: the floor number, 受付 and the now-serving digits are drawn by Kaisha.
+- No brands, logos or readable text.
+- Red, amber and green stay reserved for status. The vending machine is navy.
+
+**Prompt — 2F concept (style lock for the floor).**
+```text
+[STYLE BLOCK]
+The second-floor waiting room of the same office, isometric, same room shape and camera as the office concept: three rows of long wooden benches with low backrests facing the viewer, a few salarymen dozing on them, a navy drink vending machine and a water cooler under two tall windows on the back-right wall, a small reception counter with a number-ticket machine and a blank now-serving board at the front right, a magazine rack and a potted plant on the left wall, elevator doors on the left wall with a blank floor-indicator plate, sage-green carpet, soft afternoon light.
+[REF: docs/art/references/ref_scene_01_<desc>.png] — take ONLY: palette, camera, room proportions.
+[AVOID line]
+```
+
+**Prompt — 3F concept (planned).**
+```text
+[STYLE BLOCK]
+The third-floor quiet reading room of the same office, isometric, same room shape and camera: deep armchairs with low tables, tall wooden bookshelves along the left wall, a raised tatami nap corner with zabuton cushions behind a low shoji screen at the back right, warm floor lamps, a small bonsai, salarymen napping in armchairs and on the tatami, honey-wood floor, evening light through two tall windows.
+[REF: docs/art/references/ref_floor2f_01_<desc>.png] — take ONLY: palette and camera.
+[AVOID line]
+```
+
+Tiles and props use the templates in §3.2 and §3.3 with these values:
+
+| Floor | Asset | `<FOOTPRINT>` | `<DETAILS>` | States / frames | Files |
+|---|---|---|---|---|---|
+| 2F | Lounge carpet A/B | 64×32 tile | Low-pile sage-green carpet; B has a subtle seam. Seamless. | static | `tile_floor_lounge_a.png`, `tile_floor_lounge_b.png` |
+| 2F | Tall window | 2 tiles × 96 h | Tall window, sheer curtain tied at one side; day / dusk / night like §3.2. | 3 variants | `tile_window_lounge_day.png`, `_dusk`, `_night` |
+| 2F | Bench | 3×1 tiles | Long wooden bench, low backrest, steel legs, facing the viewer; seats on the front edge. | static | `prop_lounge_bench_01.png` |
+| 2F | Vending machine | 1×1, tall | Navy body, plain unlabeled cans behind glass, softly lit panel, coin slot. | idle 1f + glow 2f | `prop_lounge_vending_01.png`, `prop_lounge_vending_glow_01..02.png` |
+| 2F | Water cooler | 1 tile, slim | Pale blue bottle, paper cups. | static | `prop_lounge_watercooler_01.png` |
+| 2F | Reception counter | 1×2 tiles | Small wooden counter, number-ticket dispenser with a blank ticket, service bell. | static | `prop_lounge_reception_01.png` |
+| 2F | Now-serving board | wall | Dark grey frame, blank LED segment panels (no digits). | unlit, lit | `prop_lounge_numberboard_01..02.png` |
+| 2F | Magazine rack | 1 tile | Wooden rack, magazines with blank covers. | static | `prop_lounge_magazinerack_01.png` |
+| 2F | Floor indicator | wall, above the elevator | Brushed-steel plate, blank display window, small arrow light. | off, on | `prop_floor_indicator_off_01.png`, `prop_floor_indicator_on_01.png` |
+| 2F | Wall TV | wall | Flat TV with a soft blurred landscape, thin bezel. | 2f shimmer | `prop_lounge_tv_01..02.png` |
+| 2F | Umbrella stand | ½ tile | Metal stand with two folded plain umbrellas, beside the elevator. | static | `prop_lounge_umbrellastand_01.png` |
+| 3F | Wood / tatami tiles | 64×32 tile | A: honey-wood boards. B: tatami with a dark cloth border. Seamless. | static | `tile_floor_wood_a.png`, `tile_floor_tatami_a.png` |
+| 3F | Armchair + low table | 1 tile + ½ tile | Deep fabric armchair in muted navy, small low table with a closed book. | static | `prop_reading_armchair_01.png` |
+| 3F | Bookshelf | 1 tile, tall | Tall wooden shelf, books with plain spines. | static | `prop_reading_bookshelf_01.png` |
+| 3F | Tatami nap corner | 2×1 tiles | Raised tatami platform, three flat zabuton cushions, low shoji screen behind. | static | `prop_reading_zabuton_01.png` |
+
+**Accept when.**
+- [ ] The floor concept matches the office's camera, room size and wall height.
+- [ ] A seated or napping salaryman (32×48) reads clearly on every bench, chair and the tatami.
+- [ ] Signs, tickets, boards and spines carry no readable text.
+- [ ] Animated props share every non-moving pixel across frames.
+
+Final files go in `App/Resources/Sprites/` beside the office art. `WaitingRoomScene` draws placeholders until the lounge art is wired in.
+
 ## 4. Claude Design — UI screens and design tokens
 
 Claude Design is the right tool for **layout, hierarchy and tokens**. It is not the tool for final pixel sprites — use its output as the spec the SwiftUI code follows, and drop the pixel assets from §3 into the placeholders.
@@ -593,3 +654,23 @@ Later bases (same animation list, same naming with a different `{entity}`): ☐ 
 |---|---|---|---|
 | ☐ | App icon | `AppIcon.appiconset` | 16–1024 @1x/@2x |
 | ☐ | Menu bar icon (template) | `MenuBarIcon.png`, `MenuBarIcon@2x.png` | 18×18, 36×36 |
+
+### 8.8 Waiting-room floors (§3.9)
+
+| ☐ | Asset | File(s) | Footprint | Frames |
+|---|---|---|---|---|
+| ☐ | 2F carpet A/B | `tile_floor_lounge_a.png`, `tile_floor_lounge_b.png` | 64×32 | 1 each |
+| ☐ | 2F tall window | `tile_window_lounge_day.png`, `_dusk`, `_night` | 2 tiles × 96 h | 1 each |
+| ☐ | Bench | `prop_lounge_bench_01.png` | 3×1 | 1 |
+| ☐ | Vending machine | `prop_lounge_vending_01.png`, `prop_lounge_vending_glow_01..02.png` | 1 | 1 + 2 |
+| ☐ | Water cooler | `prop_lounge_watercooler_01.png` | 1 | 1 |
+| ☐ | Reception counter | `prop_lounge_reception_01.png` | 1×2 | 1 |
+| ☐ | Now-serving board | `prop_lounge_numberboard_01..02.png` | wall | 2 |
+| ☐ | Magazine rack | `prop_lounge_magazinerack_01.png` | 1 | 1 |
+| ☐ | Floor indicator | `prop_floor_indicator_off_01.png`, `prop_floor_indicator_on_01.png` | wall | 1 each |
+| ☐ | Wall TV | `prop_lounge_tv_01..02.png` | wall | 2 |
+| ☐ | Umbrella stand | `prop_lounge_umbrellastand_01.png` | ½ | 1 |
+| ☐ | 3F wood / tatami tiles (planned) | `tile_floor_wood_a.png`, `tile_floor_tatami_a.png` | 64×32 | 1 each |
+| ☐ | 3F armchair + table (planned) | `prop_reading_armchair_01.png` | 1 + ½ | 1 |
+| ☐ | 3F bookshelf (planned) | `prop_reading_bookshelf_01.png` | 1 | 1 |
+| ☐ | 3F tatami nap corner (planned) | `prop_reading_zabuton_01.png` | 2×1 | 1 |

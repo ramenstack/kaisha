@@ -31,6 +31,8 @@ public struct OfficeSnapshot: Sendable, Equatable {
     public var overflow: [SessionState]
     /// Sessions quiet long enough to leave their desks (FR-32), longest-quiet first.
     public var waitingRoom: [SessionState]
+    /// Sessions removed after their time in the waiting room; not listed anywhere (FR-32).
+    public var removedFromWaitingRoom: Int
     public var needsYouCount: Int
     public var health: SourceHealth
     public var usage: UsageSummary
@@ -39,12 +41,14 @@ public struct OfficeSnapshot: Sendable, Equatable {
     public var generatedAt: Date
 
     public init(
-        seated: [SessionState], overflow: [SessionState], waitingRoom: [SessionState] = [], needsYouCount: Int,
-        health: SourceHealth, usage: UsageSummary = .empty, limits: PlanLimits? = nil, generatedAt: Date
+        seated: [SessionState], overflow: [SessionState], waitingRoom: [SessionState] = [],
+        removedFromWaitingRoom: Int = 0, needsYouCount: Int, health: SourceHealth, usage: UsageSummary = .empty,
+        limits: PlanLimits? = nil, generatedAt: Date
     ) {
         self.seated = seated
         self.overflow = overflow
         self.waitingRoom = waitingRoom
+        self.removedFromWaitingRoom = removedFromWaitingRoom
         self.needsYouCount = needsYouCount
         self.health = health
         self.usage = usage

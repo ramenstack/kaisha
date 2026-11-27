@@ -116,6 +116,16 @@ struct OfficeView: View {
             .toggleStyle(.button)
             .controlSize(.mini)
             .help("Keep the office on top of other windows")
+            Button {
+                SettingsRouter.shared.openWaitingRoom()
+            } label: {
+                Label(
+                    store.snapshot.waitingRoom.isEmpty ? "" : "\(store.snapshot.waitingRoom.count)",
+                    systemImage: "chair.lounge")
+            }
+            .controlSize(.mini)
+            .help("Open the waiting room (待合室)")
+            .accessibilityLabel("Waiting room, \(store.snapshot.waitingRoom.count) waiting")
         }
         .padding(4)
         .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 6))

@@ -84,6 +84,15 @@ enum OfficeLayout {
         return all.sorted { distanceToBucho($0.desk) < distanceToBucho($1.desk) }
     }()
 
+    /// Window centers on the back-right wall (grid row 0), matching the office's three panes.
+    static let windowCenters: [CGPoint] = [CGPoint(x: 1.5, y: 0), CGPoint(x: 3.5, y: 0), CGPoint(x: 5.5, y: 0)]
+
+    /// Desk indices nearest a window first (by seat). The first half is the window zone where
+    /// active sessions sit; quiet sessions move to the rest (FR-33).
+    static let desksByWindowDistance: [Int] = slots.indices.sorted { lhs, rhs in
+        (distanceToWindow(slots[lhs].seat), lhs) < (distanceToWindow(slots[rhs].seat), rhs)
+    }
+
     static func seat(forDesk index: Int) -> CGPoint { grid.point(slots[index].seat) }
     static func deskPoint(_ index: Int) -> CGPoint { grid.point(slots[index].desk) }
 
@@ -125,6 +134,10 @@ enum OfficeLayout {
         let backDesk: CGFloat
         let frontDesk: CGFloat
         let frontSeat: CGFloat
+    }
+
+    private static func distanceToWindow(_ point: CGPoint) -> CGFloat {
+        windowCenters.map { hypot(point.x - $0.x, point.y - $0.y) }.min() ?? .infinity
     }
 
     private static func distanceToBucho(_ point: CGPoint) -> CGFloat {

@@ -37,7 +37,7 @@ def documents():
         ("docs/guides/enhanced-mode.md", "guide-enhanced-mode", "Enhanced Mode", "Guides",
          "Turn it on, and what each problem message means when it won't."),
         ("docs/guides/waiting-room.md", "guide-waiting-room", "Waiting room", "Guides",
-         "Sessions quiet 12 h+ leave their desks: who goes, where to see them, and the setting."),
+         "Desks by activity, the waiting room and its window, removal after 48 h, and the settings."),
         ("PRD.md", "prd", "Product requirements", "Product",
          "Goals, requirements, architecture, state model, security, roadmap."),
         ("docs/implementation-plan.md", "implementation-plan", "Implementation plan", "Delivery",
