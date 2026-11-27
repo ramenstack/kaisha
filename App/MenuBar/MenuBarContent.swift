@@ -19,9 +19,18 @@ struct MenuBarContent: View {
                     ForEach(snapshot.allSessions) { session in
                         SessionRow(
                             session: session, paths: store.paths,
+                            onFocus: { panel.interaction.focus(session) },
                             onClose: panel.interaction.canClose(session)
                                 ? { panel.interaction.close(session) } : nil)
                     }
+                }
+                // Focus feedback ("…copied", "brought the terminal forward") also shows here: the
+                // office panel, where it normally appears, may be hidden.
+                if let toast = panel.interaction.toast {
+                    Label(toast, systemImage: "info.circle")
+                        .font(.caption)
+                        .foregroundStyle(Theme.textMuted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if !snapshot.overflow.isEmpty {
                     Text("+\(snapshot.overflow.count) in the break room")
@@ -121,10 +130,27 @@ struct MenuBarContent: View {
 struct SessionRow: View {
     let session: SessionState
     let paths: Paths
+    /// Go to the session's window (FR-23), the same as clicking its salaryman.
+    var onFocus: () -> Void
     /// Close Session (FR-31), offered only for background sessions.
     var onClose: (() -> Void)?
 
     var body: some View {
+        Button(action: onFocus) { content }
+            .buttonStyle(SessionRowButtonStyle())
+            .accessibilityLabel("\(session.name), \(session.activity.genericLabel)")
+            .accessibilityHint("Goes to the session's window")
+            .accessibilityActions {
+                if let onClose { Button("Close session", action: onClose) }
+            }
+            .help("Go to the session · \(paths.abbreviate(session.cwd))")
+            .contextMenu {
+                Button("Go to Session", action: onFocus)
+                if let onClose { Button("Close Session…", role: .destructive, action: onClose) }
+            }
+    }
+
+    private var content: some View {
         HStack(spacing: 8) {
             Image(systemName: ActivityStyle.symbol(for: session.activity))
                 .foregroundStyle(ActivityStyle.color(for: session.activity))
@@ -142,13 +168,30 @@ struct SessionRow: View {
                 .foregroundStyle(Theme.textMuted)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(session.name), \(session.activity.genericLabel)")
-        .accessibilityActions {
-            if let onClose { Button("Close session", action: onClose) }
-        }
-        .help(paths.abbreviate(session.cwd))
-        .contextMenu {
-            if let onClose { Button("Close Session…", role: .destructive, action: onClose) }
-        }
+    }
+}
+
+/// A full-width menu row: highlights on hover and press, like a menu item.
+private struct SessionRowButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        SessionRowHighlight(configuration: configuration)
+    }
+}
+
+private struct SessionRowHighlight: View {
+    let configuration: ButtonStyleConfiguration
+    @State private var hovering = false
+
+    var body: some View {
+        configuration.label
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .background(
+                RoundedRectangle(cornerRadius: 5)
+                    .fill(Theme.surfaceRaised.opacity(configuration.isPressed ? 1 : hovering ? 0.7 : 0))
+            )
+            .onHover { hovering = $0 }
     }
 }
