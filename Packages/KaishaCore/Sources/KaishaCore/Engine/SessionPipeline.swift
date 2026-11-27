@@ -14,6 +14,10 @@ public actor SessionPipeline {
     let limitsStore: PlanLimitsStore
     var limits: [String: PlanLimits]
     var privacy: ToolTargetPrivacy = .redacted
+    /// Quiet time before the waiting room (FR-32); nil turns it off.
+    var waitingRoomAfter = WaitingRoom.threshold(hours: WaitingRoom.defaultHours)
+    /// Who was in the waiting room at the last publish (the tick republishes when this changes).
+    var lastWaitingIds: Set<String> = []
     /// Pin Desk: session name → desk index.
     var deskPins: [String: Int] = [:]
     var diagnosticsLog = DiagnosticsLog()
@@ -183,6 +187,8 @@ public actor SessionPipeline {
     func handleTick() async {
         let now = Date()
         var changed = reducer.tick(now: now)
+        // Crossing the waiting-room threshold changes nothing in the reducer, so check it here.
+        changed = changed || waitingIds(in: reducer.orderedSessions, now: now) != lastWaitingIds
         recordOfficeTime(now: now)
         if lastSummaryAt.map({ now.timeIntervalSince($0) >= 60 }) ?? true {
             // Keeps "today" correct across midnight even when nothing new was read.
@@ -214,31 +220,47 @@ public actor SessionPipeline {
 
         let ordered = reducer.orderedSessions
         await updatePRCandidates(ordered)
+        // Waiting-room sessions get no desk; their old desk record stays so they can return to it.
+        let waitingIds = waitingIds(in: ordered, now: now)
+        lastWaitingIds = waitingIds
         let preferred = Dictionary(
             ordered.compactMap { session in deskPins[session.name].map { (session.id, $0) } },
             uniquingKeysWith: { first, _ in first })
-        let assignment = desks.assign(ordered.map(\.id), now: now, preferred: preferred)
+        let assignment = desks.assign(
+            ordered.map(\.id).filter { !waitingIds.contains($0) }, now: now, preferred: preferred)
         var seated: [SessionState] = []
         var overflow: [SessionState] = []
+        var waiting: [SessionState] = []
         for var session in ordered {
             session.deskIndex = assignment[session.id].flatMap { $0 }
             session.usage = usageSummary.bySession[session.id]
             if case .rateLimited(nil) = session.activity, let resets = limits[session.rootId]?.exhaustedResetsAt {
                 session.activity = .rateLimited(resetsAt: resets)
             }
-            if session.deskIndex == nil { overflow.append(session) } else { seated.append(session) }
+            if waitingIds.contains(session.id) {
+                waiting.append(session)
+            } else if session.deskIndex == nil {
+                overflow.append(session)
+            } else {
+                seated.append(session)
+            }
         }
         seated.sort { ($0.deskIndex ?? 0) < ($1.deskIndex ?? 0) }
         saveDesksIfNeeded(assignment)
 
         let snapshot = OfficeSnapshot(
-            seated: seated, overflow: overflow, needsYouCount: reducer.needsYouCount, health: health,
+            seated: seated, overflow: overflow, waitingRoom: WaitingRoom.ordered(waiting),
+            needsYouCount: reducer.needsYouCount, health: health,
             usage: usageSummary,
             limits: limits[ClaudeRoot.defaultId] ?? limits.values.max { $0.capturedAt < $1.capturedAt },
             generatedAt: now)
         guard snapshot.withoutTimestamp != lastSnapshot?.withoutTimestamp else { return }
         lastSnapshot = snapshot
         continuation?.yield(snapshot)
+    }
+
+    func waitingIds(in sessions: [SessionState], now: Date) -> Set<String> {
+        Set(sessions.filter { WaitingRoom.isWaiting($0, now: now, after: waitingRoomAfter) }.map(\.id))
     }
 
     func saveDesksIfNeeded(_ assignment: [String: Int?]) {

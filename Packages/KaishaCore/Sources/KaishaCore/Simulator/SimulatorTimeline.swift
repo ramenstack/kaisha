@@ -9,6 +9,8 @@ public struct SimulatorTimeline: Sendable, Equatable {
         public var project: String
         public var branch: String?
         public var entrypoint: Entrypoint
+        /// Hours this session has been quiet when the timeline starts (shows the waiting room, FR-32).
+        public var quietHours: Double?
     }
 
     public struct Step: Sendable, Equatable {
@@ -50,7 +52,8 @@ public struct SimulatorTimeline: Sendable, Equatable {
             return Session(
                 key: key, name: Validate.clamp(name, maxLength: 60), project: item["project"]?.nonEmptyString ?? name,
                 branch: item["branch"]?.nonEmptyString,
-                entrypoint: item["entrypoint"]?.string == "claude-desktop" ? .claudeDesktop : .cli)
+                entrypoint: item["entrypoint"]?.string == "claude-desktop" ? .claudeDesktop : .cli,
+                quietHours: item["quietHours"]?.double.flatMap { (0...1_000).contains($0) ? $0 : nil })
         }
         let keys = Set(sessions.map(\.key))
         let steps = try (root["steps"]?.array ?? []).map { item -> Step in
@@ -111,6 +114,7 @@ public struct SimulatorTimeline: Sendable, Equatable {
         let time = loops ? elapsed.truncatingRemainder(dividingBy: duration) : min(elapsed, duration)
         var seated: [SessionState] = []
         var overflow: [SessionState] = []
+        var waiting: [SessionState] = []
         for (index, session) in sessions.enumerated() {
             guard let step = steps.last(where: { $0.session == session.key && $0.at <= time }) else { continue }
             if step.activity == .leaving, time - step.at > Self.leaveDuration { continue }
@@ -120,7 +124,13 @@ public struct SimulatorTimeline: Sendable, Equatable {
                 now: now.addingTimeInterval(-(time - step.at)))
             state.gitBranch = session.branch
             if case .waitingOnPR(let pr) = step.activity { state.pr = pr }
-            if index < 12 {
+            if let hours = session.quietHours {
+                state.idleStartedAt = now.addingTimeInterval(-(hours * 3600 + time))
+            }
+            let threshold = WaitingRoom.threshold(hours: WaitingRoom.defaultHours)
+            if WaitingRoom.isWaiting(state, now: now, after: threshold) {
+                waiting.append(state)
+            } else if index < 12 {
                 state.deskIndex = index
                 seated.append(state)
             } else {
@@ -140,7 +150,8 @@ public struct SimulatorTimeline: Sendable, Equatable {
             last7Days: UsageTotals(tokens: TokenCounts(input: todayTokens * 5), costUSD: todayCostUSD * 5),
             isComplete: true)
         return OfficeSnapshot(
-            seated: seated, overflow: overflow, needsYouCount: (seated + overflow).count { $0.activity.needsYou },
+            seated: seated, overflow: overflow, waitingRoom: WaitingRoom.ordered(waiting),
+            needsYouCount: (seated + overflow).count { $0.activity.needsYou },
             health: SourceHealth(), usage: usage, limits: limits, generatedAt: now)
     }
 

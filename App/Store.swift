@@ -24,6 +24,8 @@ final class Store {
 
     enum Keys {
         static let napMinutes = "office.napMinutes"
+        /// Quiet hours before the waiting room (FR-32); 0 = off.
+        static let waitingRoomHours = "office.waitingRoomHours"
         static let privacy = "office.toolTargetPrivacy"
     }
 
@@ -84,16 +86,19 @@ final class Store {
         }
     }
 
-    /// Settings → nap threshold and tool-detail privacy, applied now and on every start.
+    /// Settings → nap threshold, waiting room and tool-detail privacy, applied now and on every start.
     func applyOfficeSettings() {
         guard let pipeline else { return }
         let minutes = UserDefaults.standard.object(forKey: Keys.napMinutes) as? Int ?? 15
+        let waitingHours =
+            UserDefaults.standard.object(forKey: Keys.waitingRoomHours) as? Int ?? WaitingRoom.defaultHours
         let privacy =
             UserDefaults.standard.string(forKey: Keys.privacy).flatMap(ToolTargetPrivacy.init(rawValue:))
             ?? .redacted
         Task {
             await pipeline.setPrivacy(privacy)
             await pipeline.setNapThreshold(minutes: minutes)
+            await pipeline.setWaitingRoom(hours: waitingHours)
         }
     }
 
@@ -187,7 +192,8 @@ final class Store {
                 [
                     "name": session.name,
                     "activity": session.activity.code,
-                    "desk": session.deskIndex.map(String.init) ?? "overflow",
+                    "desk": snapshot.waitingRoom.contains { $0.id == session.id }
+                        ? "waiting" : session.deskIndex.map(String.init) ?? "overflow",
                     "entrypoint": session.hostLabel,
                     "hasBranch": session.gitBranch != nil ? "yes" : "no",
                     "model": session.model ?? "-",

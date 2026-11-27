@@ -59,6 +59,7 @@ public struct StateReducer: Sendable {
                 session.startedAt = entry.startedAt ?? session.startedAt
                 session.inRegistry = true
                 session.registryStatus = entry.status
+                session.registryStatusAt = entry.statusUpdatedAt
                 session.registryActivity = ActivityClassifier.activity(forRegistry: entry.status)
 
                 if let previousStatus, previousStatus != entry.status {
@@ -233,8 +234,10 @@ public struct StateReducer: Sendable {
             let since = session.idleSince ?? now
             session.idleSince = since
             if now.timeIntervalSince(since) >= config.napAfter { base = .napping }
+            session.idleStartedAt = Self.idleStart(seen: since, session: session, now: now)
         } else {
             session.idleSince = nil
+            session.idleStartedAt = nil
         }
 
         // Idle with an open PR → waiting on it (PRD §9.4: registry idle → waitingOnPR).
@@ -250,6 +253,15 @@ public struct StateReducer: Sendable {
         }
 
         setActivity(base, on: &session, now: now)
+    }
+
+    /// The earliest credible "went idle" time: Claude Code's registry status time while the registry
+    /// says idle (never a time in the future), else when Kaisha first saw the session idle.
+    static func idleStart(seen: Date, session: SessionState, now: Date) -> Date {
+        guard session.registryStatus == .idle, let reported = session.registryStatusAt, reported <= now else {
+            return seen
+        }
+        return min(seen, reported)
     }
 
     func setActivity(_ activity: Activity, on session: inout SessionState, now: Date) {

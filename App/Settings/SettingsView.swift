@@ -34,6 +34,7 @@ struct GeneralSettingsView: View {
     @AppStorage(AlertCenter.Keys.notifyPR) private var notifyPR = false
     @AppStorage(AlertCenter.Keys.sound) private var sound = false
     @AppStorage(Store.Keys.napMinutes) private var napMinutes = 15
+    @AppStorage(Store.Keys.waitingRoomHours) private var waitingRoomHours = WaitingRoom.defaultHours
     @AppStorage(Updater.betaKey) private var betaUpdates = false
     @Bindable private var updater = Updater.shared
     @AppStorage(Store.Keys.privacy) private var privacy = ToolTargetPrivacy.redacted.rawValue
@@ -50,6 +51,12 @@ struct GeneralSettingsView: View {
                 if key == AlertCenter.Keys.notifyNeedsYou { notifyNeedsYou = enabled } else { notifyPR = enabled }
                 if enabled { AlertCenter.requestPermission() }
             })
+    }
+
+    private var waitingRoomBinding: Binding<Bool> {
+        Binding(
+            get: { waitingRoomHours > 0 },
+            set: { waitingRoomHours = $0 ? WaitingRoom.defaultHours : 0 })
     }
 
     private var limitAlertsBinding: Binding<Bool> {
@@ -84,6 +91,17 @@ struct GeneralSettingsView: View {
                 Stepper(value: $napMinutes, in: 5...120, step: 5) {
                     LabeledContent("Nap after idle", value: "\(napMinutes) min")
                 }
+                Toggle("Waiting room for quiet sessions", isOn: waitingRoomBinding)
+                if waitingRoomHours > 0 {
+                    Stepper(value: $waitingRoomHours, in: WaitingRoom.hours) {
+                        LabeledContent("Move there after", value: "\(waitingRoomHours) h quiet")
+                    }
+                }
+                Text(
+                    "Sessions with no activity for this long leave their desks for the waiting room (待合室). "
+                        + "Any activity brings them back."
+                )
+                .font(.caption).foregroundStyle(Theme.textMuted)
                 Picker("Tool details", selection: $privacy) {
                     Text("Hidden").tag(ToolTargetPrivacy.off.rawValue)
                     Text("Redacted (file name, program, host)").tag(ToolTargetPrivacy.redacted.rawValue)
@@ -138,6 +156,7 @@ struct GeneralSettingsView: View {
         }
         .formStyle(.grouped)
         .onChange(of: napMinutes) { store.applyOfficeSettings() }
+        .onChange(of: waitingRoomHours) { store.applyOfficeSettings() }
         .onChange(of: privacy) { store.applyOfficeSettings() }
     }
 }

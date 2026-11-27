@@ -81,6 +81,12 @@ extension SessionPipeline {
         await publish(now: Date())
     }
 
+    /// Settings → Office: quiet hours before the waiting room (FR-32); 0 turns it off.
+    public func setWaitingRoom(hours: Int) async {
+        waitingRoomAfter = WaitingRoom.threshold(hours: hours)
+        await publish(now: Date())
+    }
+
     /// Everything the Diagnostics window shows (FR-29).
     public func diagnostics() -> DiagnosticsSnapshot {
         DiagnosticsSnapshot(

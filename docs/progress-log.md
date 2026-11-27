@@ -621,3 +621,17 @@
   - The script's full run on `main`: pulled, built in about 7 s (incremental), quit the running copy and opened the new build. `--help`, `--no-relaunch` and a bad option (exit 2) also checked.
   - `build-docs.sh --check` passes.
 - **Needs Ian:** in the Settings window that's open, click **Enable Enhanced Mode**, then restart running Claude Code sessions.
+
+## 2026-11-27 — Waiting room (待合室) for sessions quiet 12 h+
+- **What:** Ian asked that sessions idle for the last 12 hours leave their desks for a waiting room. FR-32.
+  - **Rule** (`WaitingRoom`): a session waits once it has been quiet for the threshold. Quiet means idle, napping, or idle with an open PR. The default threshold is 12 h; Settings offers 1–72 h, or off. Needs-you, working, error and rate-limited sessions never wait.
+  - **Quiet clock** (`SessionState.idleStartedAt`, set by the reducer): starts at the registry's own `statusUpdatedAt` when the registry says idle, so a session already quiet for 14 h waits right after Kaisha launches. Without that time, or with a time in the future, it starts when Kaisha first saw the session idle. Any activity clears it. The nap logic is unchanged.
+  - **Pipeline:** waiting sessions are left out of desk assignment, and their desk record stays, so they usually get their old desk back. The 1-second tick republishes when anyone crosses the threshold, because that changes nothing in the reducer. `OfficeSnapshot` gains `waitingRoom` (longest-quiet first) and `atWork`; `allSessions` still lists everyone, so focus, alerts, usage and the report keep working.
+  - **Office:** a session going to the waiting room walks to the elevator and fades out. A "待合室 · N waiting" sign, bottom right, is invisible while no one waits, so the existing office snapshot is unchanged. An office where everyone is waiting says so.
+  - **Menu:** a collapsible **Waiting room 待合室** section (with the count and threshold) sits under the sessions at work. Its rows focus like any row, and the header reads "N at work · M waiting".
+  - **Elsewhere:** Settings → General → Office has the toggle and hours. The widget shows only sessions at work. The VoiceOver office summary counts the waiting room. The simulator takes `quietHours` per session, and `busy-morning` starts with two waiting sessions.
+- **Verified:**
+  - Core: 238 tests green (7 new). They cover the rule table (13 cases), the threshold clamp, snapshot order, and the quiet clock (registry time, fallback, future time, cleared by activity). There's also an end-to-end pipeline run from real registry files: a 14 h quiet session waits; turning the room off seats it; 12 h puts it back.
+  - App, unit tests and UI tests build, and lint is clean. The local snapshot suite shows only the known time-card drift; `office-all-states` passes unchanged.
+  - The isolated Debug run with `busy-morning` rendered the menu's Waiting room row, the Settings controls, and the office with "待合室 · 2 waiting".
+- **Docs:** `docs/guides/waiting-room.md`, plus updates to the README, the docs map, PRD FR-32 and the plan.
