@@ -57,6 +57,11 @@ struct HotspotLayer: View {
             .accessibilityAction { interaction.focus(session) }
             .accessibilityAction(named: "Show details") { interaction.cardId = session.id }
             .accessibilityAction(named: "Copy session ID") { interaction.copySessionId(session) }
+            .accessibilityActions {
+                if interaction.canClose(session) {
+                    Button("Close session") { interaction.close(session) }
+                }
+            }
     }
 
     @ViewBuilder private func menu(for session: SessionState) -> some View {
@@ -68,6 +73,10 @@ struct HotspotLayer: View {
         Button("Rename Label…") { interaction.rename(session) }
         Button(interaction.isPinned(session) ? "Unpin Desk" : "Pin Desk") { interaction.togglePin(session) }
             .disabled(session.deskIndex == nil)
+        if interaction.canClose(session) {
+            Divider()
+            Button("Close Session…", role: .destructive) { interaction.close(session) }
+        }
     }
 
     /// "<name>, <activity>, <elapsed>" (FR-19) — never paths or targets.

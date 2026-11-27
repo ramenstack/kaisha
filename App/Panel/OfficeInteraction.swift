@@ -34,6 +34,13 @@ final class OfficeInteraction {
     // MARK: Actions
 
     func focus(_ session: SessionState) {
+        // A background session has no window to raise; hand over the command that opens it.
+        if let command = SessionCloser.command(for: session) {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(command.reopenHint, forType: .string)
+            show("Runs in the background — “\(command.reopenHint)” copied")
+            return
+        }
         Task {
             switch await focuser.focus(session) {
             case .focused: break
@@ -78,6 +85,50 @@ final class OfficeInteraction {
         let alias = field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
         aliases[session.id] = alias.isEmpty ? nil : String(alias.prefix(40))
         UserDefaults.standard.set(aliases, forKey: Keys.aliases)
+    }
+
+    func canClose(_ session: SessionState) -> Bool { SessionCloser.command(for: session) != nil }
+
+    /// Close Session (FR-31, ADR-0005): confirm, then `claude stop <id>` for a background session.
+    /// The alert names the exact command, and only that command can run. Cancel is the default
+    /// button (Return) and has the initial focus.
+    func close(_ session: SessionState) {
+        guard let command = SessionCloser.command(for: session) else { return }
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Close “\(session.name)”?"
+        alert.informativeText =
+            "Kaisha will run “\(command.displayString)” to stop this background session. "
+            + "Its conversation is kept: “\(command.reopenHint)” or “claude --resume” opens it again."
+        let closeButton = alert.addButton(withTitle: "Close Session")
+        closeButton.hasDestructiveAction = true
+        closeButton.keyEquivalent = ""
+        let cancelButton = alert.addButton(withTitle: "Cancel")
+        cancelButton.keyEquivalent = "\r"
+        alert.window.initialFirstResponder = cancelButton
+        NSApp.activate()
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        let name = session.name
+        Task {
+            switch await store.closeSession(session.id, confirmed: command) {
+            case .stopped:
+                show("Stopped “\(name)”")
+            case .notClosable:
+                report("“\(name)” can't be closed from Kaisha", detail: "Only background sessions can be closed here.")
+            case .failed(let reason):
+                report("Couldn't close “\(name)”", detail: "\(reason.prefix(1).uppercased())\(reason.dropFirst()).")
+            }
+        }
+    }
+
+    /// Failures get an alert, not a toast: the office panel may be hidden (Close from the menu bar).
+    private func report(_ message: String, detail: String) {
+        let alert = NSAlert()
+        alert.messageText = message
+        alert.informativeText = detail
+        alert.addButton(withTitle: "OK")
+        NSApp.activate()
+        alert.runModal()
     }
 
     func isPinned(_ session: SessionState) -> Bool { pins[session.name] != nil }

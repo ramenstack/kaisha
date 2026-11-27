@@ -103,6 +103,13 @@ final class Store {
         return await pipeline.officeReport()
     }
 
+    /// Close Session (FR-31): background sessions only, through the pipeline. Nothing runs while
+    /// the simulator is replaying (its sessions aren't real).
+    func closeSession(_ id: String, confirmed: SessionCloser.Command) async -> SessionCloser.Outcome {
+        guard let pipeline, simulating == nil else { return .notClosable }
+        return await pipeline.closeSession(id: id, confirmed: confirmed)
+    }
+
     func diagnostics() async -> DiagnosticsSnapshot? {
         guard let pipeline else { return nil }
         return await pipeline.diagnostics()
@@ -181,7 +188,7 @@ final class Store {
                     "name": session.name,
                     "activity": session.activity.code,
                     "desk": session.deskIndex.map(String.init) ?? "overflow",
-                    "entrypoint": session.entrypoint.displayName,
+                    "entrypoint": session.hostLabel,
                     "hasBranch": session.gitBranch != nil ? "yes" : "no",
                     "model": session.model ?? "-",
                     "tokens": String(session.usage?.totals.tokens.total ?? 0),

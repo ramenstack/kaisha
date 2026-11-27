@@ -118,8 +118,9 @@
 - [~] MANUAL: Install the notarized DMG on a clean macOS user account; verify Gatekeeper, App Group, Enhanced Mode, uninstall — steps in the progress log, "Phase 1.1 · D … Needs Ian"
 
 ### Phase 2 — Scale / Sell
-**Exit criteria:** Kaisha can be sold to paying customers with license activation, auto-updates, a support policy and documented privacy/EULA terms. ✗ Not started
+**Exit criteria:** Kaisha can be sold to paying customers with license activation, auto-updates, a support policy and documented privacy/EULA terms. ✗ Not complete
 
+- [x] ✓ completed 2026-11-26 Close Session for background sessions: `claude stop <id>` after confirmation, from the office and menu bar (FR-31, ADR-0005; requested by Ian)
 - [ ] [MANUAL] Decide pricing (PRD Open Question 5) and create a Lemon Squeezy store + product
 - [ ] Implement license activation + 14-day trial (key in Keychain, offline grace period)
 - [ ] Write the EULA and privacy policy (per `docs/compliance-roadmap.md`)

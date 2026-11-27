@@ -52,7 +52,8 @@ public struct StateReducer: Sendable {
                 session.name = entry.name ?? session.name
                 session.cwd = entry.cwd
                 session.entrypoint = entry.entrypoint
-                session.kind = entry.kind ?? session.kind
+                // `claude agents` (documented) decides background vs interactive while it lists the session.
+                if !session.inAgents { session.kind = entry.kind?.lowercased() ?? session.kind }
                 session.tmux = entry.tmux
                 session.hostSessionId = entry.hostSessionId ?? session.hostSessionId
                 session.startedAt = entry.startedAt ?? session.startedAt
@@ -103,6 +104,8 @@ public struct StateReducer: Sendable {
             session.agentsAt = snapshot.capturedAt
             session.waitingFor = entry.waitingFor
             session.kind = entry.kind ?? session.kind
+            session.agentId = entry.id
+            session.agentState = entry.state
             if session.pid == nil { session.pid = entry.pid }
             if let name = entry.name, !session.inRegistry { session.name = name }
             if let cwd = entry.cwd, session.cwd.isEmpty { session.cwd = cwd }
@@ -114,6 +117,9 @@ public struct StateReducer: Sendable {
             sessions[id]?.agentsActivity = nil
             sessions[id]?.agentsAt = nil
             sessions[id]?.waitingFor = nil
+            // No longer listed: its short id may be stale, so it can't be closed any more.
+            sessions[id]?.agentId = nil
+            sessions[id]?.agentState = nil
         }
         loadedRoots.insert(snapshot.rootId)
         recomputeAll(now: now)

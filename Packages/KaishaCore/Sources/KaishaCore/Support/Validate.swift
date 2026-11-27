@@ -17,6 +17,15 @@ public enum Validate {
             && rest.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }
     }
 
+    /// Background-session short ids from `claude agents --json` (what `claude stop` takes):
+    /// `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`. A leading `-` is refused so an id can never be read
+    /// as an option.
+    public static func isAgentId(_ value: String) -> Bool {
+        guard let first = value.first, first.isASCII, first.isLetter || first.isNumber else { return false }
+        return value.count <= 64
+            && value.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
+    }
+
     /// TTY device paths as reported by `ps`: `/dev/ttys<digits>`.
     public static func isTTYPath(_ value: String) -> Bool {
         let prefix = "/dev/ttys"

@@ -26,9 +26,12 @@ public protocol ProcessRunning: Sendable {
 public struct ProcessRunner: ProcessRunning {
     /// Output beyond this is discarded to bound memory.
     public let maxOutputBytes: Int
+    /// After a timeout's SIGTERM, how long a child gets before SIGKILL.
+    public let killGrace: Duration
 
-    public init(maxOutputBytes: Int = 4 * 1024 * 1024) {
+    public init(maxOutputBytes: Int = 4 * 1024 * 1024, killGrace: Duration = .seconds(2)) {
         self.maxOutputBytes = maxOutputBytes
+        self.killGrace = killGrace
     }
 
     public func run(
@@ -39,6 +42,7 @@ public struct ProcessRunner: ProcessRunning {
         timeout: Duration = .seconds(5)
     ) async throws -> ProcessResult {
         let limit = maxOutputBytes
+        let grace = killGrace.timeInterval
         return try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global(qos: .utility).async {
                 let process = Process()
@@ -62,7 +66,7 @@ public struct ProcessRunner: ProcessRunning {
                 let box = ProcessBox(process)
                 let timer = DispatchSource.makeTimerSource(queue: .global(qos: .utility))
                 timer.schedule(deadline: .now() + timeout.timeInterval)
-                timer.setEventHandler { box.terminateForTimeout() }
+                timer.setEventHandler { box.terminateForTimeout(killAfter: grace) }
                 timer.resume()
 
                 let stderrData = LockedData()
@@ -106,9 +110,16 @@ private final class ProcessBox: @unchecked Sendable {
 
     init(_ process: Process) { self.process = process }
 
-    func terminateForTimeout() {
+    /// SIGTERM now; SIGKILL after `grace` if the child ignores it (it hasn't been reaped while
+    /// `isRunning`, so the pid is still this child's).
+    func terminateForTimeout(killAfter grace: TimeInterval) {
         lock.withLock { timedOut = true }
-        if process.isRunning { process.terminate() }
+        guard process.isRunning else { return }
+        process.terminate()
+        let pid = process.processIdentifier
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + grace) { [self] in
+            if process.isRunning { kill(pid, SIGKILL) }
+        }
     }
 
     var didTimeOut: Bool { lock.withLock { timedOut } }
