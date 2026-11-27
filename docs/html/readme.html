@@ -422,7 +422,7 @@ html { -webkit-text-size-adjust: 100%; }
 <a class="al-docid" href="readme.html">KD-01</a>
 </header>
 <div class="kd-layout with-outline">
-<nav class="kd-rail" aria-label="Documents"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">Overview</p><a href="readme.html" aria-current="page">README</a></div><div class="al-toc__group"><p class="al-eyebrow">Guides</p><a href="guide-expense-slip.html">Expense slip: where and how</a><a href="guide-enhanced-mode.html">Enhanced Mode</a></div><div class="al-toc__group"><p class="al-eyebrow">Product</p><a href="prd.html">Product requirements</a></div><div class="al-toc__group"><p class="al-eyebrow">Delivery</p><a href="implementation-plan.html">Implementation plan</a><a href="progress-log.html">Progress log</a><a href="compliance-roadmap.html">Compliance roadmap</a></div><div class="al-toc__group"><p class="al-eyebrow">Design</p><a href="art-prompt-guide.html">Art prompt guide</a><a href="art-references.html">Art references</a><a href="design-profile.html">Design profile</a><a href="../art/midjourney-guide.html">Midjourney prompts ↗</a></div><div class="al-toc__group"><p class="al-eyebrow">Decisions</p><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a></div><div class="al-toc__group"><p class="al-eyebrow">Engineering</p><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></div></div></nav>
+<nav class="kd-rail" aria-label="Documents"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">Overview</p><a href="readme.html" aria-current="page">README</a><a href="docs-map.html">Docs map</a></div><div class="al-toc__group"><p class="al-eyebrow">Guides</p><a href="guide-rebuild-and-run.html">Rebuild and relaunch</a><a href="guide-expense-slip.html">Expense slip: where and how</a><a href="guide-enhanced-mode.html">Enhanced Mode</a></div><div class="al-toc__group"><p class="al-eyebrow">Product</p><a href="prd.html">Product requirements</a></div><div class="al-toc__group"><p class="al-eyebrow">Delivery</p><a href="implementation-plan.html">Implementation plan</a><a href="progress-log.html">Progress log</a><a href="compliance-roadmap.html">Compliance roadmap</a></div><div class="al-toc__group"><p class="al-eyebrow">Design</p><a href="art-prompt-guide.html">Art prompt guide</a><a href="art-references.html">Art references</a><a href="design-profile.html">Design profile</a><a href="../art/midjourney-guide.html">Midjourney prompts ↗</a></div><div class="al-toc__group"><p class="al-eyebrow">Decisions</p><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a></div><div class="al-toc__group"><p class="al-eyebrow">Engineering</p><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></div></div></nav>
 <main id="content" class="kd-main">
 <article class="al-doc">
 <h1 id="kaisha-会社">Kaisha (会社)<a class="anchor" href="#kaisha-会社" aria-label="Link to this section">#</a></h1>
@@ -468,18 +468,21 @@ html { -webkit-text-size-adjust: 100%; }
 </ul>
 <h2 id="docs">Docs<a class="anchor" href="#docs" aria-label="Link to this section">#</a></h2>
 <p>Browse every doc as HTML: open <a href="index.html"><code>docs/html/index.html</code></a>. The pages are generated from the Markdown below by <code>scripts/build-docs.sh</code> and use Ian's <strong>Almanac</strong> design system (Paper, with Night in dark mode).</p>
+<p><a href="docs-map.html"><code>docs/README.md</code></a> maps the folder: what lives where, and where a new doc goes.</p>
 <div class="table"><table>
-<thead><tr><th>Doc</th><th>Purpose</th></tr></thead>
+<thead><tr><th>Group</th><th>Doc</th><th>Purpose</th></tr></thead>
 <tbody>
-<tr><td><a href="guide-expense-slip.html"><code>docs/guides/expense-slip.md</code></a></td><td><strong>Expense slip: where to find it and how cost is calculated</strong></td></tr>
-<tr><td><a href="guide-enhanced-mode.html"><code>docs/guides/enhanced-mode.md</code></a></td><td>Turning on Enhanced Mode, and what to do when it won't</td></tr>
-<tr><td><a href="prd.html"><code>PRD.md</code></a></td><td>Product requirements: architecture, state model, security, roadmap</td></tr>
-<tr><td><a href="implementation-plan.html"><code>docs/implementation-plan.md</code></a></td><td>Phased checklist driven by <code>/build</code></td></tr>
-<tr><td><a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a></td><td>Art style bible and prompts for producing all sprites and UI</td></tr>
-<tr><td><a href="../art/midjourney-guide.html"><code>docs/art/midjourney-guide.html</code></a></td><td>The same prompts adapted for Midjourney, with copy buttons and a progress checklist (open in a browser)</td></tr>
-<tr><td><a href="../adr"><code>docs/adr/</code></a></td><td>Architecture decision records</td></tr>
-<tr><td><a href="compliance-roadmap.html"><code>docs/compliance-roadmap.md</code></a></td><td>What's needed before selling</td></tr>
-<tr><td><a href="progress-log.html"><code>docs/progress-log.md</code></a></td><td>Dated progress notes</td></tr>
+<tr><td>Guides</td><td><a href="guide-rebuild-and-run.html"><code>docs/guides/rebuild-and-run.md</code></a></td><td><strong>Rebuild from main and relaunch Kaisha</strong> (<code>scripts/rebuild-and-run.sh</code>)</td></tr>
+<tr><td>Guides</td><td><a href="guide-enhanced-mode.html"><code>docs/guides/enhanced-mode.md</code></a></td><td>Turning on Enhanced Mode, and what to do when it won't</td></tr>
+<tr><td>Guides</td><td><a href="guide-expense-slip.html"><code>docs/guides/expense-slip.md</code></a></td><td><strong>Expense slip: where to find it and how cost is calculated</strong></td></tr>
+<tr><td>Product</td><td><a href="prd.html"><code>PRD.md</code></a></td><td>Product requirements: architecture, state model, security, roadmap</td></tr>
+<tr><td>Delivery</td><td><a href="implementation-plan.html"><code>docs/implementation-plan.md</code></a></td><td>Phased checklist driven by <code>/build</code></td></tr>
+<tr><td>Delivery</td><td><a href="progress-log.html"><code>docs/progress-log.md</code></a></td><td>Dated progress notes</td></tr>
+<tr><td>Delivery</td><td><a href="compliance-roadmap.html"><code>docs/compliance-roadmap.md</code></a></td><td>What's needed before selling</td></tr>
+<tr><td>Design</td><td><a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a></td><td>Art style bible and prompts for producing all sprites and UI</td></tr>
+<tr><td>Design</td><td><a href="../art/midjourney-guide.html"><code>docs/art/midjourney-guide.html</code></a></td><td>The same prompts adapted for Midjourney, with copy buttons and a progress checklist (open in a browser)</td></tr>
+<tr><td>Decisions</td><td><a href="../adr"><code>docs/adr/</code></a></td><td>Architecture decision records</td></tr>
+<tr><td>Engineering</td><td><a href="agent-guide.html"><code>CLAUDE.md</code></a></td><td>Commands, rules and security boundaries for coding agents</td></tr>
 </tbody>
 </table></div>
 <h2 id="requirements">Requirements<a class="anchor" href="#requirements" aria-label="Link to this section">#</a></h2>
@@ -497,6 +500,7 @@ html { -webkit-text-size-adjust: 100%; }
 </ul></li>
 <li>Optional: add the <strong>Kaisha Office</strong> widget (right-click the desktop → Edit Widgets) in small, medium or large.</li>
 </ol>
+<p><strong>Getting updates:</strong> Kaisha has no installer yet. After a fix merges, run <code>scripts/rebuild-and-run.sh</code>: it pulls <code>main</code>, rebuilds and relaunches Kaisha. See <a href="guide-rebuild-and-run.html"><code>docs/guides/rebuild-and-run.md</code></a>.</p>
 <h3 id="enhanced-mode-optional">Enhanced Mode (optional)<a class="anchor" href="#enhanced-mode-optional" aria-label="Link to this section">#</a></h3>
 <p>Without it, Kaisha polls <code>claude agents</code> every 10 s, so a short permission prompt can come and go unseen. Enhanced Mode adds background hooks and a status line wrapper. With it:</p>
 <ul>
@@ -508,7 +512,7 @@ html { -webkit-text-size-adjust: 100%; }
 <li><strong>Settings… → Enhanced Mode</strong> (or <strong>Enable Enhanced Mode…</strong> on the time card), review the exact <code>settings.json</code> change, then click <strong>Enable Enhanced Mode</strong>.</li>
 <li>Restart running sessions so they pick up the hooks.</li>
 </ol>
-<p>Won't turn on? See <a href="guide-enhanced-mode.html"><code>docs/guides/enhanced-mode.md</code></a>. Builds before 2026-11-27 couldn't open the Enhanced Mode tab at all; update and relaunch.</p>
+<p>Won't turn on? See <a href="guide-enhanced-mode.html"><code>docs/guides/enhanced-mode.md</code></a>. Builds before 2026-11-27 couldn't open the Enhanced Mode tab at all: run <code>scripts/rebuild-and-run.sh</code> to get the fix.</p>
 <p>What it changes:</p>
 <ul>
 <li>Every hook is <code>async: true</code>, so it can't block, approve or change a session.</li>
@@ -532,6 +536,7 @@ html { -webkit-text-size-adjust: 100%; }
 <p><code>~/.kaisha/bin/kaisha-bridge doctor</code> shows what's installed. Backups of your settings live in <code>~/Library/Application Support/Kaisha/backups/</code>.</p>
 <h2 id="development">Development<a class="anchor" href="#development" aria-label="Link to this section">#</a></h2>
 <div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">bash</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-bash">scripts/bootstrap.sh                                   # brew bundle, pre-commit install, xcodegen generate
+scripts/rebuild-and-run.sh                             # pull main, build Debug, relaunch Kaisha
 swift test --package-path Packages/KaishaCore          # Core tests (fast)
 xcodegen generate &amp;&amp; xcodebuild -scheme Kaisha -destination &#x27;platform=macOS&#x27; build
 scripts/test-bridge-contract.sh &lt;Kaisha.app&gt;/Contents/Helpers/kaisha-bridge

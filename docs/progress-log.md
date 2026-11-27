@@ -603,3 +603,21 @@
 - **Needs Ian:**
   1. Relaunch the new Debug build. Then **Settings… → Enhanced Mode → Enable Enhanced Mode**, and restart running sessions.
   2. ~~Authorize Jira~~ Done; the board is filled. Delete the KAN-1 to KAN-3 samples if you don't want them. To use the IBCF board through the connector again, re-authorize it for the IBCF site.
+
+## 2026-11-27 — "Enhanced Mode doesn't work": the running build was old; rebuild script and docs map
+- **What:** Ian reported Enhanced Mode still didn't work after #23 merged.
+  - **Cause:** his Debug build in Xcode's DerivedData was from 2026-11-26, before the fix, and nothing had rebuilt it. Kaisha wasn't running, and nothing was installed: no Kaisha hooks in `settings.json` and no `enhanced-mode.json`.
+  - **Fixed on his Mac:** rebuilt from `main` (`57cce0c`, signed with his team, into Xcode's usual DerivedData folder) and relaunched it. `kaisha://settings/enhanced` then opened the **Enhanced Mode** window. Enabling it stays Ian's click. The scratch test builds were unregistered from LaunchServices so `kaisha://` links reach his app.
+- **New:**
+  - `scripts/rebuild-and-run.sh` pulls `main`, regenerates the project, builds Debug the way ⌘R does, quits the running Kaisha and opens the new build (`--no-pull`, `--no-relaunch`). It refuses to pull on another branch, and builds unsigned (with a note) when `Config/Local.xcconfig` is missing.
+  - `docs/guides/rebuild-and-run.md` covers the script, the Xcode route, how to tell you're on the new build, and a troubleshooting table.
+  - The Enhanced Mode guide now opens with a pointer to it.
+- **Docs organization:**
+  - `docs/README.md` maps the folder: what lives where, which paths are fixed (`implementation-plan.md` and `progress-log.md` are read by `/build` and other skills; `docs/art/` and `docs/adr/` by the sprite tools and code), and how to add a doc.
+  - The README's Docs table is grouped the way the HTML site is (Guides, Product, Delivery, Design, Decisions, Engineering), and the README gained a "Getting updates" step.
+  - The docs site lists the map under Overview and the rebuild guide first among the guides.
+  - No files moved: every doc already sat in the folder its kind belongs to, and the fixed paths can't move without breaking tools.
+- **Verified:**
+  - The script's full run on `main`: pulled, built in about 7 s (incremental), quit the running copy and opened the new build. `--help`, `--no-relaunch` and a bad option (exit 2) also checked.
+  - `build-docs.sh --check` passes.
+- **Needs Ian:** in the Settings window that's open, click **Enable Enhanced Mode**, then restart running Claude Code sessions.
