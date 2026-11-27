@@ -72,6 +72,9 @@ final class SmokeUITests: XCTestCase {
         let enable = app.buttons["Enable Enhanced Mode"]
         XCTAssertTrue(enable.waitForExistence(timeout: 10), "Settings should open on the Enhanced Mode tab")
         XCTAssertTrue(waitUntilEnabled(enable), "Enable should be available once the change preview loads")
+        // Stop before anything is written unless the pane targets this test's temp Claude root.
+        let target = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", root.lastPathComponent))
+        XCTAssertTrue(target.firstMatch.waitForExistence(timeout: 5), "Enhanced Mode must target the temp root")
         enable.click()
         XCTAssertTrue(app.buttons["Disable Enhanced Mode"].waitForExistence(timeout: 10), "Enhanced Mode should be on")
         let settings = try String(contentsOf: claude.appending(path: "settings.json"), encoding: .utf8)
@@ -85,6 +88,22 @@ final class SmokeUITests: XCTestCase {
         let app = launch()
         app.open(URL(string: "kaisha://settings/enhanced")!)
         XCTAssertTrue(app.buttons["Enable Enhanced Mode"].waitForExistence(timeout: 10))
+        app.terminate()
+    }
+
+    /// Security regression: a kaisha:// link brings the Enhanced Mode pane to the front, so Return
+    /// must not turn it on. Changing settings.json takes a deliberate click (PRD §13.4).
+    func testReturnDoesNotEnableEnhancedModeFromALink() throws {
+        try markOnboardingDone()
+        let app = launch()
+        app.open(URL(string: "kaisha://settings/enhanced")!)
+        let enable = app.buttons["Enable Enhanced Mode"]
+        XCTAssertTrue(enable.waitForExistence(timeout: 10))
+        XCTAssertTrue(waitUntilEnabled(enable))
+        app.typeKey(.return, modifierFlags: [])
+        app.typeKey(.enter, modifierFlags: [])
+        XCTAssertFalse(app.buttons["Disable Enhanced Mode"].waitForExistence(timeout: 3), "Return must not enable it")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: claude.appending(path: "settings.json").path))
         app.terminate()
     }
 

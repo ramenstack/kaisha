@@ -578,6 +578,16 @@
   - Board **KAN** at kaisha.atlassian.net. The current Atlassian connection grants only the IBCF site and uses Atlassian's deprecated V1 endpoint, so it can't reach KAN.
   - Added a project connector, `jira-kaisha` (`.mcp.json`, Atlassian remote MCP v2), so Kaisha's site is authorized separately from IBCF's.
   - The board seed is ready: 44 items (20 done, 24 to do) with PR links and labels.
+- **Security review** (security-reviewer agent):
+  - **Fixed, Medium (blocking):** now that `kaisha://settings/enhanced` really opens the Enhanced Mode pane in front, Return could have enabled it from a link (Enable was the default button). Enable and Repair now need a pointer click. A UI test opens the link, presses Return and Enter, and asserts nothing was written.
+  - **Fixed, Medium:** `jira-kaisha` content is untrusted data. CLAUDE.md now says nothing local goes into Jira or Confluence, writes need Ian's OK each time, there are no `mcp__jira-kaisha__*` allow rules, and `.mcp.json` changes get a review.
+  - **Fixed, Lows:**
+    - `kaisha://settings` links within 2 s of the last one are ignored.
+    - On-screen errors no longer show raw paths or NSError text; the raw error goes to the private log.
+    - The focuser logs only the route kind publicly.
+    - A background row's tooltip says clicking copies its attach command.
+    - The Enable UI test checks it targets its temp root before clicking.
+  - **Kept:** the docs fetch Almanac's Google Fonts, as the design system specifies, so a page view sends the reader's IP to Google. Self-hosting the fonts is the alternative if that matters.
 - **Verified:**
   - Core: 231 tests green.
   - The app, unit tests and UI tests build. Lint is clean, and `build-docs.sh --check` passes.

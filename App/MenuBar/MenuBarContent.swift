@@ -143,11 +143,19 @@ struct SessionRow: View {
             .accessibilityActions {
                 if let onClose { Button("Close session", action: onClose) }
             }
-            .help("Go to the session · \(paths.abbreviate(session.cwd))")
+            .help(helpText)
             .contextMenu {
                 Button("Go to Session", action: onFocus)
                 if let onClose { Button("Close Session…", role: .destructive, action: onClose) }
             }
+    }
+
+    /// Background sessions have no window: clicking copies the command that opens them.
+    private var helpText: String {
+        let place = paths.abbreviate(session.cwd)
+        return onClose == nil
+            ? "Go to the session · \(place)"
+            : "Runs in the background: copies the command that opens it · \(place)"
     }
 
     private var content: some View {

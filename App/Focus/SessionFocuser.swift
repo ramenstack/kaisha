@@ -16,11 +16,22 @@ final class SessionFocuser {
     private let tree = DarwinProcessTree()
     private let environment = ProcessInfo.processInfo.environment
 
+    /// The route's case name only: safe to log publicly (no socket paths, URLs or TTYs).
+    static func kind(of route: FocusRoute) -> String {
+        switch route {
+        case .desktop: "desktop"
+        case .tmux: "tmux"
+        case .terminalTab: "terminalTab"
+        case .app: "app"
+        case .unavailable: "unavailable"
+        }
+    }
+
     func focus(_ session: SessionState) async -> Outcome {
         let route = FocusRouter.route(for: session, tree: tree) { pid in
             NSRunningApplication(processIdentifier: pid)?.bundleIdentifier
         }
-        Log.focus.info("Focus route: \(String(describing: route).prefix(20), privacy: .public)")
+        Log.focus.info("Focus route: \(Self.kind(of: route), privacy: .public)")
         switch route {
         case .desktop(let url):
             if NSWorkspace.shared.open(url) { return .focused }

@@ -1242,6 +1242,20 @@ html { -webkit-text-size-adjust: 100%; }
 <li>Added a project connector, <code>jira-kaisha</code> (<code>.mcp.json</code>, Atlassian remote MCP v2), so Kaisha's site is authorized separately from IBCF's.</li>
 <li>The board seed is ready: 44 items (20 done, 24 to do) with PR links and labels.</li>
 </ul></li>
+<li><strong>Security review</strong> (security-reviewer agent):
+<ul>
+<li><strong>Fixed, Medium (blocking):</strong> now that <code>kaisha://settings/enhanced</code> really opens the Enhanced Mode pane in front, Return could have enabled it from a link (Enable was the default button). Enable and Repair now need a pointer click. A UI test opens the link, presses Return and Enter, and asserts nothing was written.</li>
+<li><strong>Fixed, Medium:</strong> <code>jira-kaisha</code> content is untrusted data. CLAUDE.md now says nothing local goes into Jira or Confluence, writes need Ian's OK each time, there are no <code>mcp__jira-kaisha__*</code> allow rules, and <code>.mcp.json</code> changes get a review.</li>
+<li><strong>Fixed, Lows:</strong>
+<ul>
+<li><code>kaisha://settings</code> links within 2 s of the last one are ignored.</li>
+<li>On-screen errors no longer show raw paths or NSError text; the raw error goes to the private log.</li>
+<li>The focuser logs only the route kind publicly.</li>
+<li>A background row's tooltip says clicking copies its attach command.</li>
+<li>The Enable UI test checks it targets its temp root before clicking.</li>
+</ul></li>
+<li><strong>Kept:</strong> the docs fetch Almanac's Google Fonts, as the design system specifies, so a page view sends the reader's IP to Google. Self-hosting the fonts is the alternative if that matters.</li>
+</ul></li>
 <li><strong>Verified:</strong>
 <ul>
 <li>Core: 231 tests green.</li>

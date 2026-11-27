@@ -17,6 +17,7 @@ final class SettingsRouter {
 
     var tab: Tab = .general
     @ObservationIgnored private var openAction: OpenSettingsAction?
+    @ObservationIgnored private var lastLinkOpen: Date?
 
     func capture(_ action: OpenSettingsAction) {
         openAction = action
@@ -24,6 +25,17 @@ final class SettingsRouter {
 
     /// Opens Settings in front (Kaisha is a menu bar app, so it activates itself first) on `tab`,
     /// or on the tab it last showed.
+    /// A `kaisha://settings/…` link. Ignored within 2 s of the previous one, so a page or chat can't
+    /// keep pulling Settings to the front.
+    func openFromLink(_ tab: Tab, now: Date = Date()) {
+        if let last = lastLinkOpen, now.timeIntervalSince(last) < 2 {
+            Log.ui.notice("Ignored a repeated kaisha://settings link")
+            return
+        }
+        lastLinkOpen = now
+        open(tab)
+    }
+
     func open(_ tab: Tab? = nil) {
         if let tab { self.tab = tab }
         NSApp.activate()
