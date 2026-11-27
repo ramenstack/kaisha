@@ -76,7 +76,8 @@ final class SmokeUITests: XCTestCase {
     /// dead `showSettingsWindow:` selector, so "Review Enhanced Mode…" did nothing and Enable was
     /// unreachable. Goes all the way to On; writes only to this test's temp KAISHA_CLAUDE_ROOT.
     func testOnboardingOpensEnhancedModeAndEnablesIt() throws {
-        let app = launch()
+        // The always-on-top office panel can cover the welcome window on the CI runner's screen.
+        let app = launch(["KAISHA_PERF_PANEL": "hidden"])
         let welcome = app.windows["Welcome to Kaisha"]
         XCTAssertTrue(welcome.waitForExistence(timeout: 15))
         welcome.buttons["Next"].click()
