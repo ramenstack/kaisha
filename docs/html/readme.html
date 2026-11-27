@@ -544,7 +544,8 @@ swift test --package-path Packages/KaishaCore          # Core tests (fast)
 xcodegen generate &amp;&amp; xcodebuild -scheme Kaisha -destination &#x27;platform=macOS&#x27; build
 scripts/test-bridge-contract.sh &lt;Kaisha.app&gt;/Contents/Helpers/kaisha-bridge
 scripts/test-statusline-wrapper.sh &lt;Kaisha.app&gt;/Contents/Helpers/kaisha-bridge
-scripts/e2e-check.sh &lt;Debug Kaisha.app&gt;                # isolated end-to-end check (fake session, real bridge)</code></pre></div>
+scripts/e2e-check.sh &lt;Debug Kaisha.app&gt;                # isolated end-to-end check (fake session, real bridge)
+scripts/desk-zones-check.sh &lt;Debug Kaisha.app&gt; [dir]   # isolated live check: desks by activity, waiting room</code></pre></div>
 <p>Dev and test runs never touch the real <code>~/.claude</code>. Set <code>KAISHA_HOME</code> and <code>KAISHA_CLAUDE_ROOT</code> to temp dirs. Debug-build helpers:</p>
 <ul>
 <li><code>KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json</code> replays a scripted office (or use <code>/simulate</code>, or the menu's Simulator row, or hold ⌥ in release builds);</li>
