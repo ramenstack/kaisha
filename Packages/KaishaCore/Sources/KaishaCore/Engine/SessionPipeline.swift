@@ -4,6 +4,9 @@ import Foundation
 public actor SessionPipeline {
     let registry: RegistryWatcher
     let poller: AgentsPoller
+    let closer: SessionCloser
+    /// Sessions with a `claude stop` in flight (one at a time per session).
+    var closing: Set<String> = []
     let tailer: TranscriptTailer
     let ingest: IngestServer?
     let prWatcher: PRWatcher?
@@ -47,6 +50,9 @@ public actor SessionPipeline {
         self.registry = RegistryWatcher(roots: paths.claudeRoots, scanner: RegistryScanner(liveness: liveness))
         self.poller = AgentsPoller(
             roots: paths.claudeRoots, executable: cli, runner: runner, environment: environment,
+            homeDirectory: paths.homeDirectory)
+        self.closer = SessionCloser(
+            executable: cli, runner: runner, environment: environment, roots: paths.claudeRoots,
             homeDirectory: paths.homeDirectory)
         let usage = UsageEngine(
             appSupport: paths.appSupport, prices: PriceTable.load(bundled: priceTableURL, appSupport: paths.appSupport),

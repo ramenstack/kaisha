@@ -9,6 +9,10 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     public internal(set) var cwd: String
     public internal(set) var entrypoint: Entrypoint
     public internal(set) var kind: String?
+    /// The short id `claude agents --json` lists (what `claude stop` and `claude attach` take).
+    public internal(set) var agentId: String?
+    /// Background sessions' `state` from `claude agents`: `working`, `blocked`, `done`, `failed`, `stopped`.
+    public internal(set) var agentState: String?
     public internal(set) var tmux: String?
     public internal(set) var hostSessionId: String?
     public internal(set) var startedAt: Date?
@@ -71,4 +75,10 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     }
 
     public var isLeaving: Bool { activity == .leaving }
+
+    /// A `claude --bg` session: no terminal or app to focus, closable with `claude stop`.
+    public var isBackground: Bool { kind == "background" }
+
+    /// Where the session runs, for cards: "Terminal", "Desktop app" or "Background".
+    public var hostLabel: String { isBackground ? "Background" : entrypoint.displayName }
 }

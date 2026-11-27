@@ -528,3 +528,33 @@
 - **What:** Ian's GitHub account `denismapa` is now `ramenstack`, so the repo is `ramenstack/kaisha`. `.github/CODEOWNERS` and the PRD's repo row and CODEOWNERS rule now name `@ramenstack`.
 - **Why:** GitHub redirects old repo URLs but does not rewrite CODEOWNERS, so `@denismapa` no longer matched anyone and review requests stopped.
 - **Next:** if the appcast goes on GitHub Pages ("Phase 1.1 · D"), the host is `ramenstack/kaisha-releases` and `KAISHA_APPCAST_URL` = `https://ramenstack.github.io/kaisha-releases/appcast.xml`; Pages URLs do not redirect from the old name.
+
+## 2026-11-26 — Close Session for background sessions
+- **What:** Ian asked for a way to close a session. The trigger: a background agent (`claude --bg`) had been `blocked` since 2026-11-11, sitting at a desk with a "?" bubble and counting toward the needs-you badge, with no window to close it from. **Close Session…** now stops a background session with the documented `claude stop <id>`:
+  - **Where:** the office right-click menu, the menu bar row's context menu, and a VoiceOver action, shown only for background sessions with a valid short id.
+  - **Confirmation:** an alert names the session and the exact command and says how to reopen it (`claude attach <id>` / `claude --resume`). Return doesn't pick the destructive button. Failures get an alert, because the office may be hidden.
+  - **Core:** `SessionCloser` builds `["stop", <id>]` (argv only; id `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`) and runs it against the session's own Claude root, reusing the poller's `CLAUDE_CONFIG_DIR` rule. `SessionPipeline.closeSession(id:confirmed:)` rebuilds the command from its own state and runs it only if it still matches what was confirmed. It then logs "stop ok/failed" to Diagnostics and triggers an early `claude agents` poll, so the salaryman leaves within seconds. The simulator never runs it.
+  - **Also:** a background session's card now reads "Background" (it read "Terminal" when its first sighting was a registry file). Clicking one copies `claude attach <id>` instead of failing to focus.
+- **Decisions:**
+  - Only background sessions. `claude stop` is the documented, conversation-keeping way to end them. Interactive sessions have no documented stop command, and signalling their processes risks the wrong process or lost work, so Kaisha never touches them (ADR-0005).
+  - The PRD's v1 non-goal now excludes only approving prompts, sending messages and stopping interactive sessions. Added FR-31; FR-24's menu lists Close Session.
+- **Security review** (security-reviewer agent): no high findings.
+  - **Fixed:**
+    - **Medium:** the PRD's security sections still said "read-only". Added TB8 and STRIDE Flow F, and reworded §13.4 and ASVS V4.
+    - **Lows:**
+      - The command must still match what was confirmed.
+      - The short id is cleared when `claude agents` stops listing the session, and duplicate ids are refused.
+      - A registry file can't flip `kind` away from `claude agents`.
+      - `ProcessRunner` sends SIGKILL 2 s after a timeout's SIGTERM.
+      - OSC and C1 controls are stripped from the error line.
+      - Cancel is the default button with the initial focus.
+      - An in-flight guard stops a second confirm from running stop twice.
+      - The pipeline test asserts it found the fake CLI.
+      - Finished background sessions aren't offered Close.
+  - **Kept:** a background session's Focus still copies `claude attach <id>`, matching FR-23's "session id copied" on any focus failure.
+- **Verified:**
+  - Core: 231 tests green (17 new: id validator table, which sessions get a command, finished and leaving sessions, the stale id cleared, registry vs agents `kind`, error-line cleaning, `stop` against the session's root with and without `CLAUDE_CONFIG_DIR`, exit codes, timeout, guards, SIGKILL after the grace period, and an end-to-end pipeline run where only the background session is stopped, a changed command is refused, and the session then leaves). Every test uses a fake `claude`, never the real CLI.
+  - App builds with no warnings; lint clean.
+  - Live read-only run (new Debug build, real `~/.claude` read-only, isolated `KAISHA_HOME`, fake `gh`): the stuck Budgeteer agent showed as "Background", and the Terminal and Desktop sessions were unchanged. Nothing was stopped.
+  - Local snapshot suite: the same 4 pixel diffs on a clean `main` worktree (office 3.69%, time card 3.85% / 0.75% / 0.83%), so they predate this change; local macOS rendering has drifted since the baselines were recorded. CI is the gate.
+- **Needs Ian:** right-click the "?" Budgeteer salaryman → **Close Session…** → **Close Session** to stop it (relaunch the Debug build first; the running copy is older). That run is also the first real `claude stop` from Kaisha; tell me if the alert shows an error.

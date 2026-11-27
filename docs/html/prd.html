@@ -128,7 +128,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <a class="skip" href="#content">Skip to content</a>
 <header class="topbar"><a class="brand" href="index.html"><span class="kanji">会社</span> Kaisha <span class="muted">docs</span></a></header>
 <div class="layout with-toc">
-<nav class="sidebar" aria-label="Documents"><p class="nav-group">Overview</p><ul><li><a href="readme.html">README</a></li></ul><p class="nav-group">Product</p><ul><li><a href="prd.html" aria-current="page">Product requirements</a></li></ul><p class="nav-group">Delivery</p><ul><li><a href="implementation-plan.html">Implementation plan</a></li><li><a href="progress-log.html">Progress log</a></li><li><a href="compliance-roadmap.html">Compliance roadmap</a></li></ul><p class="nav-group">Design</p><ul><li><a href="art-prompt-guide.html">Art prompt guide</a></li><li><a href="art-references.html">Art references</a></li><li><a href="design-profile.html">Design profile</a></li><li><a href="../art/midjourney-guide.html">Midjourney prompts <span class="muted">↗</span></a></li></ul><p class="nav-group">Decisions</p><ul><li><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a></li><li><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a></li><li><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a></li><li><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a></li></ul><p class="nav-group">Engineering</p><ul><li><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></li></ul></nav>
+<nav class="sidebar" aria-label="Documents"><p class="nav-group">Overview</p><ul><li><a href="readme.html">README</a></li></ul><p class="nav-group">Product</p><ul><li><a href="prd.html" aria-current="page">Product requirements</a></li></ul><p class="nav-group">Delivery</p><ul><li><a href="implementation-plan.html">Implementation plan</a></li><li><a href="progress-log.html">Progress log</a></li><li><a href="compliance-roadmap.html">Compliance roadmap</a></li></ul><p class="nav-group">Design</p><ul><li><a href="art-prompt-guide.html">Art prompt guide</a></li><li><a href="art-references.html">Art references</a></li><li><a href="design-profile.html">Design profile</a></li><li><a href="../art/midjourney-guide.html">Midjourney prompts <span class="muted">↗</span></a></li></ul><p class="nav-group">Decisions</p><ul><li><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a></li><li><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a></li><li><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a></li><li><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a></li><li><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a></li></ul><p class="nav-group">Engineering</p><ul><li><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></li></ul></nav>
 <main id="content" class="doc">
 <article>
 <h1 id="product-requirements-document--kaisha-会社">Product Requirements Document — <code>Kaisha</code> (会社)<a class="anchor" href="#product-requirements-document--kaisha-会社" aria-label="Link to this section">#</a></h1>
@@ -173,7 +173,7 @@ li.task { position: relative; padding-left: 1.75em; }
 </ol>
 <p><strong>Non-goals (v1)</strong></p>
 <ul>
-<li>Controlling sessions (no approving prompts, sending messages, stopping agents) — Kaisha is a read-only observer in v1.</li>
+<li>Controlling sessions (no approving prompts, sending messages or stopping interactive sessions) — Kaisha is an observer in v1. The one exception is FR-31: closing a <em>background</em> session through the documented <code>claude stop</code>, after the user confirms (ADR-0005).</li>
 <li>Showing transcript content or acting as a chat viewer.</li>
 <li>Cloud sessions (claude.ai/code web), claude.ai chats, or non-Claude agents.</li>
 <li>Accounts, servers, sync, or telemetry.</li>
@@ -345,7 +345,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <li><strong><code>claude-desktop</code></strong> → open <code>claude://code/continue?session=&lt;hostSessionId&gt;</code> (registry <code>hostSessionId</code>, format <code>local_&lt;uuid&gt;</code>), which opens that exact Code session (confirmed 2026-11-16, Spike S1). If the id is missing or the link fails, activate Claude.app instead.</li>
 <li><strong>On failure</strong> → a toast, with the session id copied to the clipboard.</li>
 </ul></li>
-<li><strong>FR-24</strong> The right-click menu offers Focus, Open PR, Reveal Project in Finder, Copy Session ID, Rename Label (local alias) and Pin Desk.</li>
+<li><strong>FR-24</strong> The right-click menu offers Focus, Open PR, Reveal Project in Finder, Copy Session ID, Rename Label (local alias), Pin Desk and, for background sessions, Close Session (FR-31).</li>
 </ul>
 <p><strong>Alerts</strong></p>
 <ul>
@@ -387,6 +387,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <li>a <strong>Copy diagnostics</strong> button (redacted).</li>
 </ul></li>
 <li><strong>FR-30</strong> An office simulator (Debug builds, plus ⌥-click in release) replays scripted timelines from <code>Simulator/*.json</code> to preview every state and animation without real sessions.</li>
+<li><strong>FR-31</strong> <strong>Close Session</strong> (added 2026-11-26, ADR-0005). A background session (<code>claude --bg</code>, <code>kind: background</code> in <code>claude agents --json</code>) can be closed from the office right-click menu, the menu bar row's context menu, or a VoiceOver action. Kaisha confirms with an alert that names the exact command, then runs <code>claude stop &lt;id&gt;</code> (argv only, validated short id, the session's own Claude root). The conversation is kept, and the session leaves the office within 5 s. Interactive sessions are never signalled. Clicking a background session copies <code>claude attach &lt;id&gt;</code>, because there's no window to focus. Its card shows "Background" as the host.</li>
 </ul>
 <h3 id="62-nice-to-have-post-v1">6.2 Nice-to-have (post-v1)<a class="anchor" href="#62-nice-to-have-post-v1" aria-label="Link to this section">#</a></h3>
 <ol>
@@ -545,6 +546,7 @@ li.task { position: relative; padding-left: 1.75em; }
 <tr><td>TB5</td><td>Kaisha → App Group → Widget</td><td>Minimal snapshot</td><td>Names, states and numbers only; versioned schema</td></tr>
 <tr><td>TB6</td><td>Update server → Kaisha (v1.1)</td><td>App binaries</td><td>HTTPS + Sparkle EdDSA + Developer ID + notarization</td></tr>
 <tr><td>TB7</td><td>Kaisha → Terminal / iTerm2 / tmux</td><td>Focus commands</td><td>TTY validated <code>^/dev/ttys[0-9]+$</code>; argv passing, no script string interpolation</td></tr>
+<tr><td>TB8</td><td>Kaisha → <code>claude stop</code> → a background session (FR-31)</td><td>A validated short id</td><td>Explicit confirmation every time, naming the exact command. Argv <code>[&quot;stop&quot;, &lt;id&gt;]</code>, no shell. Id regex <code>^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$</code>. Background sessions only, and the command must still match what was confirmed (ADR-0005)</td></tr>
 </tbody>
 </table></div>
 <h3 id="94-state-model">9.4 State model<a class="anchor" href="#94-state-model" aria-label="Link to this section">#</a></h3>
@@ -731,6 +733,7 @@ li.task { position: relative; padding-left: 1.75em; }
 │   ├── adr/0002-tiered-data-sources-and-bridge.md
 │   ├── adr/0003-direct-distribution-no-sandbox.md
 │   ├── adr/0004-no-undocumented-usage-api.md
+│   ├── adr/0005-close-background-sessions.md
 │   └── runbooks/{sessions-missing,statusline-broken,high-cpu}.md
 ├── scripts/
 │   ├── bootstrap.sh                   # brew bundle, pre-commit install, xcodegen
@@ -861,6 +864,17 @@ li.task { position: relative; padding-left: 1.75em; }
 <tr><td>I</td><td>Apple Events permission overreach</td><td>Request Automation for Terminal and iTerm2 only, lazily, on first focus</td></tr>
 </tbody>
 </table></div>
+<p><strong>Flow F — Close Session (TB8, FR-31)</strong></p>
+<div class="table"><table>
+<thead><tr><th>Threat</th><th>Scenario</th><th>Control</th></tr></thead>
+<tbody>
+<tr><td>T / E</td><td>A crafted id or <code>kind</code> in <code>claude agents --json</code> injects options or targets something else</td><td>Id regex (no leading <code>-</code>), argv only, background <code>kind</code> from <code>claude agents</code> only. The pipeline rebuilds the command from its own state and refuses it if it changed since the confirmation, if the session is leaving or finished, or if two sessions report the same id</td></tr>
+<tr><td>S</td><td>Something other than the user triggers a stop</td><td>Only the right-click menus and a VoiceOver action reach it, all behind the same confirmation alert, where Return picks Cancel. The <code>kaisha://</code> URL scheme has no close action, and the simulator never runs it</td></tr>
+<tr><td>D</td><td><code>claude stop</code> hangs</td><td>15 s timeout, then SIGTERM, then SIGKILL after a 2 s grace; one stop per session at a time</td></tr>
+<tr><td>I</td><td>The CLI's error text leaks into logs</td><td>Its first line, with control characters removed and capped at 160 characters, appears only in the alert. Logs and Diagnostics record "stop ok" / "stop failed" and an 8-character id prefix</td></tr>
+<tr><td>R</td><td>Did Kaisha stop it?</td><td>Diagnostics records every attempt and its outcome</td></tr>
+</tbody>
+</table></div>
 <p><strong>Flow E — Distribution and updates (TB6, v1.1)</strong></p>
 <div class="table"><table>
 <thead><tr><th>Threat</th><th>Scenario</th><th>Control</th></tr></thead>
@@ -873,9 +887,9 @@ li.task { position: relative; padding-left: 1.75em; }
 <div class="table"><table>
 <thead><tr><th>ASVS chapter</th><th>Applies to</th><th>Kaisha control</th></tr></thead>
 <tbody>
-<tr><td>V1 Architecture &amp; threat modeling</td><td>Whole app</td><td>§9 trust boundaries, §13.1 STRIDE, ADRs 0001–0004</td></tr>
+<tr><td>V1 Architecture &amp; threat modeling</td><td>Whole app</td><td>§9 trust boundaries, §13.1 STRIDE, ADRs 0001–0005</td></tr>
 <tr><td>V2 Authentication / V3 Sessions</td><td>—</td><td><strong>N/A</strong>: single-user local app, no accounts in v1. v2 licensing uses Lemon Squeezy keys (no passwords).</td></tr>
-<tr><td>V4 Access control</td><td>IPC, installer</td><td>Deny-by-default: IPC is write-only with an event allow-list; the only write to Claude Code config is the consented installer</td></tr>
+<tr><td>V4 Access control</td><td>IPC, installer, Close Session</td><td>Deny-by-default: IPC is write-only with an event allow-list. The only write to Claude Code config is the consented installer, and the only action on a session is the confirmed <code>claude stop</code> for background sessions (TB8)</td></tr>
 <tr><td>V5 Validation &amp; encoding</td><td>IPC frames, transcripts, registry, <code>gh</code> JSON, URL scheme</td><td>Schema validation, size caps, regexes for ids and TTYs, argv-only process spawning, AppleScript parameters</td></tr>
 <tr><td>V6 Stored cryptography</td><td>v2 license key</td><td>Keychain (<code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>)</td></tr>
 <tr><td>V7 Errors &amp; logging</td><td>All</td><td><code>os.Logger</code> with <code>.private</code> for paths, names and targets; no content, inputs or commands in logs; Diagnostics redaction</td></tr>
@@ -892,10 +906,10 @@ li.task { position: relative; padding-left: 1.75em; }
 <p>Deny-by-default capabilities:</p>
 <ul>
 <li>The bridge can only submit events.</li>
-<li>The app can only read Claude Code data.</li>
+<li>The app only reads Claude Code data, with one exception: Close Session (FR-31) runs <code>claude stop &lt;id&gt;</code> on a background session after the user confirms.</li>
 <li>The single write path into Claude Code (the installer) requires explicit consent each time.</li>
 <li>The widget can only read <code>snapshot.json</code>.</li>
-<li>There is no command channel from Kaisha into sessions in v1.</li>
+<li>There is no command channel from Kaisha into sessions in v1: no prompts, messages or permission decisions, and interactive sessions are never signalled.</li>
 </ul>
 <h3 id="135-data-classification">13.5 Data classification<a class="anchor" href="#135-data-classification" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
@@ -1245,6 +1259,7 @@ jobs:
 <li><code>docs/adr/0002-tiered-data-sources-and-bridge.md</code> — zero-config tier plus opt-in Enhanced Mode; a command-hook bridge over a Unix socket instead of HTTP hooks.</li>
 <li><code>docs/adr/0003-direct-distribution-no-sandbox.md</code> — notarized DMG + Sparkle; no App Store.</li>
 <li><code>docs/adr/0004-no-undocumented-usage-api.md</code> — plan limits only from the status line; never read Claude credentials.</li>
+<li><code>docs/adr/0005-close-background-sessions.md</code> — Close Session stops background sessions with the documented <code>claude stop</code>, on confirmation only; interactive sessions are never signalled.</li>
 </ul>
 <p><strong>References</strong></p>
 <ul>

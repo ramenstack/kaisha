@@ -86,6 +86,7 @@ What it changes:
 - **Hover** a salaryman for the session card: project, branch, activity, model, context, tokens, cost and PR.
 - **Click** to jump to the session: its Terminal/iTerm2 tab, its tmux pane, or the exact session in the Claude desktop app.
 - **Right-click** for Open PR, Reveal Project, Copy Session ID, Rename Label and Pin Desk.
+- **Close a background session** (`claude --bg`): right-click it in the office, or in the menu bar list, and choose **Close Session…**. Kaisha asks first, then runs `claude stop <id>`. The conversation is kept; `claude attach <id>` or `claude --resume` opens it again. Clicking a background session copies `claude attach <id>`. Terminal and Desktop sessions close where they run; Kaisha never stops them.
 - **Keyboard:** click the office, then use the arrow keys, Return (focus) and Space (card).
 - **Alerts:** notifications, sound and plan-limit alerts are off by default. Turn them on in **Settings → General → Alerts**.
 - **Diagnostics…** in the menu shows each data source's health and recent events. **Copy diagnostics** produces a report with no names, paths or content.

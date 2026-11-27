@@ -17,7 +17,10 @@ struct MenuBarContent: View {
             } else {
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(snapshot.allSessions) { session in
-                        SessionRow(session: session, paths: store.paths)
+                        SessionRow(
+                            session: session, paths: store.paths,
+                            onClose: panel.interaction.canClose(session)
+                                ? { panel.interaction.close(session) } : nil)
                     }
                 }
                 if !snapshot.overflow.isEmpty {
@@ -118,6 +121,8 @@ struct MenuBarContent: View {
 struct SessionRow: View {
     let session: SessionState
     let paths: Paths
+    /// Close Session (FR-31), offered only for background sessions.
+    var onClose: (() -> Void)?
 
     var body: some View {
         HStack(spacing: 8) {
@@ -138,6 +143,12 @@ struct SessionRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(session.name), \(session.activity.genericLabel)")
+        .accessibilityActions {
+            if let onClose { Button("Close session", action: onClose) }
+        }
         .help(paths.abbreviate(session.cwd))
+        .contextMenu {
+            if let onClose { Button("Close Session…", role: .destructive, action: onClose) }
+        }
     }
 }

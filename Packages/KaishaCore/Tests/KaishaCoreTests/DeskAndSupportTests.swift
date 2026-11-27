@@ -136,6 +136,17 @@ struct ProcessRunnerTests {
         #expect(result.timedOut)
     }
 
+    @Test("a child that ignores SIGTERM is killed after the grace period")
+    func killsAfterGrace() async throws {
+        let started = ContinuousClock.now
+        let result = try await ProcessRunner(killGrace: .milliseconds(300)).run(
+            executable: URL(fileURLWithPath: "/bin/sh"), arguments: ["-c", "trap '' TERM; while :; do :; done"],
+            environment: nil, currentDirectory: nil, timeout: .milliseconds(200))
+        #expect(result.timedOut)
+        #expect(result.exitCode == SIGKILL)
+        #expect(ContinuousClock.now - started < .seconds(3))
+    }
+
     @Test("reports launch failures")
     func launchFailure() async {
         await #expect(throws: ProcessRunnerError.self) {

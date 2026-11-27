@@ -14,7 +14,7 @@ struct SessionCardView: View {
                     .foregroundStyle(ActivityStyle.color(for: session.activity))
                 Text(displayName).font(.headline).lineLimit(1)
                 Spacer(minLength: 4)
-                Text(session.entrypoint.displayName).font(.caption2).foregroundStyle(Theme.textMuted)
+                Text(session.hostLabel).font(.caption2).foregroundStyle(Theme.textMuted)
             }
             Text(paths.abbreviate(session.cwd)).font(.caption).foregroundStyle(Theme.textMuted).lineLimit(1)
                 .truncationMode(.middle)

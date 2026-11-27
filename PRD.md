@@ -40,7 +40,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 5. **Sellable craft** — native, fast, delightful enough that other Claude Code users would pay for it (v2).
 
 **Non-goals (v1)**
-- Controlling sessions (no approving prompts, sending messages, stopping agents) — Kaisha is a read-only observer in v1.
+- Controlling sessions (no approving prompts, sending messages or stopping interactive sessions) — Kaisha is an observer in v1. The one exception is FR-31: closing a *background* session through the documented `claude stop`, after the user confirms (ADR-0005).
 - Showing transcript content or acting as a chat viewer.
 - Cloud sessions (claude.ai/code web), claude.ai chats, or non-Claude agents.
 - Accounts, servers, sync, or telemetry.
@@ -177,7 +177,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - **Other terminals** → activate the owning GUI app found by walking parent PIDs.
   - **`claude-desktop`** → open `claude://code/continue?session=<hostSessionId>` (registry `hostSessionId`, format `local_<uuid>`), which opens that exact Code session (confirmed 2026-11-16, Spike S1). If the id is missing or the link fails, activate Claude.app instead.
   - **On failure** → a toast, with the session id copied to the clipboard.
-- **FR-24** The right-click menu offers Focus, Open PR, Reveal Project in Finder, Copy Session ID, Rename Label (local alias) and Pin Desk.
+- **FR-24** The right-click menu offers Focus, Open PR, Reveal Project in Finder, Copy Session ID, Rename Label (local alias), Pin Desk and, for background sessions, Close Session (FR-31).
 
 **Alerts**
 - **FR-25** When a session enters `needsPermission` or `needsAnswer`:
@@ -210,6 +210,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - the last 200 events (metadata only);
   - a **Copy diagnostics** button (redacted).
 - **FR-30** An office simulator (Debug builds, plus ⌥-click in release) replays scripted timelines from `Simulator/*.json` to preview every state and animation without real sessions.
+- **FR-31** **Close Session** (added 2026-11-26, ADR-0005). A background session (`claude --bg`, `kind: background` in `claude agents --json`) can be closed from the office right-click menu, the menu bar row's context menu, or a VoiceOver action. Kaisha confirms with an alert that names the exact command, then runs `claude stop <id>` (argv only, validated short id, the session's own Claude root). The conversation is kept, and the session leaves the office within 5 s. Interactive sessions are never signalled. Clicking a background session copies `claude attach <id>`, because there's no window to focus. Its card shows "Background" as the host.
 
 ### 6.2 Nice-to-have (post-v1)
 1. Subagent sprites: kōhai (juniors) appear on `SubagentStart` and run errands for their senpai.
@@ -366,6 +367,7 @@ flowchart LR
 | TB5 | Kaisha → App Group → Widget | Minimal snapshot | Names, states and numbers only; versioned schema |
 | TB6 | Update server → Kaisha (v1.1) | App binaries | HTTPS + Sparkle EdDSA + Developer ID + notarization |
 | TB7 | Kaisha → Terminal / iTerm2 / tmux | Focus commands | TTY validated `^/dev/ttys[0-9]+$`; argv passing, no script string interpolation |
+| TB8 | Kaisha → `claude stop` → a background session (FR-31) | A validated short id | Explicit confirmation every time, naming the exact command. Argv `["stop", <id>]`, no shell. Id regex `^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$`. Background sessions only, and the command must still match what was confirmed (ADR-0005) |
 
 ### 9.4 State model
 
@@ -554,6 +556,7 @@ kaisha/
 │   ├── adr/0002-tiered-data-sources-and-bridge.md
 │   ├── adr/0003-direct-distribution-no-sandbox.md
 │   ├── adr/0004-no-undocumented-usage-api.md
+│   ├── adr/0005-close-background-sessions.md
 │   └── runbooks/{sessions-missing,statusline-broken,high-cpu}.md
 ├── scripts/
 │   ├── bootstrap.sh                   # brew bundle, pre-commit install, xcodegen
@@ -688,6 +691,16 @@ The same entry is repeated for every event in FR-9. Per the hooks docs, `command
 | T / E | Injection via a crafted TTY or session name into AppleScript or shell | TTY regex; AppleScript parameters via `NSAppleEventDescriptor` (no string building); `Process` argv (no shell) for `tmux` |
 | I | Apple Events permission overreach | Request Automation for Terminal and iTerm2 only, lazily, on first focus |
 
+**Flow F — Close Session (TB8, FR-31)**
+
+| Threat | Scenario | Control |
+|---|---|---|
+| T / E | A crafted id or `kind` in `claude agents --json` injects options or targets something else | Id regex (no leading `-`), argv only, background `kind` from `claude agents` only. The pipeline rebuilds the command from its own state and refuses it if it changed since the confirmation, if the session is leaving or finished, or if two sessions report the same id |
+| S | Something other than the user triggers a stop | Only the right-click menus and a VoiceOver action reach it, all behind the same confirmation alert, where Return picks Cancel. The `kaisha://` URL scheme has no close action, and the simulator never runs it |
+| D | `claude stop` hangs | 15 s timeout, then SIGTERM, then SIGKILL after a 2 s grace; one stop per session at a time |
+| I | The CLI's error text leaks into logs | Its first line, with control characters removed and capped at 160 characters, appears only in the alert. Logs and Diagnostics record "stop ok" / "stop failed" and an 8-character id prefix |
+| R | Did Kaisha stop it? | Diagnostics records every attempt and its outcome |
+
 **Flow E — Distribution and updates (TB6, v1.1)**
 
 | Threat | Scenario | Control |
@@ -700,9 +713,9 @@ ASVS targets web apps, so only the applicable chapters are mapped. N/A chapters 
 
 | ASVS chapter | Applies to | Kaisha control |
 |---|---|---|
-| V1 Architecture & threat modeling | Whole app | §9 trust boundaries, §13.1 STRIDE, ADRs 0001–0004 |
+| V1 Architecture & threat modeling | Whole app | §9 trust boundaries, §13.1 STRIDE, ADRs 0001–0005 |
 | V2 Authentication / V3 Sessions | — | **N/A**: single-user local app, no accounts in v1. v2 licensing uses Lemon Squeezy keys (no passwords). |
-| V4 Access control | IPC, installer | Deny-by-default: IPC is write-only with an event allow-list; the only write to Claude Code config is the consented installer |
+| V4 Access control | IPC, installer, Close Session | Deny-by-default: IPC is write-only with an event allow-list. The only write to Claude Code config is the consented installer, and the only action on a session is the confirmed `claude stop` for background sessions (TB8) |
 | V5 Validation & encoding | IPC frames, transcripts, registry, `gh` JSON, URL scheme | Schema validation, size caps, regexes for ids and TTYs, argv-only process spawning, AppleScript parameters |
 | V6 Stored cryptography | v2 license key | Keychain (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) |
 | V7 Errors & logging | All | `os.Logger` with `.private` for paths, names and targets; no content, inputs or commands in logs; Diagnostics redaction |
@@ -718,10 +731,10 @@ None in v1 — local single-user; IPC is authenticated by filesystem permissions
 ### 13.4 Authorization
 Deny-by-default capabilities:
 - The bridge can only submit events.
-- The app can only read Claude Code data.
+- The app only reads Claude Code data, with one exception: Close Session (FR-31) runs `claude stop <id>` on a background session after the user confirms.
 - The single write path into Claude Code (the installer) requires explicit consent each time.
 - The widget can only read `snapshot.json`.
-- There is no command channel from Kaisha into sessions in v1.
+- There is no command channel from Kaisha into sessions in v1: no prompts, messages or permission decisions, and interactive sessions are never signalled.
 
 ### 13.5 Data classification
 
@@ -1034,6 +1047,7 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 - `docs/adr/0002-tiered-data-sources-and-bridge.md` — zero-config tier plus opt-in Enhanced Mode; a command-hook bridge over a Unix socket instead of HTTP hooks.
 - `docs/adr/0003-direct-distribution-no-sandbox.md` — notarized DMG + Sparkle; no App Store.
 - `docs/adr/0004-no-undocumented-usage-api.md` — plan limits only from the status line; never read Claude credentials.
+- `docs/adr/0005-close-background-sessions.md` — Close Session stops background sessions with the documented `claude stop`, on confirmation only; interactive sessions are never signalled.
 
 **References**
 - Claude Code hooks: https://code.claude.com/docs/en/hooks.md
