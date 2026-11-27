@@ -679,3 +679,14 @@
   - Office renders before and after match: Quiet moves from the far island by the door to the windows, and Busy goes the other way.
   - The check fails as it should on a wrong expectation (tested against a hand-made state file).
 - **Not verified:** a screenshot of the window itself. `screencapture` needs Screen Recording, which the shell doesn't have.
+
+## 2026-11-27 — GitHub Actions ran out; skip the macOS rerun after a merge
+- **What:** CI stopped starting jobs ("recent account payments have failed or your spending limit needs to be increased"). The repo had used the whole $12 of included Actions compute for November (GitHub Free, private repo):
+  - macOS `core-tests-and-build`: 183 min, $11.35 (126 min on pull requests, 57 min rerun on main after merges);
+  - Linux jobs: 190 min, $1.14; Dependabot is free.
+- **Change:** on a push to main, the `changes` job now looks up the merged PR the commit came from. If that PR head's tree is identical to main's and its `ci-ok` passed, the macOS job is skipped, because that exact code was already tested.
+  - Any lookup failure, a different tree (main moved before the merge) or a head that wasn't green falls through to the usual path filter.
+  - The job gains read-only `pull-requests` and `checks` permissions for the lookups.
+  - Saves about $3.50 a month at November's pace (the 18 macOS reruns on main).
+- **Verified:** ran the new step locally against real data. All of the last 12 merges to main are recognized as already tested, and the initial commit (no PR) falls through. With a shimmed `git` or `gh`, the macOS job still runs on a code change when the tree differs, the PR head isn't green, or the GitHub API fails. Pull request runs are unchanged.
+- **Not verified:** the change on GitHub itself, because Actions is blocked. The PR waits until Ian adds a payment method and an Actions budget, or until the included compute resets at 00:00 UTC on 2026-12-01.
