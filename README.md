@@ -43,17 +43,21 @@
 
 Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). The pages are generated from the Markdown below by `scripts/build-docs.sh` and use Ian's **Almanac** design system (Paper, with Night in dark mode).
 
-| Doc | Purpose |
-|---|---|
-| [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md) | **Expense slip: where to find it and how cost is calculated** |
-| [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md) | Turning on Enhanced Mode, and what to do when it won't |
-| [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
-| [`docs/implementation-plan.md`](docs/implementation-plan.md) | Phased checklist driven by `/build` |
-| [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md) | Art style bible and prompts for producing all sprites and UI |
-| [`docs/art/midjourney-guide.html`](docs/art/midjourney-guide.html) | The same prompts adapted for Midjourney, with copy buttons and a progress checklist (open in a browser) |
-| [`docs/adr/`](docs/adr/) | Architecture decision records |
-| [`docs/compliance-roadmap.md`](docs/compliance-roadmap.md) | What's needed before selling |
-| [`docs/progress-log.md`](docs/progress-log.md) | Dated progress notes |
+[`docs/README.md`](docs/README.md) maps the folder: what lives where, and where a new doc goes.
+
+| Group | Doc | Purpose |
+|---|---|---|
+| Guides | [`docs/guides/rebuild-and-run.md`](docs/guides/rebuild-and-run.md) | **Rebuild from main and relaunch Kaisha** (`scripts/rebuild-and-run.sh`) |
+| Guides | [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md) | Turning on Enhanced Mode, and what to do when it won't |
+| Guides | [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md) | **Expense slip: where to find it and how cost is calculated** |
+| Product | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
+| Delivery | [`docs/implementation-plan.md`](docs/implementation-plan.md) | Phased checklist driven by `/build` |
+| Delivery | [`docs/progress-log.md`](docs/progress-log.md) | Dated progress notes |
+| Delivery | [`docs/compliance-roadmap.md`](docs/compliance-roadmap.md) | What's needed before selling |
+| Design | [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md) | Art style bible and prompts for producing all sprites and UI |
+| Design | [`docs/art/midjourney-guide.html`](docs/art/midjourney-guide.html) | The same prompts adapted for Midjourney, with copy buttons and a progress checklist (open in a browser) |
+| Decisions | [`docs/adr/`](docs/adr/) | Architecture decision records |
+| Engineering | [`CLAUDE.md`](CLAUDE.md) | Commands, rules and security boundaries for coding agents |
 
 ## Requirements
 
@@ -68,6 +72,8 @@ Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). T
    - Tokens and cost appear right away for live sessions. The full 7-day history fills in over a few minutes on first launch: Kaisha reads transcripts at 2 MB/s at low priority.
 3. Optional: add the **Kaisha Office** widget (right-click the desktop → Edit Widgets) in small, medium or large.
 
+**Getting updates:** Kaisha has no installer yet. After a fix merges, run `scripts/rebuild-and-run.sh`: it pulls `main`, rebuilds and relaunches Kaisha. See [`docs/guides/rebuild-and-run.md`](docs/guides/rebuild-and-run.md).
+
 ### Enhanced Mode (optional)
 
 Without it, Kaisha polls `claude agents` every 10 s, so a short permission prompt can come and go unseen. Enhanced Mode adds background hooks and a status line wrapper. With it:
@@ -78,7 +84,7 @@ Without it, Kaisha polls `claude agents` every 10 s, so a short permission promp
 1. **Settings… → Enhanced Mode** (or **Enable Enhanced Mode…** on the time card), review the exact `settings.json` change, then click **Enable Enhanced Mode**.
 2. Restart running sessions so they pick up the hooks.
 
-Won't turn on? See [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md). Builds before 2026-11-27 couldn't open the Enhanced Mode tab at all; update and relaunch.
+Won't turn on? See [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md). Builds before 2026-11-27 couldn't open the Enhanced Mode tab at all: run `scripts/rebuild-and-run.sh` to get the fix.
 
 What it changes:
 - Every hook is `async: true`, so it can't block, approve or change a session.
@@ -110,6 +116,7 @@ In-app: **Settings → Enhanced Mode → Disable**. That removes exactly Kaisha'
 
 ```bash
 scripts/bootstrap.sh                                   # brew bundle, pre-commit install, xcodegen generate
+scripts/rebuild-and-run.sh                             # pull main, build Debug, relaunch Kaisha
 swift test --package-path Packages/KaishaCore          # Core tests (fast)
 xcodegen generate && xcodebuild -scheme Kaisha -destination 'platform=macOS' build
 scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge

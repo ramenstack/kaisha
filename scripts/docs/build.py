@@ -29,6 +29,9 @@ def documents():
     """(source, slug, title, group, blurb) in navigation order."""
     docs = [
         ("README.md", "readme", "README", "Overview", "What Kaisha is, setup, Enhanced Mode, using it, development."),
+        ("docs/README.md", "docs-map", "Docs map", "Overview", "Where each doc lives, and where a new one goes."),
+        ("docs/guides/rebuild-and-run.md", "guide-rebuild-and-run", "Rebuild and relaunch", "Guides",
+         "Get a fix onto your Mac: scripts/rebuild-and-run.sh pulls main, builds and relaunches Kaisha."),
         ("docs/guides/expense-slip.md", GUIDE_EXPENSE_SLUG, "Expense slip: where and how", "Guides",
          "Where the cost readout sits in the menu, and exactly how today's and 7-day cost are calculated."),
         ("docs/guides/enhanced-mode.md", "guide-enhanced-mode", "Enhanced Mode", "Guides",

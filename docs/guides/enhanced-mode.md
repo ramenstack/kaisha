@@ -1,5 +1,7 @@
 # Enhanced Mode: turn it on, and fix it when it won't
 
+> **Built before `2026-11-27`?** That build can't open the Enhanced Mode tab. Run `scripts/rebuild-and-run.sh` first ([Rebuild and relaunch](rebuild-and-run.md)).
+
 Enhanced Mode adds background hooks and a status line wrapper to your Claude Code settings. With it you see a permission prompt within a second, what each session is doing, your plan limits on the **Time card**, and each session's own cost on the [Expense slip](expense-slip.md).
 
 ## Turn it on
@@ -18,7 +20,7 @@ Kaisha backs up `settings.json` first, writes the change atomically, re-reads it
 
 | What you see | Why | Fix |
 |---|---|---|
-| Clicking the **Enhanced Mode** tab leaves you on General; **Review Enhanced Mode…** or **Enable Enhanced Mode…** does nothing | Builds before `2026-11-27`: the tab couldn't be selected, and those buttons opened Settings with an API macOS no longer honours | Update Kaisha (or rebuild from `main`) and relaunch it |
+| Clicking the **Enhanced Mode** tab leaves you on General; **Review Enhanced Mode…** or **Enable Enhanced Mode…** does nothing | Builds before `2026-11-27`: the tab couldn't be selected, and those buttons opened Settings with an API macOS no longer honours | Rebuild from `main` and relaunch: run `scripts/rebuild-and-run.sh` ([Rebuild and relaunch](rebuild-and-run.md)) |
 | Pill says **Problem**: "settings.json isn't strict JSON (comments or trailing commas?)" | Claude Code accepts a few things strict JSON doesn't | Remove comments and trailing commas from `~/.claude/settings.json`, then **Try again** |
 | "Your status line isn't a command, so Kaisha can't wrap it." | `statusLine` exists but isn't `{"type": "command", "command": …}` | Make it a command status line, or remove it, then **Try again** |
 | "settings.json has an unexpected shape" | `hooks` isn't an object, or an event under it isn't a list | Fix the shape; Claude Code's own `/hooks` shows the expected one |
