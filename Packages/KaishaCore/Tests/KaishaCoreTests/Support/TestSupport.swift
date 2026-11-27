@@ -69,22 +69,25 @@ extension Date {
 /// Builds registry JSON for tests.
 func registryJSON(
     pid: Int, sessionId: String, status: String = "busy", name: String = "Test", cwd: String = "/tmp/project",
-    entrypoint: String = "cli", startedAt: Int = 1_794_850_000_000
+    entrypoint: String = "cli", startedAt: Int = 1_794_850_000_000, statusUpdatedAt: Date? = nil
 ) -> Data {
-    let object: [String: Any] = [
+    var object: [String: Any] = [
         "pid": pid, "sessionId": sessionId, "status": status, "name": name, "cwd": cwd,
         "entrypoint": entrypoint, "startedAt": startedAt, "kind": "interactive",
     ]
+    if let statusUpdatedAt { object["statusUpdatedAt"] = Int(statusUpdatedAt.timeIntervalSince1970 * 1000) }
     return (try? JSONSerialization.data(withJSONObject: object)) ?? Data()
 }
 
 func registryEntry(
     pid: Int32 = 100, sessionId: String = "11111111-1111-4111-8111-111111111111", status: String = "busy",
-    name: String = "Test", startedAt: Int = 1_794_850_000_000
+    name: String = "Test", startedAt: Int = 1_794_850_000_000, statusUpdatedAt: Date? = nil
 ) -> RegistryEntry {
     // swiftlint:disable:next force_unwrapping
     RegistryEntry(
-        data: registryJSON(pid: Int(pid), sessionId: sessionId, status: status, name: name, startedAt: startedAt))!
+        data: registryJSON(
+            pid: Int(pid), sessionId: sessionId, status: status, name: name, startedAt: startedAt,
+            statusUpdatedAt: statusUpdatedAt))!
 }
 
 func agentsSnapshot(_ entries: [[String: Any]], rootId: String = ClaudeRoot.defaultId, at: Date) -> AgentsSnapshot {

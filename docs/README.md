@@ -24,6 +24,7 @@ Where Kaisha's documentation lives, and where a new doc goes. Markdown is the so
 | [Rebuild and relaunch Kaisha](guides/rebuild-and-run.md) | Getting a fix onto your Mac: `scripts/rebuild-and-run.sh` |
 | [Enhanced Mode](guides/enhanced-mode.md) | Turning it on, and what each problem message means |
 | [Expense slip](guides/expense-slip.md) | Where the cost readout is, and how it's calculated |
+| [Waiting room](guides/waiting-room.md) | Sessions quiet 12 h+ leave their desks: who goes, where to see them, the setting |
 
 ## Adding or changing a doc
 

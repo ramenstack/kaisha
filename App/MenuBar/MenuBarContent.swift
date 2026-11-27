@@ -6,6 +6,8 @@ struct MenuBarContent: View {
     let store: Store
     let panel: OfficePanelController
     @Environment(\.openWindow) private var openWindow
+    @AppStorage("menu.waitingRoomExpanded") private var waitingRoomExpanded = false
+    @AppStorage(Store.Keys.waitingRoomHours) private var waitingRoomHours = WaitingRoom.defaultHours
 
     var body: some View {
         let snapshot = store.snapshot
@@ -16,13 +18,7 @@ struct MenuBarContent: View {
                 emptyState(snapshot)
             } else {
                 VStack(alignment: .leading, spacing: 6) {
-                    ForEach(snapshot.allSessions) { session in
-                        SessionRow(
-                            session: session, paths: store.paths,
-                            onFocus: { panel.interaction.focus(session) },
-                            onClose: panel.interaction.canClose(session)
-                                ? { panel.interaction.close(session) } : nil)
-                    }
+                    ForEach(snapshot.atWork) { session in row(session) }
                 }
                 // Focus feedback ("…copied", "brought the terminal forward") also shows here: the
                 // office panel, where it normally appears, may be hidden.
@@ -36,6 +32,9 @@ struct MenuBarContent: View {
                     Text("+\(snapshot.overflow.count) in the break room")
                         .font(.caption)
                         .foregroundStyle(Theme.textMuted)
+                }
+                if !snapshot.waitingRoom.isEmpty {
+                    waitingRoom(snapshot.waitingRoom)
                 }
             }
             TimeCardView(
@@ -67,6 +66,33 @@ struct MenuBarContent: View {
         }
         .padding(12)
         .frame(width: 340)
+    }
+
+    private func row(_ session: SessionState, since: Date? = nil) -> some View {
+        SessionRow(
+            session: session, paths: store.paths, since: since,
+            onFocus: { panel.interaction.focus(session) },
+            onClose: panel.interaction.canClose(session) ? { panel.interaction.close(session) } : nil)
+    }
+
+    /// Sessions quiet long enough to leave their desks (FR-32); still clickable.
+    private func waitingRoom(_ sessions: [SessionState]) -> some View {
+        DisclosureGroup(isExpanded: $waitingRoomExpanded) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(sessions) { session in row(session, since: session.idleStartedAt) }
+            }
+            .padding(.top, 4)
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "chair.lounge").foregroundStyle(Theme.textMuted)
+                Text("Waiting room").font(.callout)
+                Text("待合室").font(.caption2).foregroundStyle(Theme.textMuted)
+                Spacer()
+                Text("\(sessions.count) quiet \(waitingRoomHours) h+")
+                    .font(.caption).foregroundStyle(Theme.textMuted)
+            }
+        }
+        .accessibilityLabel("Waiting room, \(sessions.count) quiet sessions")
     }
 
     /// Office simulator (FR-30): Debug builds, or hold ⌥ while opening the menu.
@@ -101,9 +127,12 @@ struct MenuBarContent: View {
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(Theme.accentText)
             } else if !snapshot.isEmpty {
-                Text("\(snapshot.seated.count + snapshot.overflow.count) at work")
-                    .font(.caption)
-                    .foregroundStyle(Theme.textMuted)
+                Text(
+                    "\(snapshot.seated.count + snapshot.overflow.count) at work"
+                        + (snapshot.waitingRoom.isEmpty ? "" : " · \(snapshot.waitingRoom.count) waiting")
+                )
+                .font(.caption)
+                .foregroundStyle(Theme.textMuted)
             }
         }
     }
@@ -130,6 +159,8 @@ struct MenuBarContent: View {
 struct SessionRow: View {
     let session: SessionState
     let paths: Paths
+    /// The time the trailing clock counts from (the waiting room passes when it went quiet).
+    var since: Date?
     /// Go to the session's window (FR-23), the same as clicking its salaryman.
     var onFocus: () -> Void
     /// Close Session (FR-31), offered only for background sessions.
@@ -171,7 +202,7 @@ struct SessionRow: View {
                     .lineLimit(1)
             }
             Spacer(minLength: 4)
-            Text(session.activitySince, style: .relative)
+            Text(since ?? session.activitySince, style: .relative)
                 .font(.caption.monospacedDigit())
                 .foregroundStyle(Theme.textMuted)
         }

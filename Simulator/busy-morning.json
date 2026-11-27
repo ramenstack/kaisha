@@ -46,6 +46,19 @@
    "name": "Docs research",
    "project": "docs-research",
    "branch": "feat/docs-research"
+  },
+  {
+   "key": "w1",
+   "name": "Old spike",
+   "project": "old-spike",
+   "branch": "spike/canvas",
+   "quietHours": 14
+  },
+  {
+   "key": "w2",
+   "name": "Release notes",
+   "project": "release-notes",
+   "quietHours": 26
   }
  ],
  "steps": [
@@ -271,6 +284,16 @@
   {
    "at": 54,
    "session": "a",
+   "activity": "idle"
+  },
+  {
+   "at": 0,
+   "session": "w1",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w2",
    "activity": "idle"
   }
  ]

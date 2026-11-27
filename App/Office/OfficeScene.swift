@@ -22,6 +22,8 @@ final class OfficeScene: SKScene {
     private let emptyLabel = PlaceholderArt.label("No one's at work yet", size: 11, color: .white, bold: true)
     private let hintLabel = PlaceholderArt.label("", size: 8, color: .white)
     private let overflowLabel = PlaceholderArt.label("", size: 8, color: PlaceholderArt.ink, bold: true)
+    /// The waiting room sign (FR-32): empty, so invisible, while no one is waiting.
+    private let waitingLabel = PlaceholderArt.label("", size: 8, color: PlaceholderArt.shirt, bold: true)
 
     override init(size: CGSize) {
         super.init(size: size)
@@ -77,9 +79,18 @@ final class OfficeScene: SKScene {
     ) {
         let seated = snapshot.seated.filter { $0.deskIndex != nil }
         let liveIds = Set(seated.map(\.id))
+        let waitingIds = Set(snapshot.waitingRoom.map(\.id))
+        let elevator = OfficeLayout.grid.point(OfficeLayout.elevator.x, OfficeLayout.elevator.y)
         for (id, node) in characters where !liveIds.contains(id) {
-            node.removeFromParent()
             characters[id] = nil
+            if waitingIds.contains(id), !reduceMotion {
+                // Off to the waiting room: walk to the elevator, then fade out.
+                node.move(to: elevator, reduceMotion: false) { [weak node] in
+                    node?.run(.sequence([.fadeOut(withDuration: 0.3), .removeFromParent()]))
+                }
+            } else {
+                node.removeFromParent()
+            }
         }
 
         var occupants: [Int: SessionState] = [:]
@@ -95,7 +106,6 @@ final class OfficeScene: SKScene {
         for session in seated.sorted(by: { $0.activitySince < $1.activitySince }) {
             queues[AnimationCatalog.clip(for: session.activity).place, default: []].append(session.id)
         }
-        let elevator = OfficeLayout.grid.point(OfficeLayout.elevator.x, OfficeLayout.elevator.y)
 
         for session in seated {
             guard let desk = session.deskIndex, desk < OfficeLayout.slots.count else { continue }
@@ -147,15 +157,20 @@ final class OfficeScene: SKScene {
     }
 
     private func updateOverlays(_ snapshot: OfficeSnapshot) {
-        let empty = snapshot.isEmpty
+        let empty = snapshot.atWork.isEmpty
         dimmer.isHidden = !empty
         emptyLabel.isHidden = !empty
         hintLabel.isHidden = !empty
         hintLabel.text =
-            snapshot.health.missingRoots.isEmpty
-            ? "Start a Claude Code session and it will take a desk."
-            : "Claude Code's data folder wasn't found. See Diagnostics."
+            if !snapshot.waitingRoom.isEmpty {
+                "Everyone is in the waiting room. Any activity brings them back."
+            } else if snapshot.health.missingRoots.isEmpty {
+                "Start a Claude Code session and it will take a desk."
+            } else {
+                "Claude Code's data folder wasn't found. See Diagnostics."
+            }
         overflowLabel.text = snapshot.overflow.isEmpty ? "" : "+\(snapshot.overflow.count) in the break room"
+        waitingLabel.text = snapshot.waitingRoom.isEmpty ? "" : "待合室 · \(snapshot.waitingRoom.count) waiting"
     }
 
     // MARK: Static office
@@ -189,6 +204,9 @@ final class OfficeScene: SKScene {
         overflowLabel.position = CGPoint(x: 70, y: 14)
         overflowLabel.zPosition = 2_000
         addChild(overflowLabel)
+        waitingLabel.position = CGPoint(x: OfficeLayout.canvas.width - 70, y: 14)
+        waitingLabel.zPosition = 2_000
+        addChild(waitingLabel)
 
         dimmer.position = CGPoint(x: OfficeLayout.canvas.width / 2, y: OfficeLayout.canvas.height / 2)
         dimmer.fillColor = NSColor.black.withAlphaComponent(0.45)

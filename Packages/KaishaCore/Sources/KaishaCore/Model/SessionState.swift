@@ -35,6 +35,10 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     public internal(set) var pr: PRStatus?
     /// Subagents in flight (SubagentStart − SubagentStop).
     public internal(set) var subagentCount = 0
+    /// When the session last stopped working, as best Kaisha knows; nil while it works or needs you.
+    /// Claude Code's own registry status time when the registry says idle (so it survives a Kaisha
+    /// relaunch), else when Kaisha first saw it idle. Drives the waiting room (FR-32).
+    public internal(set) var idleStartedAt: Date?
 
     // Source signals (module-internal bookkeeping for the reducer).
     var registryActivity: Activity?
@@ -52,6 +56,8 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     var transient: Activity?
     var transientUntil: Date?
     var idleSince: Date?
+    /// The registry's `statusUpdatedAt`: when Claude Code last changed this session's status.
+    var registryStatusAt: Date?
 
     init(id: String, rootId: String, name: String, cwd: String, entrypoint: Entrypoint, activity: Activity, now: Date) {
         self.id = id

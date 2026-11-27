@@ -122,8 +122,12 @@ struct OfficeView: View {
     }
 
     private var accessibilitySummary: String {
-        let sessions = store.snapshot.allSessions
-        guard !sessions.isEmpty else { return "Office: no one's at work yet" }
-        return "Office: " + sessions.map { "\($0.name), \($0.activity.label)" }.joined(separator: "; ")
+        let sessions = store.snapshot.atWork
+        let waiting = store.snapshot.waitingRoom.count
+        let room = waiting > 0 ? "; \(waiting) in the waiting room" : ""
+        guard !sessions.isEmpty else {
+            return waiting > 0 ? "Office: everyone is in the waiting room" : "Office: no one's at work yet"
+        }
+        return "Office: " + sessions.map { "\($0.name), \($0.activity.label)" }.joined(separator: "; ") + room
     }
 }

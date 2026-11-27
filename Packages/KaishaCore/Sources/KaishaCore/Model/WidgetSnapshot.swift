@@ -77,7 +77,7 @@ public struct WidgetSnapshot: Codable, Sendable, Equatable {
         self.init(
             generatedAt: office.generatedAt,
             needsYou: office.needsYouCount,
-            desks: office.allSessions.map { session in
+            desks: office.atWork.map { session in
                 Desk(
                     deskIndex: session.deskIndex ?? -1, label: session.plateLabel,
                     activityCode: session.activity.code, since: session.activitySince,

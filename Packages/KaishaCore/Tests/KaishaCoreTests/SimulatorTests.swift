@@ -47,6 +47,10 @@ struct SimulatorTests {
         #expect(!timeline.snapshot(at: 56, now: .t0).seated.contains { $0.name == "Docs research" })
         #expect(timeline.snapshot(at: 60, now: .t0).seated.map(\.name) == ["Shop checkout"])  // looped
         #expect(timeline.snapshot(at: 13, now: .t0).limits?.fiveHour?.usedPercentage == 58)
+        // Two sessions quiet for 26 h and 14 h start in the waiting room, longest-quiet first.
+        let start = timeline.snapshot(at: 0, now: .t0)
+        #expect(start.waitingRoom.map(\.name) == ["Release notes", "Old spike"])
+        #expect(!start.seated.contains { $0.name == "Old spike" })
     }
 
     @Test("invalid timelines are rejected with a reason")
