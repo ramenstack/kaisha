@@ -123,6 +123,7 @@
 - [x] ✓ completed 2026-11-26 Close Session for background sessions: `claude stop <id>` after confirmation, from the office and menu bar (FR-31, ADR-0005; requested by Ian)
 - [x] ✓ completed 2026-11-27 Click a session in the menu bar list to go to its window, the same focus as the office (FR-21, FR-23; requested by Ian)
 - [x] ✓ completed 2026-11-27 Waiting room: sessions quiet 12 h+ leave their desks; any activity brings them back (FR-32; requested by Ian)
+- [x] ✓ completed 2026-11-27 Waiting Room window (2F lounge, thresholds, list), removal after 48 h there, desks by activity near the windows, and the 2F/3F floor art prompts (FR-32, FR-33; requested by Ian)
 - [ ] [MANUAL] Decide pricing (PRD Open Question 5) and create a Lemon Squeezy store + product
 - [ ] Implement license activation + 14-day trial (key in Keychain, offline grace period)
 - [ ] Write the EULA and privacy policy (per `docs/compliance-roadmap.md`)

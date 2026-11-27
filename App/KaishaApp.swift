@@ -21,6 +21,11 @@ struct KaishaApp: App {
             DiagnosticsView(store: appDelegate.store)
         }
         .defaultSize(width: 620, height: 640)
+
+        Window("Waiting Room", id: WaitingRoomWindow.id) {
+            WaitingRoomView(store: appDelegate.store, panel: appDelegate.panelController)
+        }
+        .defaultSize(width: 560, height: 780)
     }
 }
 
@@ -43,6 +48,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #if DEBUG
             renderGallery()
             renderPhaseOneOneChecks()
+            if DebugRender.waitingTarget != nil {
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(3))
+                    SettingsRouter.shared.openWaitingRoom()
+                }
+            }
         #endif
     }
 
@@ -92,6 +103,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             DebugGallery.render("menu", size: CGSize(width: 340, height: 820), delay: .seconds(12)) {
                 MenuBarContent(store: store, panel: self.panelController)
+            }
+            DebugGallery.render("waiting-room", size: CGSize(width: 560, height: 780), delay: .seconds(8)) {
+                WaitingRoomView(store: store, panel: self.panelController)
             }
             DebugGallery.render("enhanced-mode", size: CGSize(width: 520, height: 720)) {
                 EnhancedModeView(

@@ -102,4 +102,43 @@ struct PipelineIntegrationTests {
         #expect(waitingAgain)
         await pipeline.stop()
     }
+
+    @Test("after 48 h in the waiting room a session is no longer shown; active sessions sit by the windows")
+    func removalAndZones() async throws {
+        let gone = "33333333-4444-4555-8666-777777777777"
+        let temp = try ShortTempDirectory()
+        let claude = temp.url.appending(path: "c")
+        try FileManager.default.createDirectory(
+            at: claude.appending(path: "sessions"), withIntermediateDirectories: true)
+        try registryJSON(pid: 4545, sessionId: sessionId, status: "busy", name: "Working")
+            .write(to: claude.appending(path: "sessions/4545.json"))
+        let wentIdle = Date().addingTimeInterval(-61 * 3600)
+        try registryJSON(pid: 4646, sessionId: gone, status: "idle", name: "Gone", statusUpdatedAt: wentIdle)
+            .write(to: claude.appending(path: "sessions/4646.json"))
+        let paths = Paths(
+            kaishaHome: temp.url.appending(path: "k"), appSupport: temp.url.appending(path: "a"),
+            claudeRoots: [ClaudeRoot.make(path: claude, isDefault: true)], homeDirectory: temp.url)
+        let pipeline = SessionPipeline(
+            paths: paths, environment: ["PATH": "/nonexistent"], liveness: FakeLiveness(alive: [4545, 4646]),
+            prConfig: nil)
+        await pipeline.setWindowDeskOrder([9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 11, 10])
+        let stream = await pipeline.snapshots()
+        var iterator = stream.makeAsyncIterator()
+
+        var seen: OfficeSnapshot?
+        while seen == nil, let snapshot = await iterator.next() {
+            if snapshot.removedFromWaitingRoom == 1, snapshot.seated.first?.deskIndex == 9 { seen = snapshot }
+        }
+        let snapshot = try #require(seen)
+        #expect(!snapshot.allSessions.contains { $0.id == gone })
+        #expect(snapshot.seated.map(\.id) == [sessionId])
+
+        await pipeline.setWaitingRoom(hours: 12, removeAfterHours: 0)  // keep everyone in the room
+        var back = false
+        while !back, let next = await iterator.next() {
+            back = next.waitingRoom.map(\.id) == [gone] && next.removedFromWaitingRoom == 0
+        }
+        #expect(back)
+        await pipeline.stop()
+    }
 }

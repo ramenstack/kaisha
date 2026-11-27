@@ -1,46 +1,60 @@
-# Waiting room (待合室)
+# Waiting room (待合室) and desks by activity
 
-Sessions with no activity for 12 hours leave their desks for the waiting room, so the office shows who's actually working. Any new activity brings a session straight back, to its old desk when that desk is still free.
+Kaisha keeps the office about who's working. Active sessions sit by the windows, and sessions quiet for 5 minutes move to desks farther away. After 12 hours quiet, a session leaves for the waiting room, a second floor (2F) with its own window. After 48 hours there, it's removed. Any activity brings a session straight back to the office.
 
-## Where to see it
+## Where to see the waiting room
 
-- **Office:** a quiet session walks to the elevator and fades out. The sign at the bottom right counts them: **待合室 · 3 waiting**. If everyone is waiting, the office says so.
-- **Menu bar:** click the 会社 icon. Under the sessions at work, **Waiting room 待合室** lists them, collapsed by default. Click the row to open it.
-- **Clicking a waiting session** goes to its window, the same as any session row. Right-click for **Go to Session** or, for a background session, **Close Session…**.
-- **Header:** the menu's header reads, for example, "4 at work · 3 waiting".
+- **The Waiting Room window:** open it from the menu → **Waiting Room…**, the **Open the Waiting Room…** link in the menu's Waiting room section, or the lounge-chair button in the office panel's toolbar.
+  - **The floor:** the 2F lounge, where waiting sessions doze on three benches (nine seats; extras show as "+N more").
+  - **The rules:** see [Change the rules](#change-the-rules).
+  - **The list:** waiting sessions, each with how long it's been quiet and when it leaves ("leaves in 34 h"). Click a row to go to that session's window.
+- **The office:** a session going to the waiting room walks to the elevator and fades out. The bottom-right sign counts them: **待合室 · 3 waiting**.
+- **The menu bar:** under the sessions at work, a collapsible **Waiting room 待合室** section lists them. The header reads "4 at work · 3 waiting".
 
 The widget shows only the sessions at work. Waiting sessions still count toward the [Expense slip](expense-slip.md) and the daily report.
 
-## Who goes there
+## Who moves where
 
-A session moves to the waiting room once it has been **quiet** for the threshold (12 hours by default). Quiet means it's idle, napping, or idle with an open pull request.
-
-These never go to the waiting room, however long they've been in that state:
-
-| State | Why it stays |
+| Session | Where it sits |
 |---|---|
-| Needs your permission, or has a question | It's waiting on you |
-| Working: thinking, coding, running, reading, delegating, compacting | It's busy |
-| Error or rate limited | It needs a look |
+| Working, needs you, just finished, or quiet under 5 minutes | A desk near the windows |
+| Quiet for 5 minutes or more | A desk farther from the windows |
+| Quiet for 12 hours (default) | The waiting room (2F) |
+| 48 hours (default) in the waiting room | Removed: not shown anywhere until it's active again |
 
-The quiet clock starts when Claude Code itself marked the session idle: `statusUpdatedAt` in `~/.claude/sessions/<pid>.json`. So a session that was already quiet for 14 hours goes straight to the waiting room when Kaisha launches. If that time is missing, the clock starts when Kaisha first saw the session idle. Any activity resets it.
+"Quiet" means idle, napping, or idle with an open pull request. A session that needs you, is working, hit an error or is rate limited never counts as quiet.
 
-## Change or turn it off
+**Near the windows.** The six desks nearest the three windows (the first island's two rows) are for active sessions; the other six are for quiet ones.
+- A session keeps its desk while that desk is in its zone.
+- When it changes zone, it walks to a free desk in the new zone: the nearest window desk, or the farthest back desk.
+- If that zone is full, it stays put.
+- A desk you pinned (right-click → **Pin Desk**) always wins.
 
-**Settings… → General → Office:**
+**The quiet clock** starts when Claude Code itself marked the session idle: `statusUpdatedAt` in `~/.claude/sessions/<pid>.json`. So a session already quiet for 14 hours goes straight to the waiting room when Kaisha launches. Without that time, the clock starts when Kaisha first saw the session idle. Any activity resets it.
 
-- **Waiting room for quiet sessions:** on by default. Turn it off to keep every session at a desk.
-- **Move there after:** 1 to 72 hours of quiet. The default is 12.
+## Change the rules
 
-Changes apply at once: sessions move in or out within a second.
+Use either place; they share the same settings:
+- the **Waiting Room** window, at the top;
+- **Settings… → General → Office**.
+
+| Setting | Range | Default |
+|---|---|---|
+| Move quiet sessions to the waiting room | on / off | on |
+| After … quiet | 1–72 h | 12 h |
+| Remove them after a while there | on / off | on |
+| After … in the waiting room | 1–168 h (a week) | 48 h |
+
+Changes apply at once: sessions move within a second. The 5-minute window-desk rule has no setting.
 
 ## Where it lives in the code
 
 | File | Role |
 |---|---|
-| `Packages/KaishaCore/Sources/KaishaCore/Engine/WaitingRoom.swift` | The rule and the threshold range |
-| `Packages/KaishaCore/Sources/KaishaCore/Engine/StateReducer.swift` | The quiet clock (`idleStartedAt`) |
-| `Packages/KaishaCore/Sources/KaishaCore/Engine/SessionPipeline.swift` | Leaves waiting sessions out of desk assignment and republishes when someone crosses the threshold |
-| `App/MenuBar/MenuBarContent.swift`, `App/Office/OfficeScene.swift` | The menu section, the walk-out and the sign |
+| `Packages/KaishaCore/Sources/KaishaCore/Engine/WaitingRoom.swift` | Waiting and removal rules, setting ranges |
+| `Packages/KaishaCore/Sources/KaishaCore/Engine/DeskZones.swift` | The 5-minute zone rule and zoned desk assignment |
+| `Packages/KaishaCore/Sources/KaishaCore/Engine/SessionPipeline+Placement.swift` | What the clock alone changes, so the 1 s tick republishes |
+| `App/Office/OfficeLayout.swift` | `desksByWindowDistance`: desks ranked by distance to the windows |
+| `App/WaitingRoom/WaitingRoomView.swift`, `WaitingRoomScene.swift` | The window and the 2F floor (placeholder art) |
 
-Requirement: PRD **FR-32**. The `busy-morning` simulator timeline starts with two sessions in the waiting room.
+Requirements: PRD **FR-32** (waiting room) and **FR-33** (desks by activity). Art for the floors: [art prompt guide §3.9](../art/prompt-guide.md) and section 8 of the [Midjourney guide](../art/midjourney-guide.html). The `busy-morning` simulator timeline starts with two sessions in the waiting room.

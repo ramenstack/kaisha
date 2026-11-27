@@ -1326,11 +1326,54 @@ html { -webkit-text-size-adjust: 100%; }
 </ul></li>
 <li><strong>Docs:</strong> <code>docs/guides/waiting-room.md</code>, plus updates to the README, the docs map, PRD FR-32 and the plan.</li>
 </ul>
+<h2 id="2026-11-27--waiting-room-window-removal-after-48-h-desks-by-activity-floor-art">2026-11-27 — Waiting Room window, removal after 48 h, desks by activity, floor art<a class="anchor" href="#2026-11-27--waiting-room-window-removal-after-48-h-desks-by-activity-floor-art" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>What:</strong> Ian asked for:
+<ul>
+<li>a way to change the waiting room's idle time;</li>
+<li>its own view;</li>
+<li>removal after 48 hours there;</li>
+<li>active sessions near the windows, and sessions inactive over 5 minutes at desks farther away;</li>
+<li>Midjourney prompts for the waiting-room floors.</li>
+</ul></li>
+<li><strong>Waiting Room window</strong> (FR-32):
+<ul>
+<li><strong>Floor:</strong> the 2F lounge in placeholder art on the office grid (<code>WaitingRoomScene</code>). It has three benches with nine seats (extras show "+N more"), a navy vending machine, a water cooler, a 受付 counter, a magazine rack, a plant, two tall windows and the 2F elevator. Waiting sessions doze on the benches.</li>
+<li><strong>Controls:</strong> the two thresholds, with the same storage as Settings.</li>
+<li><strong>List:</strong> quiet time and "leaves in N h"; rows focus like the menu's.</li>
+<li><strong>Opening it:</strong> from the menu (<strong>Waiting Room…</strong> and the section's link) and from a lounge-chair button with the count in the office toolbar. <code>SettingsRouter</code> now also captures <code>openWindow</code>, so AppKit callers can open it.</li>
+</ul></li>
+<li><strong>Removal:</strong> after 48 h in the waiting room (Settings 1–168 h, or never), <code>WaitingRoom.isRemoved</code> drops a session from the snapshot until it's active again. <code>OfficeSnapshot.removedFromWaitingRoom</code> counts them for the window.</li>
+<li><strong>Desks by activity</strong> (FR-33):
+<ul>
+<li><code>DeskZones</code> puts working, needs-you, just-finished and recently quiet sessions in the window zone, and sessions quiet 5 min+ in the back zone. Leaving sessions stay put.</li>
+<li><code>DeskAllocator.assign(zoned:)</code> assigns in four passes: pins win; sessions in the right zone keep their desk; movers take a free desk in their zone (nearest window, or farthest back) or stay put when it's full; newcomers come last.</li>
+<li><code>OfficeLayout.desksByWindowDistance</code> ranks desks by seat distance to the three window centres, and the app sends that order to the pipeline at launch.</li>
+<li>The tick now compares a whole <code>Placement</code> (waiting, removed, back zone), because all three change with the clock alone.</li>
+</ul></li>
+<li><strong>Art:</strong>
+<ul>
+<li><code>docs/art/prompt-guide.md</code> §3.9 adds the 2F waiting room (built) and 3F reading room (planned, for when 2F's nine seats are full): layouts, concepts, 15 tile and prop specs, and a §8.8 checklist.</li>
+<li>The Midjourney guide gains section 8 · Waiting-room floors: 17 new prompts (61 in all), with the same copy buttons, checklist and acceptance checks.</li>
+<li>No new <code>salaryman_*</code> animations, so the sprite checker is unchanged and passing.</li>
+</ul></li>
+<li><strong>Verified:</strong>
+<ul>
+<li>Core: 247 tests green (9 new). They cover zone rules, a fresh office, two sessions swapping zones, staying put when the zone is full, pins over zones, leaving sessions keeping their desk, overflow, order completion, the removal rule, and an end-to-end pipeline run. In that run a 61 h quiet session is hidden, the busy one sits at the nearest-window desk, and removal off brings it back.</li>
+<li>App, unit tests and UI tests build, and lint is clean.</li>
+<li>Isolated Debug run with <code>busy-morning</code>: the Waiting Room window rendered the rules, the list ("leaves in 34 h" and "46 h", correct for 26 h and 14 h quiet) and the 2F floor with both sessions on the front bench.
+<ul>
+<li>First renders showed sessions hidden behind the bench (seat depth and isometric sorting); fixed by seating them on the front edge, layered above their bench.</li>
+</ul></li>
+<li>The sprite checker and its tests pass.</li>
+</ul></li>
+<li><strong>Not verified:</strong> the window-desk moves in the real office. The simulator seats by index, so they show only with live sessions after a rebuild.</li>
+</ul>
 </article>
 <footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>
 <span class="al-end__note">Generated from docs/progress-log.md by scripts/build-docs.sh. Edit the Markdown, not this file.</span></div></footer>
 </main>
-<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a><a class="toc-2" href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a><a class="toc-3" href="#needs-ian">Needs Ian</a><a class="toc-2" href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a><a class="toc-2" href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a><a class="toc-2" href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a><a class="toc-2" href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a><a class="toc-2" href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a><a class="toc-2" href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a><a class="toc-2" href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a><a class="toc-2" href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a><a class="toc-2" href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a><a class="toc-2" href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a><a class="toc-2" href="#2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline</a><a class="toc-2" href="#2026-11-17--phase-11--b-onboarding-sounds-office-report">2026-11-17 — Phase 1.1 · B: Onboarding, sounds, office report</a><a class="toc-2" href="#2026-11-17--phase-11--c-performance-accessibility-test-suites">2026-11-17 — Phase 1.1 · C: Performance, accessibility, test suites</a><a class="toc-2" href="#2026-11-17--phase-11--d-release-pipeline-and-sparkle">2026-11-17 — Phase 1.1 · D: Release pipeline and Sparkle</a><a class="toc-2" href="#2026-11-17--phase-11--verification">2026-11-17 — Phase 1.1 · Verification</a><a class="toc-2" href="#2026-11-23--github-account-renamed-to-ramenstack">2026-11-23 — GitHub account renamed to ramenstack</a><a class="toc-2" href="#2026-11-26--close-session-for-background-sessions">2026-11-26 — Close Session for background sessions</a><a class="toc-2" href="#2026-11-27--enhanced-mode-wouldnt-turn-on-expense-slip-guide-almanac-docs-jira">2026-11-27 — Enhanced Mode wouldn&#x27;t turn on; expense slip guide; Almanac docs; Jira</a><a class="toc-2" href="#2026-11-27--enhanced-mode-doesnt-work-the-running-build-was-old-rebuild-script-and-docs-map">2026-11-27 — &quot;Enhanced Mode doesn&#x27;t work&quot;: the running build was old; rebuild script and docs map</a><a class="toc-2" href="#2026-11-27--waiting-room-待合室-for-sessions-quiet-12-h">2026-11-27 — Waiting room (待合室) for sessions quiet 12 h+</a></div></div></aside>
+<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a><a class="toc-2" href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a><a class="toc-3" href="#needs-ian">Needs Ian</a><a class="toc-2" href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a><a class="toc-2" href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a><a class="toc-2" href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a><a class="toc-2" href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a><a class="toc-2" href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a><a class="toc-2" href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a><a class="toc-2" href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a><a class="toc-2" href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a><a class="toc-2" href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a><a class="toc-2" href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a><a class="toc-2" href="#2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline</a><a class="toc-2" href="#2026-11-17--phase-11--b-onboarding-sounds-office-report">2026-11-17 — Phase 1.1 · B: Onboarding, sounds, office report</a><a class="toc-2" href="#2026-11-17--phase-11--c-performance-accessibility-test-suites">2026-11-17 — Phase 1.1 · C: Performance, accessibility, test suites</a><a class="toc-2" href="#2026-11-17--phase-11--d-release-pipeline-and-sparkle">2026-11-17 — Phase 1.1 · D: Release pipeline and Sparkle</a><a class="toc-2" href="#2026-11-17--phase-11--verification">2026-11-17 — Phase 1.1 · Verification</a><a class="toc-2" href="#2026-11-23--github-account-renamed-to-ramenstack">2026-11-23 — GitHub account renamed to ramenstack</a><a class="toc-2" href="#2026-11-26--close-session-for-background-sessions">2026-11-26 — Close Session for background sessions</a><a class="toc-2" href="#2026-11-27--enhanced-mode-wouldnt-turn-on-expense-slip-guide-almanac-docs-jira">2026-11-27 — Enhanced Mode wouldn&#x27;t turn on; expense slip guide; Almanac docs; Jira</a><a class="toc-2" href="#2026-11-27--enhanced-mode-doesnt-work-the-running-build-was-old-rebuild-script-and-docs-map">2026-11-27 — &quot;Enhanced Mode doesn&#x27;t work&quot;: the running build was old; rebuild script and docs map</a><a class="toc-2" href="#2026-11-27--waiting-room-待合室-for-sessions-quiet-12-h">2026-11-27 — Waiting room (待合室) for sessions quiet 12 h+</a><a class="toc-2" href="#2026-11-27--waiting-room-window-removal-after-48-h-desks-by-activity-floor-art">2026-11-27 — Waiting Room window, removal after 48 h, desks by activity, floor art</a></div></div></aside>
 </div>
 <script>
 document.querySelectorAll(".al-code__copy").forEach(function (button) {

@@ -26,6 +26,8 @@ final class Store {
         static let napMinutes = "office.napMinutes"
         /// Quiet hours before the waiting room (FR-32); 0 = off.
         static let waitingRoomHours = "office.waitingRoomHours"
+        /// Hours in the waiting room before a session is removed from it (FR-32); 0 = never.
+        static let waitingRoomRemoveHours = "office.waitingRoomRemoveHours"
         static let privacy = "office.toolTargetPrivacy"
     }
 
@@ -92,13 +94,16 @@ final class Store {
         let minutes = UserDefaults.standard.object(forKey: Keys.napMinutes) as? Int ?? 15
         let waitingHours =
             UserDefaults.standard.object(forKey: Keys.waitingRoomHours) as? Int ?? WaitingRoom.defaultHours
+        let removeHours =
+            UserDefaults.standard.object(forKey: Keys.waitingRoomRemoveHours) as? Int
+            ?? WaitingRoom.defaultRemoveHours
         let privacy =
             UserDefaults.standard.string(forKey: Keys.privacy).flatMap(ToolTargetPrivacy.init(rawValue:))
             ?? .redacted
         Task {
             await pipeline.setPrivacy(privacy)
             await pipeline.setNapThreshold(minutes: minutes)
-            await pipeline.setWaitingRoom(hours: waitingHours)
+            await pipeline.setWaitingRoom(hours: waitingHours, removeAfterHours: removeHours)
         }
     }
 
@@ -130,6 +135,7 @@ final class Store {
         task = Task { [weak self] in
             let stream = await pipeline.snapshots()
             if !pins.isEmpty { await pipeline.setDeskPins(pins) }
+            await pipeline.setWindowDeskOrder(OfficeLayout.desksByWindowDistance)
             self?.applyOfficeSettings()
             for await snapshot in stream {
                 self?.apply(snapshot)

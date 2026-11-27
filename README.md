@@ -25,7 +25,8 @@
   Sessions in the same repo wear the same tie color, and hair and suit vary by session. The city outside the windows follows your local clock: day, dusk, then night.
 
 - **Menu bar**: a badge with how many agents need you, plus a session list. Click a session to go to its window, the same as clicking its salaryman.
-- **Waiting room (待合室)**: sessions quiet for 12 hours leave their desks so the office shows who's working. The menu lists them in a collapsible **Waiting room** section, and any activity brings them back. Change the hours or turn it off in Settings → General → Office. See [`docs/guides/waiting-room.md`](docs/guides/waiting-room.md).
+- **Desks by activity**: active sessions sit at the six desks nearest the windows; sessions quiet for 5 minutes move to desks farther away.
+- **Waiting room (待合室)**: sessions quiet for 12 hours leave the office for the waiting room, a second floor with its own **Waiting Room** window (menu → **Waiting Room…**): the 2F lounge where they doze, the rules, and a list. After 48 hours there they're removed. Any activity brings them back. Change both thresholds in that window or in Settings → General → Office. See [`docs/guides/waiting-room.md`](docs/guides/waiting-room.md).
 - **First run**: a three-page welcome that shows what Kaisha reads, offers Enhanced Mode (nothing is installed until you review and enable it in Settings), and explains which permissions macOS may ask for later and when. Reopen it from the menu's **Welcome Tour…**.
 - **Office sounds** (off by default): a chime when a session needs you, and a hanko thump when a permission request is answered. Turn them on in Settings → General → Alerts. The sounds are synthesized by a script; no downloaded audio.
 - **Daily office report**: **Export Today's Report…** in the menu writes `kaisha-report-YYYY-MM-DD.csv` and `.md` into a folder you pick. Each session gets hours per state (working, needs you, waiting on PR, idle, blocked), tokens and estimated cost. Hours count only while Kaisha runs. The report holds names, projects, branches and numbers, never prompts or paths.
@@ -51,7 +52,7 @@ Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). T
 | Guides | [`docs/guides/rebuild-and-run.md`](docs/guides/rebuild-and-run.md) | **Rebuild from main and relaunch Kaisha** (`scripts/rebuild-and-run.sh`) |
 | Guides | [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md) | Turning on Enhanced Mode, and what to do when it won't |
 | Guides | [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md) | **Expense slip: where to find it and how cost is calculated** |
-| Guides | [`docs/guides/waiting-room.md`](docs/guides/waiting-room.md) | Waiting room: who goes there, where to see them, and the setting |
+| Guides | [`docs/guides/waiting-room.md`](docs/guides/waiting-room.md) | Waiting room and desks by activity: who moves where, the Waiting Room window, the settings |
 | Product | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
 | Delivery | [`docs/implementation-plan.md`](docs/implementation-plan.md) | Phased checklist driven by `/build` |
 | Delivery | [`docs/progress-log.md`](docs/progress-log.md) | Dated progress notes |

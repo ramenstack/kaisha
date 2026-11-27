@@ -81,9 +81,17 @@ extension SessionPipeline {
         await publish(now: Date())
     }
 
-    /// Settings → Office: quiet hours before the waiting room (FR-32); 0 turns it off.
-    public func setWaitingRoom(hours: Int) async {
+    /// Settings → Office: quiet hours before the waiting room (0 turns it off), and hours in the
+    /// waiting room before a session is removed from it (0 keeps it) (FR-32).
+    public func setWaitingRoom(hours: Int, removeAfterHours: Int = WaitingRoom.defaultRemoveHours) async {
         waitingRoomAfter = WaitingRoom.threshold(hours: hours)
+        waitingRoomRemoveAfter = WaitingRoom.removeThreshold(hours: removeAfterHours)
+        await publish(now: Date())
+    }
+
+    /// Desk indices nearest the windows first, from the app's office layout (FR-33).
+    public func setWindowDeskOrder(_ order: [Int]) async {
+        windowDeskOrder = DeskAllocator.completeOrder(order, deskCount: desks.deskCount)
         await publish(now: Date())
     }
 

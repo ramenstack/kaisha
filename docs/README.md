@@ -14,7 +14,7 @@ Where Kaisha's documentation lives, and where a new doc goes. Markdown is the so
 | `docs/progress-log.md` | What was built, measured and decided, by date | Path is fixed; a new entry for every change |
 | `docs/compliance-roadmap.md` | What's needed before selling Kaisha | |
 | `docs/adr/` | Architecture decision records, `NNNN-short-title.md` | Numbered in order; never renumber |
-| `docs/art/` | Art spec and prompts, the palette, references, the Midjourney guide | Paths are read by the sprite tools |
+| `docs/art/` | Art spec and prompts (office and the waiting-room floors), the palette, references, the Midjourney guide | Paths are read by the sprite tools |
 | `docs/html/` | Generated HTML site (open `docs/html/index.html`) | Never edit by hand |
 
 ## Guides
@@ -24,7 +24,7 @@ Where Kaisha's documentation lives, and where a new doc goes. Markdown is the so
 | [Rebuild and relaunch Kaisha](guides/rebuild-and-run.md) | Getting a fix onto your Mac: `scripts/rebuild-and-run.sh` |
 | [Enhanced Mode](guides/enhanced-mode.md) | Turning it on, and what each problem message means |
 | [Expense slip](guides/expense-slip.md) | Where the cost readout is, and how it's calculated |
-| [Waiting room](guides/waiting-room.md) | Sessions quiet 12 h+ leave their desks: who goes, where to see them, the setting |
+| [Waiting room](guides/waiting-room.md) | Desks by activity, the waiting room and its window, removal after 48 h, the settings |
 
 ## Adding or changing a doc
 

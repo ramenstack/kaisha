@@ -18,6 +18,28 @@ public enum WaitingRoom {
         }
     }
 
+    /// Hours in the waiting room before a session is removed from it, unless Settings say otherwise.
+    public static let defaultRemoveHours = 48
+    /// The range Settings offer for removal (up to a week).
+    public static let removeHours = 1...168
+
+    /// Whether `session` has been in the waiting room for `removeAfter` and is no longer shown
+    /// anywhere (FR-32). It comes back as soon as it's active again. `removeAfter` nil keeps it.
+    public static func isRemoved(
+        _ session: SessionState, now: Date, after threshold: TimeInterval?, removeAfter: TimeInterval?
+    ) -> Bool {
+        guard let threshold, let removeAfter, isWaiting(session, now: now, after: threshold),
+            let start = session.idleStartedAt
+        else { return false }
+        return now.timeIntervalSince(start) >= threshold + removeAfter
+    }
+
+    /// Removal time for a Settings value in hours: 0 or less keeps sessions in the waiting room.
+    public static func removeThreshold(hours: Int) -> TimeInterval? {
+        guard hours > 0 else { return nil }
+        return TimeInterval(min(max(hours, removeHours.lowerBound), removeHours.upperBound)) * 3600
+    }
+
     /// The quiet time for a Settings value in hours: 0 or less turns the waiting room off; anything
     /// else is clamped to `hours`.
     public static func threshold(hours: Int) -> TimeInterval? {

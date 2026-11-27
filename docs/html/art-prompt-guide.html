@@ -726,6 +726,62 @@ macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the
 </ul>
 <p><strong>Menu bar icon.</strong> Draw by hand in Aseprite — generators can't do 18 px well. 18×18 px (and 36×36 @2x), single color black on transparent (template image; macOS tints it). Subject: a tiny desk with monitor, or a tiny office building. The badge count is drawn in code — leave the top-right 6×6 px clear. File: <code>MenuBarIcon.png</code> + <code>MenuBarIcon@2x.png</code> in <code>Assets.xcassets</code> (template rendering).</p>
 <hr>
+<h3 id="39-waiting-room-floors-2f-待合室-3f-読書室">3.9 Waiting-room floors (2F 待合室, 3F 読書室)<a class="anchor" href="#39-waiting-room-floors-2f-待合室-3f-読書室" aria-label="Link to this section">#</a></h3>
+<p><strong>Purpose.</strong> Sessions quiet for 12 hours move from the office to the waiting room, a second floor reached by the same elevator (PRD FR-32). It opens in its own window (menu → <strong>Waiting Room…</strong>). Each floor is a 480×320 room on the office's 7×5 grid: same camera, wall height (96 px) and tile size, so every tile and prop above can be reused. The 2F waiting room is built (placeholder art in <code>App/WaitingRoom/WaitingRoomScene.swift</code>). The 3F reading room is <strong>planned</strong>: it opens when the 2F benches (nine seats) are full.</p>
+<p><strong>Layout (2F, grid coordinates as in <code>WaitingRoomLayout</code>).</strong></p>
+<ul>
+<li>Three benches at rows 1.5, 2.7 and 3.9, each 2.5 tiles long and centred on column 3.3, with three seats on the front edge.</li>
+<li>Vending machine at (6.35, 0.45) and water cooler at (5.45, 0.35) on the back-right wall, under two tall windows.</li>
+<li>Reception counter at (6.0, 3.4); plant at (0.5, 0.5); magazine rack at (0.3, 2.6).</li>
+<li>The elevator on the left wall, as in the office, with the floor indicator above it.</li>
+<li>Waiting sessions use the existing nap pose (<code>salaryman_nap_*</code>): no new character animations.</li>
+</ul>
+<p><strong>Rules for both floors.</strong></p>
+<ul>
+<li>Calmer than the office: sage-green carpet on 2F; honey wood and tatami on 3F.</li>
+<li>Signs stay blank: the floor number, 受付 and the now-serving digits are drawn by Kaisha.</li>
+<li>No brands, logos or readable text.</li>
+<li>Red, amber and green stay reserved for status. The vending machine is navy.</li>
+</ul>
+<p><strong>Prompt — 2F concept (style lock for the floor).</strong></p>
+<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
+The second-floor waiting room of the same office, isometric, same room shape and camera as the office concept: three rows of long wooden benches with low backrests facing the viewer, a few salarymen dozing on them, a navy drink vending machine and a water cooler under two tall windows on the back-right wall, a small reception counter with a number-ticket machine and a blank now-serving board at the front right, a magazine rack and a potted plant on the left wall, elevator doors on the left wall with a blank floor-indicator plate, sage-green carpet, soft afternoon light.
+[REF: docs/art/references/ref_scene_01_&lt;desc&gt;.png] — take ONLY: palette, camera, room proportions.
+[AVOID line]</code></pre></div>
+<p><strong>Prompt — 3F concept (planned).</strong></p>
+<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
+The third-floor quiet reading room of the same office, isometric, same room shape and camera: deep armchairs with low tables, tall wooden bookshelves along the left wall, a raised tatami nap corner with zabuton cushions behind a low shoji screen at the back right, warm floor lamps, a small bonsai, salarymen napping in armchairs and on the tatami, honey-wood floor, evening light through two tall windows.
+[REF: docs/art/references/ref_floor2f_01_&lt;desc&gt;.png] — take ONLY: palette and camera.
+[AVOID line]</code></pre></div>
+<p>Tiles and props use the templates in §3.2 and §3.3 with these values:</p>
+<div class="table"><table>
+<thead><tr><th>Floor</th><th>Asset</th><th><code>&lt;FOOTPRINT&gt;</code></th><th><code>&lt;DETAILS&gt;</code></th><th>States / frames</th><th>Files</th></tr></thead>
+<tbody>
+<tr><td>2F</td><td>Lounge carpet A/B</td><td>64×32 tile</td><td>Low-pile sage-green carpet; B has a subtle seam. Seamless.</td><td>static</td><td><code>tile_floor_lounge_a.png</code>, <code>tile_floor_lounge_b.png</code></td></tr>
+<tr><td>2F</td><td>Tall window</td><td>2 tiles × 96 h</td><td>Tall window, sheer curtain tied at one side; day / dusk / night like §3.2.</td><td>3 variants</td><td><code>tile_window_lounge_day.png</code>, <code>_dusk</code>, <code>_night</code></td></tr>
+<tr><td>2F</td><td>Bench</td><td>3×1 tiles</td><td>Long wooden bench, low backrest, steel legs, facing the viewer; seats on the front edge.</td><td>static</td><td><code>prop_lounge_bench_01.png</code></td></tr>
+<tr><td>2F</td><td>Vending machine</td><td>1×1, tall</td><td>Navy body, plain unlabeled cans behind glass, softly lit panel, coin slot.</td><td>idle 1f + glow 2f</td><td><code>prop_lounge_vending_01.png</code>, <code>prop_lounge_vending_glow_01..02.png</code></td></tr>
+<tr><td>2F</td><td>Water cooler</td><td>1 tile, slim</td><td>Pale blue bottle, paper cups.</td><td>static</td><td><code>prop_lounge_watercooler_01.png</code></td></tr>
+<tr><td>2F</td><td>Reception counter</td><td>1×2 tiles</td><td>Small wooden counter, number-ticket dispenser with a blank ticket, service bell.</td><td>static</td><td><code>prop_lounge_reception_01.png</code></td></tr>
+<tr><td>2F</td><td>Now-serving board</td><td>wall</td><td>Dark grey frame, blank LED segment panels (no digits).</td><td>unlit, lit</td><td><code>prop_lounge_numberboard_01..02.png</code></td></tr>
+<tr><td>2F</td><td>Magazine rack</td><td>1 tile</td><td>Wooden rack, magazines with blank covers.</td><td>static</td><td><code>prop_lounge_magazinerack_01.png</code></td></tr>
+<tr><td>2F</td><td>Floor indicator</td><td>wall, above the elevator</td><td>Brushed-steel plate, blank display window, small arrow light.</td><td>off, on</td><td><code>prop_floor_indicator_off_01.png</code>, <code>prop_floor_indicator_on_01.png</code></td></tr>
+<tr><td>2F</td><td>Wall TV</td><td>wall</td><td>Flat TV with a soft blurred landscape, thin bezel.</td><td>2f shimmer</td><td><code>prop_lounge_tv_01..02.png</code></td></tr>
+<tr><td>2F</td><td>Umbrella stand</td><td>½ tile</td><td>Metal stand with two folded plain umbrellas, beside the elevator.</td><td>static</td><td><code>prop_lounge_umbrellastand_01.png</code></td></tr>
+<tr><td>3F</td><td>Wood / tatami tiles</td><td>64×32 tile</td><td>A: honey-wood boards. B: tatami with a dark cloth border. Seamless.</td><td>static</td><td><code>tile_floor_wood_a.png</code>, <code>tile_floor_tatami_a.png</code></td></tr>
+<tr><td>3F</td><td>Armchair + low table</td><td>1 tile + ½ tile</td><td>Deep fabric armchair in muted navy, small low table with a closed book.</td><td>static</td><td><code>prop_reading_armchair_01.png</code></td></tr>
+<tr><td>3F</td><td>Bookshelf</td><td>1 tile, tall</td><td>Tall wooden shelf, books with plain spines.</td><td>static</td><td><code>prop_reading_bookshelf_01.png</code></td></tr>
+<tr><td>3F</td><td>Tatami nap corner</td><td>2×1 tiles</td><td>Raised tatami platform, three flat zabuton cushions, low shoji screen behind.</td><td>static</td><td><code>prop_reading_zabuton_01.png</code></td></tr>
+</tbody>
+</table></div>
+<p><strong>Accept when.</strong></p>
+<ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>The floor concept matches the office's camera, room size and wall height.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>A seated or napping salaryman (32×48) reads clearly on every bench, chair and the tatami.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Signs, tickets, boards and spines carry no readable text.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Animated props share every non-moving pixel across frames.</li>
+</ul>
+<p>Final files go in <code>App/Resources/Sprites/</code> beside the office art. <code>WaitingRoomScene</code> draws placeholders until the lounge art is wired in.</p>
 <h2 id="4-claude-design--ui-screens-and-design-tokens">4. Claude Design — UI screens and design tokens<a class="anchor" href="#4-claude-design--ui-screens-and-design-tokens" aria-label="Link to this section">#</a></h2>
 <p>Claude Design is the right tool for <strong>layout, hierarchy and tokens</strong>. It is not the tool for final pixel sprites — use its output as the spec the SwiftUI code follows, and drop the pixel assets from §3 into the placeholders.</p>
 <h3 id="41-how-to-brief-it-paste-once-at-the-start-of-the-project">4.1 How to brief it (paste once at the start of the project)<a class="anchor" href="#41-how-to-brief-it-paste-once-at-the-start-of-the-project" aria-label="Link to this section">#</a></h3>
@@ -929,11 +985,32 @@ Visual language: warm, calm Japanese office; pixel-art scene inside clean native
 <tr><td>☐</td><td>Menu bar icon (template)</td><td><code>MenuBarIcon.png</code>, <code>MenuBarIcon@2x.png</code></td><td>18×18, 36×36</td></tr>
 </tbody>
 </table></div>
+<h3 id="88-waiting-room-floors-39">8.8 Waiting-room floors (§3.9)<a class="anchor" href="#88-waiting-room-floors-39" aria-label="Link to this section">#</a></h3>
+<div class="table"><table>
+<thead><tr><th>☐</th><th>Asset</th><th>File(s)</th><th>Footprint</th><th>Frames</th></tr></thead>
+<tbody>
+<tr><td>☐</td><td>2F carpet A/B</td><td><code>tile_floor_lounge_a.png</code>, <code>tile_floor_lounge_b.png</code></td><td>64×32</td><td>1 each</td></tr>
+<tr><td>☐</td><td>2F tall window</td><td><code>tile_window_lounge_day.png</code>, <code>_dusk</code>, <code>_night</code></td><td>2 tiles × 96 h</td><td>1 each</td></tr>
+<tr><td>☐</td><td>Bench</td><td><code>prop_lounge_bench_01.png</code></td><td>3×1</td><td>1</td></tr>
+<tr><td>☐</td><td>Vending machine</td><td><code>prop_lounge_vending_01.png</code>, <code>prop_lounge_vending_glow_01..02.png</code></td><td>1</td><td>1 + 2</td></tr>
+<tr><td>☐</td><td>Water cooler</td><td><code>prop_lounge_watercooler_01.png</code></td><td>1</td><td>1</td></tr>
+<tr><td>☐</td><td>Reception counter</td><td><code>prop_lounge_reception_01.png</code></td><td>1×2</td><td>1</td></tr>
+<tr><td>☐</td><td>Now-serving board</td><td><code>prop_lounge_numberboard_01..02.png</code></td><td>wall</td><td>2</td></tr>
+<tr><td>☐</td><td>Magazine rack</td><td><code>prop_lounge_magazinerack_01.png</code></td><td>1</td><td>1</td></tr>
+<tr><td>☐</td><td>Floor indicator</td><td><code>prop_floor_indicator_off_01.png</code>, <code>prop_floor_indicator_on_01.png</code></td><td>wall</td><td>1 each</td></tr>
+<tr><td>☐</td><td>Wall TV</td><td><code>prop_lounge_tv_01..02.png</code></td><td>wall</td><td>2</td></tr>
+<tr><td>☐</td><td>Umbrella stand</td><td><code>prop_lounge_umbrellastand_01.png</code></td><td>½</td><td>1</td></tr>
+<tr><td>☐</td><td>3F wood / tatami tiles (planned)</td><td><code>tile_floor_wood_a.png</code>, <code>tile_floor_tatami_a.png</code></td><td>64×32</td><td>1 each</td></tr>
+<tr><td>☐</td><td>3F armchair + table (planned)</td><td><code>prop_reading_armchair_01.png</code></td><td>1 + ½</td><td>1</td></tr>
+<tr><td>☐</td><td>3F bookshelf (planned)</td><td><code>prop_reading_bookshelf_01.png</code></td><td>1</td><td>1</td></tr>
+<tr><td>☐</td><td>3F tatami nap corner (planned)</td><td><code>prop_reading_zabuton_01.png</code></td><td>2×1</td><td>1</td></tr>
+</tbody>
+</table></div>
 </article>
 <footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>
 <span class="al-end__note">Generated from docs/art/prompt-guide.md by scripts/build-docs.sh. Edit the Markdown, not this file.</span></div></footer>
 </main>
-<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#0-how-to-use-this-guide">0. How to use this guide</a><a class="toc-2" href="#1-style-bible">1. Style bible</a><a class="toc-3" href="#11-locked-spec-reference-table">1.1 Locked spec (reference table)</a><a class="toc-3" href="#12-style-block-paste-at-the-top-of-every-image-prompt">1.2 STYLE BLOCK (paste at the top of every image prompt)</a><a class="toc-3" href="#13-universal-avoid-line-append-to-every-image-prompt">1.3 Universal &quot;avoid&quot; line (append to every image prompt)</a><a class="toc-2" href="#2-reference-image-workflow">2. Reference-image workflow</a><a class="toc-2" href="#3-prompts-per-asset-group">3. Prompts per asset group</a><a class="toc-3" href="#31-scene-concept--full-office-style-lock">3.1 Scene concept — full office (style lock)</a><a class="toc-3" href="#32-tileset--floor-walls-windows">3.2 Tileset — floor, walls, windows</a><a class="toc-3" href="#33-props">3.3 Props</a><a class="toc-3" href="#34-salaryman-base-turnaround">3.4 Salaryman base turnaround</a><a class="toc-3" href="#35-animations-sprite-strips">3.5 Animations (sprite strips)</a><a class="toc-3" href="#36-bubbles-badges-seal-name-plate">3.6 Bubbles, badges, seal, name plate</a><a class="toc-3" href="#37-time-card-usage-panel-pixel-elements">3.7 Time-card usage panel (pixel elements)</a><a class="toc-3" href="#38-app-icon-and-menu-bar-icon">3.8 App icon and menu bar icon</a><a class="toc-2" href="#4-claude-design--ui-screens-and-design-tokens">4. Claude Design — UI screens and design tokens</a><a class="toc-3" href="#41-how-to-brief-it-paste-once-at-the-start-of-the-project">4.1 How to brief it (paste once at the start of the project)</a><a class="toc-3" href="#42-office-panel-floating-window">4.2 Office panel (floating window)</a><a class="toc-3" href="#43-hover-card">4.3 Hover card</a><a class="toc-3" href="#44-menu-bar-dropdown">4.4 Menu bar dropdown</a><a class="toc-3" href="#45-settings-and-enhanced-mode-consent">4.5 Settings and Enhanced Mode consent</a><a class="toc-3" href="#46-widgets">4.6 Widgets</a><a class="toc-3" href="#47-design-tokens-ask-for-these-explicitly">4.7 Design tokens (ask for these explicitly)</a><a class="toc-3" href="#48-app-icon-concepts">4.8 App icon concepts</a><a class="toc-2" href="#5-animation-tips-for-ai-generated-frames">5. Animation tips for AI-generated frames</a><a class="toc-2" href="#6-cleanup-and-export-checklist-aseprite">6. Cleanup and export checklist (Aseprite)</a><a class="toc-2" href="#7-legal-and-provenance">7. Legal and provenance</a><a class="toc-2" href="#8-asset-checklist">8. Asset checklist</a><a class="toc-3" href="#81-style--palette">8.1 Style + palette</a><a class="toc-3" href="#82-tiles">8.2 Tiles</a><a class="toc-3" href="#83-props">8.3 Props</a><a class="toc-3" href="#84-characters-salaryman-base-3248">8.4 Characters (salaryman base, 32×48)</a><a class="toc-3" href="#85-ui-overlays-and-panel-pieces">8.5 UI overlays and panel pieces</a><a class="toc-3" href="#86-ui-screens-claude-design-deliverables">8.6 UI screens (Claude Design deliverables)</a><a class="toc-3" href="#87-icons">8.7 Icons</a></div></div></aside>
+<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#0-how-to-use-this-guide">0. How to use this guide</a><a class="toc-2" href="#1-style-bible">1. Style bible</a><a class="toc-3" href="#11-locked-spec-reference-table">1.1 Locked spec (reference table)</a><a class="toc-3" href="#12-style-block-paste-at-the-top-of-every-image-prompt">1.2 STYLE BLOCK (paste at the top of every image prompt)</a><a class="toc-3" href="#13-universal-avoid-line-append-to-every-image-prompt">1.3 Universal &quot;avoid&quot; line (append to every image prompt)</a><a class="toc-2" href="#2-reference-image-workflow">2. Reference-image workflow</a><a class="toc-2" href="#3-prompts-per-asset-group">3. Prompts per asset group</a><a class="toc-3" href="#31-scene-concept--full-office-style-lock">3.1 Scene concept — full office (style lock)</a><a class="toc-3" href="#32-tileset--floor-walls-windows">3.2 Tileset — floor, walls, windows</a><a class="toc-3" href="#33-props">3.3 Props</a><a class="toc-3" href="#34-salaryman-base-turnaround">3.4 Salaryman base turnaround</a><a class="toc-3" href="#35-animations-sprite-strips">3.5 Animations (sprite strips)</a><a class="toc-3" href="#36-bubbles-badges-seal-name-plate">3.6 Bubbles, badges, seal, name plate</a><a class="toc-3" href="#37-time-card-usage-panel-pixel-elements">3.7 Time-card usage panel (pixel elements)</a><a class="toc-3" href="#38-app-icon-and-menu-bar-icon">3.8 App icon and menu bar icon</a><a class="toc-3" href="#39-waiting-room-floors-2f-待合室-3f-読書室">3.9 Waiting-room floors (2F 待合室, 3F 読書室)</a><a class="toc-2" href="#4-claude-design--ui-screens-and-design-tokens">4. Claude Design — UI screens and design tokens</a><a class="toc-3" href="#41-how-to-brief-it-paste-once-at-the-start-of-the-project">4.1 How to brief it (paste once at the start of the project)</a><a class="toc-3" href="#42-office-panel-floating-window">4.2 Office panel (floating window)</a><a class="toc-3" href="#43-hover-card">4.3 Hover card</a><a class="toc-3" href="#44-menu-bar-dropdown">4.4 Menu bar dropdown</a><a class="toc-3" href="#45-settings-and-enhanced-mode-consent">4.5 Settings and Enhanced Mode consent</a><a class="toc-3" href="#46-widgets">4.6 Widgets</a><a class="toc-3" href="#47-design-tokens-ask-for-these-explicitly">4.7 Design tokens (ask for these explicitly)</a><a class="toc-3" href="#48-app-icon-concepts">4.8 App icon concepts</a><a class="toc-2" href="#5-animation-tips-for-ai-generated-frames">5. Animation tips for AI-generated frames</a><a class="toc-2" href="#6-cleanup-and-export-checklist-aseprite">6. Cleanup and export checklist (Aseprite)</a><a class="toc-2" href="#7-legal-and-provenance">7. Legal and provenance</a><a class="toc-2" href="#8-asset-checklist">8. Asset checklist</a><a class="toc-3" href="#81-style--palette">8.1 Style + palette</a><a class="toc-3" href="#82-tiles">8.2 Tiles</a><a class="toc-3" href="#83-props">8.3 Props</a><a class="toc-3" href="#84-characters-salaryman-base-3248">8.4 Characters (salaryman base, 32×48)</a><a class="toc-3" href="#85-ui-overlays-and-panel-pieces">8.5 UI overlays and panel pieces</a><a class="toc-3" href="#86-ui-screens-claude-design-deliverables">8.6 UI screens (Claude Design deliverables)</a><a class="toc-3" href="#87-icons">8.7 Icons</a><a class="toc-3" href="#88-waiting-room-floors-39">8.8 Waiting-room floors (§3.9)</a></div></div></aside>
 </div>
 <script>
 document.querySelectorAll(".al-code__copy").forEach(function (button) {

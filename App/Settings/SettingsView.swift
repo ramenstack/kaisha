@@ -35,6 +35,7 @@ struct GeneralSettingsView: View {
     @AppStorage(AlertCenter.Keys.sound) private var sound = false
     @AppStorage(Store.Keys.napMinutes) private var napMinutes = 15
     @AppStorage(Store.Keys.waitingRoomHours) private var waitingRoomHours = WaitingRoom.defaultHours
+    @AppStorage(Store.Keys.waitingRoomRemoveHours) private var waitingRoomRemoveHours = WaitingRoom.defaultRemoveHours
     @AppStorage(Updater.betaKey) private var betaUpdates = false
     @Bindable private var updater = Updater.shared
     @AppStorage(Store.Keys.privacy) private var privacy = ToolTargetPrivacy.redacted.rawValue
@@ -95,6 +96,16 @@ struct GeneralSettingsView: View {
                 if waitingRoomHours > 0 {
                     Stepper(value: $waitingRoomHours, in: WaitingRoom.hours) {
                         LabeledContent("Move there after", value: "\(waitingRoomHours) h quiet")
+                    }
+                    Toggle(
+                        "Remove from the waiting room after a while",
+                        isOn: Binding(
+                            get: { waitingRoomRemoveHours > 0 },
+                            set: { waitingRoomRemoveHours = $0 ? WaitingRoom.defaultRemoveHours : 0 }))
+                    if waitingRoomRemoveHours > 0 {
+                        Stepper(value: $waitingRoomRemoveHours, in: WaitingRoom.removeHours, step: 6) {
+                            LabeledContent("Remove after", value: "\(waitingRoomRemoveHours) h there")
+                        }
                     }
                 }
                 Text(
@@ -157,6 +168,7 @@ struct GeneralSettingsView: View {
         .formStyle(.grouped)
         .onChange(of: napMinutes) { store.applyOfficeSettings() }
         .onChange(of: waitingRoomHours) { store.applyOfficeSettings() }
+        .onChange(of: waitingRoomRemoveHours) { store.applyOfficeSettings() }
         .onChange(of: privacy) { store.applyOfficeSettings() }
     }
 }
