@@ -143,7 +143,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 - **FR-13** If `gh` is missing or unauthenticated, PR features are disabled, with a one-line hint in Diagnostics. Kaisha never reads GitHub tokens itself.
 
 **Usage**
-- **FR-14** Plan limits: show 5-hour and 7-day `used_percentage` with reset countdowns from the freshest status line `rate_limits` snapshot. Data older than 15 min shows "as of <time>". When Enhanced Mode is off, limits are hidden behind an enable link.
+- **FR-14** Plan limits: show 5-hour and 7-day `used_percentage` with reset countdowns from the freshest status line `rate_limits` snapshot. Data older than 15 min shows "as of <time>". When Enhanced Mode is off, limits are hidden behind an enable link. Only terminal sessions run the status line (the desktop app doesn't, checked 2026-11-28), so with Enhanced Mode on and no terminal session open the card says to send a message in one.
 - **FR-15** Tokens and estimated cost: today, last 7 days, per session, and per model. Computed from transcripts under each root (including sessions that ended today) using a bundled, user-updatable `PriceTable.json`. Per-session cost prefers status line `cost.total_cost_usd` when present. Always labeled "API-equivalent estimate".
 - **FR-16** Optional threshold notifications at 80% and 95% of each limit, at most once per limit window.
 

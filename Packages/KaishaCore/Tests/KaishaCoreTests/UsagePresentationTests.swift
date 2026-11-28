@@ -55,6 +55,65 @@ struct TimeCardTests {
         #expect(TimeCard.make(limits: nil, enhancedModeOn: false, now: .t0).state == .enhancedModeOff)
         #expect(TimeCard.make(limits: nil, enhancedModeOn: true, now: .t0).state == .waitingForData)
     }
+
+    enum Reading: Sendable { case none, windowsGone, bars }
+
+    struct StateCase: Sendable, CustomTestStringConvertible {
+        let reading: Reading
+        let enhanced: Bool
+        let terminal: Bool
+        let expected: TimeCard.State
+        var testDescription: String { "\(reading), Enhanced \(enhanced), terminal \(terminal) → \(expected)" }
+    }
+
+    @Test(
+        "which state the card shows",
+        arguments: [
+            StateCase(reading: .none, enhanced: false, terminal: false, expected: .enhancedModeOff),
+            StateCase(reading: .none, enhanced: false, terminal: true, expected: .enhancedModeOff),
+            StateCase(reading: .none, enhanced: true, terminal: true, expected: .waitingForData),
+            StateCase(reading: .none, enhanced: true, terminal: false, expected: .noTerminalSession),
+            StateCase(reading: .windowsGone, enhanced: true, terminal: false, expected: .noTerminalSession),
+            StateCase(reading: .windowsGone, enhanced: true, terminal: true, expected: .waitingForData),
+            StateCase(reading: .bars, enhanced: true, terminal: false, expected: .available),
+        ])
+    func state(_ row: StateCase) {
+        let reading: PlanLimits? =
+            switch row.reading {
+            case .none: nil
+            case .windowsGone: limits(five: nil, week: nil)
+            case .bars: limits(five: 40, week: 10)
+            }
+        let card = TimeCard.make(
+            limits: reading, enhancedModeOn: row.enhanced, terminalSessionOpen: row.terminal, now: .t0,
+            calendar: utc, locale: posix)
+        #expect(card.state == row.expected)
+    }
+
+    struct HostCase: Sendable, CustomTestStringConvertible {
+        let entrypoint: String?
+        let kind: String?
+        let runs: Bool
+        var testDescription: String { "\(entrypoint ?? "nil") \(kind ?? "nil") → \(runs)" }
+    }
+
+    @Test(
+        "only interactive terminal sessions run the status line",
+        arguments: [
+            HostCase(entrypoint: "cli", kind: "interactive", runs: true),
+            HostCase(entrypoint: "cli", kind: nil, runs: true),
+            HostCase(entrypoint: "cli", kind: "background", runs: false),
+            HostCase(entrypoint: "claude-desktop", kind: "interactive", runs: false),
+            HostCase(entrypoint: "claude-vscode", kind: "interactive", runs: false),
+            HostCase(entrypoint: nil, kind: nil, runs: false),
+        ])
+    func runsStatusLine(_ row: HostCase) {
+        var session = SessionState(
+            id: "s-host-0001", rootId: "default", name: "Host", cwd: "/tmp/host",
+            entrypoint: Entrypoint(raw: row.entrypoint), activity: .idle, now: .t0)
+        session.kind = row.kind
+        #expect(session.runsStatusLine == row.runs)
+    }
 }
 
 @Suite("Expense slip")

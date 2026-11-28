@@ -459,6 +459,17 @@ html { -webkit-text-size-adjust: 100%; }
 <tr><td><strong>On</strong>, but no events arrive</td><td>Sessions started before you enabled it</td><td>Restart them; <strong>Last hook event</strong> in the tab updates within a second</td></tr>
 </tbody>
 </table></div>
+<h2 id="if-the-time-card-stays-empty">If the Time card stays empty<a class="anchor" href="#if-the-time-card-stays-empty" aria-label="Link to this section">#</a></h2>
+<p>Plan limits come only from Claude Code's <strong>status line</strong>, and only <strong>terminal sessions</strong> (<code>claude</code> in Terminal or iTerm2) run it. The desktop app doesn't: in a live check on 2026-11-28, it never ran the status line while its sessions worked. Hooks still work there, so everything else in Kaisha does too.</p>
+<div class="table"><table>
+<thead><tr><th>The Time card says</th><th>Why</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>"…only terminal sessions run, not the Desktop app. Send one message in a terminal session…"</td><td>No terminal session is open</td><td>Open <code>claude</code> in a terminal and send one message. The limits are account-wide, so one terminal session fills the card for every session</td></tr>
+<tr><td>"Waiting for a terminal session's next reply…"</td><td>A terminal session is open but hasn't replied since Kaisha started</td><td>Send it a message. The status line carries limits only after a session's first reply</td></tr>
+<tr><td>Still waiting after a reply</td><td>The status line carries limits only on Pro, Max and Ultra plans, not with API keys</td><td>Nothing to fix. Kaisha can't show limits Claude Code doesn't report</td></tr>
+<tr><td><strong>as of 14:05</strong> above the bars</td><td>No status line for 15 minutes</td><td>Send a message in a terminal session to refresh it</td></tr>
+</tbody>
+</table></div>
 <h2 id="check-whats-installed">Check what's installed<a class="anchor" href="#check-whats-installed" aria-label="Link to this section">#</a></h2>
 <div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">bash</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-bash">~/.kaisha/bin/kaisha-bridge doctor</code></pre></div>
 <p>Kaisha's own log records each enable, disable and failure (details are private in the log):</p>
@@ -471,7 +482,7 @@ html { -webkit-text-size-adjust: 100%; }
 <footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>
 <span class="al-end__note">Generated from docs/guides/enhanced-mode.md by scripts/build-docs.sh. Edit the Markdown, not this file.</span></div></footer>
 </main>
-<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#turn-it-on">Turn it on</a><a class="toc-2" href="#if-it-wont-turn-on">If it won&#x27;t turn on</a><a class="toc-2" href="#check-whats-installed">Check what&#x27;s installed</a><a class="toc-2" href="#turn-it-off">Turn it off</a></div></div></aside>
+<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#turn-it-on">Turn it on</a><a class="toc-2" href="#if-it-wont-turn-on">If it won&#x27;t turn on</a><a class="toc-2" href="#if-the-time-card-stays-empty">If the Time card stays empty</a><a class="toc-2" href="#check-whats-installed">Check what&#x27;s installed</a><a class="toc-2" href="#turn-it-off">Turn it off</a></div></div></aside>
 </div>
 <script>
 document.querySelectorAll(".al-code__copy").forEach(function (button) {

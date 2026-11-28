@@ -593,7 +593,7 @@ html { -webkit-text-size-adjust: 100%; }
 </ul>
 <p><strong>Usage</strong></p>
 <ul>
-<li><strong>FR-14</strong> Plan limits: show 5-hour and 7-day <code>used_percentage</code> with reset countdowns from the freshest status line <code>rate_limits</code> snapshot. Data older than 15 min shows "as of &lt;time&gt;". When Enhanced Mode is off, limits are hidden behind an enable link.</li>
+<li><strong>FR-14</strong> Plan limits: show 5-hour and 7-day <code>used_percentage</code> with reset countdowns from the freshest status line <code>rate_limits</code> snapshot. Data older than 15 min shows "as of &lt;time&gt;". When Enhanced Mode is off, limits are hidden behind an enable link. Only terminal sessions run the status line (the desktop app doesn't, checked 2026-11-28), so with Enhanced Mode on and no terminal session open the card says to send a message in one.</li>
 <li><strong>FR-15</strong> Tokens and estimated cost: today, last 7 days, per session, and per model. Computed from transcripts under each root (including sessions that ended today) using a bundled, user-updatable <code>PriceTable.json</code>. Per-session cost prefers status line <code>cost.total_cost_usd</code> when present. Always labeled "API-equivalent estimate".</li>
 <li><strong>FR-16</strong> Optional threshold notifications at 80% and 95% of each limit, at most once per limit window.</li>
 </ul>
