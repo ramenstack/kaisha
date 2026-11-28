@@ -1406,6 +1406,20 @@ html { -webkit-text-size-adjust: 100%; }
 <li><code>scripts/e2e-check.sh</code> failed "no tokens from the transcript" because its fixture is dated 2026-11-16 and Kaisha counts usage only inside an 8-day window. It now moves the fixture's timestamps to the last few minutes. <code>e2e: OK</code> again (limits, 1,429,798 session tokens, PR status).</li>
 <li>The macOS 27 Time Card snapshot references had washed-out bars (5-hour bar 168,124,46; the theme's warning color is 176,122,18), and the "off" card predated the Enable Enhanced Mode link. Re-recorded the four Time Card references; the app tests pass (CI's macOS 26 runner skips them because it has no references).</li>
 </ul></li>
+<li><strong>Follow-up (Ian: "Yes, do it"): the Time Card now says why it's empty.</strong>
+<ul>
+<li><code>SessionState.runsStatusLine</code>: only interactive terminal sessions (<code>entrypoint</code> cli, not background) run the status line.</li>
+<li>A new state, <code>TimeCard.State.noTerminalSession</code>: Enhanced Mode is on but no such session is open. The card reads: "Plan limits come from the status line, which only terminal sessions run, not the Desktop app. Send one message in a terminal session to fill this in."</li>
+<li>The waiting state now reads: "Waiting for a terminal session's next reply. Its status line brings plan limits (Pro, Max and Ultra plans)."</li>
+<li><code>Store.timeCard</code> builds the card for the menu, and the Debug state reports it as <code>timeCard</code>.</li>
+</ul></li>
+<li><strong>Tests:</strong>
+<ul>
+<li>13 new table cases (7 card states, 6 host kinds). Core: 249 passing.</li>
+<li>A new snapshot, <code>time-card-no-terminal</code>, in light and dark. App tests: 5 passing.</li>
+<li><code>scripts/e2e-check.sh</code> now starts with Enhanced Mode reading as on (the installer's golden settings) and checks all three states live: desktop session only → <code>noTerminalSession</code>; the same session as a terminal one → <code>waitingForData</code>; after the status line → <code>available</code>.</li>
+</ul></li>
+<li><strong>Docs:</strong> the Enhanced Mode guide gains "If the Time card stays empty"; PRD FR-14 notes that only terminal sessions run the status line.</li>
 </ul>
 </article>
 <footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>

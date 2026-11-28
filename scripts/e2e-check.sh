@@ -1,10 +1,13 @@
 #!/bin/sh
 # End-to-end check of the Phase 1 primary journey on this Mac, fully isolated from the real
 # ~/.claude and ~/.kaisha (KAISHA_HOME + KAISHA_CLAUDE_ROOT temp dirs, fake `gh` on PATH):
-#   1. a fake live session (a `sleep` process with a matching registry entry) takes a desk;
+#   1. a fake live session (a `sleep` process with a matching registry entry) takes a desk; with
+#      Enhanced Mode on, the time card says only terminal sessions send plan limits while the
+#      session is a desktop-app one, and waits for a reply once it's a terminal one;
 #   2. a PermissionRequest piped through the real `kaisha-bridge hook` shows as needs-you
 #      (measured; the PRD budget is 1 s) — and the bridge prints nothing and exits 0;
-#   3. a status line frame brings plan limits; transcript fixtures bring tokens and cost;
+#   3. a status line frame brings plan limits (the time card fills in); transcript fixtures bring
+#      tokens and cost;
 #   4. a fake `gh` brings the session's PR status.
 # Needs a Debug build (it reads the app's debug-state.json).
 # Usage: scripts/e2e-check.sh path/to/Kaisha.app
@@ -33,15 +36,24 @@ now_ms() { perl -MTime::HiRes=time -e 'printf "%d\n", time * 1000'; }
 failures=0
 fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
 
-# Registry entry for the fake session (procStart in `ps -o lstart` format, UTC).
+# Registry entry for the fake session (procStart in `ps -o lstart` format, UTC), written atomically.
+# $1 is its entrypoint: "claude-desktop" or "cli".
 PROC_START="$(TZ=UTC ps -o lstart= -p "$SPID" | sed 's/^ *//;s/ *$//')"
-python3 -I - "$CLAUDE/sessions/$SPID.json" "$SPID" "$SID" "$WORK/repo" "$PROC_START" <<'PY'
-import json, sys, time
-path, pid, sid, cwd, proc_start = sys.argv[1:]
-json.dump({"pid": int(pid), "sessionId": sid, "cwd": cwd, "name": "E2E session", "status": "idle",
-           "entrypoint": "cli", "kind": "interactive", "procStart": proc_start,
-           "startedAt": int(time.time() * 1000)}, open(path, "w"))
+STARTED_MS="$(perl -MTime::HiRes=time -e 'printf "%d\n", time * 1000')"
+register() {
+    python3 -I - "$CLAUDE/sessions/$SPID.json" "$SPID" "$SID" "$WORK/repo" "$PROC_START" "$STARTED_MS" "$1" <<'PY'
+import json, os, sys
+path, pid, sid, cwd, proc_start, started, entrypoint = sys.argv[1:]
+with open(path + ".tmp", "w") as f:
+    json.dump({"pid": int(pid), "sessionId": sid, "cwd": cwd, "name": "E2E session", "status": "idle",
+               "entrypoint": entrypoint, "kind": "interactive", "procStart": proc_start,
+               "startedAt": int(started)}, f)
+os.replace(path + ".tmp", path)
 PY
+}
+register claude-desktop
+# Enhanced Mode reads as installed: the installer's own golden output, in the temp Claude root.
+cp "$FIXTURES/settings/empty.installed.json" "$CLAUDE/settings.json"
 # Its transcript (usage + branch), re-keyed to the fake session and moved to the last few minutes:
 # Kaisha counts usage only inside its 8-day window, so the fixture's own dates would age out.
 python3 -I - "$FIXTURES/transcripts/recent-1.jsonl" "$CLAUDE/projects/p/$SID.jsonl" "$SID" <<'PY'
@@ -85,8 +97,12 @@ open -n --env KAISHA_HOME="$HOME_DIR" --env KAISHA_CLAUDE_ROOT="$CLAUDE" --env P
 sleep 1
 for pid in $(pgrep -f "$APP/Contents/MacOS/Kaisha"); do case " $BEFORE " in *" $pid "*) ;; *) APP_PID=$pid ;; esac; done
 
-echo "1. fake live session takes a desk"
+echo "1. fake live session takes a desk; the time card explains where plan limits come from"
 wait_for "$session.get('desk') not in (None,'overflow')" 10 || fail "session never seated"
+wait_for "d['timeCard']=='noTerminalSession'" 10 || fail "desktop-only time card: $(state "d['timeCard']")"
+register cli
+wait_for "d['timeCard']=='waitingForData'" 10 || fail "terminal-session time card: $(state "d['timeCard']")"
+echo "   desktop session only: noTerminalSession · terminal session: $(state "d['timeCard']")"
 
 echo "2. PermissionRequest through the real bridge"
 sed "s/11111111-2222-4333-8444-555555555555/$SID/" "$FIXTURES/hooks/PermissionRequest.json" > "$WORK/permission.json"
@@ -105,8 +121,9 @@ fi
 echo "3. status line limits, transcript tokens and cost"
 sed "s/11111111-2222-4333-8444-555555555555/$SID/" "$FIXTURES/statusline/full.json" | KAISHA_HOME="$HOME_DIR" "$BRIDGE" statusline
 wait_for "d['limits']=='5h 63.0 / 7d 21.5'" 5 || fail "plan limits not shown ($(state "d['limits']"))"
+wait_for "d['timeCard']=='available'" 5 || fail "time card not filled in ($(state "d['timeCard']"))"
 wait_for "int($session.get('tokens','0'))>0" 15 || fail "no tokens from the transcript"
-echo "   limits: $(state "d['limits']") · session tokens: $(state "$session.get('tokens')") · cost: \$$(state "$session.get('costUSD')")"
+echo "   limits: $(state "d['limits']") · time card: $(state "d['timeCard']") · session tokens: $(state "$session.get('tokens')") · cost: \$$(state "$session.get('costUSD')")"
 
 echo "4. PR status from gh"
 # Approve the prompt and finish the turn, so the session is idle and its PR is followed.

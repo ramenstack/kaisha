@@ -691,3 +691,13 @@
 - **Fixed along the way:**
   - `scripts/e2e-check.sh` failed "no tokens from the transcript" because its fixture is dated 2026-11-16 and Kaisha counts usage only inside an 8-day window. It now moves the fixture's timestamps to the last few minutes. `e2e: OK` again (limits, 1,429,798 session tokens, PR status).
   - The macOS 27 Time Card snapshot references had washed-out bars (5-hour bar 168,124,46; the theme's warning color is 176,122,18), and the "off" card predated the Enable Enhanced Mode link. Re-recorded the four Time Card references; the app tests pass (CI's macOS 26 runner skips them because it has no references).
+- **Follow-up (Ian: "Yes, do it"): the Time Card now says why it's empty.**
+  - `SessionState.runsStatusLine`: only interactive terminal sessions (`entrypoint` cli, not background) run the status line.
+  - A new state, `TimeCard.State.noTerminalSession`: Enhanced Mode is on but no such session is open. The card reads: "Plan limits come from the status line, which only terminal sessions run, not the Desktop app. Send one message in a terminal session to fill this in."
+  - The waiting state now reads: "Waiting for a terminal session's next reply. Its status line brings plan limits (Pro, Max and Ultra plans)."
+  - `Store.timeCard` builds the card for the menu, and the Debug state reports it as `timeCard`.
+- **Tests:**
+  - 13 new table cases (7 card states, 6 host kinds). Core: 249 passing.
+  - A new snapshot, `time-card-no-terminal`, in light and dark. App tests: 5 passing.
+  - `scripts/e2e-check.sh` now starts with Enhanced Mode reading as on (the installer's golden settings) and checks all three states live: desktop session only → `noTerminalSession`; the same session as a terminal one → `waitingForData`; after the status line → `available`.
+- **Docs:** the Enhanced Mode guide gains "If the Time card stays empty"; PRD FR-14 notes that only terminal sessions run the status line.

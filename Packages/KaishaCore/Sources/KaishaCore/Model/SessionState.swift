@@ -87,4 +87,9 @@ public struct SessionState: Sendable, Equatable, Identifiable {
 
     /// Where the session runs, for cards: "Terminal", "Desktop app" or "Background".
     public var hostLabel: String { isBackground ? "Background" : entrypoint.displayName }
+
+    /// Whether Claude Code runs the status line for this session, the only source of plan limits
+    /// (FR-14). Only interactive terminal sessions do: the desktop app never ran it in a live check
+    /// (2026-11-28), and background sessions have no screen to draw it on.
+    public var runsStatusLine: Bool { entrypoint == .cli && !isBackground }
 }
