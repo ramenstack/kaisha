@@ -422,7 +422,7 @@ html { -webkit-text-size-adjust: 100%; }
 <a class="al-docid" href="prd.html">KD-07</a>
 </header>
 <div class="kd-layout with-outline">
-<nav class="kd-rail" aria-label="Documents"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">Overview</p><a href="readme.html">README</a><a href="docs-map.html">Docs map</a></div><div class="al-toc__group"><p class="al-eyebrow">Guides</p><a href="guide-rebuild-and-run.html">Rebuild and relaunch</a><a href="guide-expense-slip.html">Expense slip: where and how</a><a href="guide-enhanced-mode.html">Enhanced Mode</a><a href="guide-waiting-room.html">Waiting room</a></div><div class="al-toc__group"><p class="al-eyebrow">Product</p><a href="prd.html" aria-current="page">Product requirements</a></div><div class="al-toc__group"><p class="al-eyebrow">Delivery</p><a href="implementation-plan.html">Implementation plan</a><a href="progress-log.html">Progress log</a><a href="compliance-roadmap.html">Compliance roadmap</a></div><div class="al-toc__group"><p class="al-eyebrow">Design</p><a href="art-prompt-guide.html">Art prompt guide</a><a href="art-references.html">Art references</a><a href="design-profile.html">Design profile</a><a href="../art/midjourney-guide.html">Midjourney prompts ↗</a></div><div class="al-toc__group"><p class="al-eyebrow">Decisions</p><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a></div><div class="al-toc__group"><p class="al-eyebrow">Engineering</p><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></div></div></nav>
+<nav class="kd-rail" aria-label="Documents"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">Overview</p><a href="readme.html">README</a><a href="docs-map.html">Docs map</a></div><div class="al-toc__group"><p class="al-eyebrow">Guides</p><a href="guide-rebuild-and-run.html">Rebuild and relaunch</a><a href="guide-expense-slip.html">Expense slip: where and how</a><a href="guide-enhanced-mode.html">Enhanced Mode</a><a href="guide-waiting-room.html">Waiting room</a></div><div class="al-toc__group"><p class="al-eyebrow">Product</p><a href="prd.html" aria-current="page">Product requirements</a></div><div class="al-toc__group"><p class="al-eyebrow">Delivery</p><a href="implementation-plan.html">Implementation plan</a><a href="progress-log.html">Progress log</a><a href="compliance-roadmap.html">Compliance roadmap</a></div><div class="al-toc__group"><p class="al-eyebrow">Open source</p><a href="contributing.html">Contributing</a><a href="license-assets.html">Art, sounds and docs license</a><a href="trademarks.html">Trademarks</a><a href="third-party-notices.html">Third-party notices</a></div><div class="al-toc__group"><p class="al-eyebrow">Design</p><a href="art-prompt-guide.html">Art prompt guide</a><a href="art-references.html">Art references</a><a href="design-profile.html">Design profile</a><a href="../art/midjourney-guide.html">Midjourney prompts ↗</a></div><div class="al-toc__group"><p class="al-eyebrow">Decisions</p><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a><a href="adr-0006.html">ADR 0006 · Free and open source, with no licensing or payments</a></div><div class="al-toc__group"><p class="al-eyebrow">Engineering</p><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></div></div></nav>
 <main id="content" class="kd-main">
 <article class="al-doc">
 <h1 id="product-requirements-document--kaisha-会社">Product Requirements Document — <code>Kaisha</code> (会社)<a class="anchor" href="#product-requirements-document--kaisha-会社" aria-label="Link to this section">#</a></h1>
@@ -435,7 +435,8 @@ html { -webkit-text-size-adjust: 100%; }
 <tr><td>Author</td><td>Ian Mapa</td></tr>
 <tr><td>Status</td><td>Draft — approved for v0 build</td></tr>
 <tr><td>Owners</td><td>Product / Engineering / Security: Ian Mapa</td></tr>
-<tr><td>Repo</td><td><code>github.com/ramenstack/kaisha</code> (private)</td></tr>
+<tr><td>Repo</td><td><code>github.com/ramenstack/kaisha</code> (private; goes public later, ADR-0006)</td></tr>
+<tr><td>License</td><td>Free and open source: MIT for code, CC BY 4.0 for art, sounds and docs (ADR-0006)</td></tr>
 </tbody>
 </table></div>
 <blockquote>
@@ -443,7 +444,7 @@ html { -webkit-text-size-adjust: 100%; }
 </blockquote>
 <hr>
 <h2 id="1-executive-summary">1. Executive Summary<a class="anchor" href="#1-executive-summary" aria-label="Link to this section">#</a></h2>
-<p>Power users of Claude Code now run 3–8 sessions in parallel across the CLI and the Claude desktop app's Code tab. Sessions silently block on permission prompts and questions, PRs wait on CI, and plan limits run out without warning. Kaisha turns that invisible state into an ambient, glanceable, delightful office: each session is an employee at a desk whose pose and speech bubble encode its live state, and a "time card" panel shows 5-hour and weekly plan usage plus tokens and estimated cost. It is local-only, read-only toward Claude Code, and works with zero configuration, with an opt-in Enhanced Mode for per-tool precision and plan-limit data. Success is Ian noticing a blocked agent in under 10 seconds instead of minutes, every day, followed by a sellable v2.</p>
+<p>Power users of Claude Code now run 3–8 sessions in parallel across the CLI and the Claude desktop app's Code tab. Sessions silently block on permission prompts and questions, PRs wait on CI, and plan limits run out without warning. Kaisha turns that invisible state into an ambient, glanceable, delightful office: each session is an employee at a desk whose pose and speech bubble encode its live state, and a "time card" panel shows 5-hour and weekly plan usage plus tokens and estimated cost. It is local-only, read-only toward Claude Code, and works with zero configuration, with an opt-in Enhanced Mode for per-tool precision and plan-limit data. Success is Ian noticing a blocked agent in under 10 seconds instead of minutes, every day, followed by a free, open-source v2.</p>
 <h2 id="2-problem--opportunity">2. Problem &amp; Opportunity<a class="anchor" href="#2-problem--opportunity" aria-label="Link to this section">#</a></h2>
 <p><strong>Problem (user terms):</strong> "I have six agents running. I don't know which one is stuck waiting for me, which is still coding, which opened a PR, and whether I'm about to hit my 5-hour limit — until I tab through every window."</p>
 <p><strong>Evidence:</strong></p>
@@ -464,7 +465,7 @@ html { -webkit-text-size-adjust: 100%; }
 <li><strong>Ambient awareness</strong> — show what every session is doing (coding, running, reading, thinking, waiting on PR, idle) at a glance.</li>
 <li><strong>Usage clarity</strong> — show plan limits (5-hour, weekly) with reset times, plus tokens and estimated cost per session and per day.</li>
 <li><strong>Zero-risk integration</strong> — never break or influence Claude Code; work with no config; Enhanced Mode is opt-in and fully reversible.</li>
-<li><strong>Sellable craft</strong> — native, fast, delightful enough that other Claude Code users would pay for it (v2).</li>
+<li><strong>Open-source craft</strong> — native, fast and delightful enough that other Claude Code users install it and recommend it. Free and open source (v2, ADR-0006).</li>
 </ol>
 <p><strong>Non-goals (v1)</strong></p>
 <ul>
@@ -483,7 +484,7 @@ html { -webkit-text-size-adjust: 100%; }
 <tr><td>Daily use</td><td>Panel or menu opened ≥ 5 days/week for 4 consecutive weeks</td><td>Local-only usage counter, shown in Diagnostics</td></tr>
 <tr><td>Resource cost</td><td>CPU avg &lt; 1% panel hidden, &lt; 5% panel visible; RSS &lt; 150 MB</td><td>Instruments + <code>Tests/Performance</code></td></tr>
 <tr><td>Integration safety</td><td>0 incidents of Claude Code breakage from Enhanced Mode in 30 days</td><td>Manual log + installer test suite</td></tr>
-<tr><td>v2 commercial</td><td>20 beta users, 5 paid licenses in month 1 after launch</td><td>Lemon Squeezy dashboard</td></tr>
+<tr><td>v2 adoption</td><td>100 downloads and 5 outside issues or pull requests in month 1 after the public launch</td><td>GitHub Releases download counts, issues and pull requests</td></tr>
 </tbody>
 </table></div>
 <h2 id="4-users--personas">4. Users &amp; Personas<a class="anchor" href="#4-users--personas" aria-label="Link to this section">#</a></h2>
@@ -701,7 +702,7 @@ html { -webkit-text-size-adjust: 100%; }
 <h3 id="62-nice-to-have-post-v1">6.2 Nice-to-have (post-v1)<a class="anchor" href="#62-nice-to-have-post-v1" aria-label="Link to this section">#</a></h3>
 <ol>
 <li>Subagent sprites: kōhai (juniors) appear on <code>SubagentStart</code> and run errands for their senpai.</li>
-<li>Custom characters and skins per project; paid sprite packs.</li>
+<li>Custom characters and skins per project; community sprite packs (free, CC BY 4.0).</li>
 <li>Approve/deny permission prompts from Kaisha (v2, after a dedicated security review; uses Claude Code's <code>PermissionRequest</code> hook decision output).</li>
 <li>Cloud sessions (claude.ai/code), if an official API appears.</li>
 <li>Multi-Mac "team office" via opt-in CloudKit sync.</li>
@@ -710,7 +711,7 @@ html { -webkit-text-size-adjust: 100%; }
 <li>Day/dusk/night skyline following the local clock; seasonal decorations (sakura, tanabata, year-end). <em>(Skyline shipped in Phase 1.1; seasonal decorations remain.)</em></li>
 <li>Daily "office report" (sessions, hours, tokens, cost) exported as CSV/Markdown, optionally to the SecondBrain inbox. <em>(CSV + Markdown export shipped in Phase 1.1; the SecondBrain option remains.)</em></li>
 <li>Sound pack (hanko thump, typing, chime). <em>(Hanko thump and chime shipped in Phase 1.1, off by default; typing remains.)</em></li>
-<li>Licensing and a 14-day trial (Lemon Squeezy).</li>
+<li><del>Licensing and a 14-day trial (Lemon Squeezy).</del> <strong>Dropped 2026-11-28:</strong> Kaisha is free and open source (ADR-0006). Donations may come later, as a link only.</li>
 <li>Homebrew cask.</li>
 <li>Adapters for other coding agents (e.g., Codex CLI, Gemini CLI) behind a <code>SessionSource</code> protocol.</li>
 <li>IDE-extension sessions (likely free if they register in <code>~/.claude/sessions</code>; verified in Spike S4).</li>
@@ -729,7 +730,6 @@ html { -webkit-text-size-adjust: 100%; }
 <tr><td>GitHub</td><td>Read</td><td><code>gh</code> CLI with the user's auth</td><td>PR <code>number, url, state, isDraft, reviewDecision, statusCheckRollup, mergeable</code></td></tr>
 <tr><td>macOS</td><td>Both</td><td>UserNotifications, WidgetKit, SMAppService, Apple Events (Terminal, iTerm2), <code>tmux</code></td><td>—</td></tr>
 <tr><td>Sparkle appcast (v1.1)</td><td>Read</td><td>HTTPS + EdDSA signature</td><td>appcast XML</td></tr>
-<tr><td>Lemon Squeezy (v2)</td><td>Both</td><td>HTTPS license API</td><td>license key, instance id</td></tr>
 </tbody>
 </table></div>
 <h2 id="7-non-functional-requirements">7. Non-Functional Requirements<a class="anchor" href="#7-non-functional-requirements" aria-label="Link to this section">#</a></h2>
@@ -784,7 +784,7 @@ html { -webkit-text-size-adjust: 100%; }
 <tr><td>Agent tooling</td><td>XcodeBuildMCP</td><td>2.7.1</td><td>Lets Claude Code build, test and run the macOS app</td></tr>
 <tr><td>Pixel font</td><td>DotGothic16 (OFL)</td><td>—</td><td>Commercial-OK, Japanese glyphs</td></tr>
 <tr><td>Storage</td><td>JSON files (no database)</td><td>—</td><td>Tiny data; easy to inspect; no migration tooling needed in v1</td></tr>
-<tr><td>Licensing (v2)</td><td>Lemon Squeezy license API (Merchant of Record)</td><td>—</td><td>Handles VAT/sales tax; simple key activation</td></tr>
+<tr><td>License</td><td>MIT (code), CC BY 4.0 (art, sounds, docs)</td><td>—</td><td>Free and open source; no licensing or payment code (ADR-0006)</td></tr>
 </tbody>
 </table></div>
 <p><strong>User-set constraints:</strong> native macOS only; direct distribution (no App Store); local-only data; Claude Code must never be affected.
@@ -1061,7 +1061,11 @@ html { -webkit-text-size-adjust: 100%; }
 ├── config.example.json                # documented Kaisha config keys (no secrets)
 ├── CHANGELOG.md
 ├── CLAUDE.md
-├── LICENSE                            # proprietary, all rights reserved
+├── LICENSE                            # MIT (code)
+├── LICENSE-ASSETS.md                  # CC BY 4.0 (art, sounds, docs)
+├── TRADEMARKS.md                      # the name and icon aren&#x27;t licensed
+├── THIRD_PARTY_NOTICES.md             # Sparkle, Swift Argument Parser
+├── CONTRIBUTING.md                    # DCO sign-off, same licenses in and out
 ├── PRD.md
 └── README.md</code></pre></div>
 <blockquote>
@@ -1196,11 +1200,11 @@ html { -webkit-text-size-adjust: 100%; }
 <div class="table"><table>
 <thead><tr><th>ASVS chapter</th><th>Applies to</th><th>Kaisha control</th></tr></thead>
 <tbody>
-<tr><td>V1 Architecture &amp; threat modeling</td><td>Whole app</td><td>§9 trust boundaries, §13.1 STRIDE, ADRs 0001–0005</td></tr>
-<tr><td>V2 Authentication / V3 Sessions</td><td>—</td><td><strong>N/A</strong>: single-user local app, no accounts in v1. v2 licensing uses Lemon Squeezy keys (no passwords).</td></tr>
+<tr><td>V1 Architecture &amp; threat modeling</td><td>Whole app</td><td>§9 trust boundaries, §13.1 STRIDE, ADRs 0001–0006</td></tr>
+<tr><td>V2 Authentication / V3 Sessions</td><td>—</td><td><strong>N/A</strong>: single-user local app with no accounts, and no license keys (free, ADR-0006).</td></tr>
 <tr><td>V4 Access control</td><td>IPC, installer, Close Session</td><td>Deny-by-default: IPC is write-only with an event allow-list. The only write to Claude Code config is the consented installer, and the only action on a session is the confirmed <code>claude stop</code> for background sessions (TB8)</td></tr>
 <tr><td>V5 Validation &amp; encoding</td><td>IPC frames, transcripts, registry, <code>gh</code> JSON, URL scheme</td><td>Schema validation, size caps, regexes for ids and TTYs, argv-only process spawning, AppleScript parameters</td></tr>
-<tr><td>V6 Stored cryptography</td><td>v2 license key</td><td>Keychain (<code>kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly</code>)</td></tr>
+<tr><td>V6 Stored cryptography</td><td>—</td><td><strong>N/A</strong>: Kaisha stores no secrets. Signing and Sparkle keys stay in the Keychain and GitHub secrets, outside the app</td></tr>
 <tr><td>V7 Errors &amp; logging</td><td>All</td><td><code>os.Logger</code> with <code>.private</code> for paths, names and targets; no content, inputs or commands in logs; Diagnostics redaction</td></tr>
 <tr><td>V8 Data protection</td><td>Snapshot, config, cursors</td><td>Data minimization (no content), <code>0600</code> / <code>0700</code> permissions, minimal widget snapshot</td></tr>
 <tr><td>V10 Malicious code / supply chain</td><td>Dependencies, build</td><td>3 pinned SPM deps (<code>Package.resolved</code> committed), Dependabot, Semgrep, gitleaks, signed and notarized builds</td></tr>
@@ -1210,7 +1214,7 @@ html { -webkit-text-size-adjust: 100%; }
 </tbody>
 </table></div>
 <h3 id="133-authentication">13.3 Authentication<a class="anchor" href="#133-authentication" aria-label="Link to this section">#</a></h3>
-<p>None in v1 — local single-user; IPC is authenticated by filesystem permissions plus a peer uid check. v2: license activation via Lemon Squeezy (license key + instance id; no password).</p>
+<p>None in v1 — local single-user; IPC is authenticated by filesystem permissions plus a peer uid check. v2 adds none: Kaisha is free, with no accounts or license activation (ADR-0006).</p>
 <h3 id="134-authorization">13.4 Authorization<a class="anchor" href="#134-authorization" aria-label="Link to this section">#</a></h3>
 <p>Deny-by-default capabilities:</p>
 <ul>
@@ -1229,7 +1233,6 @@ html { -webkit-text-size-adjust: 100%; }
 <tr><td><code>cwd</code>, paths, root paths, hostname</td><td>Sensitive-internal</td><td>Displayed <code>~</code>-abbreviated; <code>.private</code> in logs; excluded from the widget</td></tr>
 <tr><td>Session names, aliases, branch, PR title</td><td>Sensitive</td><td>Displayed in the app; widget labels truncated; <code>.private</code> in logs</td></tr>
 <tr><td>Activity states, counts, tokens, cost, limits</td><td>Internal</td><td>Persisted as aggregates</td></tr>
-<tr><td>v2 license key</td><td>Secret</td><td>Keychain only</td></tr>
 <tr><td>Signing / notarization / Sparkle keys</td><td>Secret</td><td>Keychain locally; GitHub encrypted secrets in CI</td></tr>
 </tbody>
 </table></div>
@@ -1254,7 +1257,7 @@ html { -webkit-text-size-adjust: 100%; }
 <h3 id="138-compliance-mapping">13.8 Compliance mapping<a class="anchor" href="#138-compliance-mapping" aria-label="Link to this section">#</a></h3>
 <ul>
 <li><strong>v1:</strong> no regulated data and no data leaves the machine, so GDPR, SOC 2, HIPAA and PCI do not apply.</li>
-<li><strong>v2 (selling):</strong> see <code>docs/compliance-roadmap.md</code>. It covers the EULA, a privacy policy ("collects nothing; license activation via Lemon Squeezy"), Lemon Squeezy as Merchant of Record (VAT and sales tax; GDPR processor for buyer email), Apple notarization requirements, and trademark guidance (nominative "for Claude Code" only, no Anthropic marks).</li>
+<li><strong>v2 (going public):</strong> see <code>docs/compliance-roadmap.md</code>. Kaisha is free and open source, so there's no EULA, store, sales tax or buyer data (ADR-0006). It covers the licenses (MIT, CC BY 4.0, third-party notices), a privacy statement ("Kaisha collects nothing"), Apple notarization requirements, and trademark guidance (nominative "for Claude Code" only, no Anthropic marks; Kaisha's own name and icon in <code>TRADEMARKS.md</code>).</li>
 </ul>
 <h3 id="139-vulnerability-management">13.9 Vulnerability management<a class="anchor" href="#139-vulnerability-management" aria-label="Link to this section">#</a></h3>
 <ul>
@@ -1521,17 +1524,17 @@ jobs:
 </ul>
 <p><strong>Exit criteria:</strong> Kaisha is stable, tested, and usable daily without frustration, installed from a notarized DMG with auto-updates.
 <strong>Effort:</strong> ~15 h.</p>
-<h3 id="v2--scale--sell-future-80-hrs">v2 — Scale / Sell (Future, ~80 hrs)<a class="anchor" href="#v2--scale--sell-future-80-hrs" aria-label="Link to this section">#</a></h3>
+<h3 id="v2--scale--open-source-future-80-hrs">v2 — Scale / Open source (Future, ~80 hrs)<a class="anchor" href="#v2--scale--open-source-future-80-hrs" aria-label="Link to this section">#</a></h3>
 <p><strong>Scope:</strong></p>
 <ul>
-<li>Lemon Squeezy licensing + 14-day trial, a landing page, EULA and privacy policy, Homebrew cask.</li>
+<li>Open-source licenses (MIT, CC BY 4.0, trademarks, third-party notices), a privacy statement, a public repository, a landing page, Homebrew cask. Donations later, optional (ADR-0006).</li>
 <li>Japanese localization.</li>
 <li>Kōhai subagent sprites; skins and sprite packs; global hotkey.</li>
 <li><code>SessionSource</code> adapters for other coding agents; cloud sessions if an official API exists.</li>
 <li>Approve/deny from Kaisha (after a dedicated security review).</li>
 <li>Opt-in multi-Mac team office (CloudKit); opt-in crash reporting.</li>
 </ul>
-<p><strong>Exit criteria:</strong> Kaisha can be sold to paying customers with license activation, auto-updates, a support policy and documented privacy and EULA terms.
+<p><strong>Exit criteria:</strong> Kaisha is free and open source in a public repository, installs from a notarized DMG or Homebrew with auto-updates, and has a support policy and a privacy statement.
 <strong>Effort:</strong> ~80 h.</p>
 <h2 id="21-open-questions">21. Open Questions<a class="anchor" href="#21-open-questions" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
@@ -1540,11 +1543,12 @@ jobs:
 <tr><td>1</td><td><del>Can <code>claude://</code> open a specific Code-tab session?</del> <strong>Answered 2026-11-16:</strong> yes, via <code>claude://code/continue?session=&lt;hostSessionId&gt;</code> (Ian confirmed it opened the exact session)</td><td>Deep link / activate app only / Accessibility-API window match</td><td>Done</td></tr>
 <tr><td>2</td><td><del>Do command hooks expand <code>~</code>, support <code>async</code>, and is empty stdout a guaranteed no-op for <code>PermissionRequest</code> / <code>PreToolUse</code>?</del> <strong>Answered 2026-11-16:</strong> yes. <code>~</code> expands; <code>&quot;async&quot;: true</code> hooks fired for SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse, Stop and SessionEnd in a live sandbox session; the permission prompt behaved normally. Bridge spawn p95 4.6 ms.</td><td>Absolute paths; <code>async: true</code>; restrict to observational events if unsure</td><td>2026-12-07 (Spike S2)</td></tr>
 <tr><td>3</td><td>Do IDE-extension sessions register in <code>~/.claude/sessions</code>?</td><td>Free support / separate adapter / out of scope</td><td>2026-12-07 (Spike S4)</td></tr>
-<tr><td>4</td><td>Bundle ID and domain: <code>com.ianmapa.kaisha</code> vs. a purchased product domain</td><td>Personal reverse-DNS / product domain</td><td>2027-01-15 (before signing)</td></tr>
-<tr><td>5</td><td>Pricing for v2</td><td>One-time $19–29 / subscription / Setapp</td><td>v2 kickoff</td></tr>
+<tr><td>4</td><td>Bundle ID and domain: <code>com.ianmapa.kaisha</code> vs. a purchased product domain</td><td>Personal reverse-DNS / product domain / GitHub Pages</td><td>2027-01-15 (before signing)</td></tr>
+<tr><td>5</td><td><del>Pricing for v2</del> <strong>Answered 2026-11-28:</strong> free and open source, no license activation; donations maybe later (ADR-0006)</td><td>One-time $19–29 / subscription / Setapp / free</td><td>Done</td></tr>
 <tr><td>6</td><td>Apple Developer Program enrollment timing ($99/yr)</td><td>Before v1.1 / at v2</td><td>2027-01-15</td></tr>
 <tr><td>7</td><td>Other coding agents in v2?</td><td>Claude Code only / adapters for Codex CLI, Gemini CLI</td><td>v2 kickoff</td></tr>
 <tr><td>8</td><td>Art timeline (Ian via Claude Design + image tools)</td><td>Art-complete before v1.1 / ship v1.1 with partial art</td><td>2027-01-05</td></tr>
+<tr><td>9</td><td>When to make the repository public</td><td>After the full-history secrets scan / at the first signed release</td><td>Ian</td></tr>
 </tbody>
 </table></div>
 <h2 id="22-appendices">22. Appendices<a class="anchor" href="#22-appendices" aria-label="Link to this section">#</a></h2>
@@ -1569,6 +1573,7 @@ jobs:
 <li><code>docs/adr/0003-direct-distribution-no-sandbox.md</code> — notarized DMG + Sparkle; no App Store.</li>
 <li><code>docs/adr/0004-no-undocumented-usage-api.md</code> — plan limits only from the status line; never read Claude credentials.</li>
 <li><code>docs/adr/0005-close-background-sessions.md</code> — Close Session stops background sessions with the documented <code>claude stop</code>, on confirmation only; interactive sessions are never signalled.</li>
+<li><code>docs/adr/0006-free-and-open-source.md</code> — free and open source: MIT code, CC BY 4.0 art and docs, the name and icon reserved; no licensing or payments.</li>
 </ul>
 <p><strong>References</strong></p>
 <ul>
@@ -1586,7 +1591,7 @@ jobs:
 <footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>
 <span class="al-end__note">Generated from PRD.md by scripts/build-docs.sh. Edit the Markdown, not this file.</span></div></footer>
 </main>
-<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#1-executive-summary">1. Executive Summary</a><a class="toc-2" href="#2-problem--opportunity">2. Problem &amp; Opportunity</a><a class="toc-2" href="#3-goals--success-metrics">3. Goals &amp; Success Metrics</a><a class="toc-2" href="#4-users--personas">4. Users &amp; Personas</a><a class="toc-2" href="#5-user-journeys">5. User Journeys</a><a class="toc-2" href="#6-functional-requirements">6. Functional Requirements</a><a class="toc-3" href="#61-must-have-v1--each-item-is-testable">6.1 Must-have (v1) — each item is testable</a><a class="toc-3" href="#62-nice-to-have-post-v1">6.2 Nice-to-have (post-v1)</a><a class="toc-3" href="#63-external-integrations">6.3 External integrations</a><a class="toc-2" href="#7-non-functional-requirements">7. Non-Functional Requirements</a><a class="toc-2" href="#8-recommended-tech-stack">8. Recommended Tech Stack</a><a class="toc-2" href="#9-system-architecture">9. System Architecture</a><a class="toc-3" href="#91-components">9.1 Components</a><a class="toc-3" href="#92-data-flows">9.2 Data flows</a><a class="toc-3" href="#93-trust-boundaries">9.3 Trust boundaries</a><a class="toc-3" href="#94-state-model">9.4 State model</a><a class="toc-3" href="#95-activity--office-scene">9.5 Activity → office scene</a><a class="toc-3" href="#96-concurrency">9.6 Concurrency</a><a class="toc-2" href="#10-file--folder-structure">10. File &amp; Folder Structure</a><a class="toc-2" href="#11-data-model">11. Data Model</a><a class="toc-2" href="#12-api-design">12. API Design</a><a class="toc-2" href="#13-security-architecture">13. Security Architecture</a><a class="toc-3" href="#131-threat-model-stride">13.1 Threat model (STRIDE)</a><a class="toc-3" href="#132-owasp-asvs-l2-mapping">13.2 OWASP ASVS L2 mapping</a><a class="toc-3" href="#133-authentication">13.3 Authentication</a><a class="toc-3" href="#134-authorization">13.4 Authorization</a><a class="toc-3" href="#135-data-classification">13.5 Data classification</a><a class="toc-3" href="#136-secrets-management">13.6 Secrets management</a><a class="toc-3" href="#137-logging--audit">13.7 Logging &amp; audit</a><a class="toc-3" href="#138-compliance-mapping">13.8 Compliance mapping</a><a class="toc-3" href="#139-vulnerability-management">13.9 Vulnerability management</a><a class="toc-2" href="#14-git-workflow--standards">14. Git Workflow &amp; Standards</a><a class="toc-2" href="#15-cicd-pipeline">15. CI/CD Pipeline</a><a class="toc-2" href="#16-testing-strategy">16. Testing Strategy</a><a class="toc-2" href="#17-observability--sre">17. Observability &amp; SRE</a><a class="toc-2" href="#18-tooling--plugins">18. Tooling &amp; Plugins</a><a class="toc-3" href="#developer-tooling">Developer tooling</a><a class="toc-3" href="#mcp-servers-claude-code">MCP servers (Claude Code)</a><a class="toc-3" href="#claude-code-project-setup">Claude Code project setup</a><a class="toc-2" href="#19-risks--mitigations">19. Risks &amp; Mitigations</a><a class="toc-2" href="#20-roadmap--milestones">20. Roadmap &amp; Milestones</a><a class="toc-3" href="#v0--foundation-weeks-13-20-hrs">v0 — Foundation (Weeks 1–3, 20 hrs)</a><a class="toc-3" href="#v1--core-features-weeks-48-40-hrs">v1 — Core Features (Weeks 4–8, 40 hrs)</a><a class="toc-3" href="#v11--polish-weeks-911-15-hrs">v1.1 — Polish (Weeks 9–11, 15 hrs)</a><a class="toc-3" href="#v2--scale--sell-future-80-hrs">v2 — Scale / Sell (Future, 80 hrs)</a><a class="toc-2" href="#21-open-questions">21. Open Questions</a><a class="toc-2" href="#22-appendices">22. Appendices</a></div></div></aside>
+<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#1-executive-summary">1. Executive Summary</a><a class="toc-2" href="#2-problem--opportunity">2. Problem &amp; Opportunity</a><a class="toc-2" href="#3-goals--success-metrics">3. Goals &amp; Success Metrics</a><a class="toc-2" href="#4-users--personas">4. Users &amp; Personas</a><a class="toc-2" href="#5-user-journeys">5. User Journeys</a><a class="toc-2" href="#6-functional-requirements">6. Functional Requirements</a><a class="toc-3" href="#61-must-have-v1--each-item-is-testable">6.1 Must-have (v1) — each item is testable</a><a class="toc-3" href="#62-nice-to-have-post-v1">6.2 Nice-to-have (post-v1)</a><a class="toc-3" href="#63-external-integrations">6.3 External integrations</a><a class="toc-2" href="#7-non-functional-requirements">7. Non-Functional Requirements</a><a class="toc-2" href="#8-recommended-tech-stack">8. Recommended Tech Stack</a><a class="toc-2" href="#9-system-architecture">9. System Architecture</a><a class="toc-3" href="#91-components">9.1 Components</a><a class="toc-3" href="#92-data-flows">9.2 Data flows</a><a class="toc-3" href="#93-trust-boundaries">9.3 Trust boundaries</a><a class="toc-3" href="#94-state-model">9.4 State model</a><a class="toc-3" href="#95-activity--office-scene">9.5 Activity → office scene</a><a class="toc-3" href="#96-concurrency">9.6 Concurrency</a><a class="toc-2" href="#10-file--folder-structure">10. File &amp; Folder Structure</a><a class="toc-2" href="#11-data-model">11. Data Model</a><a class="toc-2" href="#12-api-design">12. API Design</a><a class="toc-2" href="#13-security-architecture">13. Security Architecture</a><a class="toc-3" href="#131-threat-model-stride">13.1 Threat model (STRIDE)</a><a class="toc-3" href="#132-owasp-asvs-l2-mapping">13.2 OWASP ASVS L2 mapping</a><a class="toc-3" href="#133-authentication">13.3 Authentication</a><a class="toc-3" href="#134-authorization">13.4 Authorization</a><a class="toc-3" href="#135-data-classification">13.5 Data classification</a><a class="toc-3" href="#136-secrets-management">13.6 Secrets management</a><a class="toc-3" href="#137-logging--audit">13.7 Logging &amp; audit</a><a class="toc-3" href="#138-compliance-mapping">13.8 Compliance mapping</a><a class="toc-3" href="#139-vulnerability-management">13.9 Vulnerability management</a><a class="toc-2" href="#14-git-workflow--standards">14. Git Workflow &amp; Standards</a><a class="toc-2" href="#15-cicd-pipeline">15. CI/CD Pipeline</a><a class="toc-2" href="#16-testing-strategy">16. Testing Strategy</a><a class="toc-2" href="#17-observability--sre">17. Observability &amp; SRE</a><a class="toc-2" href="#18-tooling--plugins">18. Tooling &amp; Plugins</a><a class="toc-3" href="#developer-tooling">Developer tooling</a><a class="toc-3" href="#mcp-servers-claude-code">MCP servers (Claude Code)</a><a class="toc-3" href="#claude-code-project-setup">Claude Code project setup</a><a class="toc-2" href="#19-risks--mitigations">19. Risks &amp; Mitigations</a><a class="toc-2" href="#20-roadmap--milestones">20. Roadmap &amp; Milestones</a><a class="toc-3" href="#v0--foundation-weeks-13-20-hrs">v0 — Foundation (Weeks 1–3, 20 hrs)</a><a class="toc-3" href="#v1--core-features-weeks-48-40-hrs">v1 — Core Features (Weeks 4–8, 40 hrs)</a><a class="toc-3" href="#v11--polish-weeks-911-15-hrs">v1.1 — Polish (Weeks 9–11, 15 hrs)</a><a class="toc-3" href="#v2--scale--open-source-future-80-hrs">v2 — Scale / Open source (Future, 80 hrs)</a><a class="toc-2" href="#21-open-questions">21. Open Questions</a><a class="toc-2" href="#22-appendices">22. Appendices</a></div></div></aside>
 </div>
 <script>
 document.querySelectorAll(".al-code__copy").forEach(function (button) {

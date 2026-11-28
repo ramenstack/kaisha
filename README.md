@@ -56,7 +56,8 @@ Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). T
 | Product | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
 | Delivery | [`docs/implementation-plan.md`](docs/implementation-plan.md) | Phased checklist driven by `/build` |
 | Delivery | [`docs/progress-log.md`](docs/progress-log.md) | Dated progress notes |
-| Delivery | [`docs/compliance-roadmap.md`](docs/compliance-roadmap.md) | What's needed before selling |
+| Delivery | [`docs/compliance-roadmap.md`](docs/compliance-roadmap.md) | What's needed before going public |
+| Open source | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`TRADEMARKS.md`](TRADEMARKS.md), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | How to contribute (DCO), the name and icon, third-party licenses |
 | Design | [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md) | Art style bible and prompts for producing all sprites and UI |
 | Design | [`docs/art/midjourney-guide.html`](docs/art/midjourney-guide.html) | The same prompts adapted for Midjourney, with copy buttons and a progress checklist (open in a browser) |
 | Decisions | [`docs/adr/`](docs/adr/) | Architecture decision records |
@@ -153,6 +154,13 @@ Kaisha ships as a notarized DMG with Sparkle 2 updates (stable and beta channels
 
 ## License
 
-Proprietary — all rights reserved. See [`LICENSE`](LICENSE).
+Kaisha is free and open source ([ADR-0006](docs/adr/0006-free-and-open-source.md)):
+
+- **Code:** [MIT](LICENSE).
+- **Art, sounds and docs:** [CC BY 4.0](LICENSE-ASSETS.md). Reuse them with credit.
+- **The name and icon:** not licensed; forks rename. See [`TRADEMARKS.md`](TRADEMARKS.md).
+- **Third-party code:** [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+
+There's no price, trial or license key. Contributions are welcome once the repository is public: see [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 *Kaisha is an independent project and is not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are trademarks of Anthropic, used here only to describe compatibility.*
