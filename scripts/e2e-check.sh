@@ -42,8 +42,23 @@ json.dump({"pid": int(pid), "sessionId": sid, "cwd": cwd, "name": "E2E session",
            "entrypoint": "cli", "kind": "interactive", "procStart": proc_start,
            "startedAt": int(time.time() * 1000)}, open(path, "w"))
 PY
-# Its transcript (usage + branch), re-keyed to the fake session.
-sed "s/00000000-0000-4000-8000-000000000006/$SID/g" "$FIXTURES/transcripts/recent-1.jsonl" > "$CLAUDE/projects/p/$SID.jsonl"
+# Its transcript (usage + branch), re-keyed to the fake session and moved to the last few minutes:
+# Kaisha counts usage only inside its 8-day window, so the fixture's own dates would age out.
+python3 -I - "$FIXTURES/transcripts/recent-1.jsonl" "$CLAUDE/projects/p/$SID.jsonl" "$SID" <<'PY'
+import datetime, json, sys
+source, target, sid = sys.argv[1:]
+lines = [json.loads(line) for line in open(source, encoding="utf-8") if line.strip()]
+def parse(value):
+    return datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
+stamps = [parse(line["timestamp"]) for line in lines if isinstance(line.get("timestamp"), str)]
+shift = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(minutes=5) - max(stamps)
+with open(target, "w", encoding="utf-8") as out:
+    for line in lines:
+        if isinstance(line.get("timestamp"), str):
+            moved = parse(line["timestamp"]) + shift
+            line["timestamp"] = moved.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        out.write(json.dumps(line).replace("00000000-0000-4000-8000-000000000006", sid) + "\n")
+PY
 # A fake gh: an open PR with failing CI and changes requested.
 cat > "$WORK/bin/gh" <<'GH'
 #!/bin/sh
