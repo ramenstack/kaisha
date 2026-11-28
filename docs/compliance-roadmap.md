@@ -1,27 +1,30 @@
 # Kaisha — Compliance Roadmap
 
-> v1 handles no regulated data and sends nothing off the device, so no formal regime applies. This roadmap lists what must exist before Kaisha is **sold** (Phase 2). Status: DONE / READY (enabled by architecture, needs paperwork) / TODO / N/A.
+> Kaisha handles no regulated data and sends nothing off the device, so no formal regime applies. It's free and open source (ADR-0006): no store, no payments, no license keys, no buyer data. This roadmap lists what must exist before Kaisha **goes public** (Phase 2). Status: DONE / READY (enabled by architecture, needs paperwork) / TODO / N/A.
 
 ## Privacy (GDPR / UK GDPR / CCPA)
 
 | Control | Status | Implementation path |
 |---|---|---|
 | Data minimization | READY | Local-only; no transcript content persisted (PRD §11, §13.5) |
-| No telemetry or analytics | READY | No SDKs; network limited to `gh`, Sparkle, licensing |
-| Privacy policy | TODO | One page: "Kaisha collects nothing; license activation shares license key + instance id with Lemon Squeezy" |
-| Processor for buyer data | TODO | Lemon Squeezy (Merchant of Record) handles buyer email, tax, invoices; link its DPA in the privacy policy |
-| Data subject requests | READY | Nothing held by Ian; buyer data requests go via Lemon Squeezy |
+| No telemetry or analytics | READY | No SDKs; network limited to `gh` (with the user's own auth) and Sparkle update checks |
+| Privacy statement | TODO | A few lines in the README, the site and About: "Kaisha collects nothing. Update checks fetch the appcast, which the host sees as a normal web request." |
+| Buyer data | N/A | Nothing is sold, so there's no buyer data and no processor |
+| Data subject requests | N/A | Ian holds no user data |
 | Local data deletion | TODO | "Reset Kaisha" in Settings + documented paths (`~/Library/Application Support/Kaisha`, `~/.kaisha`, App Group container) |
 
-## Commercial & legal
+## Open-source licensing
 
 | Control | Status | Implementation path |
 |---|---|---|
-| EULA | TODO | Standard single-user software license; no warranty; license-key terms |
-| Trademark hygiene | READY | Brand "Kaisha"; nominative "for Claude Code" only; no Anthropic logos in icon or art; disclaimer in README and site |
-| Art & font licensing | TODO | Provenance log in `docs/art/references/README.md`; DotGothic16 OFL notice in About; confirm commercial terms of every image tool used |
-| Third-party licenses | TODO | Acknowledgements screen (Sparkle MIT, swift-argument-parser Apache-2.0, fonts OFL) |
-| Sales tax / VAT | READY | Lemon Squeezy is Merchant of Record |
+| Code license | DONE | `LICENSE`: MIT (ADR-0006) |
+| Art, sounds and docs license | DONE | `LICENSE-ASSETS.md`: CC BY 4.0, with what it covers and how to credit |
+| Trademark hygiene | DONE | `TRADEMARKS.md`: the Kaisha name and icon aren't licensed, forks rename. Nominative "for Claude Code" only; no Anthropic logos in icon or art; disclaimer in README and site |
+| Third-party notices | DONE (file) / TODO (app) | `THIRD_PARTY_NOTICES.md` (Sparkle MIT with BSD-2-Clause, MIT and zlib parts; Swift Argument Parser Apache-2.0). Ship it in the app bundle with an Acknowledgements view in About before the first public release |
+| Contributions | DONE | `CONTRIBUTING.md`: same licenses in and out, DCO sign-off, no CLA |
+| Art & font provenance | TODO | Provenance log in `docs/art/references/README.md`; confirm each image tool's terms allow open licensing; DotGothic16 OFL file and notice when the font is added |
+| Public repository | TODO (Ian) | gitleaks over the full history, then make it public and turn on private vulnerability reporting |
+| EULA, sales tax / VAT, Merchant of Record | N/A | Free: the MIT and CC BY licenses are the terms |
 
 ## Apple platform
 
@@ -37,16 +40,17 @@
 | Control | Status | Implementation path |
 |---|---|---|
 | Change management via PRs | DONE | GitHub Flow + ship-it flow |
-| Dependency scanning | TODO (Phase 0) | Dependabot (SPM + Actions) |
-| SAST + secrets scanning | TODO (Phase 0) | Semgrep + gitleaks in CI and pre-commit |
+| Dependency scanning | DONE | Dependabot (SPM + Actions) |
+| SAST + secrets scanning | DONE | Semgrep in CI; gitleaks in CI and pre-commit |
 | Signed updates | TODO (Phase 1.1) | Sparkle EdDSA |
-| Vulnerability SLAs | READY | PRD §13.9 |
-| Incident response runbook | TODO (Phase 2) | Support inbox, triage, patch release, user notice |
+| Vulnerability SLAs | READY | PRD §13.9; private reporting in `CONTRIBUTING.md` |
+| Incident response runbook | TODO (Phase 2) | Triage, patch release, user notice |
 
-## Pre-sale checklist (in order)
-1. Apple Developer enrollment → signed + notarized DMG on a clean account
-2. Lemon Squeezy store, product, license keys
-3. EULA + privacy policy + acknowledgements
-4. "Reset Kaisha" local data deletion
-5. Art/font provenance verified for commercial use
-6. Support policy + incident runbook
+## Before going public (in order)
+1. gitleaks over the full git history; nothing personal in tracked files
+2. Make the repository public; turn on private vulnerability reporting
+3. Apple Developer enrollment → signed + notarized DMG on a clean account
+4. Licenses and notices in the app bundle (About → Acknowledgements) + privacy statement
+5. "Reset Kaisha" local data deletion
+6. Art/font provenance verified for open licensing
+7. Support policy + incident runbook

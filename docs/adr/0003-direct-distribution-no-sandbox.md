@@ -13,5 +13,5 @@ Kaisha must read `~/.claude/**`, spawn `claude`, `gh`, and `tmux`, send Apple Ev
 
 ## Consequences
 - Requires an Apple Developer Program membership ($99/yr) before public distribution (Phase 1.1).
-- No App Store discovery or payments; licensing goes through Lemon Squeezy as Merchant of Record (v2).
+- No App Store discovery or payments. Kaisha is free and open source, with no licensing (ADR-0006 replaced the Lemon Squeezy plan).
 - Trust must be earned through transparency: an Enhanced Mode diff preview, local-only data, and a clear privacy statement.

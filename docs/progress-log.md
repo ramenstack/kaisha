@@ -679,3 +679,16 @@
   - Office renders before and after match: Quiet moves from the far island by the door to the windows, and Busy goes the other way.
   - The check fails as it should on a wrong expectation (tested against a hand-made state file).
 - **Not verified:** a screenshot of the window itself. `screencapture` needs Screen Recording, which the shell doesn't have.
+
+## 2026-11-28 — Free and open source: no billing, open-source licenses
+- **Decision (Ian):** Kaisha will be free and, in time, open source. No license activation, trial or pricing; donations maybe later. Recorded in ADR-0006. The Lemon Squeezy plan was already in doubt: Lemon Squeezy is folding into Stripe Managed Payments.
+- **Licenses:**
+  - `LICENSE` is now MIT (it was "proprietary, all rights reserved").
+  - `LICENSE-ASSETS.md`: CC BY 4.0 for the sprites, sounds and docs, with what it covers and how to credit. Code samples in the docs stay MIT.
+  - `TRADEMARKS.md`: the Kaisha name, the 会社 wordmark and the icon aren't licensed; forks rename. It repeats the README's Anthropic disclaimer.
+  - `THIRD_PARTY_NOTICES.md`: Sparkle 2.10.1 (its `LICENSE` copied unchanged: MIT, with BSD-2-Clause, MIT and zlib parts) and Swift Argument Parser 1.8.2 (Apache-2.0 with the Runtime Library Exception).
+  - `CONTRIBUTING.md`: contributions come in under the same licenses, with a DCO sign-off; private vulnerability reporting.
+  - The app's copyright line reads "© 2026 Denis Ian Mapa. MIT License."
+- **Billing removed** from the PRD (goal 5, the v2 metric, integrations, tech stack, ASVS V2/V6, data classification, §13.3, §13.8, v2 scope and exit criteria, Open Question 5 answered, new Open Question 9 on going public), ADR-0003, the compliance roadmap (now "before going public"), the README and the docs map.
+- **Plan, Phase 2 "Scale / Open source":** the pricing and license-activation steps are gone. New steps: a privacy statement, the notices in the app bundle with an Acknowledgements view, making the repository public after a full-history secrets scan, and optional donations later.
+- **Verified:** no billing wording left outside the history and the decision record; docs rebuilt (`--check` clean); lint clean; core tests green. A public repository would also make GitHub Actions minutes free, macOS runners included.

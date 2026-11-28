@@ -9,10 +9,11 @@ Where Kaisha's documentation lives, and where a new doc goes. Markdown is the so
 | `README.md` (repo root) | What Kaisha is, setup, using it, development | Start here |
 | `PRD.md` (repo root) | Product requirements: architecture, state model, security, roadmap | Source of truth for decisions |
 | `CLAUDE.md` (repo root) | Commands, rules and security boundaries for coding agents | |
+| `LICENSE`, `LICENSE-ASSETS.md`, `TRADEMARKS.md`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md` (repo root) | The licenses (MIT code, CC BY 4.0 art and docs), the name and icon, third-party notices, how to contribute | ADR-0006. Update the notices when a dependency changes |
 | `docs/guides/` | How-to guides for using and running Kaisha | One task per guide |
 | `docs/implementation-plan.md` | The phased checklist `/build` works through | Path is fixed: `/build` and other tools read it |
 | `docs/progress-log.md` | What was built, measured and decided, by date | Path is fixed; a new entry for every change |
-| `docs/compliance-roadmap.md` | What's needed before selling Kaisha | |
+| `docs/compliance-roadmap.md` | What's needed before Kaisha goes public | |
 | `docs/adr/` | Architecture decision records, `NNNN-short-title.md` | Numbered in order; never renumber |
 | `docs/art/` | Art spec and prompts (office and the waiting-room floors), the palette, references, the Midjourney guide | Paths are read by the sprite tools |
 | `docs/html/` | Generated HTML site (open `docs/html/index.html`) | Never edit by hand |
