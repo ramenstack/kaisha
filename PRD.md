@@ -7,7 +7,8 @@
 | Author | Ian Mapa |
 | Status | Draft — approved for v0 build |
 | Owners | Product / Engineering / Security: Ian Mapa |
-| Repo | `github.com/ramenstack/kaisha` (private) |
+| Repo | `github.com/ramenstack/kaisha` (private; goes public later, ADR-0006) |
+| License | Free and open source: MIT for code, CC BY 4.0 for art, sounds and docs (ADR-0006) |
 
 > **One-liner:** Kaisha is a native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office, so you can see at a glance who is coding, who needs your stamp (a decision), who is waiting on a PR, and how much of your plan you have used.
 
@@ -15,7 +16,7 @@
 
 ## 1. Executive Summary
 
-Power users of Claude Code now run 3–8 sessions in parallel across the CLI and the Claude desktop app's Code tab. Sessions silently block on permission prompts and questions, PRs wait on CI, and plan limits run out without warning. Kaisha turns that invisible state into an ambient, glanceable, delightful office: each session is an employee at a desk whose pose and speech bubble encode its live state, and a "time card" panel shows 5-hour and weekly plan usage plus tokens and estimated cost. It is local-only, read-only toward Claude Code, and works with zero configuration, with an opt-in Enhanced Mode for per-tool precision and plan-limit data. Success is Ian noticing a blocked agent in under 10 seconds instead of minutes, every day, followed by a sellable v2.
+Power users of Claude Code now run 3–8 sessions in parallel across the CLI and the Claude desktop app's Code tab. Sessions silently block on permission prompts and questions, PRs wait on CI, and plan limits run out without warning. Kaisha turns that invisible state into an ambient, glanceable, delightful office: each session is an employee at a desk whose pose and speech bubble encode its live state, and a "time card" panel shows 5-hour and weekly plan usage plus tokens and estimated cost. It is local-only, read-only toward Claude Code, and works with zero configuration, with an opt-in Enhanced Mode for per-tool precision and plan-limit data. Success is Ian noticing a blocked agent in under 10 seconds instead of minutes, every day, followed by a free, open-source v2.
 
 ## 2. Problem & Opportunity
 
@@ -37,7 +38,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 2. **Ambient awareness** — show what every session is doing (coding, running, reading, thinking, waiting on PR, idle) at a glance.
 3. **Usage clarity** — show plan limits (5-hour, weekly) with reset times, plus tokens and estimated cost per session and per day.
 4. **Zero-risk integration** — never break or influence Claude Code; work with no config; Enhanced Mode is opt-in and fully reversible.
-5. **Sellable craft** — native, fast, delightful enough that other Claude Code users would pay for it (v2).
+5. **Open-source craft** — native, fast and delightful enough that other Claude Code users install it and recommend it. Free and open source (v2, ADR-0006).
 
 **Non-goals (v1)**
 - Controlling sessions (no approving prompts, sending messages or stopping interactive sessions) — Kaisha is an observer in v1. The one exception is FR-31: closing a *background* session through the documented `claude stop`, after the user confirms (ADR-0005).
@@ -55,7 +56,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 | Daily use | Panel or menu opened ≥ 5 days/week for 4 consecutive weeks | Local-only usage counter, shown in Diagnostics |
 | Resource cost | CPU avg < 1% panel hidden, < 5% panel visible; RSS < 150 MB | Instruments + `Tests/Performance` |
 | Integration safety | 0 incidents of Claude Code breakage from Enhanced Mode in 30 days | Manual log + installer test suite |
-| v2 commercial | 20 beta users, 5 paid licenses in month 1 after launch | Lemon Squeezy dashboard |
+| v2 adoption | 100 downloads and 5 outside issues or pull requests in month 1 after the public launch | GitHub Releases download counts, issues and pull requests |
 
 ## 4. Users & Personas
 
@@ -142,7 +143,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 - **FR-13** If `gh` is missing or unauthenticated, PR features are disabled, with a one-line hint in Diagnostics. Kaisha never reads GitHub tokens itself.
 
 **Usage**
-- **FR-14** Plan limits: show 5-hour and 7-day `used_percentage` with reset countdowns from the freshest status line `rate_limits` snapshot. Data older than 15 min shows "as of <time>". When Enhanced Mode is off, limits are hidden behind an enable link.
+- **FR-14** Plan limits: show 5-hour and 7-day `used_percentage` with reset countdowns from the freshest status line `rate_limits` snapshot. Data older than 15 min shows "as of <time>". When Enhanced Mode is off, limits are hidden behind an enable link. Only terminal sessions run the status line (the desktop app doesn't, checked 2026-11-28), so with Enhanced Mode on and no terminal session open the card says to send a message in one.
 - **FR-15** Tokens and estimated cost: today, last 7 days, per session, and per model. Computed from transcripts under each root (including sessions that ended today) using a bundled, user-updatable `PriceTable.json`. Per-session cost prefers status line `cost.total_cost_usd` when present. Always labeled "API-equivalent estimate".
 - **FR-16** Optional threshold notifications at 80% and 95% of each limit, at most once per limit window.
 
@@ -224,7 +225,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 
 ### 6.2 Nice-to-have (post-v1)
 1. Subagent sprites: kōhai (juniors) appear on `SubagentStart` and run errands for their senpai.
-2. Custom characters and skins per project; paid sprite packs.
+2. Custom characters and skins per project; community sprite packs (free, CC BY 4.0).
 3. Approve/deny permission prompts from Kaisha (v2, after a dedicated security review; uses Claude Code's `PermissionRequest` hook decision output).
 4. Cloud sessions (claude.ai/code), if an official API appears.
 5. Multi-Mac "team office" via opt-in CloudKit sync.
@@ -233,7 +234,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 8. Day/dusk/night skyline following the local clock; seasonal decorations (sakura, tanabata, year-end). *(Skyline shipped in Phase 1.1; seasonal decorations remain.)*
 9. Daily "office report" (sessions, hours, tokens, cost) exported as CSV/Markdown, optionally to the SecondBrain inbox. *(CSV + Markdown export shipped in Phase 1.1; the SecondBrain option remains.)*
 10. Sound pack (hanko thump, typing, chime). *(Hanko thump and chime shipped in Phase 1.1, off by default; typing remains.)*
-11. Licensing and a 14-day trial (Lemon Squeezy).
+11. ~~Licensing and a 14-day trial (Lemon Squeezy).~~ **Dropped 2026-11-28:** Kaisha is free and open source (ADR-0006). Donations may come later, as a link only.
 12. Homebrew cask.
 13. Adapters for other coding agents (e.g., Codex CLI, Gemini CLI) behind a `SessionSource` protocol.
 14. IDE-extension sessions (likely free if they register in `~/.claude/sessions`; verified in Spike S4).
@@ -252,7 +253,6 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 | GitHub | Read | `gh` CLI with the user's auth | PR `number, url, state, isDraft, reviewDecision, statusCheckRollup, mergeable` |
 | macOS | Both | UserNotifications, WidgetKit, SMAppService, Apple Events (Terminal, iTerm2), `tmux` | — |
 | Sparkle appcast (v1.1) | Read | HTTPS + EdDSA signature | appcast XML |
-| Lemon Squeezy (v2) | Both | HTTPS license API | license key, instance id |
 
 ## 7. Non-Functional Requirements
 
@@ -302,7 +302,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 | Agent tooling | XcodeBuildMCP | 2.7.1 | Lets Claude Code build, test and run the macOS app |
 | Pixel font | DotGothic16 (OFL) | — | Commercial-OK, Japanese glyphs |
 | Storage | JSON files (no database) | — | Tiny data; easy to inspect; no migration tooling needed in v1 |
-| Licensing (v2) | Lemon Squeezy license API (Merchant of Record) | — | Handles VAT/sales tax; simple key activation |
+| License | MIT (code), CC BY 4.0 (art, sounds, docs) | — | Free and open source; no licensing or payment code (ADR-0006) |
 
 **User-set constraints:** native macOS only; direct distribution (no App Store); local-only data; Claude Code must never be affected.
 **Deliberately not used:** Supabase, Next.js, Prisma, Vercel, and the skill's other web defaults. There is no server, account system or database; multi-tenancy is handled by `rootId` / `machineId` scoping (§11).
@@ -585,7 +585,11 @@ kaisha/
 ├── config.example.json                # documented Kaisha config keys (no secrets)
 ├── CHANGELOG.md
 ├── CLAUDE.md
-├── LICENSE                            # proprietary, all rights reserved
+├── LICENSE                            # MIT (code)
+├── LICENSE-ASSETS.md                  # CC BY 4.0 (art, sounds, docs)
+├── TRADEMARKS.md                      # the name and icon aren't licensed
+├── THIRD_PARTY_NOTICES.md             # Sparkle, Swift Argument Parser
+├── CONTRIBUTING.md                    # DCO sign-off, same licenses in and out
 ├── PRD.md
 └── README.md
 ```
@@ -723,11 +727,11 @@ ASVS targets web apps, so only the applicable chapters are mapped. N/A chapters 
 
 | ASVS chapter | Applies to | Kaisha control |
 |---|---|---|
-| V1 Architecture & threat modeling | Whole app | §9 trust boundaries, §13.1 STRIDE, ADRs 0001–0005 |
-| V2 Authentication / V3 Sessions | — | **N/A**: single-user local app, no accounts in v1. v2 licensing uses Lemon Squeezy keys (no passwords). |
+| V1 Architecture & threat modeling | Whole app | §9 trust boundaries, §13.1 STRIDE, ADRs 0001–0006 |
+| V2 Authentication / V3 Sessions | — | **N/A**: single-user local app with no accounts, and no license keys (free, ADR-0006). |
 | V4 Access control | IPC, installer, Close Session | Deny-by-default: IPC is write-only with an event allow-list. The only write to Claude Code config is the consented installer, and the only action on a session is the confirmed `claude stop` for background sessions (TB8) |
 | V5 Validation & encoding | IPC frames, transcripts, registry, `gh` JSON, URL scheme | Schema validation, size caps, regexes for ids and TTYs, argv-only process spawning, AppleScript parameters |
-| V6 Stored cryptography | v2 license key | Keychain (`kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly`) |
+| V6 Stored cryptography | — | **N/A**: Kaisha stores no secrets. Signing and Sparkle keys stay in the Keychain and GitHub secrets, outside the app |
 | V7 Errors & logging | All | `os.Logger` with `.private` for paths, names and targets; no content, inputs or commands in logs; Diagnostics redaction |
 | V8 Data protection | Snapshot, config, cursors | Data minimization (no content), `0600` / `0700` permissions, minimal widget snapshot |
 | V10 Malicious code / supply chain | Dependencies, build | 3 pinned SPM deps (`Package.resolved` committed), Dependabot, Semgrep, gitleaks, signed and notarized builds |
@@ -736,7 +740,7 @@ ASVS targets web apps, so only the applicable chapters are mapped. N/A chapters 
 | V14 Configuration | Build | Hardened runtime, minimal entitlements (App Group; Apple Events usage strings), no debug entitlements in release |
 
 ### 13.3 Authentication
-None in v1 — local single-user; IPC is authenticated by filesystem permissions plus a peer uid check. v2: license activation via Lemon Squeezy (license key + instance id; no password).
+None in v1 — local single-user; IPC is authenticated by filesystem permissions plus a peer uid check. v2 adds none: Kaisha is free, with no accounts or license activation (ADR-0006).
 
 ### 13.4 Authorization
 Deny-by-default capabilities:
@@ -755,7 +759,6 @@ Deny-by-default capabilities:
 | `cwd`, paths, root paths, hostname | Sensitive-internal | Displayed `~`-abbreviated; `.private` in logs; excluded from the widget |
 | Session names, aliases, branch, PR title | Sensitive | Displayed in the app; widget labels truncated; `.private` in logs |
 | Activity states, counts, tokens, cost, limits | Internal | Persisted as aggregates |
-| v2 license key | Secret | Keychain only |
 | Signing / notarization / Sparkle keys | Secret | Keychain locally; GitHub encrypted secrets in CI |
 
 ### 13.6 Secrets management
@@ -774,7 +777,7 @@ Deny-by-default capabilities:
 
 ### 13.8 Compliance mapping
 - **v1:** no regulated data and no data leaves the machine, so GDPR, SOC 2, HIPAA and PCI do not apply.
-- **v2 (selling):** see `docs/compliance-roadmap.md`. It covers the EULA, a privacy policy ("collects nothing; license activation via Lemon Squeezy"), Lemon Squeezy as Merchant of Record (VAT and sales tax; GDPR processor for buyer email), Apple notarization requirements, and trademark guidance (nominative "for Claude Code" only, no Anthropic marks).
+- **v2 (going public):** see `docs/compliance-roadmap.md`. Kaisha is free and open source, so there's no EULA, store, sales tax or buyer data (ADR-0006). It covers the licenses (MIT, CC BY 4.0, third-party notices), a privacy statement ("Kaisha collects nothing"), Apple notarization requirements, and trademark guidance (nominative "for Claude Code" only, no Anthropic marks; Kaisha's own name and icon in `TRADEMARKS.md`).
 
 ### 13.9 Vulnerability management
 - Dependabot for SPM and GitHub Actions, weekly.
@@ -1012,16 +1015,16 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 **Exit criteria:** Kaisha is stable, tested, and usable daily without frustration, installed from a notarized DMG with auto-updates.
 **Effort:** ~15 h.
 
-### v2 — Scale / Sell (Future, ~80 hrs)
+### v2 — Scale / Open source (Future, ~80 hrs)
 **Scope:**
-- Lemon Squeezy licensing + 14-day trial, a landing page, EULA and privacy policy, Homebrew cask.
+- Open-source licenses (MIT, CC BY 4.0, trademarks, third-party notices), a privacy statement, a public repository, a landing page, Homebrew cask. Donations later, optional (ADR-0006).
 - Japanese localization.
 - Kōhai subagent sprites; skins and sprite packs; global hotkey.
 - `SessionSource` adapters for other coding agents; cloud sessions if an official API exists.
 - Approve/deny from Kaisha (after a dedicated security review).
 - Opt-in multi-Mac team office (CloudKit); opt-in crash reporting.
 
-**Exit criteria:** Kaisha can be sold to paying customers with license activation, auto-updates, a support policy and documented privacy and EULA terms.
+**Exit criteria:** Kaisha is free and open source in a public repository, installs from a notarized DMG or Homebrew with auto-updates, and has a support policy and a privacy statement.
 **Effort:** ~80 h.
 
 ## 21. Open Questions
@@ -1031,11 +1034,12 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 | 1 | ~~Can `claude://` open a specific Code-tab session?~~ **Answered 2026-11-16:** yes, via `claude://code/continue?session=<hostSessionId>` (Ian confirmed it opened the exact session) | Deep link / activate app only / Accessibility-API window match | Done |
 | 2 | ~~Do command hooks expand `~`, support `async`, and is empty stdout a guaranteed no-op for `PermissionRequest` / `PreToolUse`?~~ **Answered 2026-11-16:** yes. `~` expands; `"async": true` hooks fired for SessionStart, UserPromptSubmit, PreToolUse, PermissionRequest, PostToolUse, Stop and SessionEnd in a live sandbox session; the permission prompt behaved normally. Bridge spawn p95 4.6 ms. | Absolute paths; `async: true`; restrict to observational events if unsure | 2026-12-07 (Spike S2) |
 | 3 | Do IDE-extension sessions register in `~/.claude/sessions`? | Free support / separate adapter / out of scope | 2026-12-07 (Spike S4) |
-| 4 | Bundle ID and domain: `com.ianmapa.kaisha` vs. a purchased product domain | Personal reverse-DNS / product domain | 2027-01-15 (before signing) |
-| 5 | Pricing for v2 | One-time $19–29 / subscription / Setapp | v2 kickoff |
+| 4 | Bundle ID and domain: `com.ianmapa.kaisha` vs. a purchased product domain | Personal reverse-DNS / product domain / GitHub Pages | 2027-01-15 (before signing) |
+| 5 | ~~Pricing for v2~~ **Answered 2026-11-28:** free and open source, no license activation; donations maybe later (ADR-0006) | One-time $19–29 / subscription / Setapp / free | Done |
 | 6 | Apple Developer Program enrollment timing ($99/yr) | Before v1.1 / at v2 | 2027-01-15 |
 | 7 | Other coding agents in v2? | Claude Code only / adapters for Codex CLI, Gemini CLI | v2 kickoff |
 | 8 | Art timeline (Ian via Claude Design + image tools) | Art-complete before v1.1 / ship v1.1 with partial art | 2027-01-05 |
+| 9 | When to make the repository public | After the full-history secrets scan / at the first signed release | Ian |
 
 ## 22. Appendices
 
@@ -1058,6 +1062,7 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 - `docs/adr/0003-direct-distribution-no-sandbox.md` — notarized DMG + Sparkle; no App Store.
 - `docs/adr/0004-no-undocumented-usage-api.md` — plan limits only from the status line; never read Claude credentials.
 - `docs/adr/0005-close-background-sessions.md` — Close Session stops background sessions with the documented `claude stop`, on confirmation only; interactive sessions are never signalled.
+- `docs/adr/0006-free-and-open-source.md` — free and open source: MIT code, CC BY 4.0 art and docs, the name and icon reserved; no licensing or payments.
 
 **References**
 - Claude Code hooks: https://code.claude.com/docs/en/hooks.md

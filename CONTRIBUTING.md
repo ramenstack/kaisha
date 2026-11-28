@@ -1,0 +1,49 @@
+# Contributing to Kaisha
+
+Kaisha is free and open source. The repository opens to outside contributions when it goes public. Until then, this page is the policy those contributions will follow.
+
+## Licenses
+
+What you contribute goes out under the same licenses as the rest of the project. You keep your copyright.
+
+| You contribute | It's licensed under |
+|---|---|
+| Code, scripts, tests, build files | [MIT](LICENSE) |
+| Art, sounds, docs | [CC BY 4.0](LICENSE-ASSETS.md) |
+
+Only contribute work you made, or that you have the right to share under these licenses. Don't add the Kaisha name or icon to anything new, or any other project's logos or marks ([TRADEMARKS.md](TRADEMARKS.md)).
+
+## Sign off your commits
+
+Kaisha uses the [Developer Certificate of Origin](https://developercertificate.org/) (DCO). By signing off, you confirm you have the right to submit the work under the project's licenses. Add the sign-off with `-s`:
+
+```bash
+git commit -s -m "fix: keep the desk when a session's zone is full"
+```
+
+That adds a `Signed-off-by: Your Name <you@example.com>` line, matching your git name and email.
+
+## Art
+
+- Follow the art spec in `docs/art/prompt-guide.md`: frame sizes, names and the `swap-*` palette keys.
+- Log every reference image and every generation you keep in `docs/art/references/README.md`: its source, license and prompt.
+- Don't use references whose license you haven't checked.
+
+## Before you open a pull request
+
+1. Set up: `scripts/bootstrap.sh`.
+2. Run the core tests: `swift test --package-path Packages/KaishaCore`.
+3. Build and run the app tests: `xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO -only-testing:KaishaTests`.
+4. Lint: `scripts/lint.sh`.
+5. If you edited a Markdown doc, rebuild the HTML docs with `scripts/build-docs.sh` and include `docs/html/`.
+
+Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`…). Every pull request must pass CI before it's merged.
+
+**The rules that never bend** are in the "Security boundaries" section of `CLAUDE.md`. The main ones:
+- Tests and dev runs never touch your real `~/.claude`.
+- `kaisha-bridge hook` never writes to stdout and always exits 0.
+- Kaisha never stores or logs transcript content, prompts, tool inputs or commands.
+
+## Security problems
+
+Don't open a public issue. Report it privately through the repository's **Security** tab → **Report a vulnerability**. Reports get a reply within 7 days.

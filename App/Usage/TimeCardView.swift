@@ -29,8 +29,19 @@ struct TimeCardView: View {
                         .buttonStyle(.link)
                 }
             case .waitingForData:
-                Text("Waiting for the first status line with plan limits.")
-                    .font(.caption).foregroundStyle(Theme.textMuted)
+                Text(
+                    "Waiting for a terminal session's next reply. Its status line brings plan limits "
+                        + "(Pro, Max and Ultra plans)."
+                )
+                .font(.caption).foregroundStyle(Theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+            case .noTerminalSession:
+                Text(
+                    "Plan limits come from the status line, which only terminal sessions run, not the "
+                        + "Desktop app. Send one message in a terminal session to fill this in."
+                )
+                .font(.caption).foregroundStyle(Theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(10)

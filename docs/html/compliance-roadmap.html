@@ -422,35 +422,38 @@ html { -webkit-text-size-adjust: 100%; }
 <a class="al-docid" href="compliance-roadmap.html">KD-10</a>
 </header>
 <div class="kd-layout with-outline">
-<nav class="kd-rail" aria-label="Documents"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">Overview</p><a href="readme.html">README</a><a href="docs-map.html">Docs map</a></div><div class="al-toc__group"><p class="al-eyebrow">Guides</p><a href="guide-rebuild-and-run.html">Rebuild and relaunch</a><a href="guide-expense-slip.html">Expense slip: where and how</a><a href="guide-enhanced-mode.html">Enhanced Mode</a><a href="guide-waiting-room.html">Waiting room</a></div><div class="al-toc__group"><p class="al-eyebrow">Product</p><a href="prd.html">Product requirements</a></div><div class="al-toc__group"><p class="al-eyebrow">Delivery</p><a href="implementation-plan.html">Implementation plan</a><a href="progress-log.html">Progress log</a><a href="compliance-roadmap.html" aria-current="page">Compliance roadmap</a></div><div class="al-toc__group"><p class="al-eyebrow">Design</p><a href="art-prompt-guide.html">Art prompt guide</a><a href="art-references.html">Art references</a><a href="design-profile.html">Design profile</a><a href="../art/midjourney-guide.html">Midjourney prompts ↗</a></div><div class="al-toc__group"><p class="al-eyebrow">Decisions</p><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a></div><div class="al-toc__group"><p class="al-eyebrow">Engineering</p><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></div></div></nav>
+<nav class="kd-rail" aria-label="Documents"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">Overview</p><a href="readme.html">README</a><a href="docs-map.html">Docs map</a></div><div class="al-toc__group"><p class="al-eyebrow">Guides</p><a href="guide-rebuild-and-run.html">Rebuild and relaunch</a><a href="guide-expense-slip.html">Expense slip: where and how</a><a href="guide-enhanced-mode.html">Enhanced Mode</a><a href="guide-waiting-room.html">Waiting room</a></div><div class="al-toc__group"><p class="al-eyebrow">Product</p><a href="prd.html">Product requirements</a></div><div class="al-toc__group"><p class="al-eyebrow">Delivery</p><a href="implementation-plan.html">Implementation plan</a><a href="progress-log.html">Progress log</a><a href="compliance-roadmap.html" aria-current="page">Compliance roadmap</a></div><div class="al-toc__group"><p class="al-eyebrow">Open source</p><a href="contributing.html">Contributing</a><a href="license-assets.html">Art, sounds and docs license</a><a href="trademarks.html">Trademarks</a><a href="third-party-notices.html">Third-party notices</a></div><div class="al-toc__group"><p class="al-eyebrow">Design</p><a href="art-prompt-guide.html">Art prompt guide</a><a href="art-references.html">Art references</a><a href="design-profile.html">Design profile</a><a href="../art/midjourney-guide.html">Midjourney prompts ↗</a></div><div class="al-toc__group"><p class="al-eyebrow">Decisions</p><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a><a href="adr-0006.html">ADR 0006 · Free and open source, with no licensing or payments</a></div><div class="al-toc__group"><p class="al-eyebrow">Engineering</p><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></div></div></nav>
 <main id="content" class="kd-main">
 <article class="al-doc">
 <h1 id="kaisha--compliance-roadmap">Kaisha — Compliance Roadmap<a class="anchor" href="#kaisha--compliance-roadmap" aria-label="Link to this section">#</a></h1>
 <div class="kd-docmeta"><p><span class="al-badge"><b>Delivery</b> KD-10</span></p><dl class="al-meta"><div><dt>Doc ID</dt><dd>KD-10</dd></div><div><dt>Section</dt><dd>Delivery</dd></div><div><dt>Source</dt><dd><code>docs/compliance-roadmap.md</code></dd></div></dl></div>
 <blockquote>
-<p>v1 handles no regulated data and sends nothing off the device, so no formal regime applies. This roadmap lists what must exist before Kaisha is <strong>sold</strong> (Phase 2). Status: DONE / READY (enabled by architecture, needs paperwork) / TODO / N/A.</p>
+<p>Kaisha handles no regulated data and sends nothing off the device, so no formal regime applies. It's free and open source (ADR-0006): no store, no payments, no license keys, no buyer data. This roadmap lists what must exist before Kaisha <strong>goes public</strong> (Phase 2). Status: DONE / READY (enabled by architecture, needs paperwork) / TODO / N/A.</p>
 </blockquote>
 <h2 id="privacy-gdpr--uk-gdpr--ccpa">Privacy (GDPR / UK GDPR / CCPA)<a class="anchor" href="#privacy-gdpr--uk-gdpr--ccpa" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <thead><tr><th>Control</th><th>Status</th><th>Implementation path</th></tr></thead>
 <tbody>
 <tr><td>Data minimization</td><td>READY</td><td>Local-only; no transcript content persisted (PRD §11, §13.5)</td></tr>
-<tr><td>No telemetry or analytics</td><td>READY</td><td>No SDKs; network limited to <code>gh</code>, Sparkle, licensing</td></tr>
-<tr><td>Privacy policy</td><td>TODO</td><td>One page: "Kaisha collects nothing; license activation shares license key + instance id with Lemon Squeezy"</td></tr>
-<tr><td>Processor for buyer data</td><td>TODO</td><td>Lemon Squeezy (Merchant of Record) handles buyer email, tax, invoices; link its DPA in the privacy policy</td></tr>
-<tr><td>Data subject requests</td><td>READY</td><td>Nothing held by Ian; buyer data requests go via Lemon Squeezy</td></tr>
+<tr><td>No telemetry or analytics</td><td>READY</td><td>No SDKs; network limited to <code>gh</code> (with the user's own auth) and Sparkle update checks</td></tr>
+<tr><td>Privacy statement</td><td>TODO</td><td>A few lines in the README, the site and About: "Kaisha collects nothing. Update checks fetch the appcast, which the host sees as a normal web request."</td></tr>
+<tr><td>Buyer data</td><td>N/A</td><td>Nothing is sold, so there's no buyer data and no processor</td></tr>
+<tr><td>Data subject requests</td><td>N/A</td><td>Ian holds no user data</td></tr>
 <tr><td>Local data deletion</td><td>TODO</td><td>"Reset Kaisha" in Settings + documented paths (<code>~/Library/Application Support/Kaisha</code>, <code>~/.kaisha</code>, App Group container)</td></tr>
 </tbody>
 </table></div>
-<h2 id="commercial--legal">Commercial &amp; legal<a class="anchor" href="#commercial--legal" aria-label="Link to this section">#</a></h2>
+<h2 id="open-source-licensing">Open-source licensing<a class="anchor" href="#open-source-licensing" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <thead><tr><th>Control</th><th>Status</th><th>Implementation path</th></tr></thead>
 <tbody>
-<tr><td>EULA</td><td>TODO</td><td>Standard single-user software license; no warranty; license-key terms</td></tr>
-<tr><td>Trademark hygiene</td><td>READY</td><td>Brand "Kaisha"; nominative "for Claude Code" only; no Anthropic logos in icon or art; disclaimer in README and site</td></tr>
-<tr><td>Art &amp; font licensing</td><td>TODO</td><td>Provenance log in <code>docs/art/references/README.md</code>; DotGothic16 OFL notice in About; confirm commercial terms of every image tool used</td></tr>
-<tr><td>Third-party licenses</td><td>TODO</td><td>Acknowledgements screen (Sparkle MIT, swift-argument-parser Apache-2.0, fonts OFL)</td></tr>
-<tr><td>Sales tax / VAT</td><td>READY</td><td>Lemon Squeezy is Merchant of Record</td></tr>
+<tr><td>Code license</td><td>DONE</td><td><code>LICENSE</code>: MIT (ADR-0006)</td></tr>
+<tr><td>Art, sounds and docs license</td><td>DONE</td><td><code>LICENSE-ASSETS.md</code>: CC BY 4.0, with what it covers and how to credit</td></tr>
+<tr><td>Trademark hygiene</td><td>DONE</td><td><code>TRADEMARKS.md</code>: the Kaisha name and icon aren't licensed, forks rename. Nominative "for Claude Code" only; no Anthropic logos in icon or art; disclaimer in README and site</td></tr>
+<tr><td>Third-party notices</td><td>DONE (file) / TODO (app)</td><td><code>THIRD_PARTY_NOTICES.md</code> (Sparkle MIT with BSD-2-Clause, MIT and zlib parts; Swift Argument Parser Apache-2.0). Ship it in the app bundle with an Acknowledgements view in About before the first public release</td></tr>
+<tr><td>Contributions</td><td>DONE</td><td><code>CONTRIBUTING.md</code>: same licenses in and out, DCO sign-off, no CLA</td></tr>
+<tr><td>Art &amp; font provenance</td><td>TODO</td><td>Provenance log in <code>docs/art/references/README.md</code>; confirm each image tool's terms allow open licensing; DotGothic16 OFL file and notice when the font is added</td></tr>
+<tr><td>Public repository</td><td>TODO (Ian)</td><td>gitleaks over the full history, then make it public and turn on private vulnerability reporting</td></tr>
+<tr><td>EULA, sales tax / VAT, Merchant of Record</td><td>N/A</td><td>Free: the MIT and CC BY licenses are the terms</td></tr>
 </tbody>
 </table></div>
 <h2 id="apple-platform">Apple platform<a class="anchor" href="#apple-platform" aria-label="Link to this section">#</a></h2>
@@ -468,27 +471,28 @@ html { -webkit-text-size-adjust: 100%; }
 <thead><tr><th>Control</th><th>Status</th><th>Implementation path</th></tr></thead>
 <tbody>
 <tr><td>Change management via PRs</td><td>DONE</td><td>GitHub Flow + ship-it flow</td></tr>
-<tr><td>Dependency scanning</td><td>TODO (Phase 0)</td><td>Dependabot (SPM + Actions)</td></tr>
-<tr><td>SAST + secrets scanning</td><td>TODO (Phase 0)</td><td>Semgrep + gitleaks in CI and pre-commit</td></tr>
+<tr><td>Dependency scanning</td><td>DONE</td><td>Dependabot (SPM + Actions)</td></tr>
+<tr><td>SAST + secrets scanning</td><td>DONE</td><td>Semgrep in CI; gitleaks in CI and pre-commit</td></tr>
 <tr><td>Signed updates</td><td>TODO (Phase 1.1)</td><td>Sparkle EdDSA</td></tr>
-<tr><td>Vulnerability SLAs</td><td>READY</td><td>PRD §13.9</td></tr>
-<tr><td>Incident response runbook</td><td>TODO (Phase 2)</td><td>Support inbox, triage, patch release, user notice</td></tr>
+<tr><td>Vulnerability SLAs</td><td>READY</td><td>PRD §13.9; private reporting in <code>CONTRIBUTING.md</code></td></tr>
+<tr><td>Incident response runbook</td><td>TODO (Phase 2)</td><td>Triage, patch release, user notice</td></tr>
 </tbody>
 </table></div>
-<h2 id="pre-sale-checklist-in-order">Pre-sale checklist (in order)<a class="anchor" href="#pre-sale-checklist-in-order" aria-label="Link to this section">#</a></h2>
+<h2 id="before-going-public-in-order">Before going public (in order)<a class="anchor" href="#before-going-public-in-order" aria-label="Link to this section">#</a></h2>
 <ol>
+<li>gitleaks over the full git history; nothing personal in tracked files</li>
+<li>Make the repository public; turn on private vulnerability reporting</li>
 <li>Apple Developer enrollment → signed + notarized DMG on a clean account</li>
-<li>Lemon Squeezy store, product, license keys</li>
-<li>EULA + privacy policy + acknowledgements</li>
+<li>Licenses and notices in the app bundle (About → Acknowledgements) + privacy statement</li>
 <li>"Reset Kaisha" local data deletion</li>
-<li>Art/font provenance verified for commercial use</li>
+<li>Art/font provenance verified for open licensing</li>
 <li>Support policy + incident runbook</li>
 </ol>
 </article>
 <footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>
 <span class="al-end__note">Generated from docs/compliance-roadmap.md by scripts/build-docs.sh. Edit the Markdown, not this file.</span></div></footer>
 </main>
-<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#privacy-gdpr--uk-gdpr--ccpa">Privacy (GDPR / UK GDPR / CCPA)</a><a class="toc-2" href="#commercial--legal">Commercial &amp; legal</a><a class="toc-2" href="#apple-platform">Apple platform</a><a class="toc-2" href="#security-assurance-soc-2-style-lightweight">Security assurance (SOC 2-style, lightweight)</a><a class="toc-2" href="#pre-sale-checklist-in-order">Pre-sale checklist (in order)</a></div></div></aside>
+<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#privacy-gdpr--uk-gdpr--ccpa">Privacy (GDPR / UK GDPR / CCPA)</a><a class="toc-2" href="#open-source-licensing">Open-source licensing</a><a class="toc-2" href="#apple-platform">Apple platform</a><a class="toc-2" href="#security-assurance-soc-2-style-lightweight">Security assurance (SOC 2-style, lightweight)</a><a class="toc-2" href="#before-going-public-in-order">Before going public (in order)</a></div></div></aside>
 </div>
 <script>
 document.querySelectorAll(".al-code__copy").forEach(function (button) {

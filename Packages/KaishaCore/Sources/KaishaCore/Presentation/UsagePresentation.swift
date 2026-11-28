@@ -17,8 +17,12 @@ public struct TimeCard: Sendable, Equatable {
         case available
         /// Limits come from the status line, so they need Enhanced Mode.
         case enhancedModeOff
-        /// Enhanced Mode is on but no status line with limits arrived yet (e.g. API-key plans).
+        /// Enhanced Mode is on and a terminal session is open, but no status line with limits arrived
+        /// yet: it comes with that session's next reply (Pro, Max and Ultra plans only).
         case waitingForData
+        /// Enhanced Mode is on but no session runs the status line: only terminal sessions do, and the
+        /// desktop app doesn't.
+        case noTerminalSession
     }
 
     public var state: State
@@ -26,19 +30,21 @@ public struct TimeCard: Sendable, Equatable {
     /// "as of 14:05" when the reading is older than 15 min.
     public var asOf: String?
 
+    /// `terminalSessionOpen`: some live session runs the status line (`SessionState.runsStatusLine`).
     public static func make(
-        limits: PlanLimits?, enhancedModeOn: Bool, now: Date, calendar: Calendar = .current,
-        locale: Locale = .current
+        limits: PlanLimits?, enhancedModeOn: Bool, terminalSessionOpen: Bool = true, now: Date,
+        calendar: Calendar = .current, locale: Locale = .current
     ) -> TimeCard {
+        let waiting: State = terminalSessionOpen ? .waitingForData : .noTerminalSession
         guard let limits else {
-            return TimeCard(state: enhancedModeOn ? .waitingForData : .enhancedModeOff, bars: [], asOf: nil)
+            return TimeCard(state: enhancedModeOn ? waiting : .enhancedModeOff, bars: [], asOf: nil)
         }
         var bars: [Bar] = []
         if let five = limits.fiveHour { bars.append(bar("5-hour", five, now: now, calendar: calendar, locale: locale)) }
         if let week = limits.sevenDay { bars.append(bar("Weekly", week, now: now, calendar: calendar, locale: locale)) }
         let asOf =
             limits.isStale(now: now) ? "as of " + clock(limits.capturedAt, calendar: calendar, locale: locale) : nil
-        return TimeCard(state: bars.isEmpty ? .waitingForData : .available, bars: bars, asOf: asOf)
+        return TimeCard(state: bars.isEmpty ? waiting : .available, bars: bars, asOf: asOf)
     }
 
     static func bar(

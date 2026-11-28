@@ -18,6 +18,14 @@ final class Store {
     static let badgeInterval: TimeInterval = 0.25
     /// Whether Kaisha's hooks and status line are installed (drives the time card's call to action).
     private(set) var enhancedModeInstalled = false
+
+    /// The time card for the current snapshot (FR-14). Plan limits come only from terminal sessions'
+    /// status lines, so the card says so when only desktop-app sessions are open.
+    var timeCard: TimeCard {
+        TimeCard.make(
+            limits: snapshot.limits, enhancedModeOn: enhancedModeInstalled,
+            terminalSessionOpen: snapshot.allSessions.contains(where: \.runsStatusLine), now: snapshot.generatedAt)
+    }
     /// Name of the simulator timeline being replayed instead of live sessions (FR-30).
     private(set) var simulating: String?
     let paths: Paths
@@ -216,6 +224,7 @@ final class Store {
                 "sessions": sessions,
                 "github": String(describing: snapshot.health.github),
                 "ingestListening": snapshot.health.ingestListening,
+                "timeCard": String(describing: timeCard.state),
                 "limits": snapshot.limits.map {
                     "5h \($0.fiveHour?.usedPercentage ?? -1) / 7d \($0.sevenDay?.usedPercentage ?? -1)"
                 } ?? "-",

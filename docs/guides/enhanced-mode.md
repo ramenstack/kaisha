@@ -30,6 +30,17 @@ Kaisha backs up `settings.json` first, writes the change atomically, re-reads it
 | "The change didn't validate, so your original settings were restored." | Something rewrote `settings.json` mid-change | Close other tools that edit it, then enable again |
 | **On**, but no events arrive | Sessions started before you enabled it | Restart them; **Last hook event** in the tab updates within a second |
 
+## If the Time card stays empty
+
+Plan limits come only from Claude Code's **status line**, and only **terminal sessions** (`claude` in Terminal or iTerm2) run it. The desktop app doesn't: in a live check on 2026-11-28, it never ran the status line while its sessions worked. Hooks still work there, so everything else in Kaisha does too.
+
+| The Time card says | Why | Fix |
+|---|---|---|
+| "…only terminal sessions run, not the Desktop app. Send one message in a terminal session…" | No terminal session is open | Open `claude` in a terminal and send one message. The limits are account-wide, so one terminal session fills the card for every session |
+| "Waiting for a terminal session's next reply…" | A terminal session is open but hasn't replied since Kaisha started | Send it a message. The status line carries limits only after a session's first reply |
+| Still waiting after a reply | The status line carries limits only on Pro, Max and Ultra plans, not with API keys | Nothing to fix. Kaisha can't show limits Claude Code doesn't report |
+| **as of 14:05** above the bars | No status line for 15 minutes | Send a message in a terminal session to refresh it |
+
 ## Check what's installed
 
 ```bash

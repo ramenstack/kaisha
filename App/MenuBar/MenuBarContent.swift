@@ -37,9 +37,7 @@ struct MenuBarContent: View {
                     waitingRoom(snapshot.waitingRoom)
                 }
             }
-            TimeCardView(
-                card: TimeCard.make(
-                    limits: snapshot.limits, enhancedModeOn: store.enhancedModeInstalled, now: snapshot.generatedAt))
+            TimeCardView(card: store.timeCard)
             ExpenseSlipView(slip: ExpenseSlip.make(usage: snapshot.usage, sessions: snapshot.allSessions))
             Divider()
             if store.simulating != nil || SimulatorController.isAvailable {

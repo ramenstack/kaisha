@@ -45,6 +45,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Conventional Commits; branch → PR → squash-merge; never commit to `main`.
 - Swift Testing for new tests; table-driven tests for classifiers; fixtures in `Packages/KaishaCore/Tests/KaishaCoreTests/Fixtures/` must be redacted (`scripts/capture-fixtures.sh`).
 - Dates ISO 8601. Small files over monoliths. Pin SPM deps with `exact:`; commit `Package.resolved`.
+- Licenses (ADR-0006): code is MIT, art/sounds/docs CC BY 4.0, the name and icon reserved (`TRADEMARKS.md`). When a dependency is added or updated, update `THIRD_PARTY_NOTICES.md` in the same PR. Never add licensing, trial or payment code.
 - Update `docs/progress-log.md` and tick `docs/implementation-plan.md` in the same commit as the code.
 - Docs are also published as HTML in `docs/html/` (open `docs/html/index.html`). After editing any Markdown doc, run `scripts/build-docs.sh` and commit `docs/html/` with it — pre-commit and CI fail when it's stale.
 - Docs layout: `docs/README.md` is the map. How-tos go in `docs/guides/`; `docs/implementation-plan.md`, `docs/progress-log.md`, `docs/art/` and `docs/adr/` paths are fixed (skills, tools and code read them).

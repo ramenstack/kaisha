@@ -117,16 +117,18 @@
 - [x] ✓ completed 2026-11-17 Integrate Sparkle 2.10.1 (beta + stable channels)
 - [~] MANUAL: Install the notarized DMG on a clean macOS user account; verify Gatekeeper, App Group, Enhanced Mode, uninstall — steps in the progress log, "Phase 1.1 · D … Needs Ian"
 
-### Phase 2 — Scale / Sell
-**Exit criteria:** Kaisha can be sold to paying customers with license activation, auto-updates, a support policy and documented privacy/EULA terms. ✗ Not complete
+### Phase 2 — Scale / Open source
+**Exit criteria:** Kaisha is free and open source in a public repository, installs from a notarized DMG or Homebrew with auto-updates, and has a support policy and a privacy statement. ✗ Not complete
 
 - [x] ✓ completed 2026-11-26 Close Session for background sessions: `claude stop <id>` after confirmation, from the office and menu bar (FR-31, ADR-0005; requested by Ian)
 - [x] ✓ completed 2026-11-27 Click a session in the menu bar list to go to its window, the same focus as the office (FR-21, FR-23; requested by Ian)
 - [x] ✓ completed 2026-11-27 Waiting room: sessions quiet 12 h+ leave their desks; any activity brings them back (FR-32; requested by Ian)
 - [x] ✓ completed 2026-11-27 Waiting Room window (2F lounge, thresholds, list), removal after 48 h there, desks by activity near the windows, and the 2F/3F floor art prompts (FR-32, FR-33; requested by Ian)
-- [ ] [MANUAL] Decide pricing (PRD Open Question 5) and create a Lemon Squeezy store + product
-- [ ] Implement license activation + 14-day trial (key in Keychain, offline grace period)
-- [ ] Write the EULA and privacy policy (per `docs/compliance-roadmap.md`)
+- [x] ✓ completed 2026-11-28 Free and open source: no pricing, trial or license activation. `LICENSE` (MIT), `LICENSE-ASSETS.md` (CC BY 4.0), `TRADEMARKS.md`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md` (DCO), ADR-0006 (decided by Ian)
+- [ ] Privacy statement ("Kaisha collects nothing"; what Sparkle and `gh` send) in the README, the site and the About window
+- [ ] Ship `LICENSE` and `THIRD_PARTY_NOTICES.md` in the app bundle, with an Acknowledgements view in About (required before the first public release)
+- [ ] [MANUAL] Make the repository public: run gitleaks over the full history first, then turn on private vulnerability reporting (PRD Open Question 9)
+- [ ] [MANUAL] Optional, later: donations (GitHub Sponsors or similar), as a link in the README and About only
 - [ ] Landing page + demo GIF/video from the simulator
 - [ ] Homebrew cask
 - [ ] Japanese localization (`Localizable.xcstrings`)
@@ -137,4 +139,4 @@
 - [ ] Approve/deny from Kaisha — dedicated security review + ADR first
 - [ ] Opt-in multi-Mac team office (CloudKit) using `machineId`/`rootId` scoping
 - [ ] Opt-in crash reporting
-- [ ] Support policy + incident response runbook for paying users
+- [ ] Support policy + incident response runbook

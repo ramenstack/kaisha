@@ -71,7 +71,7 @@ targets:
         LSUIElement: true
         LSMinimumSystemVersion: "15.0"
         LSApplicationCategoryType: public.app-category.developer-tools
-        NSHumanReadableCopyright: "© 2026 Denis Ian Mapa. All rights reserved."
+        NSHumanReadableCopyright: "© 2026 Denis Ian Mapa. MIT License."
         NSAppleEventsUsageDescription: Kaisha uses Apple Events to bring the right Terminal or iTerm2 tab to the front when you click a session.
         KaishaAppGroup: $(KAISHA_APP_GROUP)
         # Sparkle: empty in dev builds (updates off); release.yml / release.sh fill them in.

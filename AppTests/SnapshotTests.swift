@@ -48,6 +48,15 @@ final class SnapshotTests: XCTestCase {
         }
     }
 
+    func testTimeCardWithoutTerminalSession() async throws {
+        let card = TimeCard.make(
+            limits: nil, enhancedModeOn: true, terminalSessionOpen: false, now: Self.now, calendar: Self.utc,
+            locale: Self.locale)
+        try await Snapshot.assert("time-card-no-terminal", size: CGSize(width: 340, height: 100)) {
+            TimeCardView(card: card).padding(10)
+        }
+    }
+
     func testOnboardingPages() async throws {
         let store = Store(paths: Self.paths())
         for page in OnboardingView.Page.allCases {

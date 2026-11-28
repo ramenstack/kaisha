@@ -690,3 +690,38 @@
   - Saves about $3.50 a month at November's pace (the 18 macOS reruns on main).
 - **Verified:** ran the new step locally against real data. All of the last 12 merges to main are recognized as already tested, and the initial commit (no PR) falls through. With a shimmed `git` or `gh`, the macOS job still runs on a code change when the tree differs, the PR head isn't green, or the GitHub API fails. Pull request runs are unchanged.
 - **Not verified:** the change on GitHub itself, because Actions is blocked. The PR waits until Ian adds a payment method and an Actions budget, or until the included compute resets at 00:00 UTC on 2026-12-01.
+
+## 2026-11-28 — Free and open source: no billing, open-source licenses
+- **Decision (Ian):** Kaisha will be free and, in time, open source. No license activation, trial or pricing; donations maybe later. Recorded in ADR-0006. The Lemon Squeezy plan was already in doubt: Lemon Squeezy is folding into Stripe Managed Payments.
+- **Licenses:**
+  - `LICENSE` is now MIT (it was "proprietary, all rights reserved").
+  - `LICENSE-ASSETS.md`: CC BY 4.0 for the sprites, sounds and docs, with what it covers and how to credit. Code samples in the docs stay MIT.
+  - `TRADEMARKS.md`: the Kaisha name, the 会社 wordmark and the icon aren't licensed; forks rename. It repeats the README's Anthropic disclaimer.
+  - `THIRD_PARTY_NOTICES.md`: Sparkle 2.10.1 (its `LICENSE` copied unchanged: MIT, with BSD-2-Clause, MIT and zlib parts) and Swift Argument Parser 1.8.2 (Apache-2.0 with the Runtime Library Exception).
+  - `CONTRIBUTING.md`: contributions come in under the same licenses, with a DCO sign-off; private vulnerability reporting.
+  - The app's copyright line reads "© 2026 Denis Ian Mapa. MIT License."
+- **Billing removed** from the PRD (goal 5, the v2 metric, integrations, tech stack, ASVS V2/V6, data classification, §13.3, §13.8, v2 scope and exit criteria, Open Question 5 answered, new Open Question 9 on going public), ADR-0003, the compliance roadmap (now "before going public"), the README and the docs map.
+- **Plan, Phase 2 "Scale / Open source":** the pricing and license-activation steps are gone. New steps: a privacy statement, the notices in the app bundle with an Acknowledgements view, making the repository public after a full-history secrets scan, and optional donations later.
+- **Verified:** no billing wording left outside the history and the decision record; docs rebuilt (`--check` clean); lint clean; core tests green. A public repository would also make GitHub Actions minutes free, macOS runners included.
+
+## 2026-11-28 — Time Card: why it stays empty; end-to-end check and snapshots fixed
+- **Question (Ian):** is the Time Card actually working? Since Enhanced Mode was installed (2026-11-27 12:11), it has shown only "Waiting for the first status line with plan limits."
+- **The Time Card works.** `scripts/e2e-check.sh` sends a status line frame through the real `kaisha-bridge`, and the isolated Debug app shows "5h 63.0 / 7d 21.5". The parser reads `rate_limits.*.resets_at` as Unix epoch seconds, as Claude Code's status line docs specify.
+- **Why it's empty on Ian's Mac:** no status line has reached Kaisha since the install.
+  - Enhanced Mode is installed correctly: the status line command is the wrapper, all hooks are in place, and the socket is listening. There is no `limits.json`, so no reading with limits has ever arrived.
+  - All 8 active sessions run in the desktop app (one in VS Code), and the desktop app doesn't run the `statusLine` command. A 2-minute process watch saw 0 wrapper runs while a desktop session sent dozens of messages. The saved original status line, which the wrapper reads on every run, was last read 2026-11-27 12:29:57, even though the bridge itself runs on every hook (its access time was current).
+  - The only terminal session started before the install and has been idle since 2026-11-26 19:07.
+  - The status line carries `rate_limits` only for Pro, Max and Ultra plans, and only after the session's first API response. So a terminal session that replies once fills the Time Card. The limits are account-wide; after 15 minutes without a new status line, the card shows "as of".
+- **Fixed along the way:**
+  - `scripts/e2e-check.sh` failed "no tokens from the transcript" because its fixture is dated 2026-11-16 and Kaisha counts usage only inside an 8-day window. It now moves the fixture's timestamps to the last few minutes. `e2e: OK` again (limits, 1,429,798 session tokens, PR status).
+  - The macOS 27 Time Card snapshot references had washed-out bars (5-hour bar 168,124,46; the theme's warning color is 176,122,18), and the "off" card predated the Enable Enhanced Mode link. Re-recorded the four Time Card references; the app tests pass (CI's macOS 26 runner skips them because it has no references).
+- **Follow-up (Ian: "Yes, do it"): the Time Card now says why it's empty.**
+  - `SessionState.runsStatusLine`: only interactive terminal sessions (`entrypoint` cli, not background) run the status line.
+  - A new state, `TimeCard.State.noTerminalSession`: Enhanced Mode is on but no such session is open. The card reads: "Plan limits come from the status line, which only terminal sessions run, not the Desktop app. Send one message in a terminal session to fill this in."
+  - The waiting state now reads: "Waiting for a terminal session's next reply. Its status line brings plan limits (Pro, Max and Ultra plans)."
+  - `Store.timeCard` builds the card for the menu, and the Debug state reports it as `timeCard`.
+- **Tests:**
+  - 13 new table cases (7 card states, 6 host kinds). Core: 249 passing.
+  - A new snapshot, `time-card-no-terminal`, in light and dark. App tests: 5 passing.
+  - `scripts/e2e-check.sh` now starts with Enhanced Mode reading as on (the installer's golden settings) and checks all three states live: desktop session only → `noTerminalSession`; the same session as a terminal one → `waitingForData`; after the status line → `available`.
+- **Docs:** the Enhanced Mode guide gains "If the Time card stays empty"; PRD FR-14 notes that only terminal sessions run the status line.
