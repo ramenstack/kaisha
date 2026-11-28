@@ -53,6 +53,7 @@ Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). T
 | Guides | [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md) | Turning on Enhanced Mode, and what to do when it won't |
 | Guides | [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md) | **Expense slip: where to find it and how cost is calculated** |
 | Guides | [`docs/guides/waiting-room.md`](docs/guides/waiting-room.md) | Waiting room and desks by activity: who moves where, the Waiting Room window, the settings |
+| Guides | [`docs/guides/local-verify.md`](docs/guides/local-verify.md) | Run CI's checks on this Mac and merge on a local pass, and what that needs |
 | Product | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
 | Delivery | [`docs/implementation-plan.md`](docs/implementation-plan.md) | Phased checklist driven by `/build` |
 | Delivery | [`docs/progress-log.md`](docs/progress-log.md) | Dated progress notes |
@@ -127,6 +128,7 @@ scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/test-statusline-wrapper.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/e2e-check.sh <Debug Kaisha.app>                # isolated end-to-end check (fake session, real bridge)
 scripts/desk-zones-check.sh <Debug Kaisha.app> [dir]   # isolated live check: desks by activity, waiting room
+scripts/verify.sh [--job lint|macos]                    # every check CI runs, on this Mac (docs/guides/local-verify.md)
 ```
 
 Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT` to temp dirs. Debug-build helpers:

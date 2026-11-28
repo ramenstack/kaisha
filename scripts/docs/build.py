@@ -38,6 +38,8 @@ def documents():
          "Turn it on, and what each problem message means when it won't."),
         ("docs/guides/waiting-room.md", "guide-waiting-room", "Waiting room", "Guides",
          "Desks by activity, the waiting room and its window, removal after 48 h, and the settings."),
+        ("docs/guides/local-verify.md", "guide-local-verify", "Merge on a local pass", "Guides",
+         "Run every CI check on this Mac with scripts/verify.sh, and what merging on that pass needs."),
         ("PRD.md", "prd", "Product requirements", "Product",
          "Goals, requirements, architecture, state model, security, roadmap."),
         ("docs/implementation-plan.md", "implementation-plan", "Implementation plan", "Delivery",

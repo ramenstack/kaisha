@@ -11,6 +11,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Release dry run: `scripts/release.sh --unsigned` (universal app + DMG + signed-with-a-throwaway-key appcast in `build/release/<version>`); signed releases only via `.github/workflows/release.yml` (never publish or push tags by hand)
 - Perf audit (PRD §7): `python3 -I -B scripts/perf/audit.py --app <Release Kaisha.app>` (isolated; ~16 min); contrast: `python3 -I -B scripts/a11y/contrast.py`
 - Lint: `scripts/lint.sh` (SwiftLint + `swift format lint` over App, AppTests, UITests, Widget, Bridge, Packages)
+- Local gate, every check CI runs (`--job lint|macos|all`; refuses a branch behind main): `scripts/verify.sh`. Merging on a local pass: `docs/guides/local-verify.md`
 - Live data check: `claude agents --json`, `ls ~/.claude/sessions/*.json`
 - Live desk/waiting-room check (isolated, Debug build): `scripts/desk-zones-check.sh <Kaisha.app> [renders-dir]`
 - Sprites: `scripts/check-sprites.sh` (art spec checks); placeholder frames: `python3 -I -B scripts/sprites/generate_placeholders.py`

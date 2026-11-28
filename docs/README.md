@@ -26,6 +26,7 @@ Where Kaisha's documentation lives, and where a new doc goes. Markdown is the so
 | [Enhanced Mode](guides/enhanced-mode.md) | Turning it on, and what each problem message means |
 | [Expense slip](guides/expense-slip.md) | Where the cost readout is, and how it's calculated |
 | [Waiting room](guides/waiting-room.md) | Desks by activity, the waiting room and its window, removal after 48 h, the settings |
+| [Merge on a local pass](guides/local-verify.md) | Running CI's checks on this Mac (`scripts/verify.sh`) and merging on the result |
 
 ## Adding or changing a doc
 

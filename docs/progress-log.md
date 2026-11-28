@@ -714,3 +714,19 @@
   - A new snapshot, `time-card-no-terminal`, in light and dark. App tests: 5 passing.
   - `scripts/e2e-check.sh` now starts with Enhanced Mode reading as on (the installer's golden settings) and checks all three states live: desktop session only → `noTerminalSession`; the same session as a terminal one → `waitingForData`; after the status line → `available`.
 - **Docs:** the Enhanced Mode guide gains "If the Time card stays empty"; PRD FR-14 notes that only terminal sessions run the status line.
+
+## 2026-11-28 — A local gate: every CI check on this Mac
+- **Question (Ian):** can Kaisha run its tests locally only and merge when they pass? What's required?
+- **Answer:** yes, through Ian's `lean-ci` skill: `local-check.sh` records a pass for the exact commit, `local-attest.sh` posts it as a `local/check` status, and `merge-when-green.sh` merges on it. What it needs is in the new guide `docs/guides/local-verify.md`:
+  - Ian turns on Automation Mode once, for the UI smoke tests;
+  - Ian adds the repo to the skill's `attest-allowed`;
+  - the failed checks a billing block leaves must not reach the pull request (CI off until Actions is back, or the macOS job moved to the Mac for good);
+  - the merge rule accepts `local/check`.
+  The last two change the gate, so each is Ian's call in its own pull request.
+- **Built:** `scripts/verify.sh` runs both CI jobs with the commands and tool pins from `ci.yml` (`--job lint|macos|all`).
+  - It refuses a branch that doesn't contain `origin/main`, because CI tests a pull request merged with main; until now that was checked by hand.
+  - It stops at a clear message when Automation Mode is off, instead of the UI test runner hanging.
+- **Verified:**
+  - Lint job: 13 steps pass. Semgrep 1.166.0 ran; CI pins 1.185.0, and the script reports that.
+  - macOS job: core tests and the build pass, then it stops at "Automation Mode … is off" with the fix.
+  - A checkout at `153f33b`, behind main, is refused with `git merge origin/main` as the fix.
