@@ -124,6 +124,7 @@
 - [x] ✓ completed 2026-11-27 Click a session in the menu bar list to go to its window, the same focus as the office (FR-21, FR-23; requested by Ian)
 - [x] ✓ completed 2026-11-27 Waiting room: sessions quiet 12 h+ leave their desks; any activity brings them back (FR-32; requested by Ian)
 - [x] ✓ completed 2026-11-27 Waiting Room window (2F lounge, thresholds, list), removal after 48 h there, desks by activity near the windows, and the 2F/3F floor art prompts (FR-32, FR-33; requested by Ian)
+- [x] ✓ completed 2026-11-29 Prompt-cache countdown on the session card, from the transcript, so desktop-app sessions get it too (FR-34; requested by Ian)
 - [x] ✓ completed 2026-11-28 Free and open source: no pricing, trial or license activation. `LICENSE` (MIT), `LICENSE-ASSETS.md` (CC BY 4.0), `TRADEMARKS.md`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md` (DCO), ADR-0006 (decided by Ian)
 - [ ] Privacy statement ("Kaisha collects nothing"; what Sparkle and `gh` send) in the README, the site and the About window
 - [ ] Ship `LICENSE` and `THIRD_PARTY_NOTICES.md` in the app bundle, with an Acknowledgements view in About (required before the first public release)
