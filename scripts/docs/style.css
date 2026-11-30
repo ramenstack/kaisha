@@ -1,114 +1,165 @@
-/* Kaisha docs — site layer on Almanac (almanac.css, a verbatim copy of the system's docs.css).
-   Page layout, the index, and Almanac looks for the Markdown converter's classes.
-   Every value is an Almanac token; no colours, radii or shadows of its own. */
+/* Kaisha docs — site layer on Minimal App II (minimal-app/bundle.css and the tokens design.py writes).
+   The page is a library app: sidebar of documents, titlebar, a reading column, a status bar.
+   Every colour, space, radius and shadow is a --ma-* token; nothing here defines its own. */
 
 html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; }
 .kd-skip { position: absolute; left: -9999px; }
-.kd-skip:focus { left: var(--space-4); top: var(--space-4); z-index: 10; background: var(--canvas); color: var(--text);
-  padding: var(--space-2) var(--space-3); }
+.kd-skip:focus { left: var(--ma-space-4); top: var(--ma-space-4); z-index: 10; padding: var(--ma-space-2) var(--ma-space-3);
+  border-radius: var(--ma-radius-sm); background: var(--ma-surface-3); color: var(--ma-text-strong); }
+:focus-visible { outline: 2px solid transparent; box-shadow: var(--ma-ring); }
 
-/* ---------- Page frame: top line, left rail, reading column, outline ---------- */
-.kd-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-5);
-  max-width: 1328px; margin: 0 auto; padding: var(--space-5) var(--space-8) 0; }
-.kd-brand { color: var(--text); text-decoration: none; }
-.kd-brand:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.kd-layout { display: grid; grid-template-columns: 200px minmax(0, 720px); gap: var(--space-7);
-  max-width: 1328px; margin: 0 auto; padding: var(--space-7) var(--space-8) var(--space-9); }
-.kd-layout.with-outline { grid-template-columns: 200px minmax(0, 720px) 184px; }
-.kd-rail, .kd-outline { position: sticky; top: var(--space-5); align-self: start;
-  max-height: calc(100vh - var(--space-7)); overflow: auto; }
-.kd-rail .al-toc { font-size: 14px; line-height: 1.4; }
-.kd-outline .al-toc { font-size: 13px; line-height: 1.4; }
-.kd-outline .al-toc a.toc-3 { padding-left: var(--space-4); }
-.kd-main { min-width: 0; }
-.kd-footer { margin-top: var(--space-9); }
+/* ---------- Shell: sidebar | titlebar / reading column / status bar ---------- */
+.kd-shell { display: grid; grid-template-columns: var(--ma-sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.kd-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; box-sizing: border-box; }
+.kd-column { display: flex; flex-direction: column; min-width: 0; }
+.kd-titlebar { position: sticky; top: 0; z-index: 2; height: var(--ma-titlebar-h); box-sizing: border-box; }
+.kd-crumbs { display: flex; align-items: center; gap: var(--ma-space-2); min-width: 0; font-size: 15px; line-height: 22px;
+  color: var(--ma-text-2); white-space: nowrap; }
+.kd-crumbs > span:last-child { overflow: hidden; text-overflow: ellipsis; color: var(--ma-text-strong); }
+.kd-crumbs .ma-i { width: 12px; height: 12px; color: var(--ma-text-3); }
+.kd-titlebar .ma-seg { margin-left: auto; }
+.kd-menu { display: none; }
+.kd-body { flex: 1; display: grid; grid-template-columns: minmax(0, 760px) 200px; justify-content: start;
+  gap: var(--ma-space-12); padding: 0 var(--ma-space-9); }
+.kd-body--wide { grid-template-columns: minmax(0, 1040px); }
+.kd-statusbar { position: sticky; bottom: 0; z-index: 2; height: var(--ma-statusbar-h); box-sizing: border-box; }
+.kd-statusbar code { font-family: var(--font-mono); font-size: 12px; }
 
-/* ---------- Under the H1: inverse badge + meta stack ---------- */
-.al-doc .kd-docmeta { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
-.al-doc .kd-docmeta .al-meta dd code { font-size: 12px; padding: 0 4px; }
+/* ---------- Sidebar: wordmark, filter, documents by section ---------- */
+.kd-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 14px; color: var(--ma-text-strong);
+  text-decoration: none; font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.kd-brand .ma-pie { background: conic-gradient(var(--ma-hue-cream) 0 40%, var(--ma-hue-sky) 40% 65%,
+  var(--ma-hue-sage) 65% 85%, var(--ma-hue-coral) 85% 100%); }
+.kd-brand__jp { color: var(--ma-text-3); font-weight: 400; letter-spacing: 0; }
+.kd-sidebar .ma-filter { width: auto; margin: 0 var(--ma-space-2) var(--ma-space-3); }
+.kd-sidebar .ma-group { margin-top: var(--ma-space-3); }
+.kd-sidebar .ma-nav-item { height: 30px; }
+.kd-sidebar [hidden] { display: none; }
+.kd-nav-empty { margin: var(--ma-space-3) 18px; font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
 
-/* ---------- Markdown converter output, in Almanac ---------- */
-.al-doc .anchor { margin-left: var(--space-2); color: var(--text-3); font-weight: 400; text-decoration: none; opacity: 0; }
-.al-doc :is(h1, h2, h3, h4):hover .anchor, .al-doc .anchor:focus-visible { opacity: 1; }
-.al-doc :is(h1, h2, h3, h4) { scroll-margin-top: var(--space-5); }
-.al-doc h4 { font-size: 17px; line-height: 1.4; font-weight: 600; margin-top: var(--space-5); }
-.al-doc li + li { margin-top: var(--space-1); }
-.al-doc li > :is(ul, ol) { margin-top: var(--space-1); }
-.al-doc :not(pre) > code, .al-doc a { overflow-wrap: anywhere; }
+/* ---------- Reading column ---------- */
+.kd-doc { min-width: 0; padding-bottom: var(--ma-space-12); font-size: 15px; line-height: 24px; color: var(--ma-text); }
+.kd-doc > h1 { margin: 28px 0 0; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em;
+  color: var(--ma-text-strong); }
+.kd-doc .kd-docmeta { display: flex; flex-wrap: wrap; align-items: center; margin: var(--ma-space-2) 0 var(--ma-space-6);
+  padding-bottom: var(--ma-space-5); border-bottom: 1px solid var(--ma-line); font-size: 13px; line-height: 18px;
+  color: var(--ma-text-2); }
+.kd-doc .kd-docmeta > span + span::before { content: "·"; margin: 0 10px; color: var(--ma-text-3); }
+.kd-doc h2 { margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--ma-line); font-size: 20px;
+  line-height: 26px; font-weight: 600; letter-spacing: -0.01em; color: var(--ma-text-strong); }
+.kd-docmeta + h2, .kd-doc > h1 + h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+.kd-doc h3 { margin: 28px 0 8px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ma-text-strong); }
+.kd-doc h4 { margin: 24px 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ma-text-2); }
+.kd-doc :is(h1, h2, h3, h4) { scroll-margin-top: calc(var(--ma-titlebar-h) + var(--ma-space-4)); }
+.kd-doc .anchor { margin-left: var(--ma-space-2); color: var(--ma-text-3); font-weight: 400; text-decoration: none; opacity: 0; }
+.kd-doc :is(h1, h2, h3, h4):hover .anchor, .kd-doc .anchor:focus-visible { opacity: 1; }
+.kd-doc :is(p, ul, ol, blockquote, .table, .code) { margin: 0 0 14px; }
+.kd-doc :is(ul, ol) { padding-left: 22px; }
+.kd-doc li + li, .kd-doc li > :is(ul, ol) { margin-top: var(--ma-space-1); }
+.kd-doc li > :is(ul, ol) { margin-bottom: 0; }
+.kd-doc a { color: var(--ma-accent-text); text-decoration: none; overflow-wrap: anywhere; }
+.kd-doc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kd-doc strong { font-weight: 600; color: var(--ma-text-strong); }
+.kd-doc hr { height: 1px; margin: 28px 0; border: 0; background: var(--ma-line); }
+.kd-doc img { max-width: 100%; border-radius: var(--ma-radius-md); }
+.kd-doc :not(pre) > code { padding: 1px 5px; border-radius: var(--ma-radius-xs); background: var(--ma-surface-2);
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 18px; letter-spacing: 0.02em; overflow-wrap: anywhere; }
 
-/* Code block → al-code (head and copy button are added by the builder) */
-.al-doc .code { background: var(--surface-1); border-top: var(--stroke-hairline) solid var(--line); }
-.al-doc .code pre { margin: 0; border-top: 0; background: none; }
-.al-code__copy[hidden] { display: none; }
+/* Code blocks: a plane one step off the canvas, its language and a copy button above */
+.kd-doc .code { overflow: hidden; border-radius: var(--ma-radius-md); background: var(--ma-surface-1); }
+.kd-code__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ma-space-2);
+  padding: var(--ma-space-1) var(--ma-space-1) 0 14px; font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
+.kd-code__head .ma-btn { color: var(--ma-text-2); }
+.kd-code__head .ma-btn[hidden] { display: none; }
+.kd-doc pre { margin: 0; padding: 6px 14px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px;
+  line-height: 20px; color: var(--ma-text); }
 
-/* Tables → al-table look; the wrapper scrolls on narrow screens */
-.al-doc .table { overflow-x: auto; }
-.al-doc tbody tr:hover td { background: var(--surface-2); }
-.al-doc td.num, .al-doc th.num { text-align: right; font-family: var(--font-mono); font-size: 14px; }
+/* Tables: the system's data table, wrapping for prose */
+.kd-doc .table { margin-left: calc(-1 * var(--ma-space-2)); margin-right: calc(-1 * var(--ma-space-2)); overflow-x: auto; }
+.kd-doc table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.kd-doc th { padding: 7px var(--ma-space-2); border-bottom: 1px solid var(--ma-line); text-align: left; vertical-align: bottom;
+  font-size: 13px; line-height: 18px; font-weight: 400; color: var(--ma-text-2); }
+.kd-doc td { padding: 6px var(--ma-space-2); vertical-align: top; font-size: 14px; line-height: 21px; }
+.kd-doc tbody tr:nth-child(even) { background: var(--ma-row-alt); }
+.kd-doc tbody tr:hover { background: var(--ma-surface-2); }
 
-/* Task lists → Almanac checklist: square box, ink when done, "~" for manual steps */
-.al-doc ul.tasks { list-style: none; padding-left: 0; }
-.al-doc li.task { position: relative; padding-left: 28px; }
-.al-doc li.task::marker { content: none; }
-.al-doc li.task > .checkbox { position: absolute; left: 0; top: 5px; width: 16px; height: 16px; box-sizing: border-box;
-  border: 1.5px solid var(--line-strong); display: grid; place-items: center;
-  font: 700 11px/1 var(--font-mono); color: var(--on-inverse); }
-.al-doc li.task-done > .checkbox { background: var(--inverse); border-color: var(--inverse); }
-.al-doc li.task-done { color: var(--text-3); }
-.al-doc li.task-manual > .checkbox { color: var(--warning); border-color: var(--warning); }
+/* Notes (blockquotes): a quiet banner */
+.kd-doc blockquote { padding: 10px 14px; border-radius: var(--ma-radius-md); background: var(--ma-surface-2); }
+.kd-doc blockquote > * { margin: 0; }
+.kd-doc blockquote > * + * { margin-top: var(--ma-space-2); }
 
-/* Blockquotes are notes in these docs → Note callout */
-.al-doc blockquote { margin-right: 0; padding: var(--space-4); background: var(--surface-2); color: var(--text);
-  border-left: 0; border-top: var(--stroke-rule) solid var(--line-strong); font-style: normal;
-  font-size: 15px; line-height: 1.55; }
-.al-doc blockquote > * { margin: 0; }
-.al-doc blockquote > * + * { margin-top: var(--space-3); }
+/* Task lists: a small box; ✓ done, ~ manual (needs Ian) */
+.kd-doc ul.tasks { padding-left: 0; list-style: none; }
+.kd-doc li.task { position: relative; padding-left: 26px; }
+.kd-doc li.task > .checkbox { position: absolute; left: 0; top: 4px; display: grid; place-items: center; width: 16px; height: 16px;
+  box-sizing: border-box; border-radius: var(--ma-radius-xs); box-shadow: inset 0 0 0 1px var(--ma-line-strong);
+  font: 600 11px/1 var(--font-mono); color: var(--ma-success); }
+.kd-doc li.task-done { color: var(--ma-text-2); }
+.kd-doc li.task-manual > .checkbox { color: var(--ma-warning); }
+.kd-doc[data-checklist] li.task > .checkbox { cursor: pointer; }
+.kd-doc[data-checklist] li.task > .checkbox:hover { background: var(--ma-surface-2); }
 
-/* ---------- Index ---------- */
-.kd-index { max-width: 720px; }
-.kd-hero { display: grid; gap: var(--space-5); }
-.kd-hero .al-mast__metas { flex-wrap: wrap; }
-.al-doc .kd-lede { font-size: 20px; line-height: 1.5; color: var(--text-2); }
-.kd-meter { display: inline-block; width: 120px; height: var(--stroke-bar); background: var(--line); vertical-align: middle; }
-.kd-meter > span { display: block; height: 100%; background: var(--line-strong); }
-.al-doc .kd-list { list-style: none; padding: 0; margin-left: 0; }
-.al-doc .kd-list > li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-4); max-width: none;
-  padding: var(--space-4) 0; margin: 0; border-top: var(--stroke-hairline) solid var(--line); }
-.al-doc .kd-list > li::marker { content: none; }
-.kd-list__id { font-family: var(--font-mono); font-size: 14px; color: var(--text-3); font-variant-numeric: tabular-nums;
-  padding-top: 2px; }
-.al-doc .kd-list a { font-weight: 600; }
-.al-doc .kd-list p { margin: var(--space-1) 0 0; font-size: 15px; line-height: 1.55; color: var(--text-2); }
+/* On this page */
+.kd-outline { position: sticky; top: calc(var(--ma-titlebar-h) + 28px); align-self: start; max-height: calc(100vh - 140px);
+  overflow-y: auto; padding-top: 28px; }
+.kd-outline .ma-group__label { padding: 0 0 6px; }
+.kd-outline a { display: block; padding: 3px 0; font-size: 13px; line-height: 18px; color: var(--ma-text-2); text-decoration: none; }
+.kd-outline a:hover { color: var(--ma-text); }
+.kd-outline a.toc-3 { padding-left: var(--ma-space-3); color: var(--ma-text-3); }
 
-/* One entrance per page: the index masthead (off with prefers-reduced-motion via almanac.css). */
-@keyframes kd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes kd-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.kd-hero .al-mast__num { animation: kd-rise 360ms cubic-bezier(.2, .7, .2, 1) both; }
-.kd-hero .al-mast__bar { transform-origin: left; animation: kd-grow 360ms cubic-bezier(.2, .7, .2, 1) both; }
+/* ---------- Home: title, stat strip, filter, documents table, progress ---------- */
+.kd-home { min-width: 0; padding-bottom: var(--ma-space-12); }
+.kd-home .ma-page-header { height: auto; min-height: 72px; }
+.kd-lede { max-width: 640px; margin: var(--ma-space-4) 0 0; font-size: 15px; line-height: 24px; color: var(--ma-text-2); }
+.kd-lede a { color: var(--ma-accent-text); text-decoration: none; }
+.kd-lede a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kd-home .ma-stats { --cols: 3; border-bottom: 1px solid var(--ma-line); }
+.kd-toolbar { display: flex; align-items: center; gap: var(--ma-space-3); margin: var(--ma-space-4) 0; }
+.kd-home h2 { margin: var(--ma-space-9) 0 var(--ma-space-2); font-size: 20px; line-height: 26px; font-weight: 600;
+  letter-spacing: -0.01em; color: var(--ma-text-strong); }
+#kd-doc-table { table-layout: fixed; }
+.kd-home .ma-table td { overflow: hidden; text-overflow: ellipsis; }
+.kd-home .ma-table a { color: var(--ma-text); text-decoration: none; }
+.kd-home .ma-table a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kd-home .ma-table .kd-col-id { width: 72px; }
+.kd-home .ma-table .kd-col-doc { width: 34%; }
+.kd-home .ma-table .kd-col-section { width: 16%; }
+.kd-home .ma-table .kd-col-bar { width: 160px; }
+.kd-home .ma-table .kd-col-num { width: 72px; }
+.kd-bar { display: flex; align-items: center; gap: var(--ma-space-2); }
+.kd-bar .ma-progress { flex: 1; }
+.kd-bar__pct { min-width: 40px; text-align: right; font-size: 13px; line-height: 18px; color: var(--ma-text-2); }
+.kd-ok { color: var(--ma-success); }
+.kd-busy { color: var(--ma-text); }
+.kd-note { margin: var(--ma-space-2) 0 0; font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
 
-/* ---------- Narrow screens ---------- */
+/* ---------- Narrower windows ---------- */
 @media (max-width: 1180px) {
-  .kd-layout.with-outline { grid-template-columns: 200px minmax(0, 720px); }
+  .kd-body { grid-template-columns: minmax(0, 760px); }
   .kd-outline { display: none; }
 }
 @media (max-width: 860px) {
-  .kd-top { padding: var(--space-4) 20px 0; }
-  .kd-layout, .kd-layout.with-outline { display: block; padding: var(--space-6) 20px var(--space-7); }
-  .kd-rail { display: none; } /* the top line links back to the index, which lists every doc */
-  .al-doc h1 { font-size: 32px; }
-  .al-doc h2 { font-size: 24px; }
-  .kd-hero .al-mast { grid-template-columns: auto auto; justify-content: space-between; row-gap: var(--space-4); }
-  .kd-hero .al-mast__mid { grid-column: 1 / -1; order: 3; padding-top: 0; }
-  .kd-hero .al-mast__num { font-size: 72px; }
-  .kd-hero .al-mast__word { font-size: 15px; }
-  .al-doc .kd-list > li { grid-template-columns: 56px minmax(0, 1fr); }
+  .kd-shell { grid-template-columns: minmax(0, 1fr); }
+  .kd-sidebar { position: fixed; z-index: 5; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); height: auto;
+    transform: translateX(-100%); visibility: hidden; box-shadow: var(--ma-shadow-e2);
+    transition: transform var(--ma-dur-slow) var(--ma-ease), visibility 0s linear var(--ma-dur-slow); }
+  [data-nav-open] .kd-sidebar { transform: none; visibility: visible; transition: transform var(--ma-dur-slow) var(--ma-ease); }
+  .kd-menu { display: inline-flex; }
+  .kd-body { padding: 0 var(--ma-space-4); }
+  .kd-statusbar { padding: 0 var(--ma-space-4); }
+  .kd-titlebar .ma-seg__btn { padding: 0 var(--ma-space-2); }
+  .kd-home .ma-stats { --cols: 1; row-gap: var(--ma-space-4); }
+  .kd-home .ma-stat-cell { padding-left: 0; border-left: 0; }
+  .kd-home .kd-col-section, .kd-home .kd-col-about, .kd-home .kd-col-num { display: none; }
+  .kd-home .ma-table .kd-col-doc { width: auto; }
 }
 
+/* ---------- Print: light, reading column only ---------- */
 @media print {
-  .kd-rail, .kd-outline, .kd-skip, .anchor { display: none !important; }
-  .kd-layout, .kd-layout.with-outline { display: block; padding: 0; }
-  .kd-top { padding: 0 0 var(--space-5); }
-  .al-doc .table { overflow: visible; }
-  .al-doc :is(h2, h3) { break-after: avoid; }
-  .al-doc :is(tr, .code) { break-inside: avoid; }
+  .kd-shell { display: block; }
+  .kd-sidebar, .kd-titlebar, .kd-outline, .kd-skip, .kd-code__head .ma-btn { display: none; }
+  .kd-statusbar { position: static; padding: 0; background: none; border: 0; }
+  .kd-body { display: block; padding: 0; }
+  .kd-doc .code, .kd-doc table { break-inside: avoid; }
 }

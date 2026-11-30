@@ -3,7 +3,7 @@ import KaishaCore
 import SpriteKit
 
 /// Where everything sits on the waiting-room floor (2F 待合室, FR-32). Same 480×320 canvas and
-/// grid as the office, so final art can share its tile sizes (docs/art/prompt-guide.md §5.4).
+/// grid as the office, so final art can share its tile sizes (docs/art/prompt-guide.md §3.9).
 ///
 /// Benches line the walls like the office's desk islands, so every sleeper's plate and "Zzz"
 /// sit on a wall and never cover another sleeper (`OfficeOverlapTests`).

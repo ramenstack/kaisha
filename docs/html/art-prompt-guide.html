@@ -3,442 +3,480 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark light">
 <title>Art prompt guide — Kaisha docs</title>
+<script>
+try { var t = localStorage.getItem("kaisha-docs-theme");
+  if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t); } catch (e) {}
+</script>
 <style>
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@700;800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
-/* Almanac docs.css — generated 2026-11-18 from the Almanac design system (tokens.json + components/bundle.css).
-   Themes: Paper (default), Night (dark: follows the OS, or set data-theme="dark"), Concrete (data-theme="concrete").
-   Use: <link rel="stylesheet" href="docs.css"> then wrap rendered Markdown in <article class="al-doc">. */
+/* Minimal App II — components as plain CSS classes. Every colour, space and radius is a token from tokens.json. */
 
-:root {
-  color-scheme: light;
-  --canvas: #F2ECDC;
-  --surface-1: #F8F4EA;
-  --surface-2: #E9E2CF;
-  --tint: #F6DED3;
-  --inverse: #141614;
-  --on-inverse: #F2ECDC;
-  --line: #D8D0BC;
-  --line-strong: #141614;
-  --text: #141614;
-  --text-2: #4A4A43;
-  --text-3: #625F55;
-  --accent-300: #F58A70;
-  --accent-400: #F2603F;
-  --accent-500: #E8401C;
-  --accent-600: #C6330F;
-  --accent-700: #A12A0C;
-  --accent-text: var(--accent-700);
-  --accent-fill: #C6330F;
-  --on-accent: #FFFFFF;
-  --success: #3F6B35;
-  --warning: #7A5000;
-  --shadow-contact: 0 18px 24px -12px rgba(20, 22, 20, 0.22);
-  --shadow-pop: 0 8px 24px rgba(20, 22, 20, 0.12);
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 24px;
-  --space-6: 32px;
-  --space-7: 48px;
-  --space-8: 64px;
-  --space-9: 96px;
-  --space-10: 128px;
-  --radius-0: 0;
-  --radius-round: 9999px;
-  --stroke-hairline: 1px;
-  --stroke-rule: 4px;
-  --stroke-bar: 8px;
-  --stroke-mast: 12px;
-  --opacity-band: 0.85;
-  --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  --font-text: Inter, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
-}
+/* ---------- base ---------- */
+body { margin: 0; font-family: var(--font-sans); font-size: 15px; line-height: 22px; letter-spacing: -0.005em; background: var(--ma-canvas); color: var(--ma-text); -webkit-font-smoothing: antialiased; }
+.ma-num, .ma-stat, .ma-table { font-variant-numeric: tabular-nums; }
+.ma-code, .ma-kbd { font-family: var(--font-mono); }
+.ma-muted { color: var(--ma-text-2); }
+.ma-faint { color: var(--ma-text-3); }
+.ma-strong { color: var(--ma-text-strong); }
+:where(.ma-root) :focus-visible, .ma-btn:focus-visible, .ma-seg__btn:focus-visible, .ma-tab:focus-visible, .ma-nav-item:focus-visible, .ma-picker:focus-visible, .ma-menu__item:focus-visible { outline: 2px solid transparent; box-shadow: var(--ma-ring); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0ms !important; animation: none !important; } }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="concrete"]) {
-    --canvas: #121412;
-    --surface-1: #1A1C19;
-    --surface-2: #232521;
-    --tint: #2A1B16;
-    --inverse: #F2ECDC;
-    --on-inverse: #141614;
-    --line: #2E302C;
-    --line-strong: #ECE6D6;
-    --text: #ECE6D6;
-    --text-2: #B8B2A3;
-    --text-3: #9C9789;
-    --accent-text: var(--accent-400);
-    --success: #8DBF7E;
-    --warning: #E2A93B;
-    --shadow-contact: 0 18px 24px -12px rgba(0, 0, 0, 0.6);
-    --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
-    color-scheme: dark;
-  }
-  :root:not([data-theme="light"]):not([data-theme="concrete"]) .al-band { mix-blend-mode: screen; opacity: 0.7; }
-}
+/* ---------- preview frame helpers ---------- */
+.ma-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ma-duo--stack { grid-template-columns: minmax(0, 1fr); }
+.ma-pane { background: var(--ma-canvas); color: var(--ma-text); padding: var(--ma-space-5) var(--ma-space-6) var(--ma-space-6); display: flex; flex-direction: column; gap: var(--ma-space-3); min-width: 0; }
+.ma-pane__label { font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
+.ma-row { display: flex; flex-wrap: wrap; gap: var(--ma-space-3); align-items: center; }
+.ma-col { display: flex; flex-direction: column; gap: var(--ma-space-2); }
 
-:root[data-theme="dark"] {
-  --canvas: #121412;
-  --surface-1: #1A1C19;
-  --surface-2: #232521;
-  --tint: #2A1B16;
-  --inverse: #F2ECDC;
-  --on-inverse: #141614;
-  --line: #2E302C;
-  --line-strong: #ECE6D6;
-  --text: #ECE6D6;
-  --text-2: #B8B2A3;
-  --text-3: #9C9789;
-  --accent-text: var(--accent-400);
-  --success: #8DBF7E;
-  --warning: #E2A93B;
-  --shadow-contact: 0 18px 24px -12px rgba(0, 0, 0, 0.6);
-  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
-  color-scheme: dark;
-}
-:root[data-theme="dark"] .al-band { mix-blend-mode: screen; opacity: 0.7; }
+/* ---------- icons ---------- */
+.ma-i { width: var(--ma-icon); height: var(--ma-icon); flex: none; display: inline-block; vertical-align: -3px; }
+.ma-i--14 { width: 14px; height: 14px; }
+.ma-i--12 { width: 12px; height: 12px; }
 
-:root[data-theme="concrete"] {
-  --canvas: #E5E5E3;
-  --surface-1: #F2F2F0;
-  --surface-2: #E0E0DD;
-  --line: #C8C8C4;
-}
+/* ---------- 1 app shell ---------- */
+.ma-app { display: grid; grid-template-columns: var(--ma-sidebar-w) minmax(0, 1fr); grid-template-rows: var(--ma-titlebar-h) minmax(0, 1fr) var(--ma-statusbar-h); background: var(--ma-canvas); color: var(--ma-text); border-radius: var(--ma-radius-xl); overflow: hidden; box-shadow: 0 0 0 1px var(--ma-line-strong); }
+.ma-app > .ma-sidebar { grid-row: 1 / 4; }
+.ma-app__main { min-width: 0; overflow: hidden; display: flex; }
+.ma-app__content { flex: 1; min-width: 0; overflow: hidden; }
+.ma-winctl { display: flex; gap: 8px; padding: 18px 12px 14px; }
+.ma-winctl span { width: 12px; height: 12px; border-radius: var(--ma-radius-full); background: var(--ma-line-strong); }
 
-/* Print: always Paper, 20mm margins. */
-@media print {
-  @page { margin: 20mm; }
-  :root, :root[data-theme] {
-    --canvas: #F2ECDC;
-    --surface-1: #F8F4EA;
-    --surface-2: #E9E2CF;
-    --tint: #F6DED3;
-    --inverse: #141614;
-    --on-inverse: #F2ECDC;
-    --line: #D8D0BC;
-    --line-strong: #141614;
-    --text: #141614;
-    --text-2: #4A4A43;
-    --text-3: #625F55;
-    --accent-300: #F58A70;
-    --accent-400: #F2603F;
-    --accent-500: #E8401C;
-    --accent-600: #C6330F;
-    --accent-700: #A12A0C;
-    --accent-text: var(--accent-700);
-    --accent-fill: #C6330F;
-    --on-accent: #FFFFFF;
-    --success: #3F6B35;
-    --warning: #7A5000;
-    color-scheme: light;
-  }
-  .al-running { writing-mode: horizontal-tb; }
-  .al-code__copy, .al-search { display: none; }
-}
+/* ---------- 2–3 sidebar ---------- */
+.ma-sidebar { background: var(--ma-surface-1); box-shadow: var(--ma-edge-seam); display: flex; flex-direction: column; min-width: 0; padding-bottom: var(--ma-space-2); }
+.ma-sidebar__foot { margin-top: auto; padding: var(--ma-space-2) var(--ma-space-3) 0; }
+.ma-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ma-nav-item { display: flex; align-items: center; gap: 10px; height: var(--ma-row-h); margin: 0 var(--ma-space-2); padding: 0 10px; border-radius: var(--ma-radius-sm); color: var(--ma-text); text-decoration: none; font-size: 15px; line-height: 22px; transition: background-color var(--ma-dur-fast) var(--ma-ease); }
+.ma-nav-item > .ma-i { color: var(--ma-accent-text); }
+.ma-nav-item--secondary > .ma-i { color: var(--ma-text-3); }
+.ma-nav-item__label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-nav-item__count { color: var(--ma-text-2); font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.ma-nav-item__kbd { font-family: var(--font-mono); font-size: 11px; line-height: 14px; font-weight: 500; color: var(--ma-text-3); }
+.ma-nav-item:hover { background: var(--ma-surface-2); }
+.ma-nav-item[aria-current], .ma-nav-item.is-selected { background: var(--ma-surface-3); color: var(--ma-text-strong); }
+.ma-nav-item[aria-current] > .ma-i, .ma-nav-item.is-selected > .ma-i { color: var(--ma-accent-text-on-pill); }
+.ma-nav-item--secondary[aria-current] > .ma-i, .ma-nav-item--secondary.is-selected > .ma-i { color: var(--ma-text-2); }
+.ma-nav-item[aria-current] .ma-nav-item__kbd, .ma-nav-item.is-selected .ma-nav-item__kbd { color: var(--ma-text-2); }
+.ma-nav-item.is-drop { box-shadow: inset 0 0 0 2px var(--ma-accent-fill); }
+.ma-group { margin-top: var(--ma-space-4); }
+.ma-group__label { display: flex; align-items: center; justify-content: space-between; margin: 0; padding: 0 18px 6px; font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--ma-text-3); }
+.ma-group__label button { background: none; border: 0; padding: 0; color: inherit; cursor: pointer; display: inline-flex; }
+.ma-group[data-collapsed] .ma-nav { display: none; }
 
-/* Almanac — component styles. Load after tokens.css. Every value comes from a token. */
+/* ---------- 4–5 titlebar, tabs, search, kbd ---------- */
+.ma-titlebar { display: flex; align-items: center; gap: var(--ma-space-2); padding: 0 var(--ma-space-3) 0 var(--ma-space-4); background: var(--ma-titlebar); border-bottom: 1px solid var(--ma-line); min-width: 0; }
+.ma-tabs { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.ma-tab { display: inline-flex; align-items: center; gap: var(--ma-space-2); height: var(--ma-field-h); max-width: 200px; padding: 0 var(--ma-space-3); border: 0; border-radius: var(--ma-radius-sm); background: transparent; color: var(--ma-text-2); font: inherit; font-size: 15px; line-height: 22px; cursor: pointer; transition: background-color var(--ma-dur-fast) var(--ma-ease); }
+.ma-tab > .ma-i { width: 14px; height: 14px; color: var(--ma-text-3); }
+.ma-tab__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-tab__close { display: inline-flex; width: 16px; height: 16px; align-items: center; justify-content: center; border-radius: var(--ma-radius-xs); color: var(--ma-text-2); opacity: 0; }
+.ma-tab:hover { background: var(--ma-surface-2); }
+.ma-tab:hover .ma-tab__close, .ma-tab[aria-selected="true"]:hover .ma-tab__close { opacity: 1; }
+.ma-tab[aria-selected="true"] { background: var(--ma-surface-3); color: var(--ma-text-strong); }
+.ma-tab[aria-selected="true"] > .ma-i { color: var(--ma-accent-text-on-pill); }
+.ma-tab__new { width: 28px; padding: 0; justify-content: center; }
+.ma-search { display: flex; align-items: center; gap: var(--ma-space-2); width: 300px; max-width: 100%; height: var(--ma-field-h); margin-left: auto; padding: 0 6px 0 10px; border-radius: var(--ma-radius-sm); background: var(--ma-surface-2); color: var(--ma-text-3); }
+.ma-search input, .ma-filter input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ma-text); font: inherit; font-size: 15px; line-height: 22px; outline: none; padding: 0; }
+.ma-search input::placeholder, .ma-filter input::placeholder { color: var(--ma-text-3); opacity: 1; }
+.ma-search:focus-within, .ma-filter:focus-within { box-shadow: var(--ma-ring); }
+.ma-kbd { display: inline-flex; align-items: center; height: 18px; padding: 0 5px; border: 1px solid var(--ma-line-strong); border-radius: var(--ma-radius-xs); font-family: var(--font-mono); font-size: 11px; line-height: 14px; font-weight: 500; color: var(--ma-text-3); white-space: nowrap; }
+.ma-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--ma-radius-sm); background: transparent; color: var(--ma-text-2); cursor: pointer; transition: background-color var(--ma-dur-fast) var(--ma-ease); }
+.ma-iconbtn:hover { background: var(--ma-surface-2); color: var(--ma-text); }
+.ma-iconbtn[disabled] { color: var(--ma-text-3); cursor: default; background: transparent; }
 
-body { margin: 0; background: var(--canvas); color: var(--text); font-family: var(--font-text); font-size: 17px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
-:focus-visible { outline: 2px solid var(--line-strong); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* ---------- 6–7 page header, segmented toggle ---------- */
+.ma-page { padding: 0 var(--ma-space-9); }
+.ma-page-header { display: flex; align-items: center; justify-content: space-between; gap: var(--ma-space-4); height: 72px; border-bottom: 1px solid var(--ma-line); }
+.ma-page-header__actions { display: flex; align-items: center; gap: var(--ma-space-2); }
+.ma-title { margin: 0; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em; color: var(--ma-text-strong); }
+.ma-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--ma-radius-md); background: var(--ma-surface-2); }
+.ma-seg__btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 26px; min-width: 32px; padding: 0 var(--ma-space-2); border: 0; border-radius: var(--ma-radius-sm); background: transparent; color: var(--ma-text-2); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; transition: background-color var(--ma-dur-base) var(--ma-ease), color var(--ma-dur-base) var(--ma-ease); }
+.ma-seg__btn:hover { color: var(--ma-text); }
+.ma-seg__btn[aria-pressed="true"] { background: var(--ma-surface-3); color: var(--ma-text-strong); }
+.ma-seg--text .ma-seg__btn { padding: 0 var(--ma-space-3); }
 
-/* ---------- Doc scope: plain Markdown HTML ---------- */
-.al-doc { max-width: 720px; color: var(--text); font-family: var(--font-text); font-size: 17px; line-height: 1.6; }
-.al-doc > * + * { margin-top: var(--space-5); }
-.al-doc h1 { font-family: var(--font-display); font-size: 40px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; margin: 0; text-wrap: balance; }
-.al-doc h2 { font-family: var(--font-display); font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; margin-top: var(--space-7); padding-top: var(--space-4); border-top: var(--stroke-bar) solid var(--line-strong); text-wrap: balance; }
-.al-doc h3 { font-size: 20px; line-height: 1.35; font-weight: 600; margin-top: var(--space-6); }
-.al-doc p, .al-doc li { max-width: 68ch; }
-.al-doc a { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-thickness 120ms cubic-bezier(.2,.7,.2,1); }
-.al-doc a:hover { text-decoration-thickness: 2px; }
-.al-doc ul, .al-doc ol { padding-left: 1.25em; }
-.al-doc ul { list-style: square; }
-.al-doc ul li::marker { color: var(--accent-500); }
-.al-doc code { font-family: var(--font-mono); font-size: 0.85em; background: var(--surface-2); padding: 1px 5px; }
-.al-doc pre { background: var(--surface-1); padding: var(--space-4); overflow-x: auto; font-family: var(--font-mono); font-size: 14px; line-height: 1.6; border-top: var(--stroke-hairline) solid var(--line); }
-.al-doc pre code { background: none; padding: 0; font-size: inherit; }
-.al-doc blockquote { margin-left: 0; padding-left: var(--space-5); color: var(--text-2); font-style: italic; border-left: var(--stroke-hairline) solid var(--line-strong); }
-.al-doc hr { border: 0; height: var(--stroke-bar); width: 96px; background: var(--line-strong); margin: var(--space-7) 0; }
-.al-doc img { max-width: 100%; }
-.al-doc table { border-collapse: collapse; width: 100%; font-size: 15px; font-variant-numeric: tabular-nums; }
-.al-doc th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--surface-2); padding: var(--space-3) var(--space-4); }
-.al-doc td { padding: var(--space-3) var(--space-4); border-bottom: var(--stroke-hairline) solid var(--line); vertical-align: top; }
+/* ---------- 8–9 stat strip, inline picker ---------- */
+.ma-stats { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); padding: 22px 0 20px; }
+.ma-stat-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 0 var(--ma-space-6); border-left: 1px solid var(--ma-line); }
+.ma-stat-cell:first-child { padding-left: 0; border-left: 0; }
+.ma-stat-cell__label { font-size: 13px; line-height: 18px; color: var(--ma-text-2); }
+.ma-stat-cell__value { font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.01em; color: var(--ma-text-strong); font-variant-numeric: tabular-nums; transition: opacity var(--ma-dur-base) var(--ma-ease); }
+.ma-stat-cell__sub { font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
+.ma-picker { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; padding: 0; border: 0; background: none; color: var(--ma-accent-text); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; border-radius: var(--ma-radius-xs); }
+.ma-picker:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ma-picker .ma-i { width: 12px; height: 12px; }
 
-/* ---------- Shared bits ---------- */
-.al-eyebrow { font-family: var(--font-text); font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
-.al-meta-line { font-size: 12px; line-height: 1.4; color: var(--text-3); }
-.al-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+/* ---------- 10 filter field ---------- */
+.ma-filter { display: flex; align-items: center; gap: var(--ma-space-2); width: min(400px, 100%); height: var(--ma-field-h); padding: 0 6px 0 10px; border-radius: var(--ma-radius-sm); background: var(--ma-surface-2); color: var(--ma-text-3); box-sizing: border-box; }
+.ma-filter__clear { visibility: hidden; }
+.ma-filter.is-filled .ma-filter__clear { visibility: visible; }
+.ma-filter-count { font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
 
-/* ---------- Numeral masthead ---------- */
-.al-mast { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-5); align-items: start; font-variant-numeric: tabular-nums; }
-.al-mast__side { display: flex; align-items: flex-start; gap: var(--space-2); }
-.al-mast__side--right { flex-direction: row-reverse; text-align: right; }
-.al-mast__num { font-family: var(--font-display); font-weight: 800; font-size: 128px; line-height: 0.85; letter-spacing: -0.05em; color: var(--text); }
-.al-mast__word { font-size: 20px; line-height: 1; color: var(--text-2); padding-top: 6px; }
-.al-mast__mid { display: flex; flex-direction: column; gap: var(--space-3); padding-top: 52px; }
-.al-mast__bar { height: var(--stroke-mast); background: var(--line-strong); }
-.al-mast__metas { display: flex; justify-content: space-between; gap: var(--space-5); }
+/* ---------- 11–12 data table, code cell ---------- */
+.ma-table-wrap { margin: 0 calc(-1 * var(--ma-space-2)); overflow-x: auto; }
+.ma-table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.ma-table th { height: 32px; padding: 0 var(--ma-space-2); text-align: left; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--ma-text-2); border-bottom: 1px solid var(--ma-line); white-space: nowrap; }
+.ma-table th[aria-sort] { font-weight: 600; color: var(--ma-text-strong); }
+.ma-table th .ma-sort { display: inline-flex; align-items: center; gap: 3px; }
+.ma-table th .ma-sort .ma-i { width: 12px; height: 12px; color: var(--ma-accent-text); }
+.ma-table td { height: var(--ma-row-h); padding: 0 var(--ma-space-2); white-space: nowrap; color: var(--ma-text); }
+.ma-table tbody tr { transition: background-color var(--ma-dur-fast) var(--ma-ease); }
+.ma-table tbody tr:nth-child(even) { background: var(--ma-row-alt); }
+.ma-table tbody tr:hover { background: var(--ma-surface-2); }
+.ma-table tbody tr[aria-selected="true"] { background: var(--ma-tint); }
+.ma-table .ma-r { text-align: right; }
+.ma-table .ma-total { font-weight: 600; color: var(--ma-text-strong); }
+.ma-table .ma-cell-muted { color: var(--ma-text-3); }
+.ma-table--compact td { height: var(--ma-row-h-compact); }
+.ma-cell-name { display: inline-flex; align-items: center; gap: var(--ma-space-2); max-width: 300px; }
+.ma-cell-name > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.ma-cell-loc { display: inline-flex; align-items: center; gap: var(--ma-space-2); }
+.ma-cell-loc > .ma-i { color: var(--ma-text-3); }
+.ma-code-cell { font-family: var(--font-mono); font-size: 12.5px; line-height: 18px; letter-spacing: 0.02em; white-space: nowrap; }
+.ma-code-cell b { font-weight: 400; color: var(--ma-text); text-transform: uppercase; }
+.ma-code-cell span { color: var(--ma-text-3); }
+@keyframes ma-rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.ma-table--enter tbody tr { animation: ma-rise var(--ma-dur-base) var(--ma-ease) both; }
 
-/* ---------- Meta stack ---------- */
-.al-meta { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); margin: 0; }
-.al-meta > div { display: flex; flex-direction: column; gap: 2px; }
-.al-meta dt { font-size: 11px; line-height: 1.3; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text); }
-.al-meta dd { margin: 0; font-size: 12px; line-height: 1.4; color: var(--text-3); font-variant-numeric: tabular-nums; }
+/* ---------- 13–15 hue dots, pip, pie, iridescent tag ---------- */
+.ma-dots { display: inline-flex; align-items: center; gap: var(--ma-space-1); vertical-align: middle; }
+.ma-dot { width: var(--ma-dot); height: var(--ma-dot); border-radius: var(--ma-radius-full); background: var(--hue, var(--ma-hue-stone)); box-shadow: inset 0 0 0 1px var(--ma-dot-ring); flex: none; }
+.ma-dot--cream { --hue: var(--ma-hue-cream); }
+.ma-dot--sky { --hue: var(--ma-hue-sky); }
+.ma-dot--stone { --hue: var(--ma-hue-stone); }
+.ma-dot--coral { --hue: var(--ma-hue-coral); }
+.ma-dot--sage { --hue: var(--ma-hue-sage); }
+.ma-pip { display: inline-flex; align-items: center; justify-content: center; width: var(--ma-pip); height: var(--ma-pip); border-radius: var(--ma-radius-full); background: var(--ma-pip-fill); color: var(--ma-on-pip); font-size: 9px; line-height: 12px; font-weight: 700; letter-spacing: 0; flex: none; }
+.ma-pie { display: inline-block; width: var(--ma-pie); height: var(--ma-pie); border-radius: var(--ma-radius-full); background: var(--ma-hue-stone); box-shadow: inset 0 0 0 1px var(--ma-line-strong); flex: none; vertical-align: -2px; }
+.ma-pie--16 { width: 16px; height: 16px; }
+.ma-pie--48 { width: 48px; height: 48px; }
+.ma-irid { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; color: var(--ma-irid-2); background: linear-gradient(90deg, var(--ma-irid-1), var(--ma-irid-2) 50%, var(--ma-irid-3)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 
-/* ---------- Doc ID tag ---------- */
-.al-docid { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; color: var(--text); text-decoration: none; font-variant-numeric: tabular-nums; }
-.al-docid:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+/* ---------- 16 status bar ---------- */
+.ma-statusbar { display: flex; align-items: center; gap: 0; min-width: 0; padding: 0 var(--ma-space-9); background: var(--ma-titlebar); border-top: 1px solid var(--ma-line); font-size: 13px; line-height: 18px; color: var(--ma-text-2); white-space: nowrap; overflow: hidden; }
+.ma-statusbar > span + span::before { content: "·"; margin: 0 10px; color: var(--ma-text-3); }
 
-/* ---------- Ink bar ---------- */
-.al-bar { display: block; height: var(--stroke-bar); background: var(--line-strong); border: 0; margin: 0; }
-.al-bar--short { width: 96px; }
-.al-bar--medium { width: 240px; }
-.al-bar--long { width: 400px; max-width: 100%; }
-.al-bar--mast { height: var(--stroke-mast); }
+/* ---------- 17 buttons ---------- */
+.ma-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--ma-control-h); padding: 0 var(--ma-space-3); border: 0; border-radius: var(--ma-radius-sm); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background-color var(--ma-dur-fast) var(--ma-ease); }
+.ma-btn--primary { background: var(--ma-accent-fill); color: var(--ma-on-accent); }
+.ma-btn--primary:hover, .ma-btn--primary:active { background: var(--ma-accent-fill-hover); }
+.ma-btn--secondary { background: var(--ma-surface-2); color: var(--ma-text); }
+.ma-btn--secondary:hover { background: var(--ma-surface-3); }
+.ma-btn--ghost { background: transparent; color: var(--ma-text); }
+.ma-btn--ghost:hover { background: var(--ma-surface-2); }
+.ma-btn--sm { height: 24px; padding: 0 var(--ma-space-2); }
+.ma-btn--lg { height: 32px; padding: 0 var(--ma-space-4); font-size: 15px; line-height: 22px; }
+.ma-btn[disabled] { background: var(--ma-surface-2); color: var(--ma-text-3); cursor: default; }
+.ma-btn--ghost[disabled] { background: transparent; }
 
-/* ---------- The Disc ---------- */
-.al-disc { display: block; aspect-ratio: 1; border-radius: var(--radius-round); background: var(--accent-500); }
+/* ---------- 18 menu & popover ---------- */
+.ma-menu { min-width: 220px; padding: 6px; border-radius: var(--ma-radius-lg); background: var(--ma-popover); box-shadow: var(--ma-shadow-e1); display: flex; flex-direction: column; box-sizing: border-box; }
+.ma-menu__item { display: flex; align-items: center; gap: var(--ma-space-2); height: var(--ma-row-h-compact); padding: 0 10px; border: 0; border-radius: var(--ma-radius-sm); background: transparent; color: var(--ma-text); font: inherit; font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; }
+.ma-menu__item > .ma-i { color: var(--ma-text-2); }
+.ma-menu__item .ma-menu__label { flex: 1; }
+.ma-menu__item .ma-kbd-plain { font-family: var(--font-mono); font-size: 11px; line-height: 14px; font-weight: 500; color: var(--ma-text-3); }
+.ma-menu__item:hover, .ma-menu__item.is-active { background: var(--ma-surface-3); }
+.ma-menu__item:hover .ma-kbd-plain, .ma-menu__item.is-active .ma-kbd-plain { color: var(--ma-text-2); }
+.ma-menu__check { width: 16px; display: inline-flex; color: var(--ma-accent-text); }
+.ma-menu__item:hover .ma-menu__check, .ma-menu__item.is-active .ma-menu__check { color: var(--ma-accent-text-on-pill); }
+.ma-menu__sep { height: 1px; margin: 6px 4px; background: var(--ma-line); }
+.ma-menu__head { padding: 6px 10px 4px; font-size: 12.5px; line-height: 16px; font-weight: 600; color: var(--ma-text-3); }
+.ma-tooltip { display: inline-block; padding: 4px 8px; border-radius: var(--ma-radius-sm); background: var(--ma-inverse); color: var(--ma-on-inverse); font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.01em; }
 
-/* ---------- Highlight band ---------- */
-.al-band { position: absolute; background: var(--accent-500); opacity: var(--opacity-band); mix-blend-mode: multiply; pointer-events: none; }
+/* ---------- 19 inspector, tiles ---------- */
+.ma-inspector { width: var(--ma-inspector-w); flex: none; box-sizing: border-box; padding: var(--ma-space-5); background: var(--ma-surface-1); box-shadow: var(--ma-edge-seam-left); display: flex; flex-direction: column; gap: var(--ma-space-4); overflow: hidden; }
+.ma-inspector__title { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em; color: var(--ma-text-strong); }
+.ma-inspector__actions { display: flex; gap: var(--ma-space-2); }
+.ma-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--ma-space-4); row-gap: var(--ma-space-2); margin: 0; font-size: 13px; line-height: 18px; }
+.ma-kv dt { color: var(--ma-text-2); }
+.ma-kv dd { margin: 0; text-align: right; color: var(--ma-text); font-variant-numeric: tabular-nums; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-kv-sep { grid-column: 1 / -1; height: 1px; background: var(--ma-line); margin: 4px 0; }
+.ma-sleeve { position: relative; aspect-ratio: 1; max-width: 100%; border-radius: var(--ma-radius-md); background: var(--ma-surface-2); box-shadow: inset 0 0 0 1px var(--ma-line); overflow: hidden; }
+.ma-sleeve__disc { position: absolute; left: 50%; top: 50%; width: 72%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: var(--ma-radius-full); background: radial-gradient(circle, var(--hue, var(--ma-hue-stone)) 0 18%, var(--ma-canvas) 18.5% 100%); box-shadow: 0 0 0 1px var(--ma-line-strong); }
+.ma-sleeve__disc::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: var(--ma-radius-full); background: var(--ma-surface-2); }
+.ma-sleeve--cream { --hue: var(--ma-hue-cream); } .ma-sleeve--sky { --hue: var(--ma-hue-sky); } .ma-sleeve--stone { --hue: var(--ma-hue-stone); } .ma-sleeve--coral { --hue: var(--ma-hue-coral); } .ma-sleeve--sage { --hue: var(--ma-hue-sage); }
+.ma-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--ma-space-5) var(--ma-space-4); }
+.ma-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--ma-radius-md); }
+.ma-tile__name { font-size: 15px; line-height: 22px; color: var(--ma-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+.ma-tile__name > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+.ma-tile__meta { font-size: 13px; line-height: 18px; color: var(--ma-text-3); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ma-tile[aria-selected="true"] .ma-sleeve { box-shadow: 0 0 0 2px var(--ma-accent-fill); }
 
-/* ---------- Inverse badge ---------- */
-.al-badge { display: inline-flex; align-items: baseline; gap: var(--space-2); background: var(--inverse); color: var(--on-inverse); font-family: var(--font-mono); font-size: 12px; line-height: 1; font-weight: 500; letter-spacing: 0.04em; padding: 6px 8px; font-variant-numeric: tabular-nums; text-transform: uppercase; }
-.al-badge b { font-family: var(--font-text); font-weight: 700; }
-.al-badge--outline { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* ---------- 20 empty, error, banner ---------- */
+.ma-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--ma-space-2); padding: var(--ma-space-12) var(--ma-space-6); }
+.ma-empty > .ma-i { color: var(--ma-text-3); margin-bottom: 4px; }
+.ma-empty__title { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -0.01em; color: var(--ma-text-strong); }
+.ma-empty__body { margin: 0 0 var(--ma-space-2); max-width: 380px; font-size: 15px; line-height: 22px; color: var(--ma-text-2); }
+.ma-banner { display: flex; align-items: center; gap: 10px; padding: var(--ma-space-2) var(--ma-space-2) var(--ma-space-2) var(--ma-space-3); border-radius: var(--ma-radius-md); background: var(--ma-surface-2); color: var(--ma-text); font-size: 13px; line-height: 18px; }
+.ma-banner > .ma-i { color: var(--ma-danger); }
+.ma-banner__msg { flex: 1; min-width: 0; }
+.ma-banner__msg strong { font-weight: 600; color: var(--ma-danger); }
+.ma-banner--warning > .ma-i, .ma-banner--warning .ma-banner__msg strong { color: var(--ma-warning); }
+.ma-banner--success > .ma-i, .ma-banner--success .ma-banner__msg strong { color: var(--ma-success); }
 
-/* ---------- Running title ---------- */
-.al-running { writing-mode: vertical-rl; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-3); white-space: nowrap; }
-@media (max-width: 1023px) { .al-running--auto { display: none; } }
+/* ---------- 21 form controls (intentional addition) ---------- */
+.ma-form { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--ma-space-6); row-gap: var(--ma-space-4); align-items: center; }
+.ma-form__label { grid-column: span 4; font-size: 13px; line-height: 18px; color: var(--ma-text-2); text-align: right; }
+.ma-form__control { grid-column: span 8; display: flex; align-items: center; gap: var(--ma-space-3); min-width: 0; }
+.ma-form__hint { font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
+.ma-form__sep { grid-column: 1 / -1; height: 1px; background: var(--ma-line); }
+.ma-switch { appearance: none; -webkit-appearance: none; position: relative; width: 32px; height: 20px; margin: 0; flex: none; border-radius: var(--ma-radius-full); background: var(--ma-control-off); cursor: pointer; transition: background-color var(--ma-dur-base) var(--ma-ease); }
+.ma-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: var(--ma-radius-full); background: var(--ma-on-accent); transition: transform var(--ma-dur-base) var(--ma-ease); }
+.ma-switch:checked { background: var(--ma-accent-fill); }
+.ma-switch:checked::after { transform: translateX(12px); }
+.ma-switch:focus-visible { outline: 2px solid transparent; box-shadow: var(--ma-ring); }
+.ma-select { position: relative; display: inline-flex; align-items: center; }
+.ma-select select { appearance: none; -webkit-appearance: none; height: var(--ma-control-h); padding: 0 30px 0 10px; border: 0; border-radius: var(--ma-radius-sm); background: var(--ma-surface-2); color: var(--ma-text); font: inherit; font-size: 13px; line-height: 18px; cursor: pointer; }
+.ma-select select:focus-visible { outline: 2px solid transparent; box-shadow: var(--ma-ring); }
+.ma-select > .ma-i { position: absolute; right: 8px; width: 12px; height: 12px; color: var(--ma-text-2); pointer-events: none; }
+.ma-input { height: var(--ma-control-h); padding: 0 10px; border: 0; border-radius: var(--ma-radius-sm); background: var(--ma-surface-2); color: var(--ma-text); font: inherit; font-size: 13px; line-height: 18px; width: 220px; max-width: 100%; box-sizing: border-box; }
+.ma-input::placeholder { color: var(--ma-text-3); opacity: 1; }
+.ma-input:focus-visible { outline: 2px solid transparent; box-shadow: var(--ma-ring); }
 
-/* ---------- End mark ---------- */
-.al-end { display: flex; align-items: flex-end; gap: var(--space-4); }
-.al-end__block { width: 48px; height: 32px; background: var(--accent-500); }
-.al-end__bar { width: 96px; height: var(--stroke-bar); background: var(--line-strong); }
-.al-end__note { font-size: 12px; color: var(--text-3); font-family: var(--font-mono); }
+/* ---------- windows (sample screens) ---------- */
+.ma-window { display: flex; flex-direction: column; background: var(--ma-canvas); color: var(--ma-text); border-radius: var(--ma-radius-xl); overflow: hidden; box-shadow: 0 0 0 1px var(--ma-line-strong); }
+.ma-window__bar { position: relative; display: flex; align-items: center; justify-content: center; height: var(--ma-titlebar-h); background: var(--ma-titlebar); border-bottom: 1px solid var(--ma-line); }
+.ma-window__bar .ma-winctl { position: absolute; left: 0; top: 0; padding: 20px 16px; }
+.ma-window__body { padding: var(--ma-space-8) var(--ma-space-9); }
+.ma-shot { padding: var(--ma-space-6); background: var(--ma-canvas); }
+.ma-shot__label { font-size: 13px; line-height: 18px; color: var(--ma-text-3); margin: 0 0 var(--ma-space-3); }
 
-/* ---------- Callout ---------- */
-.al-callout { background: var(--surface-2); border-top: var(--stroke-rule) solid var(--line-strong); padding: var(--space-4); font-size: 15px; line-height: 1.55; color: var(--text); max-width: 68ch; }
-.al-callout__label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: var(--space-1); }
-.al-callout p { margin: 0; }
-.al-callout--important { background: var(--tint); border-top-color: var(--accent-500); }
-.al-callout--important .al-callout__label { color: var(--accent-text); }
-.al-callout--warning .al-callout__label { color: var(--warning); }
-.al-callout--success .al-callout__label { color: var(--success); }
-
-/* ---------- Code block ---------- */
-.al-code { margin: 0; background: var(--surface-1); border-top: var(--stroke-hairline) solid var(--line); }
-.al-code__head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); border-bottom: var(--stroke-hairline) solid var(--line); }
-.al-code__head .al-eyebrow { color: var(--text-3); }
-.al-code pre { margin: 0; padding: var(--space-4); overflow-x: auto; font-family: var(--font-mono); font-size: 14px; line-height: 1.6; color: var(--text); }
-.al-code__copy { font: inherit; font-family: var(--font-text); font-size: 12px; font-weight: 600; color: var(--text); background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-
-/* ---------- Data table ---------- */
-.al-table-wrap { overflow-x: auto; }
-.al-table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums; color: var(--text); }
-.al-table th { text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--surface-2); padding: var(--space-3) var(--space-4); }
-.al-table td { padding: var(--space-3) var(--space-4); border-bottom: var(--stroke-hairline) solid var(--line); }
-.al-table .num { text-align: right; font-family: var(--font-mono); font-size: 14px; }
-
-/* ---------- Checklist ---------- */
-.al-check { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); font-size: 15px; }
-.al-check li { display: grid; grid-template-columns: 16px 1fr; gap: var(--space-3); align-items: start; }
-.al-check__box { width: 16px; height: 16px; box-sizing: border-box; border: 1.5px solid var(--line-strong); margin-top: 3px; display: grid; place-items: center; }
-.al-check__box svg { width: 12px; height: 12px; stroke: var(--on-inverse); stroke-width: 2; fill: none; }
-.al-check li.done .al-check__box { background: var(--inverse); border-color: var(--inverse); }
-.al-check li.done span:last-child { color: var(--text-3); text-decoration: line-through; }
-
-/* ---------- Figure ---------- */
-.al-figure { margin: 0; display: grid; gap: var(--space-2); }
-.al-figure__frame { position: relative; border: var(--stroke-hairline) solid var(--line); background: var(--surface-1); overflow: hidden; }
-.al-figure__frame--cutout { border: 0; background: none; }
-.al-figure figcaption { font-size: 12px; line-height: 1.4; color: var(--text-3); }
-.al-figure figcaption b { font-family: var(--font-mono); font-weight: 500; color: var(--text); }
-
-/* ---------- Changelog entry ---------- */
-.al-change { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-5); padding-top: var(--space-4); border-top: var(--stroke-hairline) solid var(--line); }
-.al-change__date { font-family: var(--font-mono); font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.al-change__body { display: grid; gap: var(--space-2); font-size: 15px; }
-.al-change__body ul { margin: 0; padding-left: 1.1em; list-style: square; }
-.al-change__body li::marker { color: var(--accent-500); }
-.al-change__breaking { color: var(--accent-text); font-weight: 600; }
-@media (max-width: 560px) { .al-change { grid-template-columns: 1fr; } }
-
-/* ---------- Sidebar TOC ---------- */
-.al-toc { display: grid; gap: var(--space-5); font-size: 15px; }
-.al-toc__group { display: grid; gap: var(--space-2); }
-.al-toc__group .al-eyebrow { color: var(--text-3); }
-.al-toc a { color: var(--text-2); text-decoration: none; display: flex; align-items: center; gap: var(--space-2); }
-.al-toc a::before { content: ""; width: 8px; height: 8px; flex: none; }
-.al-toc a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
-.al-toc a[aria-current="page"] { color: var(--accent-text); font-weight: 600; }
-.al-toc a[aria-current="page"]::before { background: var(--accent-500); }
-
-/* ---------- Button ---------- */
-.al-btn { font-family: var(--font-text); font-size: 15px; font-weight: 600; height: 40px; padding: 0 var(--space-5); border-radius: var(--radius-0); border: 2px solid var(--line-strong); background: transparent; color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: var(--space-2); transition: background 120ms cubic-bezier(.2,.7,.2,1), color 120ms cubic-bezier(.2,.7,.2,1); }
-.al-btn:hover { background: var(--inverse); color: var(--on-inverse); }
-.al-btn--primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
-.al-btn--primary:hover { background: var(--accent-700); border-color: var(--accent-700); color: var(--on-accent); }
-.al-btn--ghost { border-color: transparent; padding: 0 var(--space-1); text-decoration: underline; text-underline-offset: 4px; }
-.al-btn--ghost:hover { background: transparent; color: var(--text); text-decoration-thickness: 2px; }
-.al-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
-
-/* ---------- Search ---------- */
-.al-search { display: flex; align-items: center; gap: var(--space-3); border-bottom: var(--stroke-hairline) solid var(--line-strong); padding: var(--space-2) 0; max-width: 420px; }
-.al-search input { flex: 1; min-width: 0; border: 0; background: transparent; font-family: var(--font-mono); font-size: 14px; color: var(--text); padding: 4px 0; }
-.al-search input::placeholder { color: var(--text-3); }
-.al-search input:focus-visible { outline: none; }
-.al-search:focus-within { box-shadow: 0 2px 0 0 var(--line-strong); }
-
-/* ---------- Preview helpers ---------- */
-.al-pv { padding: var(--space-5); box-sizing: border-box; }
-.al-row { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: center; }
-.al-stack { display: grid; gap: var(--space-4); }
-/* Kaisha docs — site layer on Almanac (almanac.css, a verbatim copy of the system's docs.css).
-   Page layout, the index, and Almanac looks for the Markdown converter's classes.
-   Every value is an Almanac token; no colours, radii or shadows of its own. */
+/* ---------- specimens ---------- */
+.ma-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--ma-space-3); }
+.ma-swatch { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ma-swatch__chip { height: 48px; border-radius: var(--ma-radius-md); box-shadow: inset 0 0 0 1px var(--ma-line); }
+.ma-swatch__name { font-family: var(--font-mono); font-size: 11px; line-height: 14px; color: var(--ma-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ma-swatch__hex { font-family: var(--font-mono); font-size: 11px; line-height: 14px; color: var(--ma-text-3); }
+.ma-spec-h { margin: var(--ma-space-2) 0 0; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ma-text-2); }
+.ma-typerow { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: var(--ma-space-4); align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--ma-line); }
+.ma-typerow__meta { font-family: var(--font-mono); font-size: 11px; line-height: 14px; color: var(--ma-text-3); }
+/* ---------- 21 additions: range, colour well, progress line, wide tile (from a video-library app) ---------- */
+.ma-range { --p: 50%; -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 20px; margin: 0; background: transparent; cursor: pointer; }
+.ma-range::-webkit-slider-runnable-track { height: 4px; border-radius: var(--ma-radius-full); background: linear-gradient(to right, var(--ma-accent-fill) var(--p), var(--ma-control-off) var(--p)); }
+.ma-range::-moz-range-track { height: 4px; border-radius: var(--ma-radius-full); background: var(--ma-control-off); }
+.ma-range::-moz-range-progress { height: 4px; border-radius: var(--ma-radius-full); background: var(--ma-accent-fill); }
+.ma-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6px; border-radius: var(--ma-radius-full); background: var(--ma-on-accent); box-shadow: 0 0 0 1px var(--ma-line-strong); }
+.ma-range::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: var(--ma-radius-full); background: var(--ma-on-accent); box-shadow: 0 0 0 1px var(--ma-line-strong); }
+.ma-range:focus-visible { outline: none; box-shadow: none; }
+.ma-range:focus-visible::-webkit-slider-thumb { box-shadow: var(--ma-ring); }
+.ma-range:focus-visible::-moz-range-thumb { box-shadow: var(--ma-ring); }
+.ma-range__val { flex: none; min-width: 40px; text-align: right; font-size: 13px; line-height: 18px; color: var(--ma-text-strong); font-variant-numeric: tabular-nums; }
+.ma-well { position: relative; flex: none; width: 20px; height: 20px; border-radius: var(--ma-radius-sm); background: var(--well); box-shadow: inset 0 0 0 1px var(--ma-line-strong); cursor: pointer; }
+.ma-well > input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; }
+.ma-well:focus-within { box-shadow: inset 0 0 0 1px var(--ma-line-strong), var(--ma-ring); }
+.ma-input--hex { width: 92px; font-family: var(--font-mono); font-size: 12.5px; letter-spacing: 0.02em; }
+.ma-wells { display: inline-flex; flex: none; }
+.ma-wells > i { width: 12px; height: 12px; margin-left: -3px; border-radius: var(--ma-radius-full); background: var(--well); box-shadow: 0 0 0 1px var(--ma-line-strong); }
+.ma-wells > i:first-child { margin-left: 0; }
+.ma-progress { --p: 0%; display: block; height: 2px; border-radius: var(--ma-radius-full); background: linear-gradient(to right, var(--ma-accent-fill) var(--p), var(--ma-line) var(--p)); }
+.ma-table tbody tr[aria-busy="true"] { position: relative; }
+.ma-table tbody tr[aria-busy="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none; background: linear-gradient(to right, var(--ma-accent-fill) var(--p, 0%), var(--ma-line) var(--p, 0%)); }
+.ma-sleeve--wide { aspect-ratio: 16 / 9; }
+.ma-sleeve--wide .ma-sleeve__disc { width: auto; height: 72%; }
+.ma-sleeve > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ma-sleeve:has(> img)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--ma-line); pointer-events: none; }
+.ma-grid--wide { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+:root { color-scheme: dark; --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;--font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;--ma-canvas: #18181A;--ma-titlebar: #1C1C1E;--ma-row-alt: #1E1E20;--ma-surface-1: #232325;--ma-surface-2: #2A2A2D;--ma-surface-3: #3B3B3E;--ma-popover: #2A2A2D;--ma-tint: #1D2838;--ma-inverse: #F2F2F3;--ma-on-inverse: #18181A;--ma-line: #2B2B2E;--ma-line-strong: #3C3C40;--ma-seam: #0D0D0F;--ma-control-off: #737378;--ma-text-strong: #FFFFFF;--ma-text: #ECECEE;--ma-text-2: #A9A8AC;--ma-text-3: #929296;--ma-accent-300: #A7C7EF;--ma-accent-400: #72A2E2;--ma-accent-500: #3570C4;--ma-accent-600: #2A5EAA;--ma-accent-700: #1F5299;--ma-accent-text: #72A2E2;--ma-accent-text-on-pill: #A7C7EF;--ma-accent-fill: #3570C4;--ma-accent-fill-hover: #2A5EAA;--ma-on-accent: #FFFFFF;--ma-focus: #72A2E2;--ma-success: #7CC487;--ma-danger: #F08F6E;--ma-warning: #E3B95C;--ma-hue-cream: #F4EFD6;--ma-hue-sky: #7DB6E6;--ma-hue-stone: #9A939A;--ma-hue-coral: #EE8B68;--ma-hue-sage: #7EBE86;--ma-dot-ring: rgba(0, 0, 0, 0);--ma-pip-fill: #DEDCDA;--ma-on-pip: #18181A;--ma-irid-1: #F2D3BC;--ma-irid-2: #E2D8EE;--ma-irid-3: #BFD3EC;--ma-space-1: 4px;--ma-space-2: 8px;--ma-space-3: 12px;--ma-space-4: 16px;--ma-space-5: 20px;--ma-space-6: 24px;--ma-space-8: 32px;--ma-space-9: 36px;--ma-space-12: 48px;--ma-space-16: 64px;--ma-radius-xs: 4px;--ma-radius-sm: 6px;--ma-radius-md: 8px;--ma-radius-lg: 10px;--ma-radius-xl: 12px;--ma-radius-full: 999px;--ma-shadow-e1: 0 0 0 1px #3C3C40, 0 10px 28px rgba(0, 0, 0, 0.5);--ma-shadow-e2: 0 0 0 1px #3C3C40, 0 24px 64px rgba(0, 0, 0, 0.6);--ma-ring: 0 0 0 2px #18181A, 0 0 0 4px #72A2E2;--ma-edge-seam: inset -1px 0 0 #0D0D0F;--ma-edge-seam-left: inset 1px 0 0 #0D0D0F;--ma-sidebar-w: 232px;--ma-titlebar-h: 52px;--ma-statusbar-h: 28px;--ma-row-h: 34px;--ma-row-h-compact: 28px;--ma-field-h: 32px;--ma-control-h: 28px;--ma-inspector-w: 320px;--ma-dot: 10px;--ma-pip: 12px;--ma-pie: 14px;--ma-icon: 16px;--ma-dur-fast: 80ms;--ma-dur-base: 140ms;--ma-dur-slow: 220ms;--ma-ease: cubic-bezier(0.2, 0, 0, 1); }
+:root[data-theme="light"] { color-scheme: light; --ma-canvas: #FFFFFF;--ma-titlebar: #F6F6F7;--ma-row-alt: #F7F7F8;--ma-surface-1: #F3F3F5;--ma-surface-2: #EDEDF0;--ma-surface-3: #E1E1E5;--ma-popover: #FFFFFF;--ma-tint: #EAF1FB;--ma-inverse: #1C1C1E;--ma-on-inverse: #F5F5F7;--ma-line: #E5E5E8;--ma-line-strong: #CFCFD4;--ma-seam: #D6D6DA;--ma-control-off: #86868C;--ma-text-strong: #0B0B0C;--ma-text: #1D1D1F;--ma-text-2: #5C5C61;--ma-text-3: #68686D;--ma-accent-300: #A7C7EF;--ma-accent-400: #72A2E2;--ma-accent-500: #3570C4;--ma-accent-600: #2A5EAA;--ma-accent-700: #1F5299;--ma-accent-text: #1F5299;--ma-accent-text-on-pill: #1F5299;--ma-accent-fill: #3570C4;--ma-accent-fill-hover: #2A5EAA;--ma-on-accent: #FFFFFF;--ma-focus: #2A5EAA;--ma-success: #2A7136;--ma-danger: #AD3E1E;--ma-warning: #7C5A0C;--ma-hue-cream: #927620;--ma-hue-sky: #3C7FC0;--ma-hue-stone: #78717A;--ma-hue-coral: #CC5A35;--ma-hue-sage: #3F8A4D;--ma-dot-ring: rgba(0, 0, 0, 0.12);--ma-pip-fill: #4A4A4F;--ma-on-pip: #FFFFFF;--ma-irid-1: #9A4E2A;--ma-irid-2: #74519F;--ma-irid-3: #2D649F;--ma-space-1: 4px;--ma-space-2: 8px;--ma-space-3: 12px;--ma-space-4: 16px;--ma-space-5: 20px;--ma-space-6: 24px;--ma-space-8: 32px;--ma-space-9: 36px;--ma-space-12: 48px;--ma-space-16: 64px;--ma-radius-xs: 4px;--ma-radius-sm: 6px;--ma-radius-md: 8px;--ma-radius-lg: 10px;--ma-radius-xl: 12px;--ma-radius-full: 999px;--ma-shadow-e1: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 10px 28px rgba(20, 20, 30, 0.14);--ma-shadow-e2: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 64px rgba(20, 20, 30, 0.2);--ma-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px #2A5EAA;--ma-edge-seam: inset -1px 0 0 #D6D6DA;--ma-edge-seam-left: inset 1px 0 0 #D6D6DA;--ma-sidebar-w: 232px;--ma-titlebar-h: 52px;--ma-statusbar-h: 28px;--ma-row-h: 34px;--ma-row-h-compact: 28px;--ma-field-h: 32px;--ma-control-h: 28px;--ma-inspector-w: 320px;--ma-dot: 10px;--ma-pip: 12px;--ma-pie: 14px;--ma-icon: 16px;--ma-dur-fast: 80ms;--ma-dur-base: 140ms;--ma-dur-slow: 220ms;--ma-ease: cubic-bezier(0.2, 0, 0, 1); }
+@media (prefers-color-scheme: light) { :root:not([data-theme]) { color-scheme: light; --ma-canvas: #FFFFFF;--ma-titlebar: #F6F6F7;--ma-row-alt: #F7F7F8;--ma-surface-1: #F3F3F5;--ma-surface-2: #EDEDF0;--ma-surface-3: #E1E1E5;--ma-popover: #FFFFFF;--ma-tint: #EAF1FB;--ma-inverse: #1C1C1E;--ma-on-inverse: #F5F5F7;--ma-line: #E5E5E8;--ma-line-strong: #CFCFD4;--ma-seam: #D6D6DA;--ma-control-off: #86868C;--ma-text-strong: #0B0B0C;--ma-text: #1D1D1F;--ma-text-2: #5C5C61;--ma-text-3: #68686D;--ma-accent-300: #A7C7EF;--ma-accent-400: #72A2E2;--ma-accent-500: #3570C4;--ma-accent-600: #2A5EAA;--ma-accent-700: #1F5299;--ma-accent-text: #1F5299;--ma-accent-text-on-pill: #1F5299;--ma-accent-fill: #3570C4;--ma-accent-fill-hover: #2A5EAA;--ma-on-accent: #FFFFFF;--ma-focus: #2A5EAA;--ma-success: #2A7136;--ma-danger: #AD3E1E;--ma-warning: #7C5A0C;--ma-hue-cream: #927620;--ma-hue-sky: #3C7FC0;--ma-hue-stone: #78717A;--ma-hue-coral: #CC5A35;--ma-hue-sage: #3F8A4D;--ma-dot-ring: rgba(0, 0, 0, 0.12);--ma-pip-fill: #4A4A4F;--ma-on-pip: #FFFFFF;--ma-irid-1: #9A4E2A;--ma-irid-2: #74519F;--ma-irid-3: #2D649F;--ma-space-1: 4px;--ma-space-2: 8px;--ma-space-3: 12px;--ma-space-4: 16px;--ma-space-5: 20px;--ma-space-6: 24px;--ma-space-8: 32px;--ma-space-9: 36px;--ma-space-12: 48px;--ma-space-16: 64px;--ma-radius-xs: 4px;--ma-radius-sm: 6px;--ma-radius-md: 8px;--ma-radius-lg: 10px;--ma-radius-xl: 12px;--ma-radius-full: 999px;--ma-shadow-e1: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 10px 28px rgba(20, 20, 30, 0.14);--ma-shadow-e2: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 64px rgba(20, 20, 30, 0.2);--ma-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px #2A5EAA;--ma-edge-seam: inset -1px 0 0 #D6D6DA;--ma-edge-seam-left: inset 1px 0 0 #D6D6DA;--ma-sidebar-w: 232px;--ma-titlebar-h: 52px;--ma-statusbar-h: 28px;--ma-row-h: 34px;--ma-row-h-compact: 28px;--ma-field-h: 32px;--ma-control-h: 28px;--ma-inspector-w: 320px;--ma-dot: 10px;--ma-pip: 12px;--ma-pie: 14px;--ma-icon: 16px;--ma-dur-fast: 80ms;--ma-dur-base: 140ms;--ma-dur-slow: 220ms;--ma-ease: cubic-bezier(0.2, 0, 0, 1); } }
+@media print { :root, :root[data-theme] { color-scheme: light; --ma-canvas: #FFFFFF;--ma-titlebar: #F6F6F7;--ma-row-alt: #F7F7F8;--ma-surface-1: #F3F3F5;--ma-surface-2: #EDEDF0;--ma-surface-3: #E1E1E5;--ma-popover: #FFFFFF;--ma-tint: #EAF1FB;--ma-inverse: #1C1C1E;--ma-on-inverse: #F5F5F7;--ma-line: #E5E5E8;--ma-line-strong: #CFCFD4;--ma-seam: #D6D6DA;--ma-control-off: #86868C;--ma-text-strong: #0B0B0C;--ma-text: #1D1D1F;--ma-text-2: #5C5C61;--ma-text-3: #68686D;--ma-accent-300: #A7C7EF;--ma-accent-400: #72A2E2;--ma-accent-500: #3570C4;--ma-accent-600: #2A5EAA;--ma-accent-700: #1F5299;--ma-accent-text: #1F5299;--ma-accent-text-on-pill: #1F5299;--ma-accent-fill: #3570C4;--ma-accent-fill-hover: #2A5EAA;--ma-on-accent: #FFFFFF;--ma-focus: #2A5EAA;--ma-success: #2A7136;--ma-danger: #AD3E1E;--ma-warning: #7C5A0C;--ma-hue-cream: #927620;--ma-hue-sky: #3C7FC0;--ma-hue-stone: #78717A;--ma-hue-coral: #CC5A35;--ma-hue-sage: #3F8A4D;--ma-dot-ring: rgba(0, 0, 0, 0.12);--ma-pip-fill: #4A4A4F;--ma-on-pip: #FFFFFF;--ma-irid-1: #9A4E2A;--ma-irid-2: #74519F;--ma-irid-3: #2D649F;--ma-space-1: 4px;--ma-space-2: 8px;--ma-space-3: 12px;--ma-space-4: 16px;--ma-space-5: 20px;--ma-space-6: 24px;--ma-space-8: 32px;--ma-space-9: 36px;--ma-space-12: 48px;--ma-space-16: 64px;--ma-radius-xs: 4px;--ma-radius-sm: 6px;--ma-radius-md: 8px;--ma-radius-lg: 10px;--ma-radius-xl: 12px;--ma-radius-full: 999px;--ma-shadow-e1: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 10px 28px rgba(20, 20, 30, 0.14);--ma-shadow-e2: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 24px 64px rgba(20, 20, 30, 0.2);--ma-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px #2A5EAA;--ma-edge-seam: inset -1px 0 0 #D6D6DA;--ma-edge-seam-left: inset 1px 0 0 #D6D6DA;--ma-sidebar-w: 232px;--ma-titlebar-h: 52px;--ma-statusbar-h: 28px;--ma-row-h: 34px;--ma-row-h-compact: 28px;--ma-field-h: 32px;--ma-control-h: 28px;--ma-inspector-w: 320px;--ma-dot: 10px;--ma-pip: 12px;--ma-pie: 14px;--ma-icon: 16px;--ma-dur-fast: 80ms;--ma-dur-base: 140ms;--ma-dur-slow: 220ms;--ma-ease: cubic-bezier(0.2, 0, 0, 1); } }
+/* Kaisha docs — site layer on Minimal App II (minimal-app/bundle.css and the tokens design.py writes).
+   The page is a library app: sidebar of documents, titlebar, a reading column, a status bar.
+   Every colour, space, radius and shadow is a --ma-* token; nothing here defines its own. */
 
 html { -webkit-text-size-adjust: 100%; }
+body { min-height: 100vh; }
 .kd-skip { position: absolute; left: -9999px; }
-.kd-skip:focus { left: var(--space-4); top: var(--space-4); z-index: 10; background: var(--canvas); color: var(--text);
-  padding: var(--space-2) var(--space-3); }
+.kd-skip:focus { left: var(--ma-space-4); top: var(--ma-space-4); z-index: 10; padding: var(--ma-space-2) var(--ma-space-3);
+  border-radius: var(--ma-radius-sm); background: var(--ma-surface-3); color: var(--ma-text-strong); }
+:focus-visible { outline: 2px solid transparent; box-shadow: var(--ma-ring); }
 
-/* ---------- Page frame: top line, left rail, reading column, outline ---------- */
-.kd-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-5);
-  max-width: 1328px; margin: 0 auto; padding: var(--space-5) var(--space-8) 0; }
-.kd-brand { color: var(--text); text-decoration: none; }
-.kd-brand:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-.kd-layout { display: grid; grid-template-columns: 200px minmax(0, 720px); gap: var(--space-7);
-  max-width: 1328px; margin: 0 auto; padding: var(--space-7) var(--space-8) var(--space-9); }
-.kd-layout.with-outline { grid-template-columns: 200px minmax(0, 720px) 184px; }
-.kd-rail, .kd-outline { position: sticky; top: var(--space-5); align-self: start;
-  max-height: calc(100vh - var(--space-7)); overflow: auto; }
-.kd-rail .al-toc { font-size: 14px; line-height: 1.4; }
-.kd-outline .al-toc { font-size: 13px; line-height: 1.4; }
-.kd-outline .al-toc a.toc-3 { padding-left: var(--space-4); }
-.kd-main { min-width: 0; }
-.kd-footer { margin-top: var(--space-9); }
+/* ---------- Shell: sidebar | titlebar / reading column / status bar ---------- */
+.kd-shell { display: grid; grid-template-columns: var(--ma-sidebar-w) minmax(0, 1fr); min-height: 100vh; }
+.kd-sidebar { position: sticky; top: 0; height: 100vh; overflow-y: auto; box-sizing: border-box; }
+.kd-column { display: flex; flex-direction: column; min-width: 0; }
+.kd-titlebar { position: sticky; top: 0; z-index: 2; height: var(--ma-titlebar-h); box-sizing: border-box; }
+.kd-crumbs { display: flex; align-items: center; gap: var(--ma-space-2); min-width: 0; font-size: 15px; line-height: 22px;
+  color: var(--ma-text-2); white-space: nowrap; }
+.kd-crumbs > span:last-child { overflow: hidden; text-overflow: ellipsis; color: var(--ma-text-strong); }
+.kd-crumbs .ma-i { width: 12px; height: 12px; color: var(--ma-text-3); }
+.kd-titlebar .ma-seg { margin-left: auto; }
+.kd-menu { display: none; }
+.kd-body { flex: 1; display: grid; grid-template-columns: minmax(0, 760px) 200px; justify-content: start;
+  gap: var(--ma-space-12); padding: 0 var(--ma-space-9); }
+.kd-body--wide { grid-template-columns: minmax(0, 1040px); }
+.kd-statusbar { position: sticky; bottom: 0; z-index: 2; height: var(--ma-statusbar-h); box-sizing: border-box; }
+.kd-statusbar code { font-family: var(--font-mono); font-size: 12px; }
 
-/* ---------- Under the H1: inverse badge + meta stack ---------- */
-.al-doc .kd-docmeta { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
-.al-doc .kd-docmeta .al-meta dd code { font-size: 12px; padding: 0 4px; }
+/* ---------- Sidebar: wordmark, filter, documents by section ---------- */
+.kd-brand { display: flex; align-items: center; gap: 10px; padding: 18px 18px 14px; color: var(--ma-text-strong);
+  text-decoration: none; font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.kd-brand .ma-pie { background: conic-gradient(var(--ma-hue-cream) 0 40%, var(--ma-hue-sky) 40% 65%,
+  var(--ma-hue-sage) 65% 85%, var(--ma-hue-coral) 85% 100%); }
+.kd-brand__jp { color: var(--ma-text-3); font-weight: 400; letter-spacing: 0; }
+.kd-sidebar .ma-filter { width: auto; margin: 0 var(--ma-space-2) var(--ma-space-3); }
+.kd-sidebar .ma-group { margin-top: var(--ma-space-3); }
+.kd-sidebar .ma-nav-item { height: 30px; }
+.kd-sidebar [hidden] { display: none; }
+.kd-nav-empty { margin: var(--ma-space-3) 18px; font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
 
-/* ---------- Markdown converter output, in Almanac ---------- */
-.al-doc .anchor { margin-left: var(--space-2); color: var(--text-3); font-weight: 400; text-decoration: none; opacity: 0; }
-.al-doc :is(h1, h2, h3, h4):hover .anchor, .al-doc .anchor:focus-visible { opacity: 1; }
-.al-doc :is(h1, h2, h3, h4) { scroll-margin-top: var(--space-5); }
-.al-doc h4 { font-size: 17px; line-height: 1.4; font-weight: 600; margin-top: var(--space-5); }
-.al-doc li + li { margin-top: var(--space-1); }
-.al-doc li > :is(ul, ol) { margin-top: var(--space-1); }
-.al-doc :not(pre) > code, .al-doc a { overflow-wrap: anywhere; }
+/* ---------- Reading column ---------- */
+.kd-doc { min-width: 0; padding-bottom: var(--ma-space-12); font-size: 15px; line-height: 24px; color: var(--ma-text); }
+.kd-doc > h1 { margin: 28px 0 0; font-size: 32px; line-height: 38px; font-weight: 700; letter-spacing: -0.02em;
+  color: var(--ma-text-strong); }
+.kd-doc .kd-docmeta { display: flex; flex-wrap: wrap; align-items: center; margin: var(--ma-space-2) 0 var(--ma-space-6);
+  padding-bottom: var(--ma-space-5); border-bottom: 1px solid var(--ma-line); font-size: 13px; line-height: 18px;
+  color: var(--ma-text-2); }
+.kd-doc .kd-docmeta > span + span::before { content: "·"; margin: 0 10px; color: var(--ma-text-3); }
+.kd-doc h2 { margin: 40px 0 12px; padding-top: 20px; border-top: 1px solid var(--ma-line); font-size: 20px;
+  line-height: 26px; font-weight: 600; letter-spacing: -0.01em; color: var(--ma-text-strong); }
+.kd-docmeta + h2, .kd-doc > h1 + h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+.kd-doc h3 { margin: 28px 0 8px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--ma-text-strong); }
+.kd-doc h4 { margin: 24px 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--ma-text-2); }
+.kd-doc :is(h1, h2, h3, h4) { scroll-margin-top: calc(var(--ma-titlebar-h) + var(--ma-space-4)); }
+.kd-doc .anchor { margin-left: var(--ma-space-2); color: var(--ma-text-3); font-weight: 400; text-decoration: none; opacity: 0; }
+.kd-doc :is(h1, h2, h3, h4):hover .anchor, .kd-doc .anchor:focus-visible { opacity: 1; }
+.kd-doc :is(p, ul, ol, blockquote, .table, .code) { margin: 0 0 14px; }
+.kd-doc :is(ul, ol) { padding-left: 22px; }
+.kd-doc li + li, .kd-doc li > :is(ul, ol) { margin-top: var(--ma-space-1); }
+.kd-doc li > :is(ul, ol) { margin-bottom: 0; }
+.kd-doc a { color: var(--ma-accent-text); text-decoration: none; overflow-wrap: anywhere; }
+.kd-doc a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kd-doc strong { font-weight: 600; color: var(--ma-text-strong); }
+.kd-doc hr { height: 1px; margin: 28px 0; border: 0; background: var(--ma-line); }
+.kd-doc img { max-width: 100%; border-radius: var(--ma-radius-md); }
+.kd-doc :not(pre) > code { padding: 1px 5px; border-radius: var(--ma-radius-xs); background: var(--ma-surface-2);
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 18px; letter-spacing: 0.02em; overflow-wrap: anywhere; }
 
-/* Code block → al-code (head and copy button are added by the builder) */
-.al-doc .code { background: var(--surface-1); border-top: var(--stroke-hairline) solid var(--line); }
-.al-doc .code pre { margin: 0; border-top: 0; background: none; }
-.al-code__copy[hidden] { display: none; }
+/* Code blocks: a plane one step off the canvas, its language and a copy button above */
+.kd-doc .code { overflow: hidden; border-radius: var(--ma-radius-md); background: var(--ma-surface-1); }
+.kd-code__head { display: flex; align-items: center; justify-content: space-between; gap: var(--ma-space-2);
+  padding: var(--ma-space-1) var(--ma-space-1) 0 14px; font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
+.kd-code__head .ma-btn { color: var(--ma-text-2); }
+.kd-code__head .ma-btn[hidden] { display: none; }
+.kd-doc pre { margin: 0; padding: 6px 14px 14px; overflow-x: auto; font-family: var(--font-mono); font-size: 12.5px;
+  line-height: 20px; color: var(--ma-text); }
 
-/* Tables → al-table look; the wrapper scrolls on narrow screens */
-.al-doc .table { overflow-x: auto; }
-.al-doc tbody tr:hover td { background: var(--surface-2); }
-.al-doc td.num, .al-doc th.num { text-align: right; font-family: var(--font-mono); font-size: 14px; }
+/* Tables: the system's data table, wrapping for prose */
+.kd-doc .table { margin-left: calc(-1 * var(--ma-space-2)); margin-right: calc(-1 * var(--ma-space-2)); overflow-x: auto; }
+.kd-doc table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.kd-doc th { padding: 7px var(--ma-space-2); border-bottom: 1px solid var(--ma-line); text-align: left; vertical-align: bottom;
+  font-size: 13px; line-height: 18px; font-weight: 400; color: var(--ma-text-2); }
+.kd-doc td { padding: 6px var(--ma-space-2); vertical-align: top; font-size: 14px; line-height: 21px; }
+.kd-doc tbody tr:nth-child(even) { background: var(--ma-row-alt); }
+.kd-doc tbody tr:hover { background: var(--ma-surface-2); }
 
-/* Task lists → Almanac checklist: square box, ink when done, "~" for manual steps */
-.al-doc ul.tasks { list-style: none; padding-left: 0; }
-.al-doc li.task { position: relative; padding-left: 28px; }
-.al-doc li.task::marker { content: none; }
-.al-doc li.task > .checkbox { position: absolute; left: 0; top: 5px; width: 16px; height: 16px; box-sizing: border-box;
-  border: 1.5px solid var(--line-strong); display: grid; place-items: center;
-  font: 700 11px/1 var(--font-mono); color: var(--on-inverse); }
-.al-doc li.task-done > .checkbox { background: var(--inverse); border-color: var(--inverse); }
-.al-doc li.task-done { color: var(--text-3); }
-.al-doc li.task-manual > .checkbox { color: var(--warning); border-color: var(--warning); }
+/* Notes (blockquotes): a quiet banner */
+.kd-doc blockquote { padding: 10px 14px; border-radius: var(--ma-radius-md); background: var(--ma-surface-2); }
+.kd-doc blockquote > * { margin: 0; }
+.kd-doc blockquote > * + * { margin-top: var(--ma-space-2); }
 
-/* Blockquotes are notes in these docs → Note callout */
-.al-doc blockquote { margin-right: 0; padding: var(--space-4); background: var(--surface-2); color: var(--text);
-  border-left: 0; border-top: var(--stroke-rule) solid var(--line-strong); font-style: normal;
-  font-size: 15px; line-height: 1.55; }
-.al-doc blockquote > * { margin: 0; }
-.al-doc blockquote > * + * { margin-top: var(--space-3); }
+/* Task lists: a small box; ✓ done, ~ manual (needs Ian) */
+.kd-doc ul.tasks { padding-left: 0; list-style: none; }
+.kd-doc li.task { position: relative; padding-left: 26px; }
+.kd-doc li.task > .checkbox { position: absolute; left: 0; top: 4px; display: grid; place-items: center; width: 16px; height: 16px;
+  box-sizing: border-box; border-radius: var(--ma-radius-xs); box-shadow: inset 0 0 0 1px var(--ma-line-strong);
+  font: 600 11px/1 var(--font-mono); color: var(--ma-success); }
+.kd-doc li.task-done { color: var(--ma-text-2); }
+.kd-doc li.task-manual > .checkbox { color: var(--ma-warning); }
+.kd-doc[data-checklist] li.task > .checkbox { cursor: pointer; }
+.kd-doc[data-checklist] li.task > .checkbox:hover { background: var(--ma-surface-2); }
 
-/* ---------- Index ---------- */
-.kd-index { max-width: 720px; }
-.kd-hero { display: grid; gap: var(--space-5); }
-.kd-hero .al-mast__metas { flex-wrap: wrap; }
-.al-doc .kd-lede { font-size: 20px; line-height: 1.5; color: var(--text-2); }
-.kd-meter { display: inline-block; width: 120px; height: var(--stroke-bar); background: var(--line); vertical-align: middle; }
-.kd-meter > span { display: block; height: 100%; background: var(--line-strong); }
-.al-doc .kd-list { list-style: none; padding: 0; margin-left: 0; }
-.al-doc .kd-list > li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-4); max-width: none;
-  padding: var(--space-4) 0; margin: 0; border-top: var(--stroke-hairline) solid var(--line); }
-.al-doc .kd-list > li::marker { content: none; }
-.kd-list__id { font-family: var(--font-mono); font-size: 14px; color: var(--text-3); font-variant-numeric: tabular-nums;
-  padding-top: 2px; }
-.al-doc .kd-list a { font-weight: 600; }
-.al-doc .kd-list p { margin: var(--space-1) 0 0; font-size: 15px; line-height: 1.55; color: var(--text-2); }
+/* On this page */
+.kd-outline { position: sticky; top: calc(var(--ma-titlebar-h) + 28px); align-self: start; max-height: calc(100vh - 140px);
+  overflow-y: auto; padding-top: 28px; }
+.kd-outline .ma-group__label { padding: 0 0 6px; }
+.kd-outline a { display: block; padding: 3px 0; font-size: 13px; line-height: 18px; color: var(--ma-text-2); text-decoration: none; }
+.kd-outline a:hover { color: var(--ma-text); }
+.kd-outline a.toc-3 { padding-left: var(--ma-space-3); color: var(--ma-text-3); }
 
-/* One entrance per page: the index masthead (off with prefers-reduced-motion via almanac.css). */
-@keyframes kd-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes kd-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.kd-hero .al-mast__num { animation: kd-rise 360ms cubic-bezier(.2, .7, .2, 1) both; }
-.kd-hero .al-mast__bar { transform-origin: left; animation: kd-grow 360ms cubic-bezier(.2, .7, .2, 1) both; }
+/* ---------- Home: title, stat strip, filter, documents table, progress ---------- */
+.kd-home { min-width: 0; padding-bottom: var(--ma-space-12); }
+.kd-home .ma-page-header { height: auto; min-height: 72px; }
+.kd-lede { max-width: 640px; margin: var(--ma-space-4) 0 0; font-size: 15px; line-height: 24px; color: var(--ma-text-2); }
+.kd-lede a { color: var(--ma-accent-text); text-decoration: none; }
+.kd-lede a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kd-home .ma-stats { --cols: 3; border-bottom: 1px solid var(--ma-line); }
+.kd-toolbar { display: flex; align-items: center; gap: var(--ma-space-3); margin: var(--ma-space-4) 0; }
+.kd-home h2 { margin: var(--ma-space-9) 0 var(--ma-space-2); font-size: 20px; line-height: 26px; font-weight: 600;
+  letter-spacing: -0.01em; color: var(--ma-text-strong); }
+#kd-doc-table { table-layout: fixed; }
+.kd-home .ma-table td { overflow: hidden; text-overflow: ellipsis; }
+.kd-home .ma-table a { color: var(--ma-text); text-decoration: none; }
+.kd-home .ma-table a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kd-home .ma-table .kd-col-id { width: 72px; }
+.kd-home .ma-table .kd-col-doc { width: 34%; }
+.kd-home .ma-table .kd-col-section { width: 16%; }
+.kd-home .ma-table .kd-col-bar { width: 160px; }
+.kd-home .ma-table .kd-col-num { width: 72px; }
+.kd-bar { display: flex; align-items: center; gap: var(--ma-space-2); }
+.kd-bar .ma-progress { flex: 1; }
+.kd-bar__pct { min-width: 40px; text-align: right; font-size: 13px; line-height: 18px; color: var(--ma-text-2); }
+.kd-ok { color: var(--ma-success); }
+.kd-busy { color: var(--ma-text); }
+.kd-note { margin: var(--ma-space-2) 0 0; font-size: 13px; line-height: 18px; color: var(--ma-text-3); }
 
-/* ---------- Narrow screens ---------- */
+/* ---------- Narrower windows ---------- */
 @media (max-width: 1180px) {
-  .kd-layout.with-outline { grid-template-columns: 200px minmax(0, 720px); }
+  .kd-body { grid-template-columns: minmax(0, 760px); }
   .kd-outline { display: none; }
 }
 @media (max-width: 860px) {
-  .kd-top { padding: var(--space-4) 20px 0; }
-  .kd-layout, .kd-layout.with-outline { display: block; padding: var(--space-6) 20px var(--space-7); }
-  .kd-rail { display: none; } /* the top line links back to the index, which lists every doc */
-  .al-doc h1 { font-size: 32px; }
-  .al-doc h2 { font-size: 24px; }
-  .kd-hero .al-mast { grid-template-columns: auto auto; justify-content: space-between; row-gap: var(--space-4); }
-  .kd-hero .al-mast__mid { grid-column: 1 / -1; order: 3; padding-top: 0; }
-  .kd-hero .al-mast__num { font-size: 72px; }
-  .kd-hero .al-mast__word { font-size: 15px; }
-  .al-doc .kd-list > li { grid-template-columns: 56px minmax(0, 1fr); }
+  .kd-shell { grid-template-columns: minmax(0, 1fr); }
+  .kd-sidebar { position: fixed; z-index: 5; left: 0; top: 0; bottom: 0; width: min(300px, 86vw); height: auto;
+    transform: translateX(-100%); visibility: hidden; box-shadow: var(--ma-shadow-e2);
+    transition: transform var(--ma-dur-slow) var(--ma-ease), visibility 0s linear var(--ma-dur-slow); }
+  [data-nav-open] .kd-sidebar { transform: none; visibility: visible; transition: transform var(--ma-dur-slow) var(--ma-ease); }
+  .kd-menu { display: inline-flex; }
+  .kd-body { padding: 0 var(--ma-space-4); }
+  .kd-statusbar { padding: 0 var(--ma-space-4); }
+  .kd-titlebar .ma-seg__btn { padding: 0 var(--ma-space-2); }
+  .kd-home .ma-stats { --cols: 1; row-gap: var(--ma-space-4); }
+  .kd-home .ma-stat-cell { padding-left: 0; border-left: 0; }
+  .kd-home .kd-col-section, .kd-home .kd-col-about, .kd-home .kd-col-num { display: none; }
+  .kd-home .ma-table .kd-col-doc { width: auto; }
 }
 
+/* ---------- Print: light, reading column only ---------- */
 @media print {
-  .kd-rail, .kd-outline, .kd-skip, .anchor { display: none !important; }
-  .kd-layout, .kd-layout.with-outline { display: block; padding: 0; }
-  .kd-top { padding: 0 0 var(--space-5); }
-  .al-doc .table { overflow: visible; }
-  .al-doc :is(h2, h3) { break-after: avoid; }
-  .al-doc :is(tr, .code) { break-inside: avoid; }
+  .kd-shell { display: block; }
+  .kd-sidebar, .kd-titlebar, .kd-outline, .kd-skip, .kd-code__head .ma-btn { display: none; }
+  .kd-statusbar { position: static; padding: 0; background: none; border: 0; }
+  .kd-body { display: block; padding: 0; }
+  .kd-doc .code, .kd-doc table { break-inside: avoid; }
 }
 </style>
 </head>
 <body>
 <a class="kd-skip" href="#content">Skip to content</a>
-<header class="kd-top">
-<a class="kd-brand al-eyebrow" href="index.html">Kaisha 会社 · Docs</a>
-<a class="al-docid" href="art-prompt-guide.html">KD-15</a>
+<div class="kd-shell">
+<nav class="ma-sidebar kd-sidebar" id="kd-sidebar" aria-label="Documents"><a class="kd-brand" href="index.html"><span class="ma-pie" aria-hidden="true"></span>Kaisha docs <span class="kd-brand__jp">会社</span></a><label class="ma-filter"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2.25 3h11.5L9.25 8.25v5l-2.5-1.25V8.25z"/></svg><input type="search" id="kd-nav-filter" placeholder="Filter documents" aria-label="Filter documents" autocomplete="off"></label><ul class="ma-nav"><li><a class="ma-nav-item" href="index.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="6.25"/><circle cx="8" cy="8" r="1.75"/></svg><span class="ma-nav-item__label">All documents</span><span class="ma-nav-item__count">28</span></a></li></ul><div class="ma-group"><p class="ma-group__label">Start here</p><ul class="ma-nav"><li><a class="ma-nav-item ma-nav-item--secondary" href="readme.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="README">README</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="docs-map.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Docs map">Docs map</span></a></li></ul></div><div class="ma-group"><p class="ma-group__label">Guides</p><ul class="ma-nav"><li><a class="ma-nav-item ma-nav-item--secondary" href="guide-office.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="The office">The office</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="guide-waiting-room.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Waiting room">Waiting room</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="guide-expense-slip.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Expense slip">Expense slip</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="guide-enhanced-mode.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Enhanced Mode">Enhanced Mode</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="guide-settings-and-data.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Settings and data">Settings and data</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="guide-rebuild-and-run.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Rebuild and relaunch">Rebuild and relaunch</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="guide-releasing.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Releasing">Releasing</span></a></li></ul></div><div class="ma-group"><p class="ma-group__label">Product</p><ul class="ma-nav"><li><a class="ma-nav-item ma-nav-item--secondary" href="prd.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Product requirements">Product requirements</span></a></li></ul></div><div class="ma-group"><p class="ma-group__label">Art and design</p><ul class="ma-nav"><li><a class="ma-nav-item ma-nav-item--secondary" href="art-prompt-guide.html" aria-current="page"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Art prompt guide">Art prompt guide</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="art-midjourney-prompts.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Midjourney prompts">Midjourney prompts</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="art-references.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Art references">Art references</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="design-profile.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="App design profile">App design profile</span></a></li></ul></div><div class="ma-group"><p class="ma-group__label">Decisions</p><ul class="ma-nav"><li><a class="ma-nav-item ma-nav-item--secondary" href="adr-0001.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="ADR 0001 · Native Swift + SwiftUI + SpriteKit">ADR 0001 · Native Swift + SwiftUI + SpriteKit</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="adr-0002.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="adr-0003.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="adr-0004.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="ADR 0004 · Plan limits only from the status line; never read Claude credentials">ADR 0004 · Plan limits only from the status line; never read Claude credentials</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="adr-0005.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="adr-0006.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="ADR 0006 · Free and open source, with no licensing or payments">ADR 0006 · Free and open source, with no licensing or payments</span></a></li></ul></div><div class="ma-group"><p class="ma-group__label">Delivery</p><ul class="ma-nav"><li><a class="ma-nav-item ma-nav-item--secondary" href="implementation-plan.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Implementation plan">Implementation plan</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="progress-log.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Progress log">Progress log</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="compliance-roadmap.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Compliance roadmap">Compliance roadmap</span></a></li></ul></div><div class="ma-group"><p class="ma-group__label">Engineering</p><ul class="ma-nav"><li><a class="ma-nav-item ma-nav-item--secondary" href="agent-guide.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Agent guide (CLAUDE.md)">Agent guide (CLAUDE.md)</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="contributing.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Contributing">Contributing</span></a></li></ul></div><div class="ma-group"><p class="ma-group__label">Open source</p><ul class="ma-nav"><li><a class="ma-nav-item ma-nav-item--secondary" href="license-assets.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Art, sounds and docs license">Art, sounds and docs license</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="trademarks.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Trademarks">Trademarks</span></a></li><li><a class="ma-nav-item ma-nav-item--secondary" href="third-party-notices.html"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.25" y="2.25" width="9.5" height="11.5" rx="1"/><path d="M5.75 2.25v11.5"/></svg><span class="ma-nav-item__label" title="Third-party notices">Third-party notices</span></a></li></ul></div><p class="kd-nav-empty" id="kd-nav-empty" hidden>No documents match.</p></nav>
+<div class="kd-column">
+<header class="ma-titlebar kd-titlebar">
+<button type="button" class="ma-iconbtn kd-menu" aria-label="Documents" aria-controls="kd-sidebar" aria-expanded="false"><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5.75 4h8M5.75 8h8M5.75 12h8M2.25 4h.5M2.25 8h.5M2.25 12h.5"/></svg></button>
+<div class="kd-crumbs"><span>Art and design</span><svg class="ma-i" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m6.25 4.5 3.5 3.5-3.5 3.5"/></svg><span>Art prompt guide</span></div>
+<div class="ma-seg ma-seg--text" role="group" aria-label="Theme"><button type="button" class="ma-seg__btn" data-theme-choice="auto" aria-pressed="false">Auto</button><button type="button" class="ma-seg__btn" data-theme-choice="dark" aria-pressed="false">Dark</button><button type="button" class="ma-seg__btn" data-theme-choice="light" aria-pressed="false">Light</button></div>
 </header>
-<div class="kd-layout with-outline">
-<nav class="kd-rail" aria-label="Documents"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">Overview</p><a href="readme.html">README</a><a href="docs-map.html">Docs map</a></div><div class="al-toc__group"><p class="al-eyebrow">Guides</p><a href="guide-rebuild-and-run.html">Rebuild and relaunch</a><a href="guide-expense-slip.html">Expense slip: where and how</a><a href="guide-enhanced-mode.html">Enhanced Mode</a><a href="guide-waiting-room.html">Waiting room</a></div><div class="al-toc__group"><p class="al-eyebrow">Product</p><a href="prd.html">Product requirements</a></div><div class="al-toc__group"><p class="al-eyebrow">Delivery</p><a href="implementation-plan.html">Implementation plan</a><a href="progress-log.html">Progress log</a><a href="compliance-roadmap.html">Compliance roadmap</a></div><div class="al-toc__group"><p class="al-eyebrow">Open source</p><a href="contributing.html">Contributing</a><a href="license-assets.html">Art, sounds and docs license</a><a href="trademarks.html">Trademarks</a><a href="third-party-notices.html">Third-party notices</a></div><div class="al-toc__group"><p class="al-eyebrow">Design</p><a href="art-prompt-guide.html" aria-current="page">Art prompt guide</a><a href="art-references.html">Art references</a><a href="design-profile.html">Design profile</a><a href="../art/midjourney-guide.html">Midjourney prompts ↗</a></div><div class="al-toc__group"><p class="al-eyebrow">Decisions</p><a href="adr-0001.html">ADR 0001 · Native Swift + SwiftUI + SpriteKit</a><a href="adr-0002.html">ADR 0002 · Tiered data sources; command-hook bridge over a Unix socket</a><a href="adr-0003.html">ADR 0003 · Direct distribution (notarized DMG + Sparkle), no App Sandbox, no Mac App Store</a><a href="adr-0004.html">ADR 0004 · Plan limits only from the status line; never read Claude credentials</a><a href="adr-0005.html">ADR 0005 · Close background sessions with `claude stop`, on explicit confirmation only</a><a href="adr-0006.html">ADR 0006 · Free and open source, with no licensing or payments</a></div><div class="al-toc__group"><p class="al-eyebrow">Engineering</p><a href="agent-guide.html">Agent guide (CLAUDE.md)</a></div></div></nav>
+<div class="kd-body">
 <main id="content" class="kd-main">
-<article class="al-doc">
+<article class="kd-doc">
 <h1 id="kaisha-art--prompt-guide">Kaisha Art — Prompt Guide<a class="anchor" href="#kaisha-art--prompt-guide" aria-label="Link to this section">#</a></h1>
-<div class="kd-docmeta"><p><span class="al-badge"><b>Design</b> KD-15</span></p><dl class="al-meta"><div><dt>Doc ID</dt><dd>KD-15</dd></div><div><dt>Section</dt><dd>Design</dd></div><div><dt>Source</dt><dd><code>docs/art/prompt-guide.md</code></dd></div></dl></div>
+<p class="kd-docmeta"><span><span class="ma-code-cell"><b>KD</b> <span>#11</span></span></span><span>Art and design</span><span><code>docs/art/prompt-guide.md</code></span></p>
 <div class="table"><table>
 <thead><tr><th>Field</th><th>Value</th></tr></thead>
 <tbody>
-<tr><td>Version</td><td>0.1</td></tr>
-<tr><td>Date</td><td>2026-11-16</td></tr>
+<tr><td>Version</td><td>0.2</td></tr>
+<tr><td>Date</td><td>2026-11-30</td></tr>
 <tr><td>Owner</td><td>Ian Mapa</td></tr>
 <tr><td>Applies to</td><td>v0 placeholder art → v1.1 final art</td></tr>
-<tr><td>Related</td><td><code>PRD.md</code> §9 (Office scene), <code>docs/art/references/README.md</code>, <a href="../art/midjourney-guide.html">Midjourney prompts</a></td></tr>
+<tr><td>Related</td><td><code>PRD.md</code> §9 (Office scene), <code>docs/art/references/README.md</code>, <a href="art-midjourney-prompts.html">Midjourney prompts</a></td></tr>
 </tbody>
 </table></div>
 <blockquote>
-<p><strong>Using Midjourney?</strong> Open <a href="../art/midjourney-guide.html"><code>docs/art/midjourney-guide.html</code></a>: every prompt in this guide adapted for Midjourney, with copy buttons, export names and sizes, and a progress checklist.</p>
+<p><strong>Using Midjourney?</strong> Open <a href="art-midjourney-prompts.html"><code>docs/art/midjourney-prompts.md</code></a>: every prompt in this guide adapted for Midjourney, with a copy button on each prompt, export names and sizes, and a progress checklist.</p>
 </blockquote>
 <p>This guide turns the locked art spec into copy-paste prompts. Every asset Kaisha needs is listed in §8 with its exact file name, size and frame count. Work top to bottom; tick the boxes as you go.</p>
 <hr>
@@ -456,7 +494,7 @@ html { -webkit-text-size-adjust: 100%; }
 <tr><td>7</td><td>App icon + menu bar icon</td><td>Claude Design (concepts) → image generator / Aseprite (final)</td><td>Icon reuses the finished style and palette.</td></tr>
 </tbody>
 </table></div>
-<p><strong>Using Midjourney?</strong> <a href="../art/midjourney-guide.html"><code>midjourney-guide.html</code></a> has every prompt below rewritten for it: style words first, <code>--no</code> lists, <code>--sref</code> for the style lock and <code>--oref</code> for the salaryman. It also has copy buttons, the export name and size for each asset, and a progress checklist. Open it in a browser.</p>
+<p><strong>Using Midjourney?</strong> <a href="art-midjourney-prompts.html"><code>midjourney-prompts.md</code></a> has every prompt below rewritten for it: the subject first, then the style words, a <code>--no</code> list, <code>--sref</code> for the style lock and <code>--oref</code> for the salaryman. Each prompt sits in its own code block with the export name and size beside it, and the page ends with a progress checklist.</p>
 <p>Rules that apply to every step:</p>
 <ol>
 <li>Paste the <strong>STYLE BLOCK</strong> (§1.2) at the top of every image prompt.</li>
@@ -509,24 +547,24 @@ html { -webkit-text-size-adjust: 100%; }
 <li>Tie variants avoid the reserved status red, amber and green.</li>
 </ul>
 <h3 id="12-style-block-paste-at-the-top-of-every-image-prompt">1.2 STYLE BLOCK (paste at the top of every image prompt)<a class="anchor" href="#12-style-block-paste-at-the-top-of-every-image-prompt" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">STYLE: clean pixel art, 2:1 dimetric isometric projection (pixel isometric, 2 pixels across per 1 pixel down), floor tiles are 64x32 pixel diamonds, walls 96 px tall. Hard pixel edges, NO anti-aliasing, NO blur, NO gradients on characters. Selective 1-pixel dark outline. Single key light from the top-left; shadows fall to the bottom-right. Limited palette of at most 32 colors: warm office neutrals (beige, greige, warm grey carpet, wood desks), navy and charcoal suits, white shirts, cyan monitor glow, small sakura-pink accents. Red, amber and green are reserved for status signals only — do not use them decoratively. Setting: a contemporary Japanese corporate office (kaisha), salaryman atmosphere, tidy, slightly nostalgic, calm. Plain transparent or flat single-color background unless a scene is requested. Original design — not based on any existing game, film or brand. No text, no logos, no watermarks.</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">STYLE: clean, minimal pixel art in 2:1 dimetric isometric projection (2 pixels across per 1 pixel down). Floor tiles are 64x32 pixel diamonds; walls are 96 px tall. Hard pixel edges, no anti-aliasing, no blur. Selective 1-pixel dark outline; every object has a clear, simple silhouette. Flat color areas: one base tone and one shade per surface (at most one highlight), no surface texture, little or no dithering and none on characters or props. Soft, even light from the top-left; short shadows to the bottom-right. Restrained palette of at most 32 colors: warm greige walls, grey-blue carpet, honey-wood desks, navy and charcoal suits, white shirts, cyan monitor glow, sakura pink only as a rare small accent. Red, amber and green are reserved for status signals; never use them decoratively. Setting: a calm, tidy, contemporary Japanese office (kaisha) with few objects, plain walls and generous empty floor. Transparent or flat single-color background unless a scene is requested. Original design, not based on any existing game, film or brand. No text, logos or watermarks.</code></pre></div>
 <h3 id="13-universal-avoid-line-append-to-every-image-prompt">1.3 Universal "avoid" line (append to every image prompt)<a class="anchor" href="#13-universal-avoid-line-append-to-every-image-prompt" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">AVOID: anti-aliasing, soft edges, blur, painterly or 3D-rendered look, photorealism, perspective other than 2:1 isometric, inconsistent pixel sizes, mixed resolutions, gradients on characters, text, letters, logos, brand names, watermarks, signatures, anime-screenshot style, chibi proportions larger than 1:2 head-to-body, red/amber/green used as decoration.</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">AVOID: clutter, busy detail, texture noise, heavy dithering, paper piles, boxes, cables, extra plants, posters, signage, wall decorations, crowded desks, ornate furniture, anti-aliasing, soft edges, blur, gradients, painterly or 3D-rendered look, photorealism, any perspective other than 2:1 isometric, mixed pixel sizes or resolutions, text, letters, numbers, logos, brand names, watermarks, signatures, anime-screenshot look, chibi proportions larger than 1:2 head-to-body, red/amber/green used as decoration.</code></pre></div>
 <hr>
 <h2 id="2-reference-image-workflow">2. Reference-image workflow<a class="anchor" href="#2-reference-image-workflow" aria-label="Link to this section">#</a></h2>
 <p>You will add references later. Until then, delete the <code>[REF: …]</code> lines from prompts.</p>
 <p><strong>Where they live.</strong> <code>docs/art/references/</code>, named <code>ref_&lt;category&gt;_&lt;nn&gt;_&lt;short-desc&gt;.png</code> (see that folder's README).</p>
 <p><strong>Slot syntax used in this guide.</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[REF: docs/art/references/ref_palette_01_warm-office.png] — take ONLY: &lt;what to borrow&gt;. Ignore: &lt;what not to borrow&gt;.</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[REF: docs/art/references/ref_palette_01_warm-office.png] — take ONLY: &lt;what to borrow&gt;. Ignore: &lt;what not to borrow&gt;.</code></pre></div>
 <p>When you attach the image in the tool, keep the sentence after the slot. It tells the model exactly what to borrow.</p>
 <p><strong>What you may borrow (pick one or two per reference):</strong></p>
 <div class="table"><table>
 <thead><tr><th>Borrow</th><th>Example phrasing</th></tr></thead>
 <tbody>
 <tr><td>Palette</td><td>"take ONLY the color palette and overall warmth"</td></tr>
-<tr><td>Mood / lighting</td><td>"take ONLY the late-afternoon fluorescent-light mood"</td></tr>
+<tr><td>Mood / lighting</td><td>"take ONLY the soft, even daylight mood"</td></tr>
 <tr><td>Proportions</td><td>"take ONLY the head-to-body proportion (about 1:2.5)"</td></tr>
-<tr><td>Density</td><td>"take ONLY how densely desks are packed"</td></tr>
+<tr><td>Density</td><td>"take ONLY how much open floor surrounds the furniture"</td></tr>
 <tr><td>Materials</td><td>"take ONLY the carpet-tile texture scale"</td></tr>
 </tbody>
 </table></div>
@@ -545,38 +583,57 @@ html { -webkit-text-size-adjust: 100%; }
 </blockquote>
 <h3 id="31-scene-concept--full-office-style-lock">3.1 Scene concept — full office (style lock)<a class="anchor" href="#31-scene-concept--full-office-style-lock" aria-label="Link to this section">#</a></h3>
 <p><strong>Purpose.</strong> One master image that fixes palette, mood and proportions for everything else. Not shipped; used as the style reference for all later prompts.</p>
+<p><strong>Layout (as <code>OfficeLayout</code> draws it).</strong> The office is a 7 × 5 tile room: the back corner sits at the top center of the 480×320 canvas, the back-right wall runs 7 tiles, the back-left wall 5, and the two front edges are open. Two desk islands (島) of three back-to-back pairs form an L along the walls, so the islands never stack up on screen.</p>
+<div class="table"><table>
+<thead><tr><th>Where</th><th>What</th></tr></thead>
+<tbody>
+<tr><td>Back-right wall (the window wall; it faces left)</td><td>Three windows onto the city. Near the back corner, against the wall: the filing cabinet, the copier and the shredder, in that order. Then the <strong>window island</strong> (columns 4.4–6.4): six desks; the back row sits under the windows facing the viewer (SW), the front row faces the windows (NE).</td></tr>
+<tr><td>Back-left wall (it faces right)</td><td>The elevator in the back corner (rows 0.05–0.95), where every session arrives and leaves. The wall clock with the time-card machine under it (row 1.25). Then the <strong>wall island</strong> (rows 2.5–4.5): six desks turned 90°; the back row sits against the wall facing into the room (SE, mirrored art), the front row faces the wall (NW).</td></tr>
+<tr><td>Middle</td><td>Open carpet: the aisles that walks follow.</td></tr>
+<tr><td>Front corner</td><td>The bucho's desk (5.75, 4.3), turned to face the room. Kaisha writes 部長 on its plate and "YOU" beside it.</td></tr>
+<tr><td>Bottom edge</td><td>Flat dark background outside the room. Kaisha writes "+N in the break room" (left) and "待合室 · N waiting" (right) there.</td></tr>
+</tbody>
+</table></div>
 <p><strong>Prompt.</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-Scene: a full isometric view of a small Japanese corporate office floor, 480x320 pixel canvas. At the front-center, the department head&#x27;s (bucho&#x27;s) wide wooden desk facing the room, with a name plate, a hanko stamp and red ink pad, and a small beckoning-cat figurine. Behind it, two rows of 4 employee desks each with a flat monitor glowing cyan, office chairs, low partitions between desk pairs. Salarymen in navy and charcoal suits with white shirts and ties are sitting at some desks typing. Along the back-left wall: large windows showing a dense Tokyo-style city skyline at late afternoon, a wall clock, a wall calendar, a whiteboard. Along the back-right wall: a photocopier, a shredder, a filing cabinet, a time-card machine with a card rack, a tea station with a pot, an elevator door. A circulation inbox tray with documents on a side table. Potted plant, a daruma on a shelf, a vase with a sakura branch. Ceiling fluorescent light panels implied by soft top light.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+Scene: a small Japanese office room in 2:1 isometric view, 480x320 pixel canvas. The room is 7 floor tiles along the back-right wall and 5 along the back-left wall; the back corner is at the top center and the two front edges are open.
+- Back-right wall (the window wall): three wide windows onto a plain city skyline. Near the back corner, against the wall: a grey filing cabinet, a copier and a small shredder side by side. Further along, under the other windows: six desks in two back-to-back rows of three; the back row sits with the windows behind them, facing the viewer.
+- Back-left wall: closed steel elevator doors in the back corner, a round white wall clock with a small time-card machine under it, then six desks turned 90 degrees in two back-to-back rows of three along the wall.
+- The two desk groups form an L around open grey-blue carpet.
+- Front corner: the department head&#x27;s (bucho&#x27;s) desk, a little larger, dark wood, turned to face the room, with a blank name plate and a small red hanko stamp.
+- Four or five salarymen in navy suits sit at desks; their monitors glow cyan.
+- Nothing else: no plants, posters, shelves, partitions or ceiling fixtures. Flat dark background outside the room.
 [REF: docs/art/references/ref_scene_01_&lt;desc&gt;.png] — take ONLY: overall palette and lighting mood. Ignore: layout, characters, objects.
 [AVOID line]</code></pre></div>
-<p><strong>Avoid (extra).</strong> Cluttered composition, more than 10 characters, visible ceiling geometry blocking the floor, readable text on screens.</p>
+<p><strong>Avoid (extra).</strong> More than six characters, objects not listed in the prompt, visible ceiling geometry, readable text on screens.</p>
 <p><strong>Output.</strong> 480×320 px at 1× (request 8× upscaled, then downscale).</p>
 <p><strong>Accept when.</strong></p>
 <ul class="tasks">
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>The L reads at a glance: wall island on the left, window island on the right, filing cabinet, copier and shredder in the back corner, the bucho's desk at the front.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Most of the middle is open carpet; the walls carry only the windows, the elevator and the clock.</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Floor reads as 64×32 diamonds when overlaid with a grid in Aseprite.</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Palette reduces to ≤ 32 colors without visible damage.</li>
-<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Bucho's desk is clearly the focal point at the front.</li>
-<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>No red/amber/green used decoratively.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>No red/amber/green used decoratively (the hanko is the only red).</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>You'd be happy to look at it all day at 2×.</li>
 </ul>
 <p>After acceptance: extract the palette (Aseprite → Palette → New from sprite) and fold it into the starter <code>docs/art/kaisha-palette.gpl</code> (§1.1). Keep the eight <code>swap-*</code> slots and every slot name, stay within 32 colors, and attach this image as <code>[REF]</code> in every later prompt.</p>
 <h3 id="32-tileset--floor-walls-windows">3.2 Tileset — floor, walls, windows<a class="anchor" href="#32-tileset--floor-walls-windows" aria-label="Link to this section">#</a></h3>
 <p><strong>Purpose.</strong> The grid. Everything else sits on these.</p>
 <p><strong>Prompt — floor.</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-Asset sheet: three isometric floor tiles, each exactly one 64x32 pixel diamond, arranged in a row with 16 px transparent gaps. Commercial office carpet tile in warm grey-blue. Variant A plain, variant B with a subtle seam line, variant C with a faint wear patch. Tiles must seamlessly tile with each other in every direction.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+Asset sheet: three isometric floor tiles, each exactly one 64x32 pixel diamond, arranged in a row with 16 px transparent gaps. Plain office carpet tile in grey-blue, almost flat. Variant A plain, variant B with one faint seam line, variant C with a barely visible wear patch. Tiles must seamlessly tile with each other in every direction.
 [REF: docs/art/references/ref_scene_01_&lt;desc&gt;.png] — take ONLY: palette and carpet color.
 [AVOID line]</code></pre></div>
 <p><strong>Prompt — walls.</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-Asset sheet: isometric office wall segments, 96 px tall, each one tile wide (left-facing wall segment spans 32 px horizontally per tile step, right-facing likewise). Plain warm-beige painted wall with a darker skirting board. Provide: left wall plain, right wall plain, left wall corner, right wall corner. Transparent background.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+Asset sheet: isometric office wall segments, 96 px tall, each one tile wide (a wall segment spans 32 px horizontally per tile step). Plain warm-greige painted wall with a thin darker skirting board; nothing hangs on it. Provide: left wall plain (the back-left wall, facing right), right wall plain (the back-right wall, facing left), left wall corner, right wall corner. Transparent background.
 [AVOID line]</code></pre></div>
 <p><strong>Prompt — windows (3 variants).</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-Asset sheet: one isometric window module for a left-facing wall, 96 px tall, one tile wide, shown three times with different times of day: DAY (pale blue sky, light grey towers), DUSK (orange-pink sky, towers silhouetted, some lit windows), NIGHT (deep navy sky, towers dark with many small lit windows in warm yellow and cyan). Dense generic Tokyo-style skyline with no recognizable landmark buildings. Thin metal window frame, half-open blinds at the top.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+Asset sheet: one isometric window module for the back-right wall (the wall that faces left), 96 px tall, one tile wide, shown three times with different times of day: DAY (pale blue sky, plain light grey block towers), DUSK (soft orange-pink sky, dark towers, a few lit windows), NIGHT (deep navy sky, dark towers with small lit windows in warm yellow). A simple generic skyline with no recognizable landmark buildings. Thin metal window frame, plain glass, no blinds or curtains.
 [AVOID line]</code></pre></div>
-<p><strong>Avoid (extra).</strong> Recognizable real landmarks, brand signage on buildings.</p>
+<p><strong>Avoid (extra).</strong> Recognizable real landmarks, brand signage on buildings, busy skylines.</p>
+<p>The office has three windows on the back-right wall (<code>OfficeScene.buildWindows</code>); Kaisha paints a generated skyline into them until these tiles exist.</p>
 <p><strong>Output.</strong> Floor 64×32 each · walls 32×96-ish per segment (fit to grid) · windows same footprint as a wall segment.</p>
 <p><strong>Accept when.</strong></p>
 <ul class="tasks">
@@ -587,46 +644,49 @@ Asset sheet: one isometric window module for a left-facing wall, 96 px tall, one
 <p>Files: <code>tile_floor_carpet_a.png</code>, <code>tile_floor_carpet_b.png</code>, <code>tile_floor_carpet_c.png</code>, <code>tile_wall_left_plain.png</code>, <code>tile_wall_right_plain.png</code>, <code>tile_wall_left_corner.png</code>, <code>tile_wall_right_corner.png</code>, <code>tile_window_left_day.png</code>, <code>tile_window_left_dusk.png</code>, <code>tile_window_left_night.png</code> (+ <code>_right_</code> mirrors if needed).</p>
 <h3 id="33-props">3.3 Props<a class="anchor" href="#33-props" aria-label="Link to this section">#</a></h3>
 <p><strong>Shared prompt template</strong> (fill <code>&lt;PROP&gt;</code> and <code>&lt;DETAILS&gt;</code>; one prop per generation):</p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-Asset: a single isometric &lt;PROP&gt;, sized to sit on a 64x32 pixel floor tile footprint (&lt;FOOTPRINT&gt;), drawn at 1x pixel scale, transparent background, centered. &lt;DETAILS&gt;. Lit from the top-left; small contact shadow to the bottom-right.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+Asset: a single isometric &lt;PROP&gt;, sized to sit on a 64x32 pixel floor tile footprint (&lt;FOOTPRINT&gt;), drawn at 1x pixel scale, transparent background, centered. &lt;DETAILS&gt;. Flat colors, two or three tones per material, no surface texture, nothing else on or around it. Lit from the top-left; small contact shadow to the bottom-right.
 [REF: docs/art/references/ref_scene_01_&lt;desc&gt;.png] — take ONLY: palette and material look.
 [AVOID line]</code></pre></div>
 <div class="table"><table>
-<thead><tr><th>Prop</th><th><code>&lt;FOOTPRINT&gt;</code></th><th><code>&lt;DETAILS&gt;</code></th><th>States / frames</th><th>Files</th></tr></thead>
+<thead><tr><th>Prop</th><th><code>&lt;FOOTPRINT&gt;</code></th><th><code>&lt;DETAILS&gt;</code></th><th>Where (current layout)</th><th>States / frames</th><th>Files</th></tr></thead>
 <tbody>
-<tr><td>Employee desk + monitor</td><td>2×1 tiles</td><td>Wooden desk, flat monitor, keyboard, a few papers, small mug. The island along the left wall uses it mirrored.</td><td>monitor <code>off</code>, <code>on</code>, <code>glow</code> (cyan)</td><td><code>prop_desk_off_01.png</code>, <code>prop_desk_on_01.png</code>, <code>prop_desk_glow_01.png</code></td></tr>
-<tr><td>Office chair</td><td>1 tile</td><td>Black mesh office chair, facing SW. Plus a NE-facing version.</td><td>static</td><td><code>prop_chair_sw_01.png</code>, <code>prop_chair_ne_01.png</code></td></tr>
-<tr><td>Low partition</td><td>1 tile</td><td>Grey fabric partition, chest height.</td><td>static</td><td><code>prop_partition_static_01.png</code></td></tr>
-<tr><td>Filing cabinet</td><td>1 tile</td><td>Four-drawer grey steel cabinet, one drawer slightly open.</td><td>static</td><td><code>prop_filing_static_01.png</code></td></tr>
-<tr><td>Photocopier</td><td>1×1 tile, tall</td><td>Large office copier, control panel on top, paper tray.</td><td><code>idle</code> 1f + <code>run</code> 3f (green scan light moves left→right)</td><td><code>prop_copier_idle_01.png</code>, <code>prop_copier_run_01..03.png</code></td></tr>
-<tr><td>Shredder</td><td>1 tile</td><td>Office shredder with bin; paper strips.</td><td><code>idle</code> 1f + <code>run</code> 4f (strips fall)</td><td><code>prop_shredder_idle_01.png</code>, <code>prop_shredder_run_01..04.png</code></td></tr>
-<tr><td>Tea station</td><td>1 tile</td><td>Small counter, electric hot-water pot, teapot, stacked cups.</td><td>static (steam optional 2f)</td><td><code>prop_teastation_static_01.png</code>, <code>prop_teastation_steam_01..02.png</code></td></tr>
-<tr><td>Wall clock</td><td>wall-mounted</td><td>Round white analog clock. Hands drawn separately is NOT needed — static face.</td><td>static</td><td><code>prop_clock_static_01.png</code></td></tr>
-<tr><td>Time-card machine + rack</td><td>wall/1 tile</td><td>Beige time-clock machine with a slot, wall rack of paper time cards beside it.</td><td>static</td><td><code>prop_timecard_static_01.png</code></td></tr>
-<tr><td>Circulation tray</td><td>on side table, 1 tile</td><td>Wire inbox tray on a small table, document stack.</td><td><code>empty</code>, <code>one</code>, <code>many</code></td><td><code>prop_tray_empty_01.png</code>, <code>prop_tray_one_01.png</code>, <code>prop_tray_many_01.png</code></td></tr>
-<tr><td>Bucho desk</td><td>3×1 tiles</td><td>Wide dark-wood executive desk facing the room, name plate (blank), hanko stamp + red ink pad, small beckoning-cat figurine, neat document stacks.</td><td>static</td><td><code>prop_buchodesk_static_01.png</code></td></tr>
-<tr><td>Whiteboard</td><td>wall/1 tile</td><td>Whiteboard on stand with faint scribbles (no readable text).</td><td>static</td><td><code>prop_whiteboard_static_01.png</code></td></tr>
-<tr><td>Potted plant</td><td>1 tile</td><td>Tall leafy office plant in a white pot.</td><td>static</td><td><code>prop_plant_static_01.png</code></td></tr>
-<tr><td>Ceiling light</td><td>overlay</td><td>Rectangular fluorescent panel glow seen from below as a soft light pool (or a light strip at the top edge).</td><td>static</td><td><code>prop_ceilinglight_static_01.png</code></td></tr>
-<tr><td>Elevator door</td><td>wall, 1 tile</td><td>Brushed-steel elevator doors with a call button.</td><td><code>closed</code> 1f, <code>open</code> 3f</td><td><code>prop_elevator_closed_01.png</code>, <code>prop_elevator_open_01..03.png</code></td></tr>
-<tr><td>Wall calendar</td><td>wall-mounted</td><td>Paper wall calendar, one week row highlighted (no readable numbers).</td><td>static</td><td><code>prop_calendar_static_01.png</code></td></tr>
-<tr><td>Daruma</td><td>shelf item</td><td>Small red-and-gold daruma doll with one eye painted.</td><td>static</td><td><code>prop_daruma_static_01.png</code></td></tr>
-<tr><td>Sakura vase</td><td>shelf item</td><td>Slim vase with a single cherry-blossom branch.</td><td>static</td><td><code>prop_sakuravase_static_01.png</code></td></tr>
+<tr><td>Employee desk + monitor</td><td>2×1 tiles (see note)</td><td>Plain wooden desk, one flat monitor, a keyboard. Nothing else on it.</td><td>12 desks in two islands of three back-to-back pairs: the window island along the back-right wall, the wall island along the back-left wall (turned; uses the art mirrored).</td><td>monitor <code>off</code>, <code>on</code>, <code>glow</code> (cyan)</td><td><code>prop_desk_off_01.png</code>, <code>prop_desk_on_01.png</code>, <code>prop_desk_glow_01.png</code></td></tr>
+<tr><td>Office chair</td><td>1 tile</td><td>Simple black office chair, facing SW. Plus a NE-facing version.</td><td>Optional: not placed; the seated poses draw no chair.</td><td>static</td><td><code>prop_chair_sw_01.png</code>, <code>prop_chair_ne_01.png</code></td></tr>
+<tr><td>Low partition</td><td>1 tile</td><td>Plain grey panel, chest height.</td><td>Optional: not placed; the islands are open back-to-back pairs.</td><td>static</td><td><code>prop_partition_static_01.png</code></td></tr>
+<tr><td>Filing cabinet</td><td>1 tile</td><td>Four-drawer grey steel cabinet, drawers closed, plain handles.</td><td>Back-right wall, nearest the back corner (first of three).</td><td>static</td><td><code>prop_filing_static_01.png</code></td></tr>
+<tr><td>Photocopier</td><td>1×1 tile, tall</td><td>Plain light-grey office copier, flat lid, small control panel, one paper tray.</td><td>Back-right wall, between the filing cabinet and the shredder.</td><td><code>idle</code> 1f + <code>run</code> 3f (green scan light moves left→right)</td><td><code>prop_copier_idle_01.png</code>, <code>prop_copier_run_01..03.png</code></td></tr>
+<tr><td>Shredder</td><td>1 tile</td><td>Small shredder on a plain charcoal bin; paper strips only while running.</td><td>Back-right wall, third in the row, beside the window island.</td><td><code>idle</code> 1f + <code>run</code> 4f (strips fall)</td><td><code>prop_shredder_idle_01.png</code>, <code>prop_shredder_run_01..04.png</code></td></tr>
+<tr><td>Tea station</td><td>1 tile</td><td>Small counter, electric hot-water pot, two plain cups.</td><td>Optional: not placed.</td><td>static (steam optional 2f)</td><td><code>prop_teastation_static_01.png</code>, <code>prop_teastation_steam_01..02.png</code></td></tr>
+<tr><td>Wall clock</td><td>wall-mounted</td><td>Round white analog clock, plain face without numbers, thin dark rim. Static face; hands are not drawn separately.</td><td>Back-left wall, above the time-card machine (row 1.25): the rate-limit clock.</td><td>static</td><td><code>prop_clock_static_01.png</code></td></tr>
+<tr><td>Time-card machine + rack</td><td>wall/1 tile</td><td>Beige time-clock machine with a card slot, a slim rack of three blank cards beside it.</td><td>Back-left wall, under the wall clock, between the elevator and the wall island.</td><td>static</td><td><code>prop_timecard_static_01.png</code></td></tr>
+<tr><td>Circulation tray</td><td>on side table, 1 tile</td><td>Wire tray on a small plain table, a few flat sheets.</td><td>Optional: not placed.</td><td><code>empty</code>, <code>one</code>, <code>many</code></td><td><code>prop_tray_empty_01.png</code>, <code>prop_tray_one_01.png</code>, <code>prop_tray_many_01.png</code></td></tr>
+<tr><td>Bucho desk</td><td>3×1 tiles (see note)</td><td>Dark-wood desk, a little larger than a staff desk, blank name plate, small hanko stamp + red ink pad. Nothing else on it.</td><td>Front corner, turned to face the room. Kaisha writes 部長 on the plate and "YOU" beside the desk.</td><td>static</td><td><code>prop_buchodesk_static_01.png</code></td></tr>
+<tr><td>Whiteboard</td><td>wall/1 tile</td><td>Blank whiteboard on a simple stand.</td><td>Optional: not placed.</td><td>static</td><td><code>prop_whiteboard_static_01.png</code></td></tr>
+<tr><td>Potted plant</td><td>1 tile</td><td>One plant with a few large simple leaves in a plain white pot.</td><td>Office: optional. 2F waiting room: at the front of the room (§3.9).</td><td>static</td><td><code>prop_plant_static_01.png</code></td></tr>
+<tr><td>Ceiling light</td><td>overlay</td><td>Soft rectangular pool of light with a crisp edge (or a light strip at the top edge).</td><td>Optional: not placed.</td><td>static</td><td><code>prop_ceilinglight_static_01.png</code></td></tr>
+<tr><td>Elevator door</td><td>wall, 1 tile</td><td>Brushed-steel double doors, plain frame, one call button.</td><td>Back-left wall, in the back corner: every session arrives and leaves here. The same door on 2F.</td><td><code>closed</code> 1f, <code>open</code> 3f</td><td><code>prop_elevator_closed_01.png</code>, <code>prop_elevator_open_01..03.png</code></td></tr>
+<tr><td>Wall calendar</td><td>wall-mounted</td><td>Plain paper calendar, empty grid, one row softly tinted (no numbers).</td><td>Optional: not placed.</td><td>static</td><td><code>prop_calendar_static_01.png</code></td></tr>
+<tr><td>Daruma</td><td>shelf item</td><td>Small round red daruma doll, plain white face, one eye painted.</td><td>Optional: not placed. Its red competes with the status red; skip it unless the room feels empty.</td><td>static</td><td><code>prop_daruma_static_01.png</code></td></tr>
+<tr><td>Sakura vase</td><td>shelf item</td><td>Slim plain vase with a single cherry-blossom branch.</td><td>Optional: not placed.</td><td>static</td><td><code>prop_sakuravase_static_01.png</code></td></tr>
 </tbody>
 </table></div>
-<p><strong>Avoid (extra).</strong> Brand names or logos on the copier, monitor, pot or anything else. Readable text.</p>
+<p><strong>Keep it minimal.</strong> The current layout places eight props: the employee desks, the bucho's desk, the filing cabinet, the copier, the shredder, the wall clock, the time-card machine and the elevator. The optional props keep their names and sizes in the spec, but add one or two at most, if any.</p>
+<p><strong>Footprints in the current layout.</strong> <code>OfficeLayout</code> draws the employee desks at about 1 × ½ tile (<code>deskLength</code> × <code>deskDepth</code>), so 12 fit in two islands, and the bucho's desk at about ¾ × 1¼ tiles, turned. The 2×1 and 3×1 footprints above are the original spec and are still open (progress log, 2026-11-29); check the size against the placeholder before drawing the finals.</p>
+<p><strong>Avoid (extra).</strong> Brand names or logos on the copier, monitor, pot or anything else. Readable text. Extra objects on or around a prop: papers, mugs, cables, stickers, figurines.</p>
 <p><strong>Accept when (each prop).</strong></p>
 <ul class="tasks">
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Footprint matches the grid exactly when placed on the tile test scene.</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Contact shadow falls bottom-right.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Flat colors with two or three tones per material; the silhouette reads at 1×.</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Multi-frame props share every non-animated pixel across frames.</li>
-<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>No reserved status colors except where the state needs them (copier scan light may be green; status bubbles are separate UI).</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>No reserved status colors except where the state needs them (copier scan light may be green; the hanko is red; status bubbles are separate UI).</li>
 </ul>
 <h3 id="34-salaryman-base-turnaround">3.4 Salaryman base turnaround<a class="anchor" href="#34-salaryman-base-turnaround" aria-label="Link to this section">#</a></h3>
 <p><strong>Purpose.</strong> The single base character every animation and palette variant is built from.</p>
 <p><strong>Prompt.</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-Character turnaround sheet: one original adult Japanese office worker (salaryman), 32x48 pixel frame, standing pose, shown twice side by side: facing SOUTH-WEST (front three-quarter) and facing NORTH-EAST (back three-quarter). Head-to-body ratio about 1:2.5, slightly stylized but not chibi. Short neat black hair, navy two-piece suit, white shirt, solid-color tie, black shoes, simple dot eyes, neutral friendly expression. Feet centered at the bottom of each frame with 4 px of space below the soles. Each frame on its own 32x48 cell with a 1-pixel grid line between cells. Transparent background.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+Character turnaround sheet: one original adult Japanese office worker (salaryman), 32x48 pixel frame, standing pose, shown twice side by side: facing SOUTH-WEST (front three-quarter) and facing NORTH-EAST (back three-quarter). Head-to-body ratio about 1:2.5, slightly stylized but not chibi. Short neat black hair, plain navy two-piece suit, white shirt, solid-color tie, black shoes, simple dot eyes, calm neutral expression. Simple, clean shapes: flat color with one shade per area, no folds, patterns or accessories. Feet centered at the bottom of each frame with 4 px of space below the soles. Each frame on its own 32x48 cell with a 1-pixel grid line between cells. Transparent background.
 [REF: docs/art/references/ref_character_01_&lt;desc&gt;.png] — take ONLY: head-to-body proportion. Ignore: costume, face, colors.
 [AVOID line]</code></pre></div>
 <p><strong>Avoid (extra).</strong> Celebrity likeness, exaggerated anime eyes, accessories that cover the tie, hats.</p>
@@ -641,8 +701,8 @@ Character turnaround sheet: one original adult Japanese office worker (salaryman
 <p>Save as <code>salaryman_base_sw_01.png</code> and <code>salaryman_base_ne_01.png</code> (reference only, not loaded by the app).</p>
 <h3 id="35-animations-sprite-strips">3.5 Animations (sprite strips)<a class="anchor" href="#35-animations-sprite-strips" aria-label="Link to this section">#</a></h3>
 <p><strong>Strip template</strong> (one animation per generation):</p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-Sprite animation strip for the SAME character as the attached base sheet. &lt;N&gt; frames in a single horizontal row, each frame exactly 32x48 pixels, 1-pixel grid lines between frames, transparent background. Facing &lt;DIRECTION&gt;. Animation: &lt;ACTION&gt;. Keep the character&#x27;s proportions, palette, hair, suit and tie identical to the base in every frame; only the moving parts change. Feet anchor stays at the same position in every frame (bottom center, 4 px above the cell bottom) unless the character is walking.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+Sprite animation strip for the SAME character as the attached base sheet. &lt;N&gt; frames in a single horizontal row, each frame exactly 32x48 pixels, 1-pixel grid lines between frames, transparent background. Facing &lt;DIRECTION&gt;. Animation: &lt;ACTION&gt;. Keep the character&#x27;s proportions, palette, hair, suit and tie identical to the base in every frame; only the moving parts change, by 1-2 px, and each pose reads as a clear silhouette. Feet anchor stays at the same position in every frame (bottom center, 4 px above the cell bottom) unless the character is walking.
 [REF: docs/art/references/&lt;locked base sheet&gt;] — take: exact character design, palette, proportions.
 [AVOID line]</code></pre></div>
 <div class="table"><table>
@@ -654,7 +714,7 @@ Sprite animation strip for the SAME character as the attached base sheet. &lt;N&
 <tr><td>stand_copier</td><td>4</td><td>NE</td><td>standing, facing a machine, pressing a button then waiting, slight weight shift</td><td>running a command / tests</td><td><code>salaryman_copier_ne_01..04.png</code></td></tr>
 <tr><td>stand_filing</td><td>4</td><td>NE</td><td>standing, pulling a folder from a drawer, flipping pages</td><td>reading / searching</td><td><code>salaryman_filing_ne_01..04.png</code></td></tr>
 <tr><td>walk</td><td>6</td><td>SW and NE (two strips; code mirrors them for SE and NW)</td><td>walk cycle, arms swing opposite to legs, briefcase NOT carried</td><td>moving between spots along the aisles, enter/exit via elevator</td><td><code>salaryman_walk_sw_01..06.png</code>, <code>salaryman_walk_ne_01..06.png</code></td></tr>
-<tr><td>stand_hanko_request</td><td>2</td><td>SW</td><td>standing upright, holding a document out with both hands toward someone in front, small polite bow on frame 2</td><td>needs permission (waiting for your hanko); code mirrors it to face SE toward the bucho's desk at the head of the desk islands</td><td><code>salaryman_hankorequest_sw_01..02.png</code></td></tr>
+<tr><td>stand_hanko_request</td><td>2</td><td>SW</td><td>standing upright, holding a document out with both hands toward someone in front, small polite bow on frame 2</td><td>needs permission (waiting for your hanko); code mirrors it to face SE toward the bucho's desk in the front corner</td><td><code>salaryman_hankorequest_sw_01..02.png</code></td></tr>
 <tr><td>raise_hand</td><td>2</td><td>SW</td><td>seated, one hand raised high, frame 2 hand waves slightly</td><td>question for you (+ "?" bubble)</td><td><code>salaryman_raisehand_sw_01..02.png</code></td></tr>
 <tr><td>sit_wait_pr</td><td>2</td><td>SW</td><td>seated, glancing at wristwatch, frame 2 lowers arm and sighs</td><td>waiting on PR (tray + CI badge from UI/props)</td><td><code>salaryman_waitpr_sw_01..02.png</code></td></tr>
 <tr><td>sip_tea</td><td>6</td><td>SW</td><td>seated, lifts a small teacup, sips, lowers it</td><td>idle</td><td><code>salaryman_siptea_sw_01..06.png</code></td></tr>
@@ -677,8 +737,8 @@ Sprite animation strip for the SAME character as the attached base sheet. &lt;N&
 </ul>
 <h3 id="36-bubbles-badges-seal-name-plate">3.6 Bubbles, badges, seal, name plate<a class="anchor" href="#36-bubbles-badges-seal-name-plate" aria-label="Link to this section">#</a></h3>
 <p><strong>Prompt.</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-UI sprite sheet, transparent background, each item on its own cell with 4 px gaps, pixel art, 1 px dark outline:
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+UI sprite sheet, transparent background, each item on its own cell with 4 px gaps, pixel art, flat simple shapes, no shading, 1 px dark outline:
 1) speech bubble 16x16 with a bold exclamation mark, RED fill — &quot;needs you&quot;
 2) speech bubble 16x16 with a bold question mark, RED-ORANGE fill
 3) speech bubble 16x16 with three dots, WHITE fill
@@ -700,8 +760,8 @@ UI sprite sheet, transparent background, each item on its own cell with 4 px gap
 <p>Files: <code>ui_bubble_alert.png</code>, <code>ui_bubble_question.png</code>, <code>ui_bubble_thinking.png</code>, <code>ui_zzz.png</code>, <code>ui_sweat.png</code>, <code>ui_badge_ci_pending.png</code>, <code>ui_badge_ci_pass.png</code>, <code>ui_badge_ci_fail.png</code>, <code>ui_seal_shonin.png</code>, <code>ui_nameplate.png</code>. Name plate text is rendered in code with the pixel font, not baked into the sprite.</p>
 <h3 id="37-time-card-usage-panel-pixel-elements">3.7 Time-card usage panel (pixel elements)<a class="anchor" href="#37-time-card-usage-panel-pixel-elements" aria-label="Link to this section">#</a></h3>
 <p>The panel layout comes from Claude Design (§4.3). The image generator only makes the decorative pixel pieces:</p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-UI pieces, transparent background, pixel art:
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+UI pieces, transparent background, pixel art, flat colors, plain shapes:
 1) a beige paper time card, 64x96, with an empty ruled grid and a punch-hole column on the left, no text
 2) a horizontal &quot;shift&quot; progress bar frame, 96x10, metal time-clock style, empty interior
 3) a paper wall-calendar strip showing one week as 7 empty boxes, 112x20
@@ -715,8 +775,8 @@ UI pieces, transparent background, pixel art:
 </ul>
 <h3 id="38-app-icon-and-menu-bar-icon">3.8 App icon and menu bar icon<a class="anchor" href="#38-app-icon-and-menu-bar-icon" aria-label="Link to this section">#</a></h3>
 <p><strong>App icon — prompt (final art pass, after Claude Design concepts in §4.8).</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK — but allow a richer 1024 px pixel-art icon]
-macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the macOS icon grid, pixel-art style scaled up crisply. Concept A: a large round red hanko seal impression with the single kanji 会 in the center, on a warm cream paper background with a subtle wood desk edge at the bottom. Concept B: a tiny salaryman at a desk with a cyan-glowing monitor, isometric, centered on a warm beige background. Strong silhouette, readable at 16x16.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK — but allow a richer 1024 px pixel-art icon]
+macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the macOS icon grid, pixel-art style scaled up crisply. Concept A: a large round red hanko seal impression with the single kanji 会 in the center, on plain warm cream. Concept B: a tiny salaryman in a navy suit at a desk with a cyan-glowing monitor, isometric, centered on plain warm beige. Flat colors, one strong simple silhouette, readable at 16x16.
 [AVOID line — kanji 会 allowed in concept A]</code></pre></div>
 <p><strong>Accept when.</strong></p>
 <ul class="tasks">
@@ -727,56 +787,74 @@ macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the
 <p><strong>Menu bar icon.</strong> Draw by hand in Aseprite — generators can't do 18 px well. 18×18 px (and 36×36 @2x), single color black on transparent (template image; macOS tints it). Subject: a tiny desk with monitor, or a tiny office building. The badge count is drawn in code — leave the top-right 6×6 px clear. File: <code>MenuBarIcon.png</code> + <code>MenuBarIcon@2x.png</code> in <code>Assets.xcassets</code> (template rendering).</p>
 <hr>
 <h3 id="39-waiting-room-floors-2f-待合室-3f-読書室">3.9 Waiting-room floors (2F 待合室, 3F 読書室)<a class="anchor" href="#39-waiting-room-floors-2f-待合室-3f-読書室" aria-label="Link to this section">#</a></h3>
-<p><strong>Purpose.</strong> Sessions quiet for 12 hours move from the office to the waiting room, a second floor reached by the same elevator (PRD FR-32). It opens in its own window (menu → <strong>Waiting Room…</strong>). Each floor is a 480×320 room on the office's 7×5 grid: same camera, wall height (96 px) and tile size, so every tile and prop above can be reused. The 2F waiting room is built (placeholder art in <code>App/WaitingRoom/WaitingRoomScene.swift</code>). The 3F reading room is <strong>planned</strong>: it opens when the 2F benches (nine seats) are full.</p>
-<p><strong>Layout (2F, grid coordinates as in <code>WaitingRoomLayout</code>).</strong> Benches line the walls, like the office's desk islands, so every sleeper's name plate and "Zzz" sit on a wall and never cover another sleeper (checked by <code>OfficeLayoutOverlapTests</code>).</p>
+<p><strong>Purpose.</strong> Sessions quiet for 12 hours move from the office to the waiting room, a second floor reached by the same elevator (PRD FR-32). It opens in its own window (menu → <strong>Waiting Room…</strong>). Each floor is a 480×320 room on the office's 7×5 grid: same camera, wall height (96 px) and tile size, so every tile and prop above can be reused. The 2F waiting room is built (placeholder art and <code>WaitingRoomLayout</code> in <code>App/WaitingRoom/WaitingRoomScene.swift</code>). The 3F reading room is <strong>planned</strong>, with no code yet: it would open when the 2F benches (nine seats) are full. Today the extra sessions show as "+N more" on 2F.</p>
+<p><strong>Layout (2F, grid coordinates as in <code>WaitingRoomLayout</code>; columns run along the back-right window wall, rows along the back-left wall).</strong> Benches line the walls, like the office's desk islands, so every sleeper's name plate and "Zzz" sit on a wall and never cover another sleeper (checked by <code>OfficeLayoutOverlapTests</code>).</p>
+<div class="table"><table>
+<thead><tr><th>Where</th><th>What</th></tr></thead>
+<tbody>
+<tr><td>Back-right wall (the window wall; it faces left)</td><td>Two tall windows (columns 1.2–2.8 and 3.6–5.2). Two benches end to end beneath them (centered on columns 2.45 and 5.45, row 0.35), backrests against the wall; their sleepers face the viewer (SW).</td></tr>
+<tr><td>Back-left wall (it faces right)</td><td>The elevator in the back corner (rows 0.05–0.95, as in the office), with the floor sign above it. A third bench along the wall (column 0.35, centered on row 2.5): the same art mirrored, its sleepers mirrored to face into the room (SE). Then the water cooler (0.3, 3.95) and, near the front, the vending machine (0.4, 4.55).</td></tr>
+<tr><td>Right side</td><td>The reception counter (6.0, 3.4), turned to face the room; Kaisha writes 受付 above it. The magazine rack (6.75, 1.6) stands further back along the right edge.</td></tr>
+<tr><td>Front</td><td>One potted plant (3.2, 4.65).</td></tr>
+<tr><td>Middle</td><td>Open sage-green carpet.</td></tr>
+<tr><td>Bottom edge</td><td>Flat dark background. Kaisha writes "2F 待合室 · N waiting" (left), "Leaves after N h here" (right), and "+N more" on the floor (4.9, 4.6) when more than nine wait.</td></tr>
+</tbody>
+</table></div>
 <ul>
-<li>Three benches, each 2.5 tiles long with three seats one tile apart on the front edge: two end to end under the two tall windows on the back-right wall (centred on columns 2.45 and 5.45, row 0.35) and one along the left wall (column 0.35, centred on row 2.5). The left-wall bench is the same art mirrored, its sleepers mirrored to face into the room.</li>
-<li>Vending machine at (0.4, 4.55) and water cooler at (0.3, 3.95) on the left wall near the front.</li>
-<li>Reception counter at (6.0, 3.4); magazine rack at (6.75, 1.6); plant at (3.2, 4.65).</li>
-<li>The elevator on the left wall in the back corner (rows 0.05–1.05), as in the office, with the floor indicator above it.</li>
+<li>Each bench is 2.5 tiles long and under ½ tile deep, with three seats one tile apart on its front edge: nine seats in all.</li>
 <li>Waiting sessions use the existing nap pose (<code>salaryman_nap_*</code>): no new character animations.</li>
 </ul>
 <p><strong>Rules for both floors.</strong></p>
 <ul>
-<li>Calmer than the office: sage-green carpet on 2F; honey wood and tatami on 3F.</li>
-<li>Signs stay blank: the floor number, 受付 and the now-serving digits are drawn by Kaisha.</li>
+<li>The same clean, minimal look as the office: flat colors, plain walls, open floor, few props.</li>
+<li>Calmer than the office: sage-green carpet and warm walls on 2F; honey wood and tatami on 3F.</li>
+<li>Signs stay blank: Kaisha draws the floor number, 受付 and every count.</li>
 <li>No brands, logos or readable text.</li>
 <li>Red, amber and green stay reserved for status. The vending machine is navy.</li>
 </ul>
 <p><strong>Prompt — 2F concept (style lock for the floor).</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-The second-floor waiting room of the same office, isometric, same room shape and camera as the office concept: long wooden benches with low backrests along the walls (two end to end under two tall windows on the back-right wall, one along the left wall), a few salarymen dozing on them, a navy drink vending machine and a water cooler on the left wall near the front, a small reception counter with a number-ticket machine and a blank now-serving board at the front right with a magazine rack beside it, a potted plant at the front, elevator doors on the left wall in the back corner with a blank floor-indicator plate, sage-green carpet, soft afternoon light.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+Scene: the second-floor waiting room of the same office, same room shape, camera and wall height as the office concept, 480x320 pixel canvas. Back corner at the top center, two walls, open front edges.
+- Back-right wall: two tall windows onto a plain city skyline; two long wooden benches end to end beneath them, low backrests against the wall, seats facing the viewer.
+- Back-left wall: closed steel elevator doors in the back corner with a small blank floor plate above; a third long bench along the wall; then a slim water cooler and a navy drink vending machine near the front.
+- Right side: a small wooden reception counter turned to face the room, and a low magazine rack further back along the right edge.
+- Front: one potted plant.
+- Open sage-green carpet in the middle. Three salarymen in navy suits doze upright on the benches.
+- Nothing else: no posters, TV, shelves or ceiling fixtures. Flat dark background outside the room.
 [REF: docs/art/references/ref_scene_01_&lt;desc&gt;.png] — take ONLY: palette, camera, room proportions.
 [AVOID line]</code></pre></div>
 <p><strong>Prompt — 3F concept (planned).</strong></p>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-The third-floor quiet reading room of the same office, isometric, same room shape and camera: deep armchairs with low tables, tall wooden bookshelves along the left wall, a raised tatami nap corner with zabuton cushions behind a low shoji screen at the back right, warm floor lamps, a small bonsai, salarymen napping in armchairs and on the tatami, honey-wood floor, evening light through two tall windows.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">[STYLE BLOCK]
+Scene: the third-floor reading room of the same office, same room shape and camera. Honey-wood floor. Back-right wall: two tall windows. Back-left wall: elevator doors in the back corner, then two tall plain bookshelves. Three deep navy armchairs, each with a small low table, along the walls. A raised tatami platform with three flat cushions at the back right. Two salarymen napping in armchairs. Soft evening light, open floor in the middle, nothing else.
 [REF: docs/art/references/ref_floor2f_01_&lt;desc&gt;.png] — take ONLY: palette and camera.
 [AVOID line]</code></pre></div>
 <p>Tiles and props use the templates in §3.2 and §3.3 with these values:</p>
 <div class="table"><table>
-<thead><tr><th>Floor</th><th>Asset</th><th><code>&lt;FOOTPRINT&gt;</code></th><th><code>&lt;DETAILS&gt;</code></th><th>States / frames</th><th>Files</th></tr></thead>
+<thead><tr><th>Floor</th><th>Asset</th><th><code>&lt;FOOTPRINT&gt;</code></th><th><code>&lt;DETAILS&gt;</code></th><th>Where (current layout)</th><th>States / frames</th><th>Files</th></tr></thead>
 <tbody>
-<tr><td>2F</td><td>Lounge carpet A/B</td><td>64×32 tile</td><td>Low-pile sage-green carpet; B has a subtle seam. Seamless.</td><td>static</td><td><code>tile_floor_lounge_a.png</code>, <code>tile_floor_lounge_b.png</code></td></tr>
-<tr><td>2F</td><td>Tall window</td><td>2 tiles × 96 h</td><td>Tall window, sheer curtain tied at one side; day / dusk / night like §3.2.</td><td>3 variants</td><td><code>tile_window_lounge_day.png</code>, <code>_dusk</code>, <code>_night</code></td></tr>
-<tr><td>2F</td><td>Bench</td><td>3×1 tiles</td><td>Long wooden bench, low backrest, steel legs, facing the viewer; seats on the front edge.</td><td>static</td><td><code>prop_lounge_bench_01.png</code></td></tr>
-<tr><td>2F</td><td>Vending machine</td><td>1×1, tall</td><td>Navy body, plain unlabeled cans behind glass, softly lit panel, coin slot.</td><td>idle 1f + glow 2f</td><td><code>prop_lounge_vending_01.png</code>, <code>prop_lounge_vending_glow_01..02.png</code></td></tr>
-<tr><td>2F</td><td>Water cooler</td><td>1 tile, slim</td><td>Pale blue bottle, paper cups.</td><td>static</td><td><code>prop_lounge_watercooler_01.png</code></td></tr>
-<tr><td>2F</td><td>Reception counter</td><td>1×2 tiles</td><td>Small wooden counter, number-ticket dispenser with a blank ticket, service bell.</td><td>static</td><td><code>prop_lounge_reception_01.png</code></td></tr>
-<tr><td>2F</td><td>Now-serving board</td><td>wall</td><td>Dark grey frame, blank LED segment panels (no digits).</td><td>unlit, lit</td><td><code>prop_lounge_numberboard_01..02.png</code></td></tr>
-<tr><td>2F</td><td>Magazine rack</td><td>1 tile</td><td>Wooden rack, magazines with blank covers.</td><td>static</td><td><code>prop_lounge_magazinerack_01.png</code></td></tr>
-<tr><td>2F</td><td>Floor indicator</td><td>wall, above the elevator</td><td>Brushed-steel plate, blank display window, small arrow light.</td><td>off, on</td><td><code>prop_floor_indicator_off_01.png</code>, <code>prop_floor_indicator_on_01.png</code></td></tr>
-<tr><td>2F</td><td>Wall TV</td><td>wall</td><td>Flat TV with a soft blurred landscape, thin bezel.</td><td>2f shimmer</td><td><code>prop_lounge_tv_01..02.png</code></td></tr>
-<tr><td>2F</td><td>Umbrella stand</td><td>½ tile</td><td>Metal stand with two folded plain umbrellas, beside the elevator.</td><td>static</td><td><code>prop_lounge_umbrellastand_01.png</code></td></tr>
-<tr><td>3F</td><td>Wood / tatami tiles</td><td>64×32 tile</td><td>A: honey-wood boards. B: tatami with a dark cloth border. Seamless.</td><td>static</td><td><code>tile_floor_wood_a.png</code>, <code>tile_floor_tatami_a.png</code></td></tr>
-<tr><td>3F</td><td>Armchair + low table</td><td>1 tile + ½ tile</td><td>Deep fabric armchair in muted navy, small low table with a closed book.</td><td>static</td><td><code>prop_reading_armchair_01.png</code></td></tr>
-<tr><td>3F</td><td>Bookshelf</td><td>1 tile, tall</td><td>Tall wooden shelf, books with plain spines.</td><td>static</td><td><code>prop_reading_bookshelf_01.png</code></td></tr>
-<tr><td>3F</td><td>Tatami nap corner</td><td>2×1 tiles</td><td>Raised tatami platform, three flat zabuton cushions, low shoji screen behind.</td><td>static</td><td><code>prop_reading_zabuton_01.png</code></td></tr>
+<tr><td>2F</td><td>Lounge carpet A/B</td><td>64×32 tile</td><td>Low-pile sage-green carpet, almost flat; B has one faint seam. Seamless.</td><td>Whole floor.</td><td>static</td><td><code>tile_floor_lounge_a.png</code>, <code>tile_floor_lounge_b.png</code></td></tr>
+<tr><td>2F</td><td>Tall window</td><td>2 tiles × 96 h</td><td>Tall window, thin frame, plain glass with a simple skyline; day / dusk / night like §3.2.</td><td>Back-right wall, two windows.</td><td>3 variants</td><td><code>tile_window_lounge_day.png</code>, <code>_dusk</code>, <code>_night</code></td></tr>
+<tr><td>2F</td><td>Bench</td><td>3×1 tiles (placeholder: 2.5 × under ½)</td><td>Long plain wooden bench, low backrest, simple steel legs, facing the viewer; seats on the front edge.</td><td>Two end to end under the windows; one along the back-left wall (mirrored).</td><td>static</td><td><code>prop_lounge_bench_01.png</code></td></tr>
+<tr><td>2F</td><td>Vending machine</td><td>1×1, tall</td><td>Navy body, plain unlabeled cans behind glass, softly lit panel, coin slot.</td><td>Back-left wall, near the front.</td><td>idle 1f + glow 2f</td><td><code>prop_lounge_vending_01.png</code>, <code>prop_lounge_vending_glow_01..02.png</code></td></tr>
+<tr><td>2F</td><td>Water cooler</td><td>1 tile, slim</td><td>Plain white body, pale blue bottle.</td><td>Back-left wall, between the bench and the vending machine.</td><td>static</td><td><code>prop_lounge_watercooler_01.png</code></td></tr>
+<tr><td>2F</td><td>Reception counter</td><td>1×2 tiles</td><td>Small plain wooden counter, a ticket dispenser with one blank ticket. Nothing else.</td><td>Right side, turned to face the room; Kaisha writes 受付 above it.</td><td>static</td><td><code>prop_lounge_reception_01.png</code></td></tr>
+<tr><td>2F</td><td>Now-serving board</td><td>wall</td><td>Dark grey frame, one blank segment panel (no digits).</td><td>Optional: not placed; Kaisha draws no now-serving number today.</td><td>unlit, lit</td><td><code>prop_lounge_numberboard_01..02.png</code></td></tr>
+<tr><td>2F</td><td>Magazine rack</td><td>1 tile</td><td>Low wooden rack, a few magazines with blank covers.</td><td>Right edge, further back than the reception counter.</td><td>static</td><td><code>prop_lounge_magazinerack_01.png</code></td></tr>
+<tr><td>2F</td><td>Potted plant</td><td>1 tile</td><td>Shared with the office (§3.3).</td><td>Front of the room.</td><td>static</td><td><code>prop_plant_static_01.png</code></td></tr>
+<tr><td>2F</td><td>Elevator door</td><td>wall, 1 tile</td><td>Shared with the office (§3.3).</td><td>Back-left wall, in the back corner.</td><td><code>closed</code> 1f, <code>open</code> 3f</td><td><code>prop_elevator_closed_01.png</code>, <code>prop_elevator_open_01..03.png</code></td></tr>
+<tr><td>2F</td><td>Floor indicator</td><td>wall, above the elevator</td><td>Brushed-steel plate, one blank display window.</td><td>Above the elevator; Kaisha writes "2F".</td><td>off, on</td><td><code>prop_floor_indicator_off_01.png</code>, <code>prop_floor_indicator_on_01.png</code></td></tr>
+<tr><td>2F</td><td>Wall TV</td><td>wall</td><td>Flat TV, thin bezel, a plain soft landscape of flat color bands.</td><td>Optional: not placed.</td><td>2f shimmer</td><td><code>prop_lounge_tv_01..02.png</code></td></tr>
+<tr><td>2F</td><td>Umbrella stand</td><td>½ tile</td><td>Metal stand with two folded plain umbrellas.</td><td>Optional: not placed (it would go beside the elevator).</td><td>static</td><td><code>prop_lounge_umbrellastand_01.png</code></td></tr>
+<tr><td>3F</td><td>Wood / tatami tiles</td><td>64×32 tile</td><td>A: wide honey-wood boards, almost flat. B: plain tatami with a dark cloth border. Seamless.</td><td>Planned.</td><td>static</td><td><code>tile_floor_wood_a.png</code>, <code>tile_floor_tatami_a.png</code></td></tr>
+<tr><td>3F</td><td>Armchair + low table</td><td>1 tile + ½ tile</td><td>Deep fabric armchair in muted navy, small low table with one closed book.</td><td>Planned.</td><td>static</td><td><code>prop_reading_armchair_01.png</code></td></tr>
+<tr><td>3F</td><td>Bookshelf</td><td>1 tile, tall</td><td>Tall plain wooden shelf, books with blank spines in a few muted colors.</td><td>Planned: against the back-left wall.</td><td>static</td><td><code>prop_reading_bookshelf_01.png</code></td></tr>
+<tr><td>3F</td><td>Tatami nap corner</td><td>2×1 tiles</td><td>Raised tatami platform with three flat zabuton cushions. Nothing else.</td><td>Planned: at the back right.</td><td>static</td><td><code>prop_reading_zabuton_01.png</code></td></tr>
 </tbody>
 </table></div>
 <p><strong>Accept when.</strong></p>
 <ul class="tasks">
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>The floor concept matches the office's camera, room size and wall height.</li>
+<li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Benches line the walls and the middle stays open.</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>A seated or napping salaryman (32×48) reads clearly on every bench, chair and the tatami.</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Signs, tickets, boards and spines carry no readable text.</li>
 <li class="task task-todo"><span class="checkbox" role="img" aria-label="to do"></span>Animated props share every non-moving pixel across frames.</li>
@@ -785,7 +863,7 @@ The third-floor quiet reading room of the same office, isometric, same room shap
 <h2 id="4-claude-design--ui-screens-and-design-tokens">4. Claude Design — UI screens and design tokens<a class="anchor" href="#4-claude-design--ui-screens-and-design-tokens" aria-label="Link to this section">#</a></h2>
 <p>Claude Design is the right tool for <strong>layout, hierarchy and tokens</strong>. It is not the tool for final pixel sprites — use its output as the spec the SwiftUI code follows, and drop the pixel assets from §3 into the placeholders.</p>
 <h3 id="41-how-to-brief-it-paste-once-at-the-start-of-the-project">4.1 How to brief it (paste once at the start of the project)<a class="anchor" href="#41-how-to-brief-it-paste-once-at-the-start-of-the-project" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">I&#x27;m designing Kaisha, a native macOS menu bar app (SwiftUI + SpriteKit) that shows each of my running AI coding agent sessions as a salaryman at a desk in a small isometric pixel-art Japanese office. I&#x27;m the 部長 (department head); my desk is at the front. Agents walk to my desk holding a document when they need my approval (hanko stamp), raise a hand when they have a question, sit typing when coding, stand at the copier when running commands, and doze (inemuri) when idle.
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">I&#x27;m designing Kaisha, a native macOS menu bar app (SwiftUI + SpriteKit) that shows each of my running AI coding agent sessions as a salaryman at a desk in a small isometric pixel-art Japanese office. I&#x27;m the 部長 (department head); my desk is at the front. Agents walk to my desk holding a document when they need my approval (hanko stamp), raise a hand when they have a question, sit typing when coding, stand at the copier when running commands, and doze (inemuri) when idle.
 
 Surfaces:
 1) menu bar icon with a &quot;needs you&quot; count badge and a dropdown;
@@ -799,20 +877,20 @@ Visual language: warm, calm Japanese office; pixel-art scene inside clean native
 [Paste PRD §5 user journeys and §6 functional requirements here.]
 [REF: docs/art/references/&lt;locked scene concept&gt;] — the office scene&#x27;s palette and mood.</code></pre></div>
 <h3 id="42-office-panel-floating-window">4.2 Office panel (floating window)<a class="anchor" href="#42-office-panel-floating-window" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">Design the floating office panel: 960x640 pt, macOS non-activating panel with a slim title bar (title &quot;Kaisha&quot;, pin/always-on-top toggle, compact-mode toggle, settings gear). Main area: the 480x320 pixel-art office at 2x (use a placeholder rectangle labeled &quot;OFFICE SCENE 480x320 @2x&quot;). Bottom strip, 72 pt tall: the time-card usage strip with (a) 5-hour limit as a &quot;shift&quot; bar with % used and &quot;punch-out in 2h 14m&quot; countdown, (b) weekly limit as a 7-day calendar bar with % used and reset day, (c) an &quot;expense slip&quot; with today&#x27;s tokens and estimated cost. Show states: normal; 2 agents need you (red count chip in the title bar); Enhanced Mode off (usage strip shows &quot;Enable Enhanced Mode to see plan limits&quot; with a button). Also design compact mode: 640x400 pt (320x200 scene at 2x), usage strip collapses to two thin bars.</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">Design the floating office panel: 960x640 pt, macOS non-activating panel with a slim title bar (title &quot;Kaisha&quot;, pin/always-on-top toggle, compact-mode toggle, settings gear). Main area: the 480x320 pixel-art office at 2x (use a placeholder rectangle labeled &quot;OFFICE SCENE 480x320 @2x&quot;). Bottom strip, 72 pt tall: the time-card usage strip with (a) 5-hour limit as a &quot;shift&quot; bar with % used and &quot;punch-out in 2h 14m&quot; countdown, (b) weekly limit as a 7-day calendar bar with % used and reset day, (c) an &quot;expense slip&quot; with today&#x27;s tokens and estimated cost. Show states: normal; 2 agents need you (red count chip in the title bar); Enhanced Mode off (usage strip shows &quot;Enable Enhanced Mode to see plan limits&quot; with a button). Also design compact mode: 640x400 pt (320x200 scene at 2x), usage strip collapses to two thin bars.</code></pre></div>
 <h3 id="43-hover-card">4.3 Hover card<a class="anchor" href="#43-hover-card" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">Design a hover card, about 280x160 pt, anchored above a desk in the office scene. Content: session name (bold), repo/branch (monospace, truncated middle), current activity with icon (e.g. &quot;Editing PRD.md&quot;, &quot;Running npm test&quot;, &quot;Waiting for your approval&quot;), elapsed time in this state, tokens this session, context used % as a small bar, PR chip if any (number + CI state icon). Variants: coding, needs permission (red accent + &quot;Click to open session&quot; hint), waiting on PR (amber), idle, error. Light and dark mode.</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">Design a hover card, about 280x160 pt, anchored above a desk in the office scene. Content: session name (bold), repo/branch (monospace, truncated middle), current activity with icon (e.g. &quot;Editing PRD.md&quot;, &quot;Running npm test&quot;, &quot;Waiting for your approval&quot;), elapsed time in this state, tokens this session, context used % as a small bar, PR chip if any (number + CI state icon). Variants: coding, needs permission (red accent + &quot;Click to open session&quot; hint), waiting on PR (amber), idle, error. Light and dark mode.</code></pre></div>
 <h3 id="44-menu-bar-dropdown">4.4 Menu bar dropdown<a class="anchor" href="#44-menu-bar-dropdown" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">Design the menu bar dropdown (SwiftUI MenuBarExtra, window style), 320 pt wide. Top: &quot;2 need you&quot; header with red chip. List of sessions grouped: Needs you · Working · Waiting on PR · Idle. Each row: tiny 16x16 pixel avatar (tie color = project), session name, one-line activity, elapsed. Click a row focuses that session. Footer: two compact usage bars (5-hour, weekly) with reset times, then &quot;Show Office&quot; (⌘O), &quot;Settings…&quot;, &quot;Quit&quot;. Empty state when no sessions are running: the bucho&#x27;s empty office with &quot;No agents at work&quot;.</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">Design the menu bar dropdown (SwiftUI MenuBarExtra, window style), 320 pt wide. Top: &quot;2 need you&quot; header with red chip. List of sessions grouped: Needs you · Working · Waiting on PR · Idle. Each row: tiny 16x16 pixel avatar (tie color = project), session name, one-line activity, elapsed. Click a row focuses that session. Footer: two compact usage bars (5-hour, weekly) with reset times, then &quot;Show Office&quot; (⌘O), &quot;Settings…&quot;, &quot;Quit&quot;. Empty state when no sessions are running: the bucho&#x27;s empty office with &quot;No agents at work&quot;.</code></pre></div>
 <h3 id="45-settings-and-enhanced-mode-consent">4.5 Settings and Enhanced Mode consent<a class="anchor" href="#45-settings-and-enhanced-mode-consent" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">Design a macOS Settings window (tabs: General, Office, Notifications, Enhanced Mode, About). Enhanced Mode tab: explanation of what it adds (live per-tool animation, plan-limit bars, PR status) and exactly what it changes. A consent sheet with: (1) a side-by-side or unified diff preview of ~/.claude/settings.json showing the added hook entries and the status-line wrapper, (2) a note that the existing status line keeps working, (3) &quot;A backup will be saved to …&quot; path, (4) buttons &quot;Cancel&quot; and &quot;Enable Enhanced Mode&quot;. Installed state shows a green &quot;Active&quot; label, last event received time, and a destructive-styled &quot;Remove Enhanced Mode&quot; button that restores the backup. General tab: launch at login, panel always on top, scale (1x/2x/3x), idle-nap threshold (minutes). Notifications tab: notify when an agent needs me, CI failed, turn done; sound on/off.</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">Design a macOS Settings window (tabs: General, Office, Notifications, Enhanced Mode, About). Enhanced Mode tab: explanation of what it adds (live per-tool animation, plan-limit bars, PR status) and exactly what it changes. A consent sheet with: (1) a side-by-side or unified diff preview of ~/.claude/settings.json showing the added hook entries and the status-line wrapper, (2) a note that the existing status line keeps working, (3) &quot;A backup will be saved to …&quot; path, (4) buttons &quot;Cancel&quot; and &quot;Enable Enhanced Mode&quot;. Installed state shows a green &quot;Active&quot; label, last event received time, and a destructive-styled &quot;Remove Enhanced Mode&quot; button that restores the backup. General tab: launch at login, panel always on top, scale (1x/2x/3x), idle-nap threshold (minutes). Notifications tab: notify when an agent needs me, CI failed, turn done; sound on/off.</code></pre></div>
 <h3 id="46-widgets">4.6 Widgets<a class="anchor" href="#46-widgets" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">Design WidgetKit widgets for macOS in three families (sizes approximate; verify in Xcode previews): small 170x170 pt, medium 364x170 pt, large 364x382 pt. Small: big &quot;needs you&quot; count + 3 mini pixel desks with status bubbles. Medium: 6 mini desks in a row/grid with name labels + two usage bars (5-hour, weekly) with reset times. Large: full static office snapshot (placeholder 340x226) + time card (5-hour, weekly, today&#x27;s tokens/cost). Show light, dark and tinted/accented rendering modes. All text legible at widget scale; no animation (widgets are static snapshots).</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">Design WidgetKit widgets for macOS in three families (sizes approximate; verify in Xcode previews): small 170x170 pt, medium 364x170 pt, large 364x382 pt. Small: big &quot;needs you&quot; count + 3 mini pixel desks with status bubbles. Medium: 6 mini desks in a row/grid with name labels + two usage bars (5-hour, weekly) with reset times. Large: full static office snapshot (placeholder 340x226) + time card (5-hour, weekly, today&#x27;s tokens/cost). Show light, dark and tinted/accented rendering modes. All text legible at widget scale; no animation (widgets are static snapshots).</code></pre></div>
 <h3 id="47-design-tokens-ask-for-these-explicitly">4.7 Design tokens (ask for these explicitly)<a class="anchor" href="#47-design-tokens-ask-for-these-explicitly" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">Output the design tokens as a Markdown table I can paste into code, with columns: token name | light value | dark value | usage. Include: colors (background, surface, surface-raised, text-primary, text-secondary, separator, status-needs-you, status-waiting-pr, status-done, status-error, glow-cyan, accent-sakura), spacing scale (4-pt base), corner radii, type scale (SF Pro sizes/weights for UI; DotGothic16 sizes for in-scene labels at 1x/2x), shadow/elevation for the panel and hover card, animation durations (hover in/out, alert pulse). Status colors must meet WCAG 2.2 AA contrast against both surfaces when used for text or icons.</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">Output the design tokens as a Markdown table I can paste into code, with columns: token name | light value | dark value | usage. Include: colors (background, surface, surface-raised, text-primary, text-secondary, separator, status-needs-you, status-waiting-pr, status-done, status-error, glow-cyan, accent-sakura), spacing scale (4-pt base), corner radii, type scale (SF Pro sizes/weights for UI; DotGothic16 sizes for in-scene labels at 1x/2x), shadow/elevation for the panel and hover card, animation durations (hover in/out, alert pulse). Status colors must meet WCAG 2.2 AA contrast against both surfaces when used for text or icons.</code></pre></div>
 <p>Save the table to <code>docs/art/design-tokens.md</code> once approved; the app's <code>Theme.swift</code> will mirror it.</p>
 <h3 id="48-app-icon-concepts">4.8 App icon concepts<a class="anchor" href="#48-app-icon-concepts" aria-label="Link to this section">#</a></h3>
-<div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">Give me 4 macOS app icon concepts for Kaisha (会社), following the macOS icon grid: (A) red hanko seal with 会, (B) tiny salaryman at an isometric desk with a glowing monitor, (C) isometric office building with one lit window, (D) a time card punched with a hanko mark. Pixel-art inside the squircle, warm cream/navy palette, strong silhouette readable at 16 px. No Anthropic/Claude marks.</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">Give me 4 macOS app icon concepts for Kaisha (会社), following the macOS icon grid: (A) red hanko seal with 会, (B) tiny salaryman at an isometric desk with a glowing monitor, (C) isometric office building with one lit window, (D) a time card punched with a hanko mark. Pixel-art inside the squircle, warm cream/navy palette, strong silhouette readable at 16 px. No Anthropic/Claude marks.</code></pre></div>
 <p>Pick one, then produce the final via §3.8.</p>
 <hr>
 <h2 id="5-animation-tips-for-ai-generated-frames">5. Animation tips for AI-generated frames<a class="anchor" href="#5-animation-tips-for-ai-generated-frames" aria-label="Link to this section">#</a></h2>
@@ -899,26 +977,26 @@ Visual language: warm, calm Japanese office; pixel-art scene inside clean native
 </table></div>
 <h3 id="83-props">8.3 Props<a class="anchor" href="#83-props" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
-<thead><tr><th>☐</th><th>Asset</th><th>File(s)</th><th>Footprint</th><th>Frames</th></tr></thead>
+<thead><tr><th>☐</th><th>Asset</th><th>File(s)</th><th>Footprint</th><th>Frames</th><th>Where (current layout)</th></tr></thead>
 <tbody>
-<tr><td>☐</td><td>Desk + monitor</td><td><code>prop_desk_off_01.png</code>, <code>prop_desk_on_01.png</code>, <code>prop_desk_glow_01.png</code></td><td>2×1</td><td>1 each</td></tr>
-<tr><td>☐</td><td>Office chair</td><td><code>prop_chair_sw_01.png</code>, <code>prop_chair_ne_01.png</code></td><td>1</td><td>1 each</td></tr>
-<tr><td>☐</td><td>Low partition</td><td><code>prop_partition_static_01.png</code></td><td>1</td><td>1</td></tr>
-<tr><td>☐</td><td>Filing cabinet</td><td><code>prop_filing_static_01.png</code></td><td>1</td><td>1</td></tr>
-<tr><td>☐</td><td>Copier</td><td><code>prop_copier_idle_01.png</code>, <code>prop_copier_run_01..03.png</code></td><td>1</td><td>1 + 3</td></tr>
-<tr><td>☐</td><td>Shredder</td><td><code>prop_shredder_idle_01.png</code>, <code>prop_shredder_run_01..04.png</code></td><td>1</td><td>1 + 4</td></tr>
-<tr><td>☐</td><td>Tea station</td><td><code>prop_teastation_static_01.png</code>, <code>prop_teastation_steam_01..02.png</code></td><td>1</td><td>1 + 2</td></tr>
-<tr><td>☐</td><td>Wall clock</td><td><code>prop_clock_static_01.png</code></td><td>wall</td><td>1</td></tr>
-<tr><td>☐</td><td>Time-card machine + rack</td><td><code>prop_timecard_static_01.png</code></td><td>wall/1</td><td>1</td></tr>
-<tr><td>☐</td><td>Circulation tray</td><td><code>prop_tray_empty_01.png</code>, <code>prop_tray_one_01.png</code>, <code>prop_tray_many_01.png</code></td><td>1</td><td>1 each</td></tr>
-<tr><td>☐</td><td>Bucho desk</td><td><code>prop_buchodesk_static_01.png</code></td><td>3×1</td><td>1</td></tr>
-<tr><td>☐</td><td>Whiteboard</td><td><code>prop_whiteboard_static_01.png</code></td><td>wall/1</td><td>1</td></tr>
-<tr><td>☐</td><td>Potted plant</td><td><code>prop_plant_static_01.png</code></td><td>1</td><td>1</td></tr>
-<tr><td>☐</td><td>Ceiling light</td><td><code>prop_ceilinglight_static_01.png</code></td><td>overlay</td><td>1</td></tr>
-<tr><td>☐</td><td>Elevator door</td><td><code>prop_elevator_closed_01.png</code>, <code>prop_elevator_open_01..03.png</code></td><td>wall/1</td><td>1 + 3</td></tr>
-<tr><td>☐</td><td>Wall calendar</td><td><code>prop_calendar_static_01.png</code></td><td>wall</td><td>1</td></tr>
-<tr><td>☐</td><td>Daruma</td><td><code>prop_daruma_static_01.png</code></td><td>shelf</td><td>1</td></tr>
-<tr><td>☐</td><td>Sakura vase</td><td><code>prop_sakuravase_static_01.png</code></td><td>shelf</td><td>1</td></tr>
+<tr><td>☐</td><td>Desk + monitor</td><td><code>prop_desk_off_01.png</code>, <code>prop_desk_on_01.png</code>, <code>prop_desk_glow_01.png</code></td><td>2×1 (placeholder ~1 × ½)</td><td>1 each</td><td>12 desks: window island + wall island (mirrored)</td></tr>
+<tr><td>☐</td><td>Bucho desk</td><td><code>prop_buchodesk_static_01.png</code></td><td>3×1 (placeholder ~¾ × 1¼, turned)</td><td>1</td><td>Front corner, facing the room</td></tr>
+<tr><td>☐</td><td>Filing cabinet</td><td><code>prop_filing_static_01.png</code></td><td>1</td><td>1</td><td>Back-right wall, nearest the back corner</td></tr>
+<tr><td>☐</td><td>Copier</td><td><code>prop_copier_idle_01.png</code>, <code>prop_copier_run_01..03.png</code></td><td>1</td><td>1 + 3</td><td>Back-right wall, middle of the three</td></tr>
+<tr><td>☐</td><td>Shredder</td><td><code>prop_shredder_idle_01.png</code>, <code>prop_shredder_run_01..04.png</code></td><td>1</td><td>1 + 4</td><td>Back-right wall, beside the window island</td></tr>
+<tr><td>☐</td><td>Wall clock</td><td><code>prop_clock_static_01.png</code></td><td>wall</td><td>1</td><td>Back-left wall, above the time-card machine</td></tr>
+<tr><td>☐</td><td>Time-card machine + rack</td><td><code>prop_timecard_static_01.png</code></td><td>wall/1</td><td>1</td><td>Back-left wall, under the wall clock</td></tr>
+<tr><td>☐</td><td>Elevator door</td><td><code>prop_elevator_closed_01.png</code>, <code>prop_elevator_open_01..03.png</code></td><td>wall/1</td><td>1 + 3</td><td>Back-left wall, back corner (also 2F)</td></tr>
+<tr><td>☐</td><td>Potted plant</td><td><code>prop_plant_static_01.png</code></td><td>1</td><td>1</td><td>Optional in the office; 2F front</td></tr>
+<tr><td>☐</td><td>Office chair</td><td><code>prop_chair_sw_01.png</code>, <code>prop_chair_ne_01.png</code></td><td>1</td><td>1 each</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Low partition</td><td><code>prop_partition_static_01.png</code></td><td>1</td><td>1</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Tea station</td><td><code>prop_teastation_static_01.png</code>, <code>prop_teastation_steam_01..02.png</code></td><td>1</td><td>1 + 2</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Circulation tray</td><td><code>prop_tray_empty_01.png</code>, <code>prop_tray_one_01.png</code>, <code>prop_tray_many_01.png</code></td><td>1</td><td>1 each</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Whiteboard</td><td><code>prop_whiteboard_static_01.png</code></td><td>wall/1</td><td>1</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Ceiling light</td><td><code>prop_ceilinglight_static_01.png</code></td><td>overlay</td><td>1</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Wall calendar</td><td><code>prop_calendar_static_01.png</code></td><td>wall</td><td>1</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Daruma</td><td><code>prop_daruma_static_01.png</code></td><td>shelf</td><td>1</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Sakura vase</td><td><code>prop_sakuravase_static_01.png</code></td><td>shelf</td><td>1</td><td>Optional</td></tr>
 </tbody>
 </table></div>
 <h3 id="84-characters-salaryman-base-3248">8.4 Characters (salaryman base, 32×48)<a class="anchor" href="#84-characters-salaryman-base-3248" aria-label="Link to this section">#</a></h3>
@@ -987,53 +1065,125 @@ Visual language: warm, calm Japanese office; pixel-art scene inside clean native
 </table></div>
 <h3 id="88-waiting-room-floors-39">8.8 Waiting-room floors (§3.9)<a class="anchor" href="#88-waiting-room-floors-39" aria-label="Link to this section">#</a></h3>
 <div class="table"><table>
-<thead><tr><th>☐</th><th>Asset</th><th>File(s)</th><th>Footprint</th><th>Frames</th></tr></thead>
+<thead><tr><th>☐</th><th>Asset</th><th>File(s)</th><th>Footprint</th><th>Frames</th><th>Where (current layout)</th></tr></thead>
 <tbody>
-<tr><td>☐</td><td>2F carpet A/B</td><td><code>tile_floor_lounge_a.png</code>, <code>tile_floor_lounge_b.png</code></td><td>64×32</td><td>1 each</td></tr>
-<tr><td>☐</td><td>2F tall window</td><td><code>tile_window_lounge_day.png</code>, <code>_dusk</code>, <code>_night</code></td><td>2 tiles × 96 h</td><td>1 each</td></tr>
-<tr><td>☐</td><td>Bench</td><td><code>prop_lounge_bench_01.png</code></td><td>3×1</td><td>1</td></tr>
-<tr><td>☐</td><td>Vending machine</td><td><code>prop_lounge_vending_01.png</code>, <code>prop_lounge_vending_glow_01..02.png</code></td><td>1</td><td>1 + 2</td></tr>
-<tr><td>☐</td><td>Water cooler</td><td><code>prop_lounge_watercooler_01.png</code></td><td>1</td><td>1</td></tr>
-<tr><td>☐</td><td>Reception counter</td><td><code>prop_lounge_reception_01.png</code></td><td>1×2</td><td>1</td></tr>
-<tr><td>☐</td><td>Now-serving board</td><td><code>prop_lounge_numberboard_01..02.png</code></td><td>wall</td><td>2</td></tr>
-<tr><td>☐</td><td>Magazine rack</td><td><code>prop_lounge_magazinerack_01.png</code></td><td>1</td><td>1</td></tr>
-<tr><td>☐</td><td>Floor indicator</td><td><code>prop_floor_indicator_off_01.png</code>, <code>prop_floor_indicator_on_01.png</code></td><td>wall</td><td>1 each</td></tr>
-<tr><td>☐</td><td>Wall TV</td><td><code>prop_lounge_tv_01..02.png</code></td><td>wall</td><td>2</td></tr>
-<tr><td>☐</td><td>Umbrella stand</td><td><code>prop_lounge_umbrellastand_01.png</code></td><td>½</td><td>1</td></tr>
-<tr><td>☐</td><td>3F wood / tatami tiles (planned)</td><td><code>tile_floor_wood_a.png</code>, <code>tile_floor_tatami_a.png</code></td><td>64×32</td><td>1 each</td></tr>
-<tr><td>☐</td><td>3F armchair + table (planned)</td><td><code>prop_reading_armchair_01.png</code></td><td>1 + ½</td><td>1</td></tr>
-<tr><td>☐</td><td>3F bookshelf (planned)</td><td><code>prop_reading_bookshelf_01.png</code></td><td>1</td><td>1</td></tr>
-<tr><td>☐</td><td>3F tatami nap corner (planned)</td><td><code>prop_reading_zabuton_01.png</code></td><td>2×1</td><td>1</td></tr>
+<tr><td>☐</td><td>2F concept (reference only)</td><td><code>docs/art/references/ref_floor2f_01_&lt;desc&gt;.png</code></td><td>480×320</td><td>1</td><td>—</td></tr>
+<tr><td>☐</td><td>2F carpet A/B</td><td><code>tile_floor_lounge_a.png</code>, <code>tile_floor_lounge_b.png</code></td><td>64×32</td><td>1 each</td><td>Whole floor</td></tr>
+<tr><td>☐</td><td>2F tall window</td><td><code>tile_window_lounge_day.png</code>, <code>_dusk</code>, <code>_night</code></td><td>2 tiles × 96 h</td><td>1 each</td><td>Back-right wall, two windows</td></tr>
+<tr><td>☐</td><td>Bench</td><td><code>prop_lounge_bench_01.png</code></td><td>3×1 (placeholder 2.5 × under ½)</td><td>1</td><td>Two under the windows, one along the back-left wall (mirrored)</td></tr>
+<tr><td>☐</td><td>Vending machine</td><td><code>prop_lounge_vending_01.png</code>, <code>prop_lounge_vending_glow_01..02.png</code></td><td>1</td><td>1 + 2</td><td>Back-left wall, near the front</td></tr>
+<tr><td>☐</td><td>Water cooler</td><td><code>prop_lounge_watercooler_01.png</code></td><td>1</td><td>1</td><td>Back-left wall, before the vending machine</td></tr>
+<tr><td>☐</td><td>Reception counter</td><td><code>prop_lounge_reception_01.png</code></td><td>1×2</td><td>1</td><td>Right side, facing the room</td></tr>
+<tr><td>☐</td><td>Magazine rack</td><td><code>prop_lounge_magazinerack_01.png</code></td><td>1</td><td>1</td><td>Right edge, behind the reception counter</td></tr>
+<tr><td>☐</td><td>Floor indicator</td><td><code>prop_floor_indicator_off_01.png</code>, <code>prop_floor_indicator_on_01.png</code></td><td>wall</td><td>1 each</td><td>Above the elevator</td></tr>
+<tr><td>☐</td><td>Potted plant, elevator door</td><td>shared with the office (§8.3)</td><td>—</td><td>—</td><td>Front; back corner</td></tr>
+<tr><td>☐</td><td>Now-serving board</td><td><code>prop_lounge_numberboard_01..02.png</code></td><td>wall</td><td>2</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Wall TV</td><td><code>prop_lounge_tv_01..02.png</code></td><td>wall</td><td>2</td><td>Optional</td></tr>
+<tr><td>☐</td><td>Umbrella stand</td><td><code>prop_lounge_umbrellastand_01.png</code></td><td>½</td><td>1</td><td>Optional</td></tr>
+<tr><td>☐</td><td>3F concept (planned, reference only)</td><td><code>docs/art/references/ref_floor3f_01_&lt;desc&gt;.png</code></td><td>480×320</td><td>1</td><td>—</td></tr>
+<tr><td>☐</td><td>3F wood / tatami tiles (planned)</td><td><code>tile_floor_wood_a.png</code>, <code>tile_floor_tatami_a.png</code></td><td>64×32</td><td>1 each</td><td>Planned</td></tr>
+<tr><td>☐</td><td>3F armchair + table (planned)</td><td><code>prop_reading_armchair_01.png</code></td><td>1 + ½</td><td>1</td><td>Planned</td></tr>
+<tr><td>☐</td><td>3F bookshelf (planned)</td><td><code>prop_reading_bookshelf_01.png</code></td><td>1</td><td>1</td><td>Planned</td></tr>
+<tr><td>☐</td><td>3F tatami nap corner (planned)</td><td><code>prop_reading_zabuton_01.png</code></td><td>2×1</td><td>1</td><td>Planned</td></tr>
 </tbody>
 </table></div>
 </article>
-<footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>
-<span class="al-end__note">Generated from docs/art/prompt-guide.md by scripts/build-docs.sh. Edit the Markdown, not this file.</span></div></footer>
 </main>
-<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#0-how-to-use-this-guide">0. How to use this guide</a><a class="toc-2" href="#1-style-bible">1. Style bible</a><a class="toc-3" href="#11-locked-spec-reference-table">1.1 Locked spec (reference table)</a><a class="toc-3" href="#12-style-block-paste-at-the-top-of-every-image-prompt">1.2 STYLE BLOCK (paste at the top of every image prompt)</a><a class="toc-3" href="#13-universal-avoid-line-append-to-every-image-prompt">1.3 Universal &quot;avoid&quot; line (append to every image prompt)</a><a class="toc-2" href="#2-reference-image-workflow">2. Reference-image workflow</a><a class="toc-2" href="#3-prompts-per-asset-group">3. Prompts per asset group</a><a class="toc-3" href="#31-scene-concept--full-office-style-lock">3.1 Scene concept — full office (style lock)</a><a class="toc-3" href="#32-tileset--floor-walls-windows">3.2 Tileset — floor, walls, windows</a><a class="toc-3" href="#33-props">3.3 Props</a><a class="toc-3" href="#34-salaryman-base-turnaround">3.4 Salaryman base turnaround</a><a class="toc-3" href="#35-animations-sprite-strips">3.5 Animations (sprite strips)</a><a class="toc-3" href="#36-bubbles-badges-seal-name-plate">3.6 Bubbles, badges, seal, name plate</a><a class="toc-3" href="#37-time-card-usage-panel-pixel-elements">3.7 Time-card usage panel (pixel elements)</a><a class="toc-3" href="#38-app-icon-and-menu-bar-icon">3.8 App icon and menu bar icon</a><a class="toc-3" href="#39-waiting-room-floors-2f-待合室-3f-読書室">3.9 Waiting-room floors (2F 待合室, 3F 読書室)</a><a class="toc-2" href="#4-claude-design--ui-screens-and-design-tokens">4. Claude Design — UI screens and design tokens</a><a class="toc-3" href="#41-how-to-brief-it-paste-once-at-the-start-of-the-project">4.1 How to brief it (paste once at the start of the project)</a><a class="toc-3" href="#42-office-panel-floating-window">4.2 Office panel (floating window)</a><a class="toc-3" href="#43-hover-card">4.3 Hover card</a><a class="toc-3" href="#44-menu-bar-dropdown">4.4 Menu bar dropdown</a><a class="toc-3" href="#45-settings-and-enhanced-mode-consent">4.5 Settings and Enhanced Mode consent</a><a class="toc-3" href="#46-widgets">4.6 Widgets</a><a class="toc-3" href="#47-design-tokens-ask-for-these-explicitly">4.7 Design tokens (ask for these explicitly)</a><a class="toc-3" href="#48-app-icon-concepts">4.8 App icon concepts</a><a class="toc-2" href="#5-animation-tips-for-ai-generated-frames">5. Animation tips for AI-generated frames</a><a class="toc-2" href="#6-cleanup-and-export-checklist-aseprite">6. Cleanup and export checklist (Aseprite)</a><a class="toc-2" href="#7-legal-and-provenance">7. Legal and provenance</a><a class="toc-2" href="#8-asset-checklist">8. Asset checklist</a><a class="toc-3" href="#81-style--palette">8.1 Style + palette</a><a class="toc-3" href="#82-tiles">8.2 Tiles</a><a class="toc-3" href="#83-props">8.3 Props</a><a class="toc-3" href="#84-characters-salaryman-base-3248">8.4 Characters (salaryman base, 32×48)</a><a class="toc-3" href="#85-ui-overlays-and-panel-pieces">8.5 UI overlays and panel pieces</a><a class="toc-3" href="#86-ui-screens-claude-design-deliverables">8.6 UI screens (Claude Design deliverables)</a><a class="toc-3" href="#87-icons">8.7 Icons</a><a class="toc-3" href="#88-waiting-room-floors-39">8.8 Waiting-room floors (§3.9)</a></div></div></aside>
+<aside class="kd-outline" aria-label="On this page"><p class="ma-group__label">On this page</p><a class="toc-2" href="#0-how-to-use-this-guide">0. How to use this guide</a><a class="toc-2" href="#1-style-bible">1. Style bible</a><a class="toc-3" href="#11-locked-spec-reference-table">1.1 Locked spec (reference table)</a><a class="toc-3" href="#12-style-block-paste-at-the-top-of-every-image-prompt">1.2 STYLE BLOCK (paste at the top of every image prompt)</a><a class="toc-3" href="#13-universal-avoid-line-append-to-every-image-prompt">1.3 Universal &quot;avoid&quot; line (append to every image prompt)</a><a class="toc-2" href="#2-reference-image-workflow">2. Reference-image workflow</a><a class="toc-2" href="#3-prompts-per-asset-group">3. Prompts per asset group</a><a class="toc-3" href="#31-scene-concept--full-office-style-lock">3.1 Scene concept — full office (style lock)</a><a class="toc-3" href="#32-tileset--floor-walls-windows">3.2 Tileset — floor, walls, windows</a><a class="toc-3" href="#33-props">3.3 Props</a><a class="toc-3" href="#34-salaryman-base-turnaround">3.4 Salaryman base turnaround</a><a class="toc-3" href="#35-animations-sprite-strips">3.5 Animations (sprite strips)</a><a class="toc-3" href="#36-bubbles-badges-seal-name-plate">3.6 Bubbles, badges, seal, name plate</a><a class="toc-3" href="#37-time-card-usage-panel-pixel-elements">3.7 Time-card usage panel (pixel elements)</a><a class="toc-3" href="#38-app-icon-and-menu-bar-icon">3.8 App icon and menu bar icon</a><a class="toc-3" href="#39-waiting-room-floors-2f-待合室-3f-読書室">3.9 Waiting-room floors (2F 待合室, 3F 読書室)</a><a class="toc-2" href="#4-claude-design--ui-screens-and-design-tokens">4. Claude Design — UI screens and design tokens</a><a class="toc-3" href="#41-how-to-brief-it-paste-once-at-the-start-of-the-project">4.1 How to brief it (paste once at the start of the project)</a><a class="toc-3" href="#42-office-panel-floating-window">4.2 Office panel (floating window)</a><a class="toc-3" href="#43-hover-card">4.3 Hover card</a><a class="toc-3" href="#44-menu-bar-dropdown">4.4 Menu bar dropdown</a><a class="toc-3" href="#45-settings-and-enhanced-mode-consent">4.5 Settings and Enhanced Mode consent</a><a class="toc-3" href="#46-widgets">4.6 Widgets</a><a class="toc-3" href="#47-design-tokens-ask-for-these-explicitly">4.7 Design tokens (ask for these explicitly)</a><a class="toc-3" href="#48-app-icon-concepts">4.8 App icon concepts</a><a class="toc-2" href="#5-animation-tips-for-ai-generated-frames">5. Animation tips for AI-generated frames</a><a class="toc-2" href="#6-cleanup-and-export-checklist-aseprite">6. Cleanup and export checklist (Aseprite)</a><a class="toc-2" href="#7-legal-and-provenance">7. Legal and provenance</a><a class="toc-2" href="#8-asset-checklist">8. Asset checklist</a><a class="toc-3" href="#81-style--palette">8.1 Style + palette</a><a class="toc-3" href="#82-tiles">8.2 Tiles</a><a class="toc-3" href="#83-props">8.3 Props</a><a class="toc-3" href="#84-characters-salaryman-base-3248">8.4 Characters (salaryman base, 32×48)</a><a class="toc-3" href="#85-ui-overlays-and-panel-pieces">8.5 UI overlays and panel pieces</a><a class="toc-3" href="#86-ui-screens-claude-design-deliverables">8.6 UI screens (Claude Design deliverables)</a><a class="toc-3" href="#87-icons">8.7 Icons</a><a class="toc-3" href="#88-waiting-room-floors-39">8.8 Waiting-room floors (§3.9)</a></aside>
+</div>
+<footer class="ma-statusbar kd-statusbar"><span><span class="ma-code-cell"><b>KD</b> <span>#11</span></span></span><span><code>docs/art/prompt-guide.md</code></span><span>Generated by <code>scripts/build-docs.sh</code></span></footer>
+</div>
 </div>
 <script>
-document.querySelectorAll(".al-code__copy").forEach(function (button) {
-  button.hidden = false;
-  button.addEventListener("click", function () {
-    var text = button.closest(".code").querySelector("pre").innerText;
-    var done = function () {
-      button.textContent = "Copied";
-      setTimeout(function () { button.textContent = "Copy command"; }, 1500);
-    };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(done);
-    } else {
-      var area = document.createElement("textarea");
-      area.value = text;
-      document.body.appendChild(area);
-      area.select();
-      document.execCommand("copy");
-      area.remove();
-      done();
-    }
+(function () {
+  var root = document.documentElement;
+  function store(key, value) {
+    try { if (value === undefined) return localStorage.getItem(key);
+      if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value); } catch (e) {}
+    return null;
+  }
+  // Theme: system, dark or light.
+  var buttons = document.querySelectorAll("[data-theme-choice]");
+  function showTheme() {
+    var chosen = root.getAttribute("data-theme") || "auto";
+    buttons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.themeChoice === chosen)); });
+  }
+  buttons.forEach(function (b) {
+    b.addEventListener("click", function () {
+      var choice = b.dataset.themeChoice;
+      if (choice === "auto") { root.removeAttribute("data-theme"); store("kaisha-docs-theme", null); }
+      else { root.setAttribute("data-theme", choice); store("kaisha-docs-theme", choice); }
+      showTheme();
+    });
   });
-});
+  showTheme();
+  // Copy buttons on code blocks.
+  document.querySelectorAll(".kd-copy").forEach(function (button) {
+    button.hidden = false;
+    button.addEventListener("click", function () {
+      var text = button.closest(".code").querySelector("pre").innerText;
+      var done = function () { button.textContent = "Copied"; setTimeout(function () { button.textContent = "Copy"; }, 1500); };
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done); return; }
+      var area = document.createElement("textarea");
+      area.value = text; document.body.appendChild(area); area.select(); document.execCommand("copy"); area.remove(); done();
+    });
+  });
+  // Filter: the sidebar's documents, and the home page's table.
+  function filter(input, rows, empty, count) {
+    if (!input) return;
+    input.addEventListener("input", function () {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      rows.forEach(function (row) {
+        var hit = !q || row.textContent.toLowerCase().indexOf(q) !== -1;
+        row.hidden = !hit; if (hit) shown += 1;
+      });
+      document.querySelectorAll("#kd-sidebar .ma-group").forEach(function (group) {
+        group.hidden = !group.querySelector("li:not([hidden])");
+      });
+      if (empty) empty.hidden = shown !== 0;
+      if (count) count.textContent = q ? shown + " of " + rows.length : "";
+      input.parentElement.classList.toggle("is-filled", q !== "");
+    });
+  }
+  filter(document.getElementById("kd-nav-filter"),
+    Array.prototype.slice.call(document.querySelectorAll("#kd-sidebar .ma-group li")),
+    document.getElementById("kd-nav-empty"));
+  filter(document.getElementById("kd-doc-filter"),
+    Array.prototype.slice.call(document.querySelectorAll("#kd-doc-table tbody tr")),
+    null, document.getElementById("kd-doc-count"));
+  // The sidebar as a drawer on narrow windows.
+  var menu = document.querySelector(".kd-menu");
+  function setNav(open) {
+    if (open) root.setAttribute("data-nav-open", ""); else root.removeAttribute("data-nav-open");
+    if (menu) menu.setAttribute("aria-expanded", String(open));
+  }
+  if (menu) menu.addEventListener("click", function () { setNav(!root.hasAttribute("data-nav-open")); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") setNav(false); });
+  document.addEventListener("click", function (e) {
+    if (root.hasAttribute("data-nav-open") && !e.target.closest("#kd-sidebar, .kd-menu")) setNav(false);
+  });
+  // Working checklists: ticks stay in this browser only.
+  var list = document.querySelector(".kd-doc[data-checklist]");
+  if (list) {
+    var key = "kaisha-docs-checklist:" + list.dataset.checklist;
+    var saved = {};
+    try { saved = JSON.parse(store(key) || "{}"); } catch (e) {}
+    list.querySelectorAll("li.task").forEach(function (item, index) {
+      var box = item.querySelector(".checkbox");
+      box.setAttribute("role", "checkbox"); box.tabIndex = 0;
+      function paint(on) {
+        item.classList.toggle("task-done", on); item.classList.toggle("task-todo", !on);
+        box.textContent = on ? "✓" : ""; box.setAttribute("aria-checked", String(on));
+        box.setAttribute("aria-label", on ? "done" : "to do");
+      }
+      if (index in saved) paint(saved[index]);
+      else paint(item.classList.contains("task-done"));
+      function toggle() { var on = !item.classList.contains("task-done"); paint(on); saved[index] = on; store(key, JSON.stringify(saved)); }
+      box.addEventListener("click", toggle);
+      box.addEventListener("keydown", function (e) { if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggle(); } });
+    });
+  }
+})();
 </script>
 </body>
 </html>

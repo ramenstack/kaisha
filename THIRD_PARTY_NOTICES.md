@@ -9,7 +9,7 @@ Kaisha's own code is under the [MIT License](LICENSE). It builds on the open-sou
 
 The versions are pinned in `project.yml` and `Config/Package.resolved`. When a dependency is added or updated, update this file in the same pull request.
 
-Kaisha bundles no fonts and no third-party images. The docs load Almanac's web fonts from Google Fonts, which serves them under the SIL Open Font License. When the pixel font (DotGothic16, OFL) is added to the app, its license file goes in the repo and its notice goes here.
+Kaisha bundles no fonts and no third-party images. The docs site loads its design system's web fonts, Inter and JetBrains Mono, from Google Fonts, which serves them under the SIL Open Font License. When the pixel font (DotGothic16, OFL) is added to the app, its license file goes in the repo and its notice goes here.
 
 ## Sparkle
 
