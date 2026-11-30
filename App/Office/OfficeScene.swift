@@ -18,11 +18,6 @@ final class OfficeScene: SKScene {
     private var skyline: Skyline?
     private var skyPhase: SkyPhase?
     private var lastSkyCheck: TimeInterval = 0
-    /// Scene time for walks, and the frame time it last moved with.
-    var walkClock: TimeInterval = 0
-    private var lastFrame: TimeInterval?
-    /// Characters walking out after their session left the office (to the waiting room or home).
-    var departing: [SalarymanNode] = []
     /// Pins the sky to one moment instead of the local clock (snapshots), read in `skyCalendar`.
     var pinnedSkyDate: Date? {
         didSet { refreshSky() }
@@ -34,6 +29,11 @@ final class OfficeScene: SKScene {
     private let overflowLabel = PlaceholderArt.label("", size: 8, color: PlaceholderArt.ink, bold: true)
     /// The waiting room sign (FR-32): empty, so invisible, while no one is waiting.
     private let waitingLabel = PlaceholderArt.label("", size: 8, color: PlaceholderArt.shirt, bold: true)
+    /// Scene time for walks, and the frame time it last moved with.
+    var walkClock: TimeInterval = 0
+    private var lastFrame: TimeInterval?
+    /// Characters walking out after their session left the office (to the waiting room or home).
+    var departing: [SalarymanNode] = []
 
     override init(size: CGSize) {
         super.init(size: size)
