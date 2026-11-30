@@ -207,7 +207,7 @@ Asset: a single isometric <PROP>, sized to sit on a 64x32 pixel floor tile footp
 
 | Prop | `<FOOTPRINT>` | `<DETAILS>` | States / frames | Files |
 |---|---|---|---|---|
-| Employee desk + monitor | 2×1 tiles | Wooden desk, flat monitor, keyboard, a few papers, small mug. | monitor `off`, `on`, `glow` (cyan) | `prop_desk_off_01.png`, `prop_desk_on_01.png`, `prop_desk_glow_01.png` |
+| Employee desk + monitor | 2×1 tiles | Wooden desk, flat monitor, keyboard, a few papers, small mug. The island along the left wall uses it mirrored. | monitor `off`, `on`, `glow` (cyan) | `prop_desk_off_01.png`, `prop_desk_on_01.png`, `prop_desk_glow_01.png` |
 | Office chair | 1 tile | Black mesh office chair, facing SW. Plus a NE-facing version. | static | `prop_chair_sw_01.png`, `prop_chair_ne_01.png` |
 | Low partition | 1 tile | Grey fabric partition, chest height. | static | `prop_partition_static_01.png` |
 | Filing cabinet | 1 tile | Four-drawer grey steel cabinet, one drawer slightly open. | static | `prop_filing_static_01.png` |
@@ -363,11 +363,11 @@ macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the
 
 **Purpose.** Sessions quiet for 12 hours move from the office to the waiting room, a second floor reached by the same elevator (PRD FR-32). It opens in its own window (menu → **Waiting Room…**). Each floor is a 480×320 room on the office's 7×5 grid: same camera, wall height (96 px) and tile size, so every tile and prop above can be reused. The 2F waiting room is built (placeholder art in `App/WaitingRoom/WaitingRoomScene.swift`). The 3F reading room is **planned**: it opens when the 2F benches (nine seats) are full.
 
-**Layout (2F, grid coordinates as in `WaitingRoomLayout`).**
-- Three benches at rows 1.5, 2.7 and 3.9, each 2.5 tiles long and centred on column 3.3, with three seats on the front edge.
-- Vending machine at (6.35, 0.45) and water cooler at (5.45, 0.35) on the back-right wall, under two tall windows.
-- Reception counter at (6.0, 3.4); plant at (0.5, 0.5); magazine rack at (0.3, 2.6).
-- The elevator on the left wall, as in the office, with the floor indicator above it.
+**Layout (2F, grid coordinates as in `WaitingRoomLayout`).** Benches line the walls, like the office's desk islands, so every sleeper's name plate and "Zzz" sit on a wall and never cover another sleeper (checked by `OfficeLayoutOverlapTests`).
+- Three benches, each 2.5 tiles long with three seats one tile apart on the front edge: two end to end under the two tall windows on the back-right wall (centred on columns 2.45 and 5.45, row 0.35) and one along the left wall (column 0.35, centred on row 2.5). The left-wall bench is the same art mirrored, its sleepers mirrored to face into the room.
+- Vending machine at (0.4, 4.55) and water cooler at (0.3, 3.95) on the left wall near the front.
+- Reception counter at (6.0, 3.4); magazine rack at (6.75, 1.6); plant at (3.2, 4.65).
+- The elevator on the left wall in the back corner (rows 0.05–1.05), as in the office, with the floor indicator above it.
 - Waiting sessions use the existing nap pose (`salaryman_nap_*`): no new character animations.
 
 **Rules for both floors.**
@@ -379,7 +379,7 @@ macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the
 **Prompt — 2F concept (style lock for the floor).**
 ```text
 [STYLE BLOCK]
-The second-floor waiting room of the same office, isometric, same room shape and camera as the office concept: three rows of long wooden benches with low backrests facing the viewer, a few salarymen dozing on them, a navy drink vending machine and a water cooler under two tall windows on the back-right wall, a small reception counter with a number-ticket machine and a blank now-serving board at the front right, a magazine rack and a potted plant on the left wall, elevator doors on the left wall with a blank floor-indicator plate, sage-green carpet, soft afternoon light.
+The second-floor waiting room of the same office, isometric, same room shape and camera as the office concept: long wooden benches with low backrests along the walls (two end to end under two tall windows on the back-right wall, one along the left wall), a few salarymen dozing on them, a navy drink vending machine and a water cooler on the left wall near the front, a small reception counter with a number-ticket machine and a blank now-serving board at the front right with a magazine rack beside it, a potted plant at the front, elevator doors on the left wall in the back corner with a blank floor-indicator plate, sage-green carpet, soft afternoon light.
 [REF: docs/art/references/ref_scene_01_<desc>.png] — take ONLY: palette, camera, room proportions.
 [AVOID line]
 ```

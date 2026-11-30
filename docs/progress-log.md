@@ -714,3 +714,38 @@
   - A new snapshot, `time-card-no-terminal`, in light and dark. App tests: 5 passing.
   - `scripts/e2e-check.sh` now starts with Enhanced Mode reading as on (the installer's golden settings) and checks all three states live: desktop session only → `noTerminalSession`; the same session as a terminal one → `waitingForData`; after the status line → `available`.
 - **Docs:** the Enhanced Mode guide gains "If the Time card stays empty"; PRD FR-14 notes that only terminal sessions run the status line.
+
+## 2026-11-29 — No sprite covers another: office and waiting room re-laid out
+- **Goal (Ian):** "make sure that there are no sprites that overlap".
+- **Found (on main, 9b4bbdc):**
+  - Name plates had no dark background: `setName` sized the plate only when the text changed, and `init` had already set it. White names sat on walls and props: "Payments API" disappeared into the filing cabinet.
+  - Desk neighbours stand one tile apart, 32 pt across and 16 pt up the screen, but a 14-character plate is 59 pt wide. Plates and bubbles stacked above heads covered the neighbour up-left: `PR ✓` over "Mobile app", `PR ✗` over "Infra", `!!` over "Analytics", and the "Design system", "Mobile app" and "Infra" plates crowding each other. The two islands also stacked on screen: island 1's front row sat exactly 32 pt above island 2's back row, so any plate above a head landed on the character behind.
+  - Stand spots were reused with `index % n` (3 per prop, 4 at the bucho), so a fourth session at the copier stood inside the first. The time-clock spots stood inside island 1's front desks. Bubbles sat only 10 above their character in z, so a desk in front could hide them.
+  - Waiting room: benches 1.2 tiles apart with seats 0.85 tiles apart, so plates and "Zzz" covered the sleepers on the bench behind.
+  - The new check, run on main, finds 104 overlaps in all-states, 642 in full-house and 58 in the full waiting room.
+- **Fix** (positions, plate and bubble placement, z-order; no art resized or renamed):
+  - Office (`OfficeLayout`):
+    - Two islands in an L. The window island runs along the window wall (columns 4.4–6.4); the wall island runs along the left wall (rows 2.5–4.5), with turned desks and mirrored sprites (the art guide's SW→SE mirror). The islands never stack on screen.
+    - `OverlayPlacement`: back rows (facing you) carry plate and bubble above the head, leaning away from the neighbour up-left (up-right on the wall island), so they land on the walls. Front rows (backs to you) carry them on the floor below their feet, with the bubble's tail pointing up. Bubble tails now point at their owner.
+    - The filing cabinet, copier and shredder stand on the window wall in the back corner. The time clock sits under the wall clock, and the elevator is beside it on the left wall. The bucho's desk faces the room from the front corner, with "YOU" beside it.
+    - One spot per prop and one at the bucho's desk. Anyone else waits at their desk with the same overlay (`AnimationCatalog.seatedClip`: typing, a raised hand with "!", or idle with the clock).
+    - Plates and bubbles draw 1,000 above their character, above every desk, prop and character.
+    - The elevator is now behind the desks, so arrivals walk out toward you (walk SW, or SE mirrored) and leavers walk away (NE or NW).
+  - Waiting room: benches line the walls, two end to end under the windows and one along the left wall (mirrored). The vending machine and water cooler stand on the left wall near the front, the rack by the reception counter, and the plant at the front.
+  - The plate background is drawn again (FR-18).
+- **The check:**
+  - `OfficeOverlapTests` walks the real scenes through every second of `Simulator/full-house.json` and `all-states.json`, and checks the full waiting room. The new timeline has 12 desks, 2 sessions in the break room and 10 waiting, all with 14-character plates; every prop gets crowded and every desk shows every state.
+  - `OfficeLayoutOverlapTests` checks every desk and stand spot against every other in every state, with worst-case plates and every bubble measured from real nodes. It also checks feet against furniture, the window zone and the waiting-room seats.
+  - Frames are what's painted: the art's opaque pixels, and shape paths plus half the stroke.
+- **Snapshots:** `office-all-states` re-recorded, with the sky pinned to noon UTC through `pinnedSkyDate` (the same hunk as #33). New: `office-full-house` (a pending-PR bubble at every desk) and `waiting-room-full`.
+- **Verified:**
+  - Core: 252 tests. App: 15 tests (`KaishaTests`); the XCUITest smoke suite didn't run because macOS Automation Mode is off.
+  - Lint, the sprite check and the contrast check pass; no colours changed.
+  - Live Debug renders of full-house (day sky, Reduce Motion) and of the waiting room.
+  - `scripts/desk-zones-check.sh` updated for the new window zone (desks 0–5).
+- **Left alone:**
+  - Walking paths: characters still cross desks and each other while they walk.
+  - Front-row characters show front-facing frames, because there is no seated NE art.
+  - The ink-coloured break-room sign on the dark background (contrast predates this change).
+  - The art guide's 2×1-tile final desk, which won't fit 12 desks on this floor.
+- **Docs:** PRD FR-18 (no sprite covers another) and §9.5 (one session per spot); art guide §3.9 (waiting-room layout, mirrored bench and desk); waiting-room guide (window zone).

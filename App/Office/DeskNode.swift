@@ -23,12 +23,13 @@ final class DeskNode: SKNode {
         position = base
         zPosition = IsoGrid.depth(base)
 
-        addChild(PlaceholderArt.isoPrism(center: slot.desk, size: OfficeLayout.deskSize, height: 12))
-        // Monitor sits on the far edge of the desk from its occupant.
-        let away: CGFloat = slot.facingAway ? -0.12 : 0.12
-        let monitorPoint = grid.point(slot.desk.x, slot.desk.y + away)
+        addChild(PlaceholderArt.isoPrism(center: slot.desk, size: slot.deskSize, height: 12))
+        // Monitor sits on the far edge of the desk from its occupant, the lamp at one end.
+        let away = CGPoint(x: (slot.desk.x - slot.seat.x) * 0.24, y: (slot.desk.y - slot.seat.y) * 0.24)
+        let monitorPoint = grid.point(slot.desk.x + away.x, slot.desk.y + away.y)
         screen.position = CGPoint(x: monitorPoint.x - base.x, y: monitorPoint.y - base.y + 18)
-        let lampPoint = grid.point(slot.desk.x - 0.35, slot.desk.y)
+        let alongColumns = slot.deskSize.width >= slot.deskSize.height
+        let lampPoint = grid.point(slot.desk.x - (alongColumns ? 0.35 : 0), slot.desk.y - (alongColumns ? 0 : 0.35))
         lamp.position = CGPoint(x: lampPoint.x - base.x, y: lampPoint.y - base.y + 15)
         addChild(screen)
         addChild(lamp)
@@ -72,7 +73,7 @@ final class BuchoDeskNode: SKNode {
         plate.position = CGPoint(x: -7, y: 16)
         addChild(plate)
         let you = PlaceholderArt.label("YOU", size: 7, color: PlaceholderArt.hankoRed, bold: true)
-        you.position = CGPoint(x: 0, y: -26)
+        you.position = OfficeLayout.youLabelOffset
         addChild(you)
     }
 

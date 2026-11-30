@@ -63,22 +63,40 @@ final class BubbleNode: SKNode {
 
     let kind: Kind
 
-    init(kind: Kind, reduceMotion: Bool = false) {
+    /// Box height; the tail adds `tailLength` toward the character and the bob lifts it `bob`.
+    static let height: CGFloat = 13
+    static let tailLength: CGFloat = 4
+    static let bob: CGFloat = 1.5
+
+    /// Box width for a kind (the widest is a pending PR, "PR ..").
+    static func width(of kind: Kind) -> CGFloat { max(14, CGFloat(kind.text.count) * 7 + 6) }
+
+    /// - Parameters:
+    ///   - pointingAt: the character's center line, in bubble coordinates (its tail goes there,
+    ///     clamped to the box).
+    ///   - fromBelow: the bubble hangs below the character (on the floor): the tail points up.
+    init(kind: Kind, pointingAt: CGFloat = 0, fromBelow: Bool = false, reduceMotion: Bool = false) {
         self.kind = kind
         super.init()
         let label = PlaceholderArt.label(kind.text, size: 9, color: kind.color, bold: true)
-        let width = max(14, CGFloat(kind.text.count) * 7 + 6)
-        let background = SKShapeNode(rectOf: CGSize(width: width, height: 13), cornerRadius: 4)
+        let width = Self.width(of: kind)
+        let background = SKShapeNode(rectOf: CGSize(width: width, height: Self.height), cornerRadius: 4)
         background.fillColor = .white
         background.strokeColor = kind.color
         background.lineWidth = 1
+        let x = min(max(pointingAt, -width / 2 + 5), width / 2 - 5)
+        let edge = (fromBelow ? 1 : -1) * Self.height / 2
+        let tip = edge + (fromBelow ? 1 : -1) * Self.tailLength
         let tail = PlaceholderArt.polygon(
-            [CGPoint(x: -2, y: -6), CGPoint(x: 2, y: -6), CGPoint(x: 0, y: -10)], fill: .white, stroke: kind.color)
+            [CGPoint(x: x - 2, y: edge), CGPoint(x: x + 2, y: edge), CGPoint(x: x, y: tip)], fill: .white,
+            stroke: kind.color)
+        tail.name = "tail"
+        background.name = "box"
         addChild(tail)
         addChild(background)
         addChild(label)
         let bob = SKAction.sequence([
-            .moveBy(x: 0, y: 1.5, duration: 0.5), .moveBy(x: 0, y: -1.5, duration: 0.5),
+            .moveBy(x: 0, y: Self.bob, duration: 0.5), .moveBy(x: 0, y: -Self.bob, duration: 0.5),
         ])
         if !reduceMotion { run(.repeatForever(bob), withKey: "bob") }
     }

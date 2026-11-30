@@ -153,7 +153,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - draggable, with 3 scales (1×, 2×, 3× of the 480×320 art canvas);
   - remembers its position per display, with an adjustable opacity and a click-through toggle;
   - renders at ≤ 30 fps, and pauses rendering when occluded or hidden.
-- **FR-18** An isometric office scene: the bucho's desk (you) at the front, 12 employee desks, and props per `docs/art/prompt-guide.md`. Each session is a salaryman with a name plate (session name, truncated to 14 chars), a tie color hashed from its project, and hair and suit colors hashed from the session (palette swap, `App/Resources/Sprites/palette-swap.json`). The windows show a city skyline that follows the local clock (day, dusk, night). Activities are animated per §9.5, with speech bubbles and badges as overlays.
+- **FR-18** An isometric office scene: the bucho's desk (you) at the front, 12 employee desks, and props per `docs/art/prompt-guide.md`. Each session is a salaryman with a name plate (session name, truncated to 14 chars), a tie color hashed from its project, and hair and suit colors hashed from the session (palette swap, `App/Resources/Sprites/palette-swap.json`). The windows show a city skyline that follows the local clock (day, dusk, night). Activities are animated per §9.5, with speech bubbles and badges as overlays. No sprite covers another: a name plate or bubble never covers another character, plate, bubble or sign, text never hides behind a prop, and no two characters share a spot (worst case: every desk full, 14-character plates, the widest bubble; checked by `OfficeOverlapTests` and `OfficeLayoutOverlapTests`). Depth that's meant to be there, like a character behind their own desk, is fine.
 - **FR-19** Accessibility:
   - Reduce Motion → static poses plus icon bubbles.
   - VoiceOver → each desk is an element labeled "<name>, <activity>, <elapsed>".
@@ -461,6 +461,8 @@ A signal older than its source's freshness window (hooks 120 s, agents 15 s, reg
 | `error` | Head in hands | `sweat_panic` | sweat drop |
 | `compacting` | Feeding the shredder | `shred` | — |
 | `rateLimited` | Staring at the time-card clock | `stare_clock` | clock |
+
+Each prop and the bucho's desk take one session at a time, first come, first served. The rest wait seated at their own desks with the same overlay (typing for the copier, filing cabinet and shredder; a raised hand with "!" for the bucho; idle with the clock for the time clock), so no two characters ever share a spot. The elevator is a doorway: sessions walk out of it toward their desks and back into it when they leave.
 
 ### 9.6 Concurrency
 - `IngestServer`, `RegistryWatcher`, `AgentsPoller`, `TranscriptTailer` and `PRWatcher` are actors emitting `SourceEvent`s into an `AsyncStream`.

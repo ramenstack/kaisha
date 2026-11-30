@@ -18,19 +18,17 @@ final class PropNode: SKNode {
         self.kind = kind
         super.init()
         let grid = OfficeLayout.grid
-        let center: CGPoint
+        let footprint: Footprint
         switch kind {
         case .copier:
-            center = OfficeLayout.copier
+            footprint = OfficeLayout.copier
             addChild(
-                PlaceholderArt.isoPrism(
-                    center: center, size: CGSize(width: 0.7, height: 0.55), height: 26, colors: .steel))
+                PlaceholderArt.isoPrism(center: footprint.center, size: footprint.size, height: 26, colors: .steel))
             activityLight.position = CGPoint(x: 0, y: 30)
         case .filingCabinet:
-            center = OfficeLayout.filingCabinet
+            footprint = OfficeLayout.filingCabinet
             addChild(
-                PlaceholderArt.isoPrism(
-                    center: center, size: CGSize(width: 0.55, height: 0.45), height: 34, colors: .steel))
+                PlaceholderArt.isoPrism(center: footprint.center, size: footprint.size, height: 34, colors: .steel))
             for drawer in 0..<4 {
                 let handle = SKShapeNode(rectOf: CGSize(width: 4, height: 1))
                 handle.fillColor = PlaceholderArt.outline
@@ -39,23 +37,21 @@ final class PropNode: SKNode {
                 addChild(handle)
             }
         case .shredder:
-            center = OfficeLayout.shredder
+            footprint = OfficeLayout.shredder
             addChild(
-                PlaceholderArt.isoPrism(
-                    center: center, size: CGSize(width: 0.4, height: 0.35), height: 16, colors: .charcoal))
+                PlaceholderArt.isoPrism(center: footprint.center, size: footprint.size, height: 16, colors: .charcoal))
             activityLight.position = CGPoint(x: 0, y: 19)
         case .timeClock:
-            center = OfficeLayout.timeClock
+            footprint = OfficeLayout.timeClock
             addChild(
-                PlaceholderArt.isoPrism(
-                    center: center, size: CGSize(width: 0.25, height: 0.45), height: 22, colors: .beige))
+                PlaceholderArt.isoPrism(center: footprint.center, size: footprint.size, height: 22, colors: .beige))
             let face = SKShapeNode(rectOf: CGSize(width: 6, height: 5))
             face.fillColor = .white
             face.strokeColor = PlaceholderArt.outline
             face.position = CGPoint(x: 2, y: 30)
             addChild(face)
         }
-        position = grid.point(center)
+        position = grid.point(footprint.center)
         zPosition = IsoGrid.depth(position)
         activityLight.fillColor = PlaceholderArt.doneGreen
         activityLight.strokeColor = .clear

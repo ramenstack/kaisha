@@ -42,8 +42,9 @@ public enum AnimationCatalog {
 
     public static func clip(for activity: Activity) -> AnimationClip {
         switch activity {
-        case .arriving: clip("walk", 6, .northEast, place: .elevator)
-        case .leaving: clip("walk", 6, .southWest, place: .elevator)
+        // The elevator is in the back corner: sessions walk in toward the viewer and out away from it.
+        case .arriving: clip("walk", 6, place: .elevator)
+        case .leaving: clip("walk", 6, .northEast, place: .elevator)
         case .thinking: clip("thinking", 4, overlay: .thinking)
         case .coding: clip("typing", 4)
         case .running: clip("copier", 4, .northEast, place: .copier)
@@ -60,6 +61,23 @@ public enum AnimationCatalog {
         case .rateLimited: clip("stareclock", 2, .northEast, place: .timeClock, overlay: .clock)
         case .unknown: clip("sitidle", 2, overlay: .unknown)
         }
+    }
+
+    /// The clip for a session that waits at its desk because its place is full (more sessions than
+    /// spots at the copier, the bucho's desk, …): seated, keeping the activity's overlay. Desk and
+    /// elevator activities are unchanged.
+    public static func seatedClip(for activity: Activity) -> AnimationClip {
+        let standing = clip(for: activity)
+        guard standing.place != .desk, standing.place != .elevator else { return standing }
+        let seated: AnimationClip =
+            switch activity {
+            case .needsPermission: clip("raisehand", 2)
+            case .rateLimited: clip("sitidle", 2)
+            default: clip("typing", 4)
+            }
+        return AnimationClip(
+            name: seated.name, facing: seated.facing, frameCount: seated.frameCount, fps: seated.fps,
+            loops: seated.loops, place: .desk, overlay: standing.overlay)
     }
 
     /// Every distinct clip the art needs (for sprite validation and preloading).

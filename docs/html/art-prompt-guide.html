@@ -594,7 +594,7 @@ Asset: a single isometric &lt;PROP&gt;, sized to sit on a 64x32 pixel floor tile
 <div class="table"><table>
 <thead><tr><th>Prop</th><th><code>&lt;FOOTPRINT&gt;</code></th><th><code>&lt;DETAILS&gt;</code></th><th>States / frames</th><th>Files</th></tr></thead>
 <tbody>
-<tr><td>Employee desk + monitor</td><td>2×1 tiles</td><td>Wooden desk, flat monitor, keyboard, a few papers, small mug.</td><td>monitor <code>off</code>, <code>on</code>, <code>glow</code> (cyan)</td><td><code>prop_desk_off_01.png</code>, <code>prop_desk_on_01.png</code>, <code>prop_desk_glow_01.png</code></td></tr>
+<tr><td>Employee desk + monitor</td><td>2×1 tiles</td><td>Wooden desk, flat monitor, keyboard, a few papers, small mug. The island along the left wall uses it mirrored.</td><td>monitor <code>off</code>, <code>on</code>, <code>glow</code> (cyan)</td><td><code>prop_desk_off_01.png</code>, <code>prop_desk_on_01.png</code>, <code>prop_desk_glow_01.png</code></td></tr>
 <tr><td>Office chair</td><td>1 tile</td><td>Black mesh office chair, facing SW. Plus a NE-facing version.</td><td>static</td><td><code>prop_chair_sw_01.png</code>, <code>prop_chair_ne_01.png</code></td></tr>
 <tr><td>Low partition</td><td>1 tile</td><td>Grey fabric partition, chest height.</td><td>static</td><td><code>prop_partition_static_01.png</code></td></tr>
 <tr><td>Filing cabinet</td><td>1 tile</td><td>Four-drawer grey steel cabinet, one drawer slightly open.</td><td>static</td><td><code>prop_filing_static_01.png</code></td></tr>
@@ -728,12 +728,12 @@ macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the
 <hr>
 <h3 id="39-waiting-room-floors-2f-待合室-3f-読書室">3.9 Waiting-room floors (2F 待合室, 3F 読書室)<a class="anchor" href="#39-waiting-room-floors-2f-待合室-3f-読書室" aria-label="Link to this section">#</a></h3>
 <p><strong>Purpose.</strong> Sessions quiet for 12 hours move from the office to the waiting room, a second floor reached by the same elevator (PRD FR-32). It opens in its own window (menu → <strong>Waiting Room…</strong>). Each floor is a 480×320 room on the office's 7×5 grid: same camera, wall height (96 px) and tile size, so every tile and prop above can be reused. The 2F waiting room is built (placeholder art in <code>App/WaitingRoom/WaitingRoomScene.swift</code>). The 3F reading room is <strong>planned</strong>: it opens when the 2F benches (nine seats) are full.</p>
-<p><strong>Layout (2F, grid coordinates as in <code>WaitingRoomLayout</code>).</strong></p>
+<p><strong>Layout (2F, grid coordinates as in <code>WaitingRoomLayout</code>).</strong> Benches line the walls, like the office's desk islands, so every sleeper's name plate and "Zzz" sit on a wall and never cover another sleeper (checked by <code>OfficeLayoutOverlapTests</code>).</p>
 <ul>
-<li>Three benches at rows 1.5, 2.7 and 3.9, each 2.5 tiles long and centred on column 3.3, with three seats on the front edge.</li>
-<li>Vending machine at (6.35, 0.45) and water cooler at (5.45, 0.35) on the back-right wall, under two tall windows.</li>
-<li>Reception counter at (6.0, 3.4); plant at (0.5, 0.5); magazine rack at (0.3, 2.6).</li>
-<li>The elevator on the left wall, as in the office, with the floor indicator above it.</li>
+<li>Three benches, each 2.5 tiles long with three seats one tile apart on the front edge: two end to end under the two tall windows on the back-right wall (centred on columns 2.45 and 5.45, row 0.35) and one along the left wall (column 0.35, centred on row 2.5). The left-wall bench is the same art mirrored, its sleepers mirrored to face into the room.</li>
+<li>Vending machine at (0.4, 4.55) and water cooler at (0.3, 3.95) on the left wall near the front.</li>
+<li>Reception counter at (6.0, 3.4); magazine rack at (6.75, 1.6); plant at (3.2, 4.65).</li>
+<li>The elevator on the left wall in the back corner (rows 0.05–1.05), as in the office, with the floor indicator above it.</li>
 <li>Waiting sessions use the existing nap pose (<code>salaryman_nap_*</code>): no new character animations.</li>
 </ul>
 <p><strong>Rules for both floors.</strong></p>
@@ -745,7 +745,7 @@ macOS app icon, 1024x1024, rounded-square (squircle) silhouette that follows the
 </ul>
 <p><strong>Prompt — 2F concept (style lock for the floor).</strong></p>
 <div class="code al-code"><div class="al-code__head"><span class="al-eyebrow">text</span><button type="button" class="al-code__copy" hidden>Copy command</button></div><pre><code class="language-text">[STYLE BLOCK]
-The second-floor waiting room of the same office, isometric, same room shape and camera as the office concept: three rows of long wooden benches with low backrests facing the viewer, a few salarymen dozing on them, a navy drink vending machine and a water cooler under two tall windows on the back-right wall, a small reception counter with a number-ticket machine and a blank now-serving board at the front right, a magazine rack and a potted plant on the left wall, elevator doors on the left wall with a blank floor-indicator plate, sage-green carpet, soft afternoon light.
+The second-floor waiting room of the same office, isometric, same room shape and camera as the office concept: long wooden benches with low backrests along the walls (two end to end under two tall windows on the back-right wall, one along the left wall), a few salarymen dozing on them, a navy drink vending machine and a water cooler on the left wall near the front, a small reception counter with a number-ticket machine and a blank now-serving board at the front right with a magazine rack beside it, a potted plant at the front, elevator doors on the left wall in the back corner with a blank floor-indicator plate, sage-green carpet, soft afternoon light.
 [REF: docs/art/references/ref_scene_01_&lt;desc&gt;.png] — take ONLY: palette, camera, room proportions.
 [AVOID line]</code></pre></div>
 <p><strong>Prompt — 3F concept (planned).</strong></p>

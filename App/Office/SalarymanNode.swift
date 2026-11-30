@@ -18,12 +18,18 @@ final class SalarymanNode: SKNode {
     private let nameLabel: SKLabelNode
     private let nameTag: SKShapeNode
     private var bubble: BubbleNode?
+    private var bubbleKind: BubbleNode.Kind?
+    private var reduceMotion = false
     private(set) var activityCode = ""
     private(set) var target: CGPoint?
-    private var facingAway = false
+    private(set) var facing: ScreenFacing = .southWest
+    private(set) var overlay: OverlayPlacement = .aboveRight
 
-    /// Name tag and bubble sit higher over a 32×48 sprite than over the shape figure.
-    private let headroom: CGFloat = SpriteLibrary.shared.hasArt ? 10 : 0
+    /// Plates and bubbles above the head sit higher over a 32×48 sprite than over the shape figure.
+    let headroom: CGFloat = SpriteLibrary.shared.hasArt ? 10 : 0
+
+    /// Plates and bubbles draw above every desk, prop and character, so no text hides behind them.
+    static let overlayZ: CGFloat = 1_000
 
     init(project: String, session: String, name: String) {
         body = SKShapeNode(rectOf: CGSize(width: 12, height: 14), cornerRadius: 2)
@@ -32,7 +38,8 @@ final class SalarymanNode: SKNode {
         document = SKShapeNode(rectOf: CGSize(width: 8, height: 10))
         shirt = SKShapeNode(rectOf: CGSize(width: 4, height: 5))
         tie = SKShapeNode(rectOf: CGSize(width: 2, height: 8))
-        nameLabel = PlaceholderArt.label(name, size: 6, color: .white, bold: true)
+        // Empty first: `setName` sizes the plate only when the text changes.
+        nameLabel = PlaceholderArt.label("", size: 6, color: .white, bold: true)
         nameTag = SKShapeNode()
         super.init()
         setName(name)
@@ -95,8 +102,8 @@ final class SalarymanNode: SKNode {
     private func addNameTag() {
         nameTag.fillColor = NSColor.black.withAlphaComponent(0.55)
         nameTag.strokeColor = .clear
-        nameTag.position = CGPoint(x: 0, y: 37 + headroom)
-        nameTag.zPosition = 400  // keep tags readable above desks in front
+        nameTag.position = lifted(overlay.plate)
+        nameTag.zPosition = Self.overlayZ
         nameTag.addChild(nameLabel)
         addChild(nameTag)
     }
@@ -104,7 +111,7 @@ final class SalarymanNode: SKNode {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    /// Name tag above the head (session name, max 14 characters).
+    /// The name plate (session name, max 14 characters; FR-18).
     func setName(_ name: String) {
         guard nameLabel.text != name else { return }
         nameLabel.text = name
@@ -114,20 +121,33 @@ final class SalarymanNode: SKNode {
             transform: nil)
     }
 
-    /// Back view (front row of an island, facing the desk away from the viewer).
-    func setFacingAway(_ away: Bool) {
-        guard away != facingAway else { return }
-        facingAway = away
-        head.fillColor = away ? PlaceholderArt.hair : PlaceholderArt.skin
-        shirt.isHidden = away
-        tie.isHidden = away
+    /// Which way the character faces: back view for the front row of an island, mirrored for
+    /// the turned island along the left wall and the requesters at the bucho's desk.
+    func setFacing(_ facing: ScreenFacing) {
+        guard facing != self.facing else { return }
+        self.facing = facing
+        head.fillColor = facing.isAway ? PlaceholderArt.hair : PlaceholderArt.skin
+        shirt.isHidden = facing.isAway
+        tie.isHidden = facing.isAway
+        figure.xScale = facing.isMirrored ? -1 : 1
+        sprite.xScale = facing.isMirrored ? -1 : 1
     }
 
-    /// Applies an activity: the catalog clip's pose, overlay and motion (PRD §9.5).
-    func apply(_ activity: Activity, reduceMotion: Bool) {
-        guard activity.visualKey != activityCode else { return }
-        activityCode = activity.visualKey
-        let clip = AnimationCatalog.clip(for: activity)
+    /// Where the plate and bubble go for the spot the character is at (or walking to).
+    func setOverlay(_ placement: OverlayPlacement) {
+        guard placement != overlay else { return }
+        overlay = placement
+        nameTag.position = lifted(placement.plate)
+        setBubble(bubbleKind, reduceMotion: reduceMotion)
+    }
+
+    /// Applies an activity: the catalog clip's pose, overlay and motion (PRD §9.5). `atDesk` keeps
+    /// a session whose place is full seated at its desk (`AnimationCatalog.seatedClip`).
+    func apply(_ activity: Activity, reduceMotion: Bool, atDesk: Bool = false) {
+        let key = activity.visualKey + (atDesk ? "@desk" : "")
+        guard key != activityCode else { return }
+        activityCode = key
+        let clip = atDesk ? AnimationCatalog.seatedClip(for: activity) : AnimationCatalog.clip(for: activity)
         figure.removeAllActions()
         figure.zRotation = 0
         figure.position = .zero
@@ -196,11 +216,46 @@ final class SalarymanNode: SKNode {
     private func setBubble(_ kind: BubbleNode.Kind?, reduceMotion: Bool) {
         bubble?.removeFromParent()
         bubble = nil
+        bubbleKind = kind
+        self.reduceMotion = reduceMotion
         guard let kind else { return }
-        let node = BubbleNode(kind: kind, reduceMotion: reduceMotion)
-        node.position = CGPoint(x: 0, y: 51 + headroom)
-        node.zPosition = 10
+        let node = BubbleNode(
+            kind: kind, pointingAt: -overlay.bubble.x, fromBelow: overlay.isBelow, reduceMotion: reduceMotion)
+        node.position = lifted(overlay.bubble)
+        node.zPosition = Self.overlayZ + 10
         addChild(node)
         bubble = node
+    }
+
+    /// Overlays above the head clear the taller sprite art too.
+    private func lifted(_ point: CGPoint) -> CGPoint {
+        CGPoint(x: point.x, y: point.y > 0 ? point.y + headroom : point.y)
+    }
+
+    // MARK: Frames (OfficeOverlapTests)
+
+    /// The name plate as painted, in this node's coordinates.
+    var plateFrame: CGRect {
+        Self.painted(nameTag).union(nameLabel.frame.offsetBy(dx: nameTag.position.x, dy: nameTag.position.y))
+    }
+
+    /// The bubble's box and tail as painted, raised by its bob, in this node's coordinates.
+    var bubbleFrames: [CGRect] {
+        guard let bubble else { return [] }
+        return bubble.children.compactMap { child -> CGRect? in
+            guard let shape = child as? SKShapeNode, child.name == "box" || child.name == "tail" else { return nil }
+            var frame = Self.painted(shape).offsetBy(dx: bubble.position.x, dy: bubble.position.y)
+            frame.size.height += BubbleNode.bob
+            return frame
+        }
+    }
+
+    /// A shape's path plus half its stroke, in its parent's coordinates. (`frame` adds about
+    /// 1.2 pt of antialiasing margin on every side that never gets painted.)
+    static func painted(_ shape: SKShapeNode) -> CGRect {
+        guard let path = shape.path else { return CGRect(origin: shape.position, size: .zero) }
+        let stroke = shape.strokeColor.alphaComponent > 0 ? shape.lineWidth / 2 : 0
+        return path.boundingBoxOfPath.insetBy(dx: -stroke, dy: -stroke)
+            .offsetBy(dx: shape.position.x, dy: shape.position.y)
     }
 }

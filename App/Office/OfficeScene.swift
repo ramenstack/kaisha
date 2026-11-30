@@ -18,6 +18,11 @@ final class OfficeScene: SKScene {
     private var skyline: Skyline?
     private var skyPhase: SkyPhase?
     private var lastSkyCheck: TimeInterval = 0
+    /// Pins the sky to one moment instead of the local clock (snapshots), read in `skyCalendar`.
+    var pinnedSkyDate: Date? {
+        didSet { refreshSky() }
+    }
+    var skyCalendar: Calendar = .current
     private let dimmer = SKShapeNode(rectOf: OfficeLayout.canvas)
     private let emptyLabel = PlaceholderArt.label("No one's at work yet", size: 11, color: .white, bold: true)
     private let hintLabel = PlaceholderArt.label("", size: 8, color: .white)
@@ -52,8 +57,8 @@ final class OfficeScene: SKScene {
     }
 
     /// Repaints the window views when the local clock moves to a new sky (day / dusk / night).
-    func refreshSky(at date: Date = .now, calendar: Calendar = .current) {
-        var phase = Skyline.phase(at: date, calendar: calendar)
+    func refreshSky(at date: Date = .now) {
+        var phase = Skyline.phase(at: pinnedSkyDate ?? date, calendar: skyCalendar)
         #if DEBUG
             phase = DebugRender.forcedSkyPhase ?? phase
         #endif
@@ -113,31 +118,13 @@ final class OfficeScene: SKScene {
             let seat = OfficeLayout.seat(forDesk: desk)
             let node = character(for: session, seat: seat, elevator: elevator)
             node.setName(displayName(session))
-            node.apply(session.activity, reduceMotion: reduceMotion)
+            let place = AnimationCatalog.clip(for: session.activity).place
+            let index = queues[place]?.firstIndex(of: session.id) ?? 0
+            // A full place (more sessions than spots) leaves the rest waiting at their desks.
+            let spot = OfficeLayout.standSpot(place, index: index)
+            node.apply(session.activity, reduceMotion: reduceMotion, atDesk: place != .desk && spot == nil)
             PerfTrace.activity("sprite", session: session.id, code: session.activity.code)
-            let clip = AnimationCatalog.clip(for: session.activity)
-            let index = queues[clip.place]?.firstIndex(of: session.id) ?? 0
-            switch clip.place {
-            case .desk:
-                node.move(to: seat, reduceMotion: reduceMotion) { [weak node] in
-                    node?.setFacingAway(slot.facingAway)
-                }
-            case .elevator where session.activity == .leaving:
-                node.setFacingAway(false)
-                node.move(to: elevator, reduceMotion: reduceMotion) { [weak node] in
-                    node?.run(.fadeOut(withDuration: 0.3))
-                }
-            case .elevator:
-                // Arriving: walk from the elevator to the desk.
-                node.setFacingAway(false)
-                node.move(to: seat, reduceMotion: reduceMotion) { [weak node] in
-                    node?.setFacingAway(slot.facingAway)
-                }
-            default:
-                guard let spot = OfficeLayout.standSpot(clip.place, index: index) else { continue }
-                node.setFacingAway(clip.facing == .northEast)
-                node.move(to: spot, reduceMotion: reduceMotion)
-            }
+            send(node, for: session, slot: slot, to: place == .elevator ? nil : spot, reduceMotion: reduceMotion)
         }
 
         for (place, prop) in props {
@@ -145,6 +132,41 @@ final class OfficeScene: SKScene {
         }
 
         updateOverlays(snapshot)
+    }
+
+    /// Walks a character to its stand spot, its desk, or in and out of the elevator, facing the
+    /// right way with its plate and bubble placed for where it ends up.
+    private func send(
+        _ node: SalarymanNode, for session: SessionState, slot: DeskSlot, to spot: StandSpot?, reduceMotion: Bool
+    ) {
+        let seat = OfficeLayout.grid.point(slot.seat)
+        let elevator = OfficeLayout.grid.point(OfficeLayout.elevator)
+        if session.activity == .leaving {
+            node.setOverlay(OfficeLayout.standSpot(.elevator, index: 0)?.overlay ?? slot.overlay)
+            node.setFacing(walkFacing(from: node.position, to: elevator, away: true))
+            node.move(to: elevator, reduceMotion: reduceMotion) { [weak node] in
+                node?.run(.fadeOut(withDuration: 0.3))
+            }
+        } else if let spot {
+            node.setOverlay(spot.overlay)
+            node.setFacing(spot.facing)
+            node.move(to: OfficeLayout.grid.point(spot.point), reduceMotion: reduceMotion)
+        } else {
+            // At the desk; arriving sessions walk out of the elevator to it first.
+            node.setOverlay(slot.overlay)
+            if session.activity == .arriving {
+                node.setFacing(walkFacing(from: node.position, to: seat, away: false))
+            }
+            node.move(to: seat, reduceMotion: reduceMotion) { [weak node] in
+                node?.setFacing(slot.facing)
+            }
+        }
+    }
+
+    /// Walk strips face SW (toward the viewer) or NE (away); mirroring turns them SE / NW.
+    private func walkFacing(from start: CGPoint, to end: CGPoint, away: Bool) -> ScreenFacing {
+        let right = end.x > start.x
+        return away ? (right ? .northEast : .northWest) : (right ? .southEast : .southWest)
     }
 
     private func character(for session: SessionState, seat: CGPoint, elevator: CGPoint) -> SalarymanNode {
@@ -201,10 +223,10 @@ final class OfficeScene: SKScene {
         deskNodes = OfficeLayout.slots.map { DeskNode(slot: $0) }
         deskNodes.forEach(addChild)
 
-        overflowLabel.position = CGPoint(x: 70, y: 14)
+        overflowLabel.position = OfficeLayout.overflowSign
         overflowLabel.zPosition = 2_000
         addChild(overflowLabel)
-        waitingLabel.position = CGPoint(x: OfficeLayout.canvas.width - 70, y: 14)
+        waitingLabel.position = OfficeLayout.waitingSign
         waitingLabel.zPosition = 2_000
         addChild(waitingLabel)
 
@@ -239,9 +261,9 @@ final class OfficeScene: SKScene {
 
         buildWindows(on: walls, grid: grid)
 
-        // Elevator door on the left wall.
-        let doorTop = grid.point(0, OfficeLayout.elevator.y - 0.5)
-        let doorBottom = grid.point(0, OfficeLayout.elevator.y + 0.5)
+        // Elevator door on the left wall, in the back corner.
+        let doorTop = grid.point(0, OfficeLayout.elevatorDoor.lowerBound)
+        let doorBottom = grid.point(0, OfficeLayout.elevatorDoor.upperBound)
         walls.addChild(
             PlaceholderArt.polygon(
                 [doorTop, doorBottom, up(doorBottom, 58), up(doorTop, 58)], fill: PlaceholderArt.elevator,
@@ -251,7 +273,7 @@ final class OfficeScene: SKScene {
         let clock = SKShapeNode(circleOfRadius: 7)
         clock.fillColor = .white
         clock.strokeColor = PlaceholderArt.ink
-        clock.position = up(grid.point(0, 1.6), 70)
+        clock.position = up(grid.point(0, OfficeLayout.wallClockRow), 70)
         walls.addChild(clock)
         addChild(walls)
         refreshSky()

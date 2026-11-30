@@ -59,8 +59,9 @@ PY
 expect() {
     python3 -I - "$STATE" "$@" <<'PY' || failures=$((failures + 1))
 import json, sys
-# OfficeLayout.desksByWindowDistance: its first half is the window zone.
-WINDOW = {0, 2, 4, 6, 8, 10}
+# OfficeLayout.desksByWindowDistance: its first half is the window zone, the window island's six
+# desks (0-5; OfficeLayoutOverlapTests.testWindowZoneIsTheWindowIsland pins it).
+WINDOW = {0, 1, 2, 3, 4, 5}
 state_path, label, *wants = sys.argv[1:]
 sessions = {s["name"]: s for s in json.load(open(state_path))["sessions"]}
 def zone(desk):

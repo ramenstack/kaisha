@@ -71,9 +71,28 @@ final class SnapshotTests: XCTestCase {
             .appending(path: "Simulator/all-states.json")
         let timeline = try SimulatorTimeline.parse(Data(contentsOf: url))
         let scene = OfficeScene()
-        scene.refreshSky(
-            at: Self.utc.date(bySettingHour: 12, minute: 0, second: 0, of: Self.now) ?? Self.now, calendar: Self.utc)
+        // Pinned: the scene's update loop would otherwise repaint the sky from the real clock.
+        scene.skyCalendar = Self.utc
+        scene.pinnedSkyDate = Self.utc.date(bySettingHour: 12, minute: 0, second: 0, of: Self.now) ?? Self.now
         scene.apply(timeline.snapshot(at: 30, now: Self.now), reduceMotion: true)
         try await Snapshot.assertScene("office-all-states", scene: scene)
+    }
+
+    /// Every desk, the break room and the waiting room full, each desk showing the widest bubble
+    /// (a pending PR) under a 14-character plate.
+    func testOfficeSceneFullHouse() async throws {
+        let timeline = try OfficeOverlapTests.timeline("full-house")
+        let scene = OfficeScene()
+        scene.skyCalendar = Self.utc
+        scene.pinnedSkyDate = Self.utc.date(bySettingHour: 12, minute: 0, second: 0, of: Self.now) ?? Self.now
+        scene.apply(timeline.snapshot(at: 49, now: Self.now), reduceMotion: true)
+        try await Snapshot.assertScene("office-full-house", scene: scene)
+    }
+
+    func testWaitingRoomFull() async throws {
+        let timeline = try OfficeOverlapTests.timeline("full-house")
+        let scene = WaitingRoomScene()
+        scene.apply(timeline.snapshot(at: 49, now: Self.now).waitingRoom, removeAfterHours: 48, reduceMotion: true)
+        try await Snapshot.assertScene("waiting-room-full", scene: scene)
     }
 }
