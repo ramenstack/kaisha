@@ -1,7 +1,7 @@
 {
  "name": "full-house",
  "loop": true,
- "duration": 234,
+ "duration": 256,
  "limits": {
   "fiveHour": 97,
   "sevenDay": 64
@@ -81,7 +81,8 @@
    "key": "o11",
    "name": "Research spikes",
    "project": "research-spikes",
-   "branch": "feat/research-spikes"
+   "branch": "feat/research-spikes",
+   "quietHours": 13
   },
   {
    "key": "o12",
@@ -960,12 +961,7 @@
   {
    "at": 47.1,
    "session": "o11",
-   "activity": "waitingOnPR",
-   "pr": {
-    "number": 41,
-    "ci": "pending",
-    "review": "required"
-   }
+   "activity": "coding"
   },
   {
    "at": 47.2,
@@ -1100,12 +1096,7 @@
   {
    "at": 53.1,
    "session": "o11",
-   "activity": "waitingOnPR",
-   "pr": {
-    "number": 42,
-    "ci": "passing",
-    "review": "approved"
-   }
+   "activity": "coding"
   },
   {
    "at": 53.2,
@@ -1240,12 +1231,7 @@
   {
    "at": 59.1,
    "session": "o11",
-   "activity": "waitingOnPR",
-   "pr": {
-    "number": 43,
-    "ci": "failing",
-    "review": "changesRequested"
-   }
+   "activity": "coding"
   },
   {
    "at": 59.2,
@@ -1884,12 +1870,7 @@
   {
    "at": 107.1,
    "session": "o11",
-   "activity": "waitingOnPR",
-   "pr": {
-    "number": 44,
-    "ci": "none",
-    "review": "none"
-   }
+   "activity": "coding"
   },
   {
    "at": 107.2,
@@ -3702,6 +3683,70 @@
    "at": 226,
    "session": "o13",
    "activity": "done"
+  },
+  {
+   "at": 232,
+   "session": "o0",
+   "activity": "leaving"
+  },
+  {
+   "at": 242,
+   "session": "o0",
+   "activity": "arriving"
+  },
+  {
+   "at": 250,
+   "session": "o0",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 232,
+   "session": "o3",
+   "activity": "leaving"
+  },
+  {
+   "at": 242,
+   "session": "o3",
+   "activity": "arriving"
+  },
+  {
+   "at": 250,
+   "session": "o3",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 232,
+   "session": "o6",
+   "activity": "leaving"
+  },
+  {
+   "at": 242,
+   "session": "o6",
+   "activity": "arriving"
+  },
+  {
+   "at": 250,
+   "session": "o6",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 232,
+   "session": "o9",
+   "activity": "leaving"
+  },
+  {
+   "at": 242,
+   "session": "o9",
+   "activity": "arriving"
+  },
+  {
+   "at": 250,
+   "session": "o9",
+   "activity": "coding",
+   "target": "Checkout.swift"
   }
  ]
 }

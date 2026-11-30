@@ -93,8 +93,12 @@ struct DeskSlot {
     let facing: ScreenFacing
     let overlay: OverlayPlacement
 
+    /// Where the seat joins the aisles: behind the back row, in front of the front row.
+    let aisle: CGPoint
+
     /// Seated with their back to the viewer (front row of an island).
     var facingAway: Bool { facing.isAway }
+    var spot: FloorSpot { FloorSpot(point: seat, aisle: aisle, facing: facing, overlay: overlay) }
 }
 
 /// Where a session stands away from its desk (PRD §9.5), which way it faces and where its
@@ -104,6 +108,21 @@ struct StandSpot: Equatable {
     let point: CGPoint
     let facing: ScreenFacing
     let overlay: OverlayPlacement
+    /// Where the spot joins the aisles.
+    let aisle: CGPoint
+
+    var spot: FloorSpot { FloorSpot(point: point, aisle: aisle, facing: facing, overlay: overlay) }
+}
+
+/// Anywhere a character rests on the floor (a seat, a stand spot, the elevator doorway), with the
+/// aisle point it walks in and out by.
+struct FloorSpot: Equatable {
+    let point: CGPoint
+    let aisle: CGPoint
+    let facing: ScreenFacing
+    let overlay: OverlayPlacement
+    /// The elevator doorway on the way out: the character fades out there.
+    var vanishes = false
 }
 
 /// A piece of furniture: footprint center (grid) and size (columns × rows, tiles).
@@ -146,21 +165,21 @@ enum OfficeLayout {
             all.append(
                 DeskSlot(
                     desk: CGPoint(x: column, y: 0.95), deskSize: along, seat: CGPoint(x: column, y: 0.45),
-                    facing: .southWest, overlay: .aboveRight))
+                    facing: .southWest, overlay: .aboveRight, aisle: CGPoint(x: column, y: 0.13)))
             all.append(
                 DeskSlot(
                     desk: CGPoint(x: column, y: 1.45), deskSize: along, seat: CGPoint(x: column, y: 1.95),
-                    facing: .northEast, overlay: .belowLeft))
+                    facing: .northEast, overlay: .belowLeft, aisle: CGPoint(x: column, y: 2.3)))
         }
         for row in wallIslandRows {
             all.append(
                 DeskSlot(
                     desk: CGPoint(x: 0.95, y: row), deskSize: turned, seat: CGPoint(x: 0.45, y: row),
-                    facing: .southEast, overlay: .aboveLeft))
+                    facing: .southEast, overlay: .aboveLeft, aisle: CGPoint(x: 0.13, y: row)))
             all.append(
                 DeskSlot(
                     desk: CGPoint(x: 1.45, y: row), deskSize: turned, seat: CGPoint(x: 1.95, y: row),
-                    facing: .northWest, overlay: .belowRight))
+                    facing: .northWest, overlay: .belowRight, aisle: CGPoint(x: 2.3, y: row)))
         }
         return all.sorted { distanceToBucho($0.desk) < distanceToBucho($1.desk) }
     }()
@@ -182,13 +201,13 @@ enum OfficeLayout {
     static let copier = Footprint(center: CGPoint(x: 2.4, y: 0.355), size: CGSize(width: 0.7, height: 0.55))
     static let shredder = Footprint(center: CGPoint(x: 3.4, y: 0.255), size: CGSize(width: 0.4, height: 0.35))
     /// Under the wall clock (left wall, row 1.6).
-    static let timeClock = Footprint(center: CGPoint(x: 0.205, y: 1.6), size: CGSize(width: 0.25, height: 0.45))
-    static let wallClockRow: CGFloat = 1.6
+    static let timeClock = Footprint(center: CGPoint(x: 0.205, y: 1.25), size: CGSize(width: 0.25, height: 0.45))
+    static let wallClockRow: CGFloat = 1.25
 
     /// Elevator on the left wall in the back corner: where sessions arrive and leave.
     static let elevator = CGPoint(x: 0.4, y: 0.45)
     /// Rows the elevator door spans on the left wall.
-    static let elevatorDoor: ClosedRange<CGFloat> = 0.05...1.05
+    static let elevatorDoor: ClosedRange<CGFloat> = 0.05...0.95
 
     /// Office signs along the bottom edge (break room, waiting room).
     static let overflowSign = CGPoint(x: 70, y: 14)
@@ -203,18 +222,38 @@ enum OfficeLayout {
         case .desk: []
         case .bucho:
             // The requester faces the desk (SE, the hanko-request strip mirrored).
-            [StandSpot(point: CGPoint(x: 5.1, y: 4.8), facing: .southEast, overlay: .below(plate: -12, bubble: -12))]
+            [
+                StandSpot(
+                    point: CGPoint(x: 5.1, y: 4.8), facing: .southEast, overlay: .below(plate: -12, bubble: -12),
+                    aisle: CGPoint(x: 4.6, y: 4.35))
+            ]
         case .copier:
-            [StandSpot(point: CGPoint(x: 2.4, y: 0.95), facing: .northEast, overlay: .above(plate: 12, bubble: 12))]
+            [
+                StandSpot(
+                    point: CGPoint(x: 2.4, y: 0.95), facing: .northEast, overlay: .above(plate: 12, bubble: 12),
+                    aisle: CGPoint(x: 2.4, y: 1.4))
+            ]
         case .filing:
             // Leans further right: the elevator doorway is up-left of it.
-            [StandSpot(point: CGPoint(x: 1.4, y: 0.95), facing: .northEast, overlay: .above(plate: 28, bubble: 28))]
+            [
+                StandSpot(
+                    point: CGPoint(x: 1.4, y: 0.95), facing: .northEast, overlay: .above(plate: 28, bubble: 28),
+                    aisle: CGPoint(x: 1.4, y: 1.4))
+            ]
         case .shredder:
-            [StandSpot(point: CGPoint(x: 3.4, y: 0.75), facing: .northEast, overlay: .above(plate: 12, bubble: 12))]
+            [
+                StandSpot(
+                    point: CGPoint(x: 3.3, y: 0.75), facing: .northEast, overlay: .above(plate: 12, bubble: 12),
+                    aisle: CGPoint(x: 3.3, y: 1.4))
+            ]
         case .timeClock:
-            [StandSpot(point: CGPoint(x: 0.55, y: 1.6), facing: .northWest, overlay: .aboveLeft)]
+            [
+                StandSpot(
+                    point: CGPoint(x: 0.55, y: 1.25), facing: .northWest, overlay: .aboveLeft,
+                    aisle: CGPoint(x: 0.95, y: 1.4))
+            ]
         case .elevator:
-            [StandSpot(point: elevator, facing: .northWest, overlay: .aboveLeft)]
+            [StandSpot(point: elevator, facing: .northWest, overlay: .aboveLeft, aisle: CGPoint(x: 0.9, y: 0.75))]
         }
     }
 
@@ -224,6 +263,47 @@ enum OfficeLayout {
         if place == .elevator { return spots.first }
         return spots.indices.contains(index) ? spots[index] : nil
     }
+
+    /// The elevator doorway on the way out (leavers fade out there).
+    static var doorwayOut: FloorSpot {
+        var spot = standSpots(.elevator)[0].spot
+        spot.vanishes = true
+        return spot
+    }
+
+    /// Aisles: links between waypoints (grid) that walks follow, so nobody walks through a desk, a
+    /// prop or anyone at a spot. Every link keeps `Aisles.spotClearance` from every seat and stand
+    /// spot and `Aisles.furnitureClearance` from furniture (`OfficeWalkTests`); each spot joins them
+    /// at its `aisle` point.
+    static let aisleLinks: [(CGPoint, CGPoint)] = {
+        func p(_ c: CGFloat, _ r: CGFloat) -> CGPoint { CGPoint(x: c, y: r) }
+        var links: [(CGPoint, CGPoint)] = [
+            // Back corner: from the elevator to the corridor in front of the props.
+            (p(0.9, 0.75), p(0.95, 1.4)), (p(0.95, 1.4), p(1.4, 1.4)), (p(1.4, 1.4), p(2.4, 1.4)),
+            (p(2.4, 1.4), p(3.3, 1.4)), (p(3.3, 1.4), p(3.7, 1.4)),
+            // Down the left wall, behind the wall island's back row.
+            (p(0.95, 1.4), p(0.5, 1.85)), (p(0.5, 1.85), p(0.13, 2.15)), (p(0.13, 2.15), p(0.13, 2.5)),
+            // Between the shredder and the window island, then along the window wall behind its back row.
+            (p(3.7, 1.4), p(3.7, 0.75)), (p(3.7, 0.75), p(3.85, 0.45)), (p(3.85, 0.45), p(3.95, 0.13)),
+            (p(3.95, 0.13), p(4.4, 0.13)),
+            // In front of the window island's front row.
+            (p(3.7, 1.4), p(3.7, 1.95)), (p(3.7, 1.95), p(4.0, 2.3)), (p(4.0, 2.3), p(4.4, 2.3)),
+            // In front of the wall island's front row.
+            (p(2.4, 1.4), p(2.3, 2.5)),
+            // Across the middle to the bucho's desk, clear of the 部長 plate on it.
+            (p(4.0, 2.3), p(4.3, 3.3)), (p(2.3, 3.5), p(4.3, 3.3)), (p(4.3, 3.3), p(4.6, 4.35)),
+            (p(2.3, 4.5), p(4.6, 4.35)),
+        ]
+        for (first, second) in zip(wallIslandRows, wallIslandRows.dropFirst()) {
+            links.append((p(0.13, first), p(0.13, second)))
+            links.append((p(2.3, first), p(2.3, second)))
+        }
+        for (first, second) in zip(windowIslandColumns, windowIslandColumns.dropFirst()) {
+            links.append((p(first, 0.13), p(second, 0.13)))
+            links.append((p(first, 2.3), p(second, 2.3)))
+        }
+        return links
+    }()
 
     /// Everything a character must not stand inside, with names for test messages.
     static var furniture: [(name: String, footprint: Footprint)] {

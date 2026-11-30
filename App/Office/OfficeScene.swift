@@ -6,7 +6,7 @@ import SpriteKit
 final class OfficeScene: SKScene {
     private var deskNodes: [DeskNode] = []
     private var props: [AnimationClip.Place: PropNode] = [:]
-    private var characters: [String: SalarymanNode] = [:]
+    var characters: [String: SalarymanNode] = [:]
     /// An office window (city view) and where its slice of the skyline panorama starts.
     private struct WindowPane {
         let node: SKShapeNode
@@ -18,6 +18,11 @@ final class OfficeScene: SKScene {
     private var skyline: Skyline?
     private var skyPhase: SkyPhase?
     private var lastSkyCheck: TimeInterval = 0
+    /// Scene time for walks, and the frame time it last moved with.
+    var walkClock: TimeInterval = 0
+    private var lastFrame: TimeInterval?
+    /// Characters walking out after their session left the office (to the waiting room or home).
+    var departing: [SalarymanNode] = []
     /// Pins the sky to one moment instead of the local clock (snapshots), read in `skyCalendar`.
     var pinnedSkyDate: Date? {
         didSet { refreshSky() }
@@ -49,6 +54,10 @@ final class OfficeScene: SKScene {
 
     override func update(_ currentTime: TimeInterval) {
         PerfTrace.firstFrame()
+        // Walk time moves only while the scene runs (a hidden panel pauses walks mid-step).
+        if let lastFrame { walkClock += min(max(currentTime - lastFrame, 0), 0.1) }
+        lastFrame = currentTime
+        stepWalks()
         // The sky follows the local clock; checking twice a minute is plenty (and free when paused).
         if currentTime - lastSkyCheck >= 30 {
             lastSkyCheck = currentTime
@@ -85,14 +94,12 @@ final class OfficeScene: SKScene {
         let seated = snapshot.seated.filter { $0.deskIndex != nil }
         let liveIds = Set(seated.map(\.id))
         let waitingIds = Set(snapshot.waitingRoom.map(\.id))
-        let elevator = OfficeLayout.grid.point(OfficeLayout.elevator.x, OfficeLayout.elevator.y)
         for (id, node) in characters where !liveIds.contains(id) {
             characters[id] = nil
-            if waitingIds.contains(id), !reduceMotion {
-                // Off to the waiting room: walk to the elevator, then fade out.
-                node.move(to: elevator, reduceMotion: false) { [weak node] in
-                    node?.run(.sequence([.fadeOut(withDuration: 0.3), .removeFromParent()]))
-                }
+            if !reduceMotion, node.isOnFloor, waitingIds.contains(id) || node.goal?.vanishes == true {
+                // Off to the waiting room, or gone while walking out: walk to the elevator, fade out.
+                send(node, to: OfficeLayout.doorwayOut, reduceMotion: false)
+                departing.append(node)
             } else {
                 node.removeFromParent()
             }
@@ -115,16 +122,18 @@ final class OfficeScene: SKScene {
         for session in seated {
             guard let desk = session.deskIndex, desk < OfficeLayout.slots.count else { continue }
             let slot = OfficeLayout.slots[desk]
-            let seat = OfficeLayout.seat(forDesk: desk)
-            let node = character(for: session, seat: seat, elevator: elevator)
-            node.setName(displayName(session))
             let place = AnimationCatalog.clip(for: session.activity).place
             let index = queues[place]?.firstIndex(of: session.id) ?? 0
             // A full place (more sessions than spots) leaves the rest waiting at their desks.
             let spot = OfficeLayout.standSpot(place, index: index)
+            let goal =
+                session.activity == .leaving
+                ? OfficeLayout.doorwayOut : (place == .elevator ? nil : spot)?.spot ?? slot.spot
+            let node = character(for: session, at: goal, reduceMotion: reduceMotion)
+            node.setName(displayName(session))
             node.apply(session.activity, reduceMotion: reduceMotion, atDesk: place != .desk && spot == nil)
             PerfTrace.activity("sprite", session: session.id, code: session.activity.code)
-            send(node, for: session, slot: slot, to: place == .elevator ? nil : spot, reduceMotion: reduceMotion)
+            send(node, to: goal, reduceMotion: reduceMotion)
         }
 
         for (place, prop) in props {
@@ -134,45 +143,28 @@ final class OfficeScene: SKScene {
         updateOverlays(snapshot)
     }
 
-    /// Walks a character to its stand spot, its desk, or in and out of the elevator, facing the
-    /// right way with its plate and bubble placed for where it ends up.
-    private func send(
-        _ node: SalarymanNode, for session: SessionState, slot: DeskSlot, to spot: StandSpot?, reduceMotion: Bool
-    ) {
-        let seat = OfficeLayout.grid.point(slot.seat)
-        let elevator = OfficeLayout.grid.point(OfficeLayout.elevator)
-        if session.activity == .leaving {
-            node.setOverlay(OfficeLayout.standSpot(.elevator, index: 0)?.overlay ?? slot.overlay)
-            node.setFacing(walkFacing(from: node.position, to: elevator, away: true))
-            node.move(to: elevator, reduceMotion: reduceMotion) { [weak node] in
-                node?.run(.fadeOut(withDuration: 0.3))
-            }
-        } else if let spot {
-            node.setOverlay(spot.overlay)
-            node.setFacing(spot.facing)
-            node.move(to: OfficeLayout.grid.point(spot.point), reduceMotion: reduceMotion)
-        } else {
-            // At the desk; arriving sessions walk out of the elevator to it first.
-            node.setOverlay(slot.overlay)
-            if session.activity == .arriving {
-                node.setFacing(walkFacing(from: node.position, to: seat, away: false))
-            }
-            node.move(to: seat, reduceMotion: reduceMotion) { [weak node] in
-                node?.setFacing(slot.facing)
-            }
-        }
+    /// Sends a character to `goal`: at once with Reduce Motion, otherwise along the aisles once
+    /// its way is clear (`stepWalks`).
+    private func send(_ node: SalarymanNode, to goal: FloorSpot, reduceMotion: Bool) {
+        node.goal = goal
+        node.target = OfficeLayout.grid.point(goal.point)
+        guard reduceMotion else { return }
+        node.rest(at: goal)
+        node.inElevator = false
+        node.alpha = 1
+        if goal.vanishes { node.run(.fadeOut(withDuration: 0.3), withKey: "fade") }
     }
 
-    /// Walk strips face SW (toward the viewer) or NE (away); mirroring turns them SE / NW.
-    private func walkFacing(from start: CGPoint, to end: CGPoint, away: Bool) -> ScreenFacing {
-        let right = end.x > start.x
-        return away ? (right ? .northEast : .northWest) : (right ? .southEast : .southWest)
-    }
-
-    private func character(for session: SessionState, seat: CGPoint, elevator: CGPoint) -> SalarymanNode {
+    /// The session's character. A new one waits in the elevator if it's arriving (it walks out
+    /// when its way is clear), otherwise it appears where it belongs.
+    private func character(for session: SessionState, at goal: FloorSpot, reduceMotion: Bool) -> SalarymanNode {
         if let existing = characters[session.id] { return existing }
         let node = SalarymanNode(project: session.project, session: session.id, name: session.plateLabel)
-        node.place(at: session.activity == .arriving ? elevator : seat)
+        if session.activity == .arriving, !reduceMotion {
+            node.waitInElevator()
+        } else {
+            node.rest(at: goal)
+        }
         addChild(node)
         characters[session.id] = node
         return node

@@ -274,7 +274,7 @@ Sprite animation strip for the SAME character as the attached base sheet. <N> fr
 | sit_thinking | 4 | SW | seated, hand on chin, eyes look up, slight head tilt back and forth | thinking (+ "…" bubble from UI) | `salaryman_thinking_sw_01..04.png` |
 | stand_copier | 4 | NE | standing, facing a machine, pressing a button then waiting, slight weight shift | running a command / tests | `salaryman_copier_ne_01..04.png` |
 | stand_filing | 4 | NE | standing, pulling a folder from a drawer, flipping pages | reading / searching | `salaryman_filing_ne_01..04.png` |
-| walk | 6 | SW and NE (two strips) | walk cycle, arms swing opposite to legs, briefcase NOT carried | moving between spots, enter/exit via elevator | `salaryman_walk_sw_01..06.png`, `salaryman_walk_ne_01..06.png` |
+| walk | 6 | SW and NE (two strips; code mirrors them for SE and NW) | walk cycle, arms swing opposite to legs, briefcase NOT carried | moving between spots along the aisles, enter/exit via elevator | `salaryman_walk_sw_01..06.png`, `salaryman_walk_ne_01..06.png` |
 | stand_hanko_request | 2 | SW | standing upright, holding a document out with both hands toward someone in front, small polite bow on frame 2 | needs permission (waiting for your hanko); code mirrors it to face SE toward the bucho's desk at the head of the desk islands | `salaryman_hankorequest_sw_01..02.png` |
 | raise_hand | 2 | SW | seated, one hand raised high, frame 2 hand waves slightly | question for you (+ "?" bubble) | `salaryman_raisehand_sw_01..02.png` |
 | sit_wait_pr | 2 | SW | seated, glancing at wristwatch, frame 2 lowers arm and sighs | waiting on PR (tray + CI badge from UI/props) | `salaryman_waitpr_sw_01..02.png` |

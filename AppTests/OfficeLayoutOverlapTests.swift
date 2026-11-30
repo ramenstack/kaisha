@@ -33,7 +33,9 @@ final class OfficeLayoutOverlapTests: XCTestCase {
     // MARK: Office
 
     func testEverySpotIsClearOfEveryOtherInEveryState() {
-        let sprites = Self.officeSpots.flatMap(Self.sprites(at:))
+        // Not the elevator doorway: no plate or bubble shows there (arrivals wait inside and walk
+        // out with them hidden; leavers fade out). `OfficeWalkTests` checks bodies passing it.
+        let sprites = Self.officeSpots.filter { !$0.name.hasPrefix("elevator") }.flatMap(Self.sprites(at:))
         let texts = Self.officeTexts()
         var problems = Set<String>()
         for (index, mine) in sprites.enumerated() {

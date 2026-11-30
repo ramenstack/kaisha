@@ -84,23 +84,47 @@ final class OfficeOverlapTests: XCTestCase {
 
     /// Every overlap in `scene` (see the class comment), as readable sentences.
     static func overlaps(in scene: SKScene) -> [String] {
-        var characters: [Character] = []
-        var props: [Drawn] = []
-        for node in scene.children {
-            if let character = node as? SalarymanNode {
-                guard character.activityCode != "leaving", !character.isHidden else { continue }
-                let name = plateText(character) ?? "?"
-                characters.append(
-                    Character(name: name, feet: character.position, parts: parts(of: character, named: name, in: scene))
-                )
-            } else if node is PropNode || node is DeskNode || node is BuchoDeskNode {
-                props.append(Drawn(owner: "\(type(of: node))", part: .prop, rect: painted(node), z: globalZ(node)))
+        let characters = characters(in: scene, includeLeavers: false)
+        var problems = overlayProblems(characters, in: scene)
+        for (index, character) in characters.enumerated() {
+            for other in characters[(index + 1)...] {
+                let distance = gridDistance(character.feet, other.feet)
+                if distance < 0.5 {
+                    problems.append(
+                        "\(character.name) and \(other.name) stand on one spot (\(String(format: "%.2f", distance)) tiles)"
+                    )
+                }
             }
         }
+        return problems
+    }
+
+    /// The characters on screen: not hidden and not fading out (a leaver in the doorway).
+    /// `includeLeavers: false` also skips everyone walking out (the reduce-motion checks).
+    /// `bob`: room for the bubble's 1.5-pt bob when it isn't running (Reduce Motion renders).
+    static func characters(in scene: SKScene, includeLeavers: Bool, bob: CGFloat = 1.5) -> [Character] {
+        scene.children.compactMap { node -> Character? in
+            guard let character = node as? SalarymanNode, !character.isHidden, character.alpha >= 0.99,
+                includeLeavers || character.activityCode != "leaving"
+            else { return nil }
+            let name = plateText(character) ?? "?"
+            return Character(
+                name: name, feet: character.position, parts: parts(of: character, named: name, bob: bob, in: scene))
+        }
+    }
+
+    /// Plate and bubble rules for these characters: the canvas, their own plate, signs, props in
+    /// front, and every other character's body, plate and bubble.
+    static func overlayProblems(_ characters: [Character], in scene: SKScene) -> [String] {
+        let props = scene.children.compactMap { node -> Drawn? in
+            guard node is PropNode || node is DeskNode || node is BuchoDeskNode else { return nil }
+            return Drawn(owner: "\(type(of: node))", part: .prop, rect: painted(node), z: globalZ(node))
+        }
         let texts = signs(in: scene)
+        let canvas = CGRect(origin: .zero, size: scene.size)
         var problems: [String] = []
         for (index, character) in characters.enumerated() {
-            problems += alone(character, canvas: CGRect(origin: .zero, size: scene.size), texts: texts, props: props)
+            problems += alone(character, canvas: canvas, texts: texts, props: props)
             for other in characters[(index + 1)...] { problems += pair(character, other) }
         }
         return problems
@@ -143,13 +167,9 @@ final class OfficeOverlapTests: XCTestCase {
         return problems
     }
 
-    /// Two characters: never on one spot; plates and bubbles never over the other's anything.
+    /// Two characters: plates and bubbles never over the other's anything (bodies may overlap: depth).
     static func pair(_ lhs: Character, _ rhs: Character) -> [String] {
         var problems: [String] = []
-        let distance = gridDistance(lhs.feet, rhs.feet)
-        if distance < 0.5 {
-            problems.append("\(lhs.name) and \(rhs.name) stand on one spot (\(String(format: "%.2f", distance)) tiles)")
-        }
         for mine in lhs.parts {
             for theirs in rhs.parts where mine.part != .body || theirs.part != .body {
                 guard intersects(mine.rect, theirs.rect) else { continue }
@@ -160,13 +180,14 @@ final class OfficeOverlapTests: XCTestCase {
     }
 
     /// Body, plate and bubble of a character, in scene coordinates.
-    static func parts(of character: SalarymanNode, named name: String, in scene: SKScene) -> [Drawn] {
+    static func parts(of character: SalarymanNode, named name: String, bob: CGFloat, in scene: SKScene) -> [Drawn] {
         let origin = character.position
         let z = globalZ(character)
         var parts = [
             Drawn(owner: name, part: .body, rect: body(of: character).offsetBy(dx: origin.x, dy: origin.y), z: z)
         ]
         for child in character.children {
+            guard isVisible(child) else { continue }
             if let bubble = child as? BubbleNode {
                 // Box and tail separately (the bubble bobs up 1.5 pt), else the whole bubble.
                 let pieces = bubble.children.filter { $0.name == "box" || $0.name == "tail" }
@@ -178,7 +199,7 @@ final class OfficeOverlapTests: XCTestCase {
                     }
                 for frame in frames where !frame.isNull {
                     var raised = frame.offsetBy(dx: origin.x, dy: origin.y)
-                    raised.size.height += 1.5
+                    raised.size.height += bob
                     parts.append(Drawn(owner: name, part: .bubble, rect: raised, z: globalZ(bubble)))
                 }
             } else if let plate = child as? SKShapeNode, plate.children.contains(where: { $0 is SKLabelNode }) {

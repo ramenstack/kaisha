@@ -744,8 +744,27 @@
   - Live Debug renders of full-house (day sky, Reduce Motion) and of the waiting room.
   - `scripts/desk-zones-check.sh` updated for the new window zone (desks 0–5).
 - **Left alone:**
-  - Walking paths: characters still cross desks and each other while they walk.
+  - Walking paths: characters still cross desks and each other while they walk (fixed the same day, next entry).
   - Front-row characters show front-facing frames, because there is no seated NE art.
   - The ink-coloured break-room sign on the dark background (contrast predates this change).
   - The art guide's 2×1-tile final desk, which won't fit 12 desks on this floor.
 - **Docs:** PRD FR-18 (no sprite covers another) and §9.5 (one session per spot); art guide §3.9 (waiting-room layout, mirrored bench and desk); waiting-room guide (window zone).
+
+## 2026-11-29 — Walks follow the aisles: nobody walks through a desk or a person
+- **Ask (via the coordinating session, for Ian's goal):** "no sprites overlap" includes characters while they walk, so close the gap PR #34 had left alone.
+- **Found on PR #34's head (95c5c92):** walks were straight lines (`SKAction.move`), so characters walked through desks, props and each other. A burst of arrivals stacked twelve people in the elevator doorway. Nothing checked frames mid-walk.
+- **Fix:**
+  - **Aisles.** `OfficeLayout.aisleLinks` is a waypoint graph along the floor's aisles: the corridor in front of the props, the strips behind each back row, the aisles in front of each front row, and across the middle to the bucho's desk. Every seat and stand spot joins it at its own `aisle` point. Every link keeps 0.32 tiles from every spot (two 0.15-tile shadows) and 0.17 from furniture. `Aisles.route` takes the shortest way.
+  - **One walker at a time where ways cross.** The scene moves walkers itself, frame by frame (`OfficeScene+Walking`), on a clock that stops while the scene is paused. A walk starts only if its whole way keeps 0.35 tiles from every other walker at every moment, and a spot's clearance from everyone standing still. Otherwise the character waits its turn where it is: an arrival waits in the elevator, out of sight. A character whose goal changes mid-walk finishes the walk, then goes on.
+  - **Plates and bubbles.** They hide while a character walks or waits to move on, and show once it's home. A resting character's plate and bubble also hide while a walker, or a leaver in the doorway, passes under them.
+  - **Walk strips.** Walkers show the SW or NE walk strip, facing the way they go (mirrored for SE and NW), and their pose returns when they arrive. Leavers walk to the doorway and fade out there. Sessions that leave the office (to the waiting room or home) finish their walk out.
+  - **Room changes.** The time clock and the wall clock move up the left wall (row 1.6 → 1.25), so the way behind the wall island stays open. The elevator door narrows (rows 0.05–0.95), the shredder spot moves 0.1 left (3.4 → 3.3), and the aisle to the bucho's desk keeps clear of the 部長 plate.
+- **The check:**
+  - `OfficeWalkTests` plays full-house and all-states with motion on, stepped 1/15 s (frames run through `SKRenderer`, without a view). Each frame: no footprint enters a desk, prop or another footprint, and the plate and bubble rules hold for everything on screen, leavers included until they fade in the doorway. It also asserts that walks happened (123 in full-house, 99 in all-states) and that nobody waited over 12 s for a clear way (longest: 5.9 s and 7.9 s).
+  - `OfficeAisleTests` checks every link's clearance and that every spot reaches every other.
+  - `Simulator/full-house.json` gains a leave-and-return phase (four sessions at once). One desk session (o11) is 13 h quiet, so it walks out to the waiting room and back.
+  - On 95c5c92 the walk check finds 474 overlaps (full-house) and 403 (all-states); now 0 and 0.
+- **Snapshots:** `office-all-states`, `office-full-house` and `waiting-room-full` re-recorded for the moved clock, door and shredder spot. Reviewed, along with live Debug renders with motion on.
+- **Verified:** core: 252 tests. App: 18 tests (`KaishaTests`); the XCUITest smoke suite didn't run because Automation Mode is off. Lint, the sprite check and the contrast check pass; `scripts/desk-zones-check.sh` passes live.
+- **Still left alone:** front-row characters show front-facing seated frames (no NE seated art); the ink-coloured break-room sign; the art guide's 2×1-tile final desk.
+

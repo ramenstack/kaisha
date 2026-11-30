@@ -21,7 +21,23 @@ final class SalarymanNode: SKNode {
     private var bubbleKind: BubbleNode.Kind?
     private var reduceMotion = false
     private(set) var activityCode = ""
-    private(set) var target: CGPoint?
+    /// The current activity and whether it waits at the desk (its pose returns after a walk).
+    private var pose: (activity: Activity, atDesk: Bool)?
+    let sessionId: String
+    /// Where the character is headed, in scene coordinates (the hit layer aims there).
+    var target: CGPoint?
+    /// Where it rests on the floor when not walking, and where it should be.
+    var resting: FloorSpot?
+    var goal: FloorSpot?
+    /// The walk under way (`OfficeScene` moves it frame by frame), when it started waiting for
+    /// its way to clear, and which walk strip it shows.
+    var walk: Walk?
+    var walkingTo: FloorSpot?
+    var waitingSince: TimeInterval?
+    var walkStrip: String?
+    /// Arriving, not yet out of the elevator: off the floor until its walk starts.
+    var inElevator = false
+    private(set) var overlaysShown = true
     private(set) var facing: ScreenFacing = .southWest
     private(set) var overlay: OverlayPlacement = .aboveRight
 
@@ -32,6 +48,7 @@ final class SalarymanNode: SKNode {
     static let overlayZ: CGFloat = 1_000
 
     init(project: String, session: String, name: String) {
+        sessionId = session
         body = SKShapeNode(rectOf: CGSize(width: 12, height: 14), cornerRadius: 2)
         head = SKShapeNode(circleOfRadius: 5.5)
         arm = SKShapeNode(rectOf: CGSize(width: 3, height: 10), cornerRadius: 1)
@@ -147,7 +164,22 @@ final class SalarymanNode: SKNode {
         let key = activity.visualKey + (atDesk ? "@desk" : "")
         guard key != activityCode else { return }
         activityCode = key
+        pose = (activity, atDesk)
         let clip = atDesk ? AnimationCatalog.seatedClip(for: activity) : AnimationCatalog.clip(for: activity)
+        setBubble(clip.overlay.map(BubbleNode.Kind.init(overlay:)), reduceMotion: reduceMotion)
+        // A walker keeps its walk strip; the pose plays when it arrives.
+        if walk == nil { play(clip, reduceMotion: reduceMotion) }
+    }
+
+    /// The activity's pose again (after a walk).
+    func playPose() {
+        guard let pose else { return }
+        let clip =
+            pose.atDesk ? AnimationCatalog.seatedClip(for: pose.activity) : AnimationCatalog.clip(for: pose.activity)
+        play(clip, reduceMotion: reduceMotion)
+    }
+
+    func play(_ clip: AnimationClip, reduceMotion: Bool) {
         figure.removeAllActions()
         figure.zRotation = 0
         figure.position = .zero
@@ -156,8 +188,6 @@ final class SalarymanNode: SKNode {
         arm.zRotation = 0
         document.isHidden = true
         cup.isHidden = true
-        setBubble(clip.overlay.map(BubbleNode.Kind.init(overlay:)), reduceMotion: reduceMotion)
-
         if let frames = SpriteLibrary.shared.frames(for: clip) {
             playSprite(frames, clip: clip, reduceMotion: reduceMotion)
             return
@@ -167,37 +197,7 @@ final class SalarymanNode: SKNode {
         placeholderPose(clip.name, reduceMotion: reduceMotion)
     }
 
-    /// Walks (or jumps, with Reduce Motion) to `point`, then runs `completion`.
-    func move(to point: CGPoint, reduceMotion: Bool, completion: (() -> Void)? = nil) {
-        guard target != point else {
-            if action(forKey: "walk") == nil { completion?() }
-            return
-        }
-        target = point
-        removeAction(forKey: "walk")
-        let distance = hypot(point.x - position.x, point.y - position.y)
-        if reduceMotion || distance < 1 {
-            position = point
-            zPosition = IsoGrid.depth(point) + 0.5
-            completion?()
-            return
-        }
-        let walk = SKAction.customAction(withDuration: distance / 45) { node, elapsed in
-            _ = elapsed
-            node.zPosition = IsoGrid.depth(node.position) + 0.5
-        }
-        let move = SKAction.move(to: point, duration: distance / 45)
-        move.timingMode = .easeInEaseOut
-        let finish = SKAction.run { [weak self] in
-            guard let self else { return }
-            self.zPosition = IsoGrid.depth(point) + 0.5
-            completion?()
-        }
-        run(.sequence([.group([move, walk]), finish]), withKey: "walk")
-    }
-
     func place(at point: CGPoint) {
-        removeAction(forKey: "walk")
         target = point
         position = point
         zPosition = IsoGrid.depth(point) + 0.5
@@ -223,8 +223,17 @@ final class SalarymanNode: SKNode {
             kind: kind, pointingAt: -overlay.bubble.x, fromBelow: overlay.isBelow, reduceMotion: reduceMotion)
         node.position = lifted(overlay.bubble)
         node.zPosition = Self.overlayZ + 10
+        node.isHidden = !overlaysShown
         addChild(node)
         bubble = node
+    }
+
+    /// Shows or hides the plate and bubble (hidden while walking, or making way for a walker).
+    func setOverlaysShown(_ shown: Bool) {
+        guard shown != overlaysShown else { return }
+        overlaysShown = shown
+        nameTag.isHidden = !shown
+        bubble?.isHidden = !shown
     }
 
     /// Overlays above the head clear the taller sprite art too.

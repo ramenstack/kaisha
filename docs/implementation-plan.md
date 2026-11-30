@@ -125,7 +125,7 @@
 - [x] ✓ completed 2026-11-27 Waiting room: sessions quiet 12 h+ leave their desks; any activity brings them back (FR-32; requested by Ian)
 - [x] ✓ completed 2026-11-27 Waiting Room window (2F lounge, thresholds, list), removal after 48 h there, desks by activity near the windows, and the 2F/3F floor art prompts (FR-32, FR-33; requested by Ian)
 - [x] ✓ completed 2026-11-28 Free and open source: no pricing, trial or license activation. `LICENSE` (MIT), `LICENSE-ASSETS.md` (CC BY 4.0), `TRADEMARKS.md`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md` (DCO), ADR-0006 (decided by Ian)
-- [x] ✓ completed 2026-11-29 No sprite covers another: office and waiting room re-laid out so no plate, bubble or character covers another, checked over every desk, state and spot (FR-18; requested by Ian)
+- [x] ✓ completed 2026-11-29 No sprite covers another: office and waiting room re-laid out so no plate, bubble or character covers another, checked over every desk, state and spot, and walks follow the aisles without bumping anyone, checked frame by frame (FR-18; requested by Ian)
 - [ ] Privacy statement ("Kaisha collects nothing"; what Sparkle and `gh` send) in the README, the site and the About window
 - [ ] Ship `LICENSE` and `THIRD_PARTY_NOTICES.md` in the app bundle, with an Acknowledgements view in About (required before the first public release)
 - [ ] [MANUAL] Make the repository public: run gitleaks over the full history first, then turn on private vulnerability reporting (PRD Open Question 9)
