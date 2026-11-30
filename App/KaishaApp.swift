@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                     card: TimeCard.make(limits: nil, enhancedModeOn: true, terminalSessionOpen: false, now: now)
                 ).padding(10)
             }
-            DebugGallery.render("session-card", size: CGSize(width: 300, height: 190), delay: .seconds(10)) {
+            DebugGallery.render("session-card", size: CGSize(width: 300, height: 210), delay: .seconds(10)) {
                 if let session = store.snapshot.allSessions.first(where: { $0.usage != nil })
                     ?? store.snapshot.allSessions.first
                 {

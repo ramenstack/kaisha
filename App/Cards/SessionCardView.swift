@@ -1,7 +1,7 @@
 import KaishaCore
 import SwiftUI
 
-/// The hover card (FR-22): who, where, what, how long, how much, and the PR.
+/// The hover card (FR-22): who, where, what, how long, how much, the prompt cache, and the PR.
 struct SessionCardView: View {
     let session: SessionState
     let displayName: String
@@ -45,6 +45,9 @@ struct SessionCardView: View {
             }
             .font(.caption)
             .foregroundStyle(Theme.textMuted)
+            if let cache = session.promptCache {
+                PromptCacheLine(cache: cache)
+            }
             if let pr = session.pr {
                 HStack(spacing: 6) {
                     Image(systemName: "tray.full.fill").foregroundStyle(
