@@ -24,7 +24,7 @@ The widget shows only the sessions at work. Waiting sessions still count toward 
 
 "Quiet" means idle, napping, or idle with an open pull request. A session that needs you, is working, hit an error or is rate limited never counts as quiet.
 
-**Near the windows.** The six desks nearest the three windows (the first island's two rows) are for active sessions; the other six are for quiet ones.
+**Near the windows.** The six desks of the window island (along the window wall, desks 0–5) are for active sessions; the six of the wall island along the left wall are for quiet ones.
 - A session keeps its desk while that desk is in its zone.
 - When it changes zone, it walks to a free desk in the new zone: the nearest window desk, or the farthest back desk.
 - If that zone is full, it stays put.

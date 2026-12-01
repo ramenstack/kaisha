@@ -751,3 +751,56 @@
   - Core: new suites "Prompt cache" (TTL table, anchor, later responses, subagents, mid-file reads) and "Cache countdown" (text and level table; ticks land exactly where the line changes). The fixture transcript test checks the cache too. 256 passing.
   - App: a new `prompt-cache` snapshot (warm, ending soon, cold) in light and dark. 6 passing, at 20:56 local, which the office scene used to fail.
   - `scripts/e2e-check.sh` gives the fixture's cache writes the 1-hour breakdown and checks the countdown live: "3600 s TTL, cold in 54 min". `e2e: OK`.
+
+## 2026-11-29 — No sprite covers another: office and waiting room re-laid out
+- **Goal (Ian):** "make sure that there are no sprites that overlap".
+- **Found (on main, 9b4bbdc):**
+  - Name plates had no dark background: `setName` sized the plate only when the text changed, and `init` had already set it. White names sat on walls and props: "Payments API" disappeared into the filing cabinet.
+  - Desk neighbours stand one tile apart, 32 pt across and 16 pt up the screen, but a 14-character plate is 59 pt wide. Plates and bubbles stacked above heads covered the neighbour up-left: `PR ✓` over "Mobile app", `PR ✗` over "Infra", `!!` over "Analytics", and the "Design system", "Mobile app" and "Infra" plates crowding each other. The two islands also stacked on screen: island 1's front row sat exactly 32 pt above island 2's back row, so any plate above a head landed on the character behind.
+  - Stand spots were reused with `index % n` (3 per prop, 4 at the bucho), so a fourth session at the copier stood inside the first. The time-clock spots stood inside island 1's front desks. Bubbles sat only 10 above their character in z, so a desk in front could hide them.
+  - Waiting room: benches 1.2 tiles apart with seats 0.85 tiles apart, so plates and "Zzz" covered the sleepers on the bench behind.
+  - The new check, run on main, finds 104 overlaps in all-states, 642 in full-house and 58 in the full waiting room.
+- **Fix** (positions, plate and bubble placement, z-order; no art resized or renamed):
+  - Office (`OfficeLayout`):
+    - Two islands in an L. The window island runs along the window wall (columns 4.4–6.4); the wall island runs along the left wall (rows 2.5–4.5), with turned desks and mirrored sprites (the art guide's SW→SE mirror). The islands never stack on screen.
+    - `OverlayPlacement`: back rows (facing you) carry plate and bubble above the head, leaning away from the neighbour up-left (up-right on the wall island), so they land on the walls. Front rows (backs to you) carry them on the floor below their feet, with the bubble's tail pointing up. Bubble tails now point at their owner.
+    - The filing cabinet, copier and shredder stand on the window wall in the back corner. The time clock sits under the wall clock, and the elevator is beside it on the left wall. The bucho's desk faces the room from the front corner, with "YOU" beside it.
+    - One spot per prop and one at the bucho's desk. Anyone else waits at their desk with the same overlay (`AnimationCatalog.seatedClip`: typing, a raised hand with "!", or idle with the clock).
+    - Plates and bubbles draw 1,000 above their character, above every desk, prop and character.
+    - The elevator is now behind the desks, so arrivals walk out toward you (walk SW, or SE mirrored) and leavers walk away (NE or NW).
+  - Waiting room: benches line the walls, two end to end under the windows and one along the left wall (mirrored). The vending machine and water cooler stand on the left wall near the front, the rack by the reception counter, and the plant at the front.
+  - The plate background is drawn again (FR-18).
+- **The check:**
+  - `OfficeOverlapTests` walks the real scenes through every second of `Simulator/full-house.json` and `all-states.json`, and checks the full waiting room. The new timeline has 12 desks, 2 sessions in the break room and 10 waiting, all with 14-character plates; every prop gets crowded and every desk shows every state.
+  - `OfficeLayoutOverlapTests` checks every desk and stand spot against every other in every state, with worst-case plates and every bubble measured from real nodes. It also checks feet against furniture, the window zone and the waiting-room seats.
+  - Frames are what's painted: the art's opaque pixels, and shape paths plus half the stroke.
+- **Snapshots:** `office-all-states` re-recorded, with the sky pinned to noon UTC through `pinnedSkyDate` (the same hunk as #33). New: `office-full-house` (a pending-PR bubble at every desk) and `waiting-room-full`.
+- **Verified:**
+  - Core: 252 tests. App: 15 tests (`KaishaTests`); the XCUITest smoke suite didn't run because macOS Automation Mode is off.
+  - Lint, the sprite check and the contrast check pass; no colours changed.
+  - Live Debug renders of full-house (day sky, Reduce Motion) and of the waiting room.
+  - `scripts/desk-zones-check.sh` updated for the new window zone (desks 0–5).
+- **Left alone:**
+  - Walking paths: characters still cross desks and each other while they walk (fixed the same day, next entry).
+  - Front-row characters show front-facing frames, because there is no seated NE art.
+  - The ink-coloured break-room sign on the dark background (contrast predates this change).
+  - The art guide's 2×1-tile final desk, which won't fit 12 desks on this floor.
+- **Docs:** PRD FR-18 (no sprite covers another) and §9.5 (one session per spot); art guide §3.9 (waiting-room layout, mirrored bench and desk); waiting-room guide (window zone).
+
+## 2026-11-29 — Walks follow the aisles: nobody walks through a desk or a person
+- **Ask (via the coordinating session, for Ian's goal):** "no sprites overlap" includes characters while they walk, so close the gap PR #34 had left alone.
+- **Found on PR #34's head (95c5c92):** walks were straight lines (`SKAction.move`), so characters walked through desks, props and each other. A burst of arrivals stacked twelve people in the elevator doorway. Nothing checked frames mid-walk.
+- **Fix:**
+  - **Aisles.** `OfficeLayout.aisleLinks` is a waypoint graph along the floor's aisles: the corridor in front of the props, the strips behind each back row, the aisles in front of each front row, and across the middle to the bucho's desk. Every seat and stand spot joins it at its own `aisle` point. Every link keeps 0.32 tiles from every spot (two 0.15-tile shadows) and 0.17 from furniture. `Aisles.route` takes the shortest way.
+  - **One walker at a time where ways cross.** The scene moves walkers itself, frame by frame (`OfficeScene+Walking`), on a clock that stops while the scene is paused. A walk starts only if its whole way keeps 0.35 tiles from every other walker at every moment, and a spot's clearance from everyone standing still. Otherwise the character waits its turn where it is: an arrival waits in the elevator, out of sight. A character whose goal changes mid-walk finishes the walk, then goes on.
+  - **Plates and bubbles.** They hide while a character walks or waits to move on, and show once it's home. A resting character's plate and bubble also hide while a walker, or a leaver in the doorway, passes under them.
+  - **Walk strips.** Walkers show the SW or NE walk strip, facing the way they go (mirrored for SE and NW), and their pose returns when they arrive. Leavers walk to the doorway and fade out there. Sessions that leave the office (to the waiting room or home) finish their walk out.
+  - **Room changes.** The time clock and the wall clock move up the left wall (row 1.6 → 1.25), so the way behind the wall island stays open. The elevator door narrows (rows 0.05–0.95), the shredder spot moves 0.1 left (3.4 → 3.3), and the aisle to the bucho's desk keeps clear of the 部長 plate.
+- **The check:**
+  - `OfficeWalkTests` plays full-house and all-states with motion on, stepped 1/15 s (frames run through `SKRenderer`, without a view). Each frame: no footprint enters a desk, prop or another footprint, and the plate and bubble rules hold for everything on screen, leavers included until they fade in the doorway. It also asserts that walks happened (123 in full-house, 99 in all-states) and that nobody waited over 12 s for a clear way (longest: 5.9 s and 7.9 s).
+  - `OfficeAisleTests` checks every link's clearance and that every spot reaches every other.
+  - `Simulator/full-house.json` gains a leave-and-return phase (four sessions at once). One desk session (o11) is 13 h quiet, so it walks out to the waiting room and back.
+  - On 95c5c92 the walk check finds 474 overlaps (full-house) and 403 (all-states); now 0 and 0.
+- **Snapshots:** `office-all-states`, `office-full-house` and `waiting-room-full` re-recorded for the moved clock, door and shredder spot. Reviewed, along with live Debug renders with motion on.
+- **Verified:** core: 252 tests. App: 18 tests (`KaishaTests`); the XCUITest smoke suite didn't run because Automation Mode is off. Lint, the sprite check and the contrast check pass; `scripts/desk-zones-check.sh` passes live.
+- **Still left alone:** front-row characters show front-facing seated frames (no NE seated art); the ink-coloured break-room sign; the art guide's 2×1-tile final desk.

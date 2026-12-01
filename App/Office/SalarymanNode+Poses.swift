@@ -106,8 +106,8 @@ extension SalarymanNode {
         sprite.removeAllActions()
         sprite.texture = frames[0]
         sprite.size = frames[0].size()
-        // The hanko request faces the bucho's desk: the SW strip mirrored to SE.
-        sprite.xScale = clip.name == "hankorequest" ? -1 : 1
+        // Mirroring (SE, NW) comes from `setFacing`: the hanko request faces the bucho's desk (SE).
+        sprite.xScale = facing.isMirrored ? -1 : 1
         guard !reduceMotion, frames.count > 1 else { return }
         let animate = SKAction.animate(with: frames, timePerFrame: 1 / clip.fps)
         sprite.run(clip.loops ? .repeatForever(animate) : animate)
