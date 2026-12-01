@@ -31,12 +31,14 @@ final class SmokeUITests: XCTestCase {
     nonisolated private var onboardingDone: URL { home.appending(path: "AppSupport/onboarding.json") }
 
     func testOnboardingRunsOnceAndRecordsCompletion() throws {
-        let app = launch()
+        // The always-on-top office panel can cover the welcome window's Next button; it did on a
+        // 2026-11-30 local run, so the click landed on the panel.
+        let app = launch(["KAISHA_PERF_PANEL": "hidden"])
         let welcome = app.windows["Welcome to Kaisha"]
         XCTAssertTrue(welcome.waitForExistence(timeout: 15), "onboarding should open on first run")
         XCTAssertTrue(welcome.staticTexts["What Kaisha reads"].waitForExistence(timeout: 5))
         welcome.buttons["Next"].click()
-        XCTAssertTrue(welcome.buttons["Review Enhanced Mode…"].waitForExistence(timeout: 5))
+        XCTAssertTrue(welcome.buttons["Review Enhanced Mode…"].waitForExistence(timeout: 5), onScreen(app))
         welcome.buttons["Next"].click()
         XCTAssertTrue(welcome.staticTexts["A few preferences"].waitForExistence(timeout: 5))
         welcome.buttons["Open the Office"].click()

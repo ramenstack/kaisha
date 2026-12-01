@@ -909,8 +909,13 @@
 - **What we found:**
   - During the checks for #36, the Debug build Ian had open closed without a crash report; the cause wasn't found.
   - A later run showed the tests don't quit an `/Applications` copy. They only terminate the copy they launch.
-  - The run after that failed one UI test, `testOnboardingRunsOnceAndRecordsCompletion`: a click on "Next" didn't reach the welcome window. The open Kaisha's always-on-top office panel can cover that window, as a comment in the UI tests already notes for the CI runner.
+  - The next two runs failed one UI test, `testOnboardingRunsOnceAndRecordsCompletion`: a click on "Next" didn't reach the welcome window. The test's own log names what covered the button:
+    - the test app's own always-on-top "Kaisha Office" panel;
+    - a full-screen Claude desktop window.
+    The click landed on the panel. The other onboarding test already hides that panel (`KAISHA_PERF_PANEL=hidden`) for this reason; this one didn't. Ian's own Kaisha was closed in the second of those runs, so it wasn't the cause, but its panel is always on top too.
+- **Fixed:** `testOnboardingRunsOnceAndRecordsCompletion` hides the office panel on its first launch, and the assertion that failed now says what's on screen.
 - **Built:** `scripts/verify.sh --job macos` now:
   - closes the Kaisha you have open (`/Applications` or a Debug build; a test build under `build/` is left alone) right before the app tests;
   - on exit, passed or failed, reopens that same `Kaisha.app` with `open -g`, with the run's temp `KAISHA_*` variables removed so it uses the real data.
 - **Docs:** the local-verify guide, and `verify.sh --help`.
+- **Verified:** the reopen happens on a failed run too. Kaisha was closed before the tests and reopened from `/Applications` afterwards, with none of the run's `KAISHA_*` variables in its environment.

@@ -1747,14 +1747,21 @@ Both change the gate, so using a local pass is Ian's call, and the merge rule ch
 <ul>
 <li>During the checks for #36, the Debug build Ian had open closed without a crash report; the cause wasn't found.</li>
 <li>A later run showed the tests don't quit an <code>/Applications</code> copy. They only terminate the copy they launch.</li>
-<li>The run after that failed one UI test, <code>testOnboardingRunsOnceAndRecordsCompletion</code>: a click on "Next" didn't reach the welcome window. The open Kaisha's always-on-top office panel can cover that window, as a comment in the UI tests already notes for the CI runner.</li>
+<li>The next two runs failed one UI test, <code>testOnboardingRunsOnceAndRecordsCompletion</code>: a click on "Next" didn't reach the welcome window. The test's own log names what covered the button:
+<ul>
+<li>the test app's own always-on-top "Kaisha Office" panel;</li>
+<li>a full-screen Claude desktop window.
+The click landed on the panel. The other onboarding test already hides that panel (<code>KAISHA_PERF_PANEL=hidden</code>) for this reason; this one didn't. Ian's own Kaisha was closed in the second of those runs, so it wasn't the cause, but its panel is always on top too.</li>
 </ul></li>
+</ul></li>
+<li><strong>Fixed:</strong> <code>testOnboardingRunsOnceAndRecordsCompletion</code> hides the office panel on its first launch, and the assertion that failed now says what's on screen.</li>
 <li><strong>Built:</strong> <code>scripts/verify.sh --job macos</code> now:
 <ul>
 <li>closes the Kaisha you have open (<code>/Applications</code> or a Debug build; a test build under <code>build/</code> is left alone) right before the app tests;</li>
 <li>on exit, passed or failed, reopens that same <code>Kaisha.app</code> with <code>open -g</code>, with the run's temp <code>KAISHA_*</code> variables removed so it uses the real data.</li>
 </ul></li>
 <li><strong>Docs:</strong> the local-verify guide, and <code>verify.sh --help</code>.</li>
+<li><strong>Verified:</strong> the reopen happens on a failed run too. Kaisha was closed before the tests and reopened from <code>/Applications</code> afterwards, with none of the run's <code>KAISHA_*</code> variables in its environment.</li>
 </ul>
 </article>
 </main>
