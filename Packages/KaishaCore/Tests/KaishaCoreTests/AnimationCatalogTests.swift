@@ -48,4 +48,42 @@ struct AnimationCatalogTests {
         #expect(AnimationCatalog.clip(for: .delegating(count: 3)).overlay == .helpers(3))
         #expect(AnimationCatalog.clip(for: .done).loops == false)
     }
+
+    @Test("arrivals walk out of the back-corner elevator toward the viewer, leavers walk back in")
+    func walkFacing() {
+        #expect(AnimationCatalog.clip(for: .arriving).facing == .southWest)
+        #expect(AnimationCatalog.clip(for: .leaving).facing == .northEast)
+    }
+
+    /// An activity whose place can be full, and the seated clip it falls back to.
+    struct Fallback: Sendable {
+        let activity: Activity
+        let name: String
+        let overlay: AnimationClip.Overlay?
+    }
+
+    @Test(
+        "a session whose place is full waits seated at its desk, keeping its overlay",
+        arguments: [
+            Fallback(activity: .running(target: nil), name: "typing", overlay: nil),
+            Fallback(activity: .reading(target: nil), name: "typing", overlay: nil),
+            Fallback(activity: .compacting, name: "typing", overlay: nil),
+            Fallback(activity: .needsPermission(tool: nil), name: "raisehand", overlay: .alert),
+            Fallback(activity: .rateLimited(resetsAt: nil), name: "sitidle", overlay: .clock),
+        ])
+    func seatedFallback(_ fallback: Fallback) {
+        let clip = AnimationCatalog.seatedClip(for: fallback.activity)
+        #expect(clip.place == .desk)
+        #expect(clip.name == fallback.name)
+        #expect(clip.facing == .southWest)
+        #expect(clip.overlay == fallback.overlay)
+        #expect(AnimationCatalog.allClips.contains { $0.frameNames == clip.frameNames })
+    }
+
+    @Test(
+        "desk and elevator activities keep their own clip when seated",
+        arguments: [Activity.coding(target: nil), .napping, .arriving, .leaving])
+    func seatedUnchanged(activity: Activity) {
+        #expect(AnimationCatalog.seatedClip(for: activity) == AnimationCatalog.clip(for: activity))
+    }
 }

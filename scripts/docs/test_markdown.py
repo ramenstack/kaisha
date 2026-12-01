@@ -1,10 +1,13 @@
-"""Unit tests for the docs converter: python3 -I scripts/docs/test_markdown.py"""
+"""Unit tests for the docs converter and design layer: python3 -I scripts/docs/test_markdown.py"""
 
 import os
+import re
 import sys
 import unittest
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import design  # noqa: E402
 from markdown import Converter, slug  # noqa: E402
 
 
@@ -80,6 +83,35 @@ class SlugTests(unittest.TestCase):
     def test_slug(self):
         self.assertEqual(slug("6. Functional Requirements"), "6-functional-requirements")
         self.assertEqual(slug("Phase 1 — Core Features"), "phase-1--core-features")
+
+
+class DesignTests(unittest.TestCase):
+    """The Minimal App II layer: every token becomes a variable in both themes, aliases resolved."""
+
+    def test_tokens_cover_both_themes_with_aliases_resolved(self):
+        css = design.tokens_css()
+        dark, light = css.split("\n")[0], css.split("\n")[1]
+        self.assertIn("--ma-canvas: #18181A;", dark)
+        self.assertIn("--ma-canvas: #FFFFFF;", light)
+        self.assertIn("--ma-accent-text: #72A2E2;", dark)  # {ma-accent-400}
+        self.assertIn("--ma-accent-text: #1F5299;", light)  # {ma-accent-700}
+        self.assertIn("--ma-space-9: 36px;", dark)
+        self.assertIn("--font-mono:", dark)
+        self.assertNotIn("{ma-", css)
+        self.assertIn("prefers-color-scheme: light", css)
+
+    def test_every_variable_the_stylesheets_use_is_defined(self):
+        css = design.tokens_css()
+        with open(os.path.join(HERE, "style.css"), encoding="utf-8") as handle:
+            used = set(re.findall(r"var\((--ma-[a-z0-9-]+)", design.bundle_css() + handle.read()))
+        defined = set(re.findall(r"(--ma-[a-z0-9-]+):", css))
+        self.assertEqual(used - defined, set())
+
+    def test_icons_come_from_the_bundle(self):
+        self.assertGreaterEqual(len(design.ICONS), 20)
+        svg = design.icon("search")
+        self.assertTrue(svg.startswith('<svg class="ma-i"'))
+        self.assertIn('stroke="currentColor"', svg)
 
 
 if __name__ == "__main__":

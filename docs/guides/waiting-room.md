@@ -1,15 +1,15 @@
 # Waiting room (待合室) and desks by activity
 
-Kaisha keeps the office about who's working. Active sessions sit by the windows, and sessions quiet for 5 minutes move to desks farther away. After 12 hours quiet, a session leaves for the waiting room, a second floor (2F) with its own window. After 48 hours there, it's removed. Any activity brings a session straight back to the office.
+Kaisha keeps the office about who's working. Active sessions sit at the window island, and sessions quiet for 5 minutes move to the wall island (the desks are described in [the office guide](office.md)). After 12 hours quiet, a session leaves for the waiting room, a second floor (2F) with its own window. After 48 hours there, it's removed. Any activity brings a session straight back to the office.
 
 ## Where to see the waiting room
 
 - **The Waiting Room window:** open it from the menu → **Waiting Room…**, the **Open the Waiting Room…** link in the menu's Waiting room section, or the lounge-chair button in the office panel's toolbar.
-  - **The floor:** the 2F lounge, where waiting sessions doze on three benches (nine seats; extras show as "+N more").
+  - **The floor:** the 2F lounge, where waiting sessions doze on three benches: two end to end under the windows and one along the left wall. That's nine seats, longest-quiet first; extras show as "+N more".
   - **The rules:** see [Change the rules](#change-the-rules).
   - **The list:** waiting sessions, each with how long it's been quiet and when it leaves ("leaves in 34 h"). Click a row to go to that session's window.
 - **The office:** a session going to the waiting room walks to the elevator and fades out. The bottom-right sign counts them: **待合室 · 3 waiting**.
-- **The menu bar:** under the sessions at work, a collapsible **Waiting room 待合室** section lists them. The header reads "4 at work · 3 waiting".
+- **The menu bar:** under the sessions at work, a collapsible **Waiting room 待合室** section lists them under "3 quiet 12 h+". The menu's header reads "4 at work · 3 waiting", or "N need you" while anyone needs you.
 
 The widget shows only the sessions at work. Waiting sessions still count toward the [Expense slip](expense-slip.md) and the daily report.
 
@@ -24,7 +24,7 @@ The widget shows only the sessions at work. Waiting sessions still count toward 
 
 "Quiet" means idle, napping, or idle with an open pull request. A session that needs you, is working, hit an error or is rate limited never counts as quiet.
 
-**Near the windows.** The six desks nearest the three windows (the first island's two rows) are for active sessions; the other six are for quiet ones.
+**Near the windows.** The six desks of the window island (along the window wall, desks 0–5) are for active sessions; the six of the wall island along the left wall are for quiet ones.
 - A session keeps its desk while that desk is in its zone.
 - When it changes zone, it walks to a free desk in the new zone: the nearest window desk, or the farthest back desk.
 - If that zone is full, it stays put.
@@ -38,14 +38,14 @@ Use either place; they share the same settings:
 - the **Waiting Room** window, at the top;
 - **Settings… → General → Office**.
 
-| Setting | Range | Default |
+| Setting (Settings; *Waiting Room window*) | Range | Default |
 |---|---|---|
-| Move quiet sessions to the waiting room | on / off | on |
-| After … quiet | 1–72 h | 12 h |
-| Remove them after a while there | on / off | on |
-| After … in the waiting room | 1–168 h (a week) | 48 h |
+| Waiting room for quiet sessions (*Move quiet sessions here*) | on / off | on |
+| Move there after … h quiet (*After … h quiet*) | 1–72 h | 12 h |
+| Remove from the waiting room after a while (*Remove them after a while here*) | on / off | on |
+| Remove after … h there (*After … h here*) | 1–168 h (a week), in 6-hour steps | 48 h |
 
-Changes apply at once: sessions move within a second. The 5-minute window-desk rule has no setting.
+Turning a switch back on restores its default (12 h or 48 h). Changes apply at once: sessions move within a second. The 5-minute window-desk rule has no setting.
 
 ## Where it lives in the code
 
@@ -65,4 +65,4 @@ Changes apply at once: sessions move within a second. The 5-minute window-desk r
 
 Pass a folder to keep the office and floor renders. It takes about 45 seconds.
 
-Requirements: PRD **FR-32** (waiting room) and **FR-33** (desks by activity). Art for the floors: [art prompt guide §3.9](../art/prompt-guide.md) and section 8 of the [Midjourney guide](../art/midjourney-guide.html). The `busy-morning` simulator timeline starts with two sessions in the waiting room.
+Requirements: PRD **FR-32** (waiting room) and **FR-33** (desks by activity). Art for the floors: [art prompt guide §3.9](../art/prompt-guide.md) and the waiting-room prompts in [Midjourney prompts](../art/midjourney-prompts.md). The `busy-morning` simulator timeline starts with two sessions in the waiting room; `full-house` fills every desk, puts 2 in the break room and 10 in the waiting room.

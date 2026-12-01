@@ -37,7 +37,7 @@ scripts/verify.sh --job macos   # CI's macOS job only
 | 1 | Turn on macOS Automation Mode once, so the UI smoke tests can run: `automationmodetool enable-automationmode-without-authentication`. Without it, the macOS job stops at that step instead of hanging | Ian (needs his password) |
 | 2 | Opt the repo in: add `ramenstack/kaisha` to `~/.claude/skills/lean-ci/attest-allowed` | Ian |
 | 3 | Point `local-check.sh` at `scripts/verify.sh`. Its command list for this repo (`repos/ramenstack__kaisha.sh` in the skill) runs only the macOS job and predates the main check | After Ian picks a setup |
-| 4 | Stop failed checks from blocking the merge. While Actions is blocked, every push leaves failed checks, and `merge-when-green.sh` never merges over a failure. Either turn the `ci` workflow off until Actions is back (`gh workflow disable ci`), or move the macOS job out of `ci.yml` for good | Ian's yes; its own pull request |
+| 4 | Let the local pass stand in for checks GitHub never started. While Actions is blocked, every push leaves failed checks, and `merge-when-green.sh` never merges over a failure unless it runs with `--local-pass`: then a successful `local/check` status stands in for checks whose jobs never started. A check that ran and failed still stops the merge | Ready (`--local-pass`, added 2026-11-29); using it is Ian's call, with step 5 |
 | 5 | Update the merge rule in `CLAUDE.md`: the gate is `ci-ok`, or a `local/check` pass from this flow | Ian's yes; its own pull request |
 
 ## Then, for each pull request
@@ -45,7 +45,7 @@ scripts/verify.sh --job macos   # CI's macOS job only
 1. Merge `main` into the branch, if it moved, and push.
 2. `~/.claude/skills/lean-ci/scripts/local-check.sh`
 3. `~/.claude/skills/lean-ci/scripts/local-attest.sh`
-4. `~/.claude/skills/ship-it/merge-when-green.sh <number>`
+4. `~/.claude/skills/ship-it/merge-when-green.sh --local-pass <number>`
 
 ## Limits
 

@@ -1,7 +1,5 @@
 # Enhanced Mode: turn it on, and fix it when it won't
 
-> **Built before `2026-11-27`?** That build can't open the Enhanced Mode tab. Run `scripts/rebuild-and-run.sh` first ([Rebuild and relaunch](rebuild-and-run.md)).
-
 Enhanced Mode adds background hooks and a status line wrapper to your Claude Code settings. With it you see a permission prompt within a second, what each session is doing, your plan limits on the **Time card**, and each session's own cost on the [Expense slip](expense-slip.md).
 
 ## Turn it on
@@ -28,11 +26,12 @@ Kaisha backs up `settings.json` first, writes the change atomically, re-reads it
 | "A managed policy on this Mac only allows administrator hooks." | `/Library/Application Support/ClaudeCode/managed-settings.json` sets `allowManagedHooksOnly` or `disableAllHooks` | Ask whoever manages the Mac; Kaisha can't override a policy |
 | "This copy of Kaisha is missing its bridge." | The app bundle has no `Contents/Helpers/kaisha-bridge` | Reinstall Kaisha, or rebuild it with `xcodegen generate` first |
 | "The change didn't validate, so your original settings were restored." | Something rewrote `settings.json` mid-change | Close other tools that edit it, then enable again |
+| Pill says **Partly on** | Some of Kaisha's hooks or its status line wrapper are missing: another tool or a manual edit removed them | **Repair** puts back only Kaisha's entries; or **Disable** |
 | **On**, but no events arrive | Sessions started before you enabled it | Restart them; **Last hook event** in the tab updates within a second |
 
 ## If the Time card stays empty
 
-Plan limits come only from Claude Code's **status line**, and only **terminal sessions** (`claude` in Terminal or iTerm2) run it. The desktop app doesn't: in a live check on 2026-11-28, it never ran the status line while its sessions worked. Hooks still work there, so everything else in Kaisha does too.
+Plan limits come only from Claude Code's **status line**, and only **terminal sessions** run it: `claude` in any terminal, but not the desktop app and not `claude --bg`. The desktop app doesn't: in a live check on 2026-11-28, it never ran the status line while its sessions worked. Hooks still work there, so everything else in Kaisha does too.
 
 | The Time card says | Why | Fix |
 |---|---|---|
@@ -55,7 +54,7 @@ log show --last 1h --info --predicate 'subsystem == "com.ianmapa.kaisha" AND cat
 
 ## Turn it off
 
-**Settings → Enhanced Mode → Disable** removes exactly Kaisha's hook entries and restores your original status line. If the app is already gone:
+**Settings → Enhanced Mode → Disable Enhanced Mode** removes exactly Kaisha's hook entries and restores your original status line. If the app is already gone:
 
 ```bash
 ~/.kaisha/bin/kaisha-bridge uninstall

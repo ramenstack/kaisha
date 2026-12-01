@@ -19,6 +19,8 @@ Drop reference images here for the prompts in `docs/art/prompt-guide.md`. Each `
 | Category | Use for |
 |---|---|
 | `scene` | whole-office mood, lighting, density |
+| `floor2f` | the 2F waiting room (待合室): layout, benches, mood |
+| `floor3f` | the planned 3F reading room (読書室) |
 | `palette` | color only |
 | `character` | proportions, silhouette |
 | `prop` | individual objects |

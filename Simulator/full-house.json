@@ -1,0 +1,3752 @@
+{
+ "name": "full-house",
+ "loop": true,
+ "duration": 256,
+ "limits": {
+  "fiveHour": 97,
+  "sevenDay": 64
+ },
+ "today": {
+  "costUSD": 88.4,
+  "tokens": 120000000
+ },
+ "sessions": [
+  {
+   "key": "o0",
+   "name": "Payments platform",
+   "project": "payments-platform",
+   "branch": "feat/payments-platform"
+  },
+  {
+   "key": "o1",
+   "name": "Mobile checkout app",
+   "project": "mobile-checkout-app",
+   "branch": "feat/mobile-checkout-app"
+  },
+  {
+   "key": "o2",
+   "name": "Search relevance",
+   "project": "search-relevance",
+   "branch": "feat/search-relevance"
+  },
+  {
+   "key": "o3",
+   "name": "Design system tokens",
+   "project": "design-system-tokens",
+   "branch": "feat/design-system-tokens"
+  },
+  {
+   "key": "o4",
+   "name": "Infra migration",
+   "project": "infra-migration",
+   "branch": "feat/infra-migration"
+  },
+  {
+   "key": "o5",
+   "name": "Billing reconciliation",
+   "project": "billing-reconciliation",
+   "branch": "feat/billing-reconciliation"
+  },
+  {
+   "key": "o6",
+   "name": "Onboarding flows",
+   "project": "onboarding-flows",
+   "branch": "feat/onboarding-flows"
+  },
+  {
+   "key": "o7",
+   "name": "Analytics pipeline",
+   "project": "analytics-pipeline",
+   "branch": "feat/analytics-pipeline"
+  },
+  {
+   "key": "o8",
+   "name": "Auth hardening",
+   "project": "auth-hardening",
+   "branch": "feat/auth-hardening"
+  },
+  {
+   "key": "o9",
+   "name": "Docs site rewrite",
+   "project": "docs-site-rewrite",
+   "branch": "feat/docs-site-rewrite"
+  },
+  {
+   "key": "o10",
+   "name": "Refactor engine core",
+   "project": "refactor-engine-core",
+   "branch": "feat/refactor-engine-core"
+  },
+  {
+   "key": "o11",
+   "name": "Research spikes",
+   "project": "research-spikes",
+   "branch": "feat/research-spikes",
+   "quietHours": 13
+  },
+  {
+   "key": "o12",
+   "name": "Release tooling",
+   "project": "release-tooling",
+   "branch": "feat/release-tooling"
+  },
+  {
+   "key": "o13",
+   "name": "Support macros",
+   "project": "support-macros",
+   "branch": "feat/support-macros"
+  },
+  {
+   "key": "w0",
+   "name": "Legacy importer",
+   "project": "legacy-importer",
+   "branch": "feat/legacy-importer",
+   "quietHours": 13
+  },
+  {
+   "key": "w1",
+   "name": "Holiday banner work",
+   "project": "holiday-banner-work",
+   "branch": "feat/holiday-banner-work",
+   "quietHours": 13
+  },
+  {
+   "key": "w2",
+   "name": "Old dashboard port",
+   "project": "old-dashboard-port",
+   "branch": "feat/old-dashboard-port",
+   "quietHours": 13
+  },
+  {
+   "key": "w3",
+   "name": "Experiment cleanup",
+   "project": "experiment-cleanup",
+   "branch": "feat/experiment-cleanup",
+   "quietHours": 13
+  },
+  {
+   "key": "w4",
+   "name": "Archive exporter",
+   "project": "archive-exporter",
+   "branch": "feat/archive-exporter",
+   "quietHours": 13
+  },
+  {
+   "key": "w5",
+   "name": "Translation memory",
+   "project": "translation-memory",
+   "branch": "feat/translation-memory",
+   "quietHours": 13
+  },
+  {
+   "key": "w6",
+   "name": "Feature flag audit",
+   "project": "feature-flag-audit",
+   "branch": "feat/feature-flag-audit",
+   "quietHours": 13
+  },
+  {
+   "key": "w7",
+   "name": "Email templates v2",
+   "project": "email-templates-v2",
+   "branch": "feat/email-templates-v2",
+   "quietHours": 13
+  },
+  {
+   "key": "w8",
+   "name": "Perf budget sweep",
+   "project": "perf-budget-sweep",
+   "branch": "feat/perf-budget-sweep",
+   "quietHours": 13
+  },
+  {
+   "key": "w9",
+   "name": "Kiosk mode spike",
+   "project": "kiosk-mode-spike",
+   "branch": "feat/kiosk-mode-spike",
+   "quietHours": 13
+  }
+ ],
+ "steps": [
+  {
+   "at": 0,
+   "session": "o0",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o1",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o2",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o3",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o4",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o5",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o6",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o7",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o8",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o9",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o10",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o11",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o12",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "o13",
+   "activity": "arriving"
+  },
+  {
+   "at": 0,
+   "session": "w0",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w1",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w2",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w3",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w4",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w5",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w6",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w7",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w8",
+   "activity": "napping"
+  },
+  {
+   "at": 0,
+   "session": "w9",
+   "activity": "napping"
+  },
+  {
+   "at": 4.0,
+   "session": "o0",
+   "activity": "thinking"
+  },
+  {
+   "at": 4.1,
+   "session": "o1",
+   "activity": "thinking"
+  },
+  {
+   "at": 4.2,
+   "session": "o2",
+   "activity": "thinking"
+  },
+  {
+   "at": 4.3,
+   "session": "o3",
+   "activity": "thinking"
+  },
+  {
+   "at": 4.4,
+   "session": "o4",
+   "activity": "thinking"
+  },
+  {
+   "at": 4.5,
+   "session": "o5",
+   "activity": "thinking"
+  },
+  {
+   "at": 4.6,
+   "session": "o6",
+   "activity": "thinking"
+  },
+  {
+   "at": 4.7,
+   "session": "o7",
+   "activity": "thinking"
+  },
+  {
+   "at": 4.8,
+   "session": "o8",
+   "activity": "thinking"
+  },
+  {
+   "at": 4.9,
+   "session": "o9",
+   "activity": "thinking"
+  },
+  {
+   "at": 5.0,
+   "session": "o10",
+   "activity": "thinking"
+  },
+  {
+   "at": 5.1,
+   "session": "o11",
+   "activity": "thinking"
+  },
+  {
+   "at": 5.2,
+   "session": "o12",
+   "activity": "thinking"
+  },
+  {
+   "at": 5.3,
+   "session": "o13",
+   "activity": "thinking"
+  },
+  {
+   "at": 10.0,
+   "session": "o0",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 10.1,
+   "session": "o1",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 10.2,
+   "session": "o2",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 10.3,
+   "session": "o3",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 10.4,
+   "session": "o4",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 10.5,
+   "session": "o5",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 10.6,
+   "session": "o6",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 10.7,
+   "session": "o7",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 10.8,
+   "session": "o8",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 10.9,
+   "session": "o9",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 11.0,
+   "session": "o10",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 11.1,
+   "session": "o11",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 11.2,
+   "session": "o12",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 11.3,
+   "session": "o13",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 16.0,
+   "session": "o0",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 16.1,
+   "session": "o1",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 16.2,
+   "session": "o2",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 16.3,
+   "session": "o3",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 16.4,
+   "session": "o4",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 16.5,
+   "session": "o5",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 16.6,
+   "session": "o6",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 16.7,
+   "session": "o7",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 16.8,
+   "session": "o8",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 16.9,
+   "session": "o9",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 17.0,
+   "session": "o10",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 17.1,
+   "session": "o11",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 17.2,
+   "session": "o12",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 17.3,
+   "session": "o13",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 22.0,
+   "session": "o0",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 22.1,
+   "session": "o1",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 22.2,
+   "session": "o2",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 22.3,
+   "session": "o3",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 22.4,
+   "session": "o4",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 22.5,
+   "session": "o5",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 22.6,
+   "session": "o6",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 22.7,
+   "session": "o7",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 22.8,
+   "session": "o8",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 22.9,
+   "session": "o9",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 23.0,
+   "session": "o10",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 23.1,
+   "session": "o11",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 23.2,
+   "session": "o12",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 23.3,
+   "session": "o13",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 28.0,
+   "session": "o0",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 28.1,
+   "session": "o1",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 28.2,
+   "session": "o2",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 28.3,
+   "session": "o3",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 28.4,
+   "session": "o4",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 28.5,
+   "session": "o5",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 28.6,
+   "session": "o6",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 28.7,
+   "session": "o7",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 28.8,
+   "session": "o8",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 28.9,
+   "session": "o9",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 29.0,
+   "session": "o10",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 29.1,
+   "session": "o11",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 29.2,
+   "session": "o12",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 29.3,
+   "session": "o13",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 34.0,
+   "session": "o0",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 34.1,
+   "session": "o1",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 34.2,
+   "session": "o2",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 34.3,
+   "session": "o3",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 34.4,
+   "session": "o4",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 34.5,
+   "session": "o5",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 34.6,
+   "session": "o6",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 34.7,
+   "session": "o7",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 34.8,
+   "session": "o8",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 34.9,
+   "session": "o9",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 35.0,
+   "session": "o10",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 35.1,
+   "session": "o11",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 35.2,
+   "session": "o12",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 35.3,
+   "session": "o13",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 40.0,
+   "session": "o0",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 40.1,
+   "session": "o1",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 40.2,
+   "session": "o2",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 40.3,
+   "session": "o3",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 40.4,
+   "session": "o4",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 40.5,
+   "session": "o5",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 40.6,
+   "session": "o6",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 40.7,
+   "session": "o7",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 40.8,
+   "session": "o8",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 40.9,
+   "session": "o9",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 41.0,
+   "session": "o10",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 41.1,
+   "session": "o11",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 41.2,
+   "session": "o12",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 41.3,
+   "session": "o13",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 46.0,
+   "session": "o0",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 46.1,
+   "session": "o1",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 46.2,
+   "session": "o2",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 46.3,
+   "session": "o3",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 46.4,
+   "session": "o4",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 46.5,
+   "session": "o5",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 46.6,
+   "session": "o6",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 46.7,
+   "session": "o7",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 46.8,
+   "session": "o8",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 46.9,
+   "session": "o9",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 47.0,
+   "session": "o10",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 47.1,
+   "session": "o11",
+   "activity": "coding"
+  },
+  {
+   "at": 47.2,
+   "session": "o12",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 47.3,
+   "session": "o13",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 52.0,
+   "session": "o0",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 52.1,
+   "session": "o1",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 52.2,
+   "session": "o2",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 52.3,
+   "session": "o3",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 52.4,
+   "session": "o4",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 52.5,
+   "session": "o5",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 52.6,
+   "session": "o6",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 52.7,
+   "session": "o7",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 52.8,
+   "session": "o8",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 52.9,
+   "session": "o9",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 53.0,
+   "session": "o10",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 53.1,
+   "session": "o11",
+   "activity": "coding"
+  },
+  {
+   "at": 53.2,
+   "session": "o12",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 53.3,
+   "session": "o13",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 58.0,
+   "session": "o0",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 58.1,
+   "session": "o1",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 58.2,
+   "session": "o2",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 58.3,
+   "session": "o3",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 58.4,
+   "session": "o4",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 58.5,
+   "session": "o5",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 58.6,
+   "session": "o6",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 58.7,
+   "session": "o7",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 58.8,
+   "session": "o8",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 58.9,
+   "session": "o9",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 59.0,
+   "session": "o10",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 59.1,
+   "session": "o11",
+   "activity": "coding"
+  },
+  {
+   "at": 59.2,
+   "session": "o12",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 59.3,
+   "session": "o13",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 64.0,
+   "session": "o0",
+   "activity": "idle"
+  },
+  {
+   "at": 64.1,
+   "session": "o1",
+   "activity": "idle"
+  },
+  {
+   "at": 64.2,
+   "session": "o2",
+   "activity": "idle"
+  },
+  {
+   "at": 64.3,
+   "session": "o3",
+   "activity": "idle"
+  },
+  {
+   "at": 64.4,
+   "session": "o4",
+   "activity": "idle"
+  },
+  {
+   "at": 64.5,
+   "session": "o5",
+   "activity": "idle"
+  },
+  {
+   "at": 64.6,
+   "session": "o6",
+   "activity": "idle"
+  },
+  {
+   "at": 64.7,
+   "session": "o7",
+   "activity": "idle"
+  },
+  {
+   "at": 64.8,
+   "session": "o8",
+   "activity": "idle"
+  },
+  {
+   "at": 64.9,
+   "session": "o9",
+   "activity": "idle"
+  },
+  {
+   "at": 65.0,
+   "session": "o10",
+   "activity": "idle"
+  },
+  {
+   "at": 65.1,
+   "session": "o11",
+   "activity": "idle"
+  },
+  {
+   "at": 65.2,
+   "session": "o12",
+   "activity": "idle"
+  },
+  {
+   "at": 65.3,
+   "session": "o13",
+   "activity": "idle"
+  },
+  {
+   "at": 70.0,
+   "session": "o0",
+   "activity": "napping"
+  },
+  {
+   "at": 70.1,
+   "session": "o1",
+   "activity": "napping"
+  },
+  {
+   "at": 70.2,
+   "session": "o2",
+   "activity": "napping"
+  },
+  {
+   "at": 70.3,
+   "session": "o3",
+   "activity": "napping"
+  },
+  {
+   "at": 70.4,
+   "session": "o4",
+   "activity": "napping"
+  },
+  {
+   "at": 70.5,
+   "session": "o5",
+   "activity": "napping"
+  },
+  {
+   "at": 70.6,
+   "session": "o6",
+   "activity": "napping"
+  },
+  {
+   "at": 70.7,
+   "session": "o7",
+   "activity": "napping"
+  },
+  {
+   "at": 70.8,
+   "session": "o8",
+   "activity": "napping"
+  },
+  {
+   "at": 70.9,
+   "session": "o9",
+   "activity": "napping"
+  },
+  {
+   "at": 71.0,
+   "session": "o10",
+   "activity": "napping"
+  },
+  {
+   "at": 71.1,
+   "session": "o11",
+   "activity": "napping"
+  },
+  {
+   "at": 71.2,
+   "session": "o12",
+   "activity": "napping"
+  },
+  {
+   "at": 71.3,
+   "session": "o13",
+   "activity": "napping"
+  },
+  {
+   "at": 76.0,
+   "session": "o0",
+   "activity": "done"
+  },
+  {
+   "at": 76.1,
+   "session": "o1",
+   "activity": "done"
+  },
+  {
+   "at": 76.2,
+   "session": "o2",
+   "activity": "done"
+  },
+  {
+   "at": 76.3,
+   "session": "o3",
+   "activity": "done"
+  },
+  {
+   "at": 76.4,
+   "session": "o4",
+   "activity": "done"
+  },
+  {
+   "at": 76.5,
+   "session": "o5",
+   "activity": "done"
+  },
+  {
+   "at": 76.6,
+   "session": "o6",
+   "activity": "done"
+  },
+  {
+   "at": 76.7,
+   "session": "o7",
+   "activity": "done"
+  },
+  {
+   "at": 76.8,
+   "session": "o8",
+   "activity": "done"
+  },
+  {
+   "at": 76.9,
+   "session": "o9",
+   "activity": "done"
+  },
+  {
+   "at": 77.0,
+   "session": "o10",
+   "activity": "done"
+  },
+  {
+   "at": 77.1,
+   "session": "o11",
+   "activity": "done"
+  },
+  {
+   "at": 77.2,
+   "session": "o12",
+   "activity": "done"
+  },
+  {
+   "at": 77.3,
+   "session": "o13",
+   "activity": "done"
+  },
+  {
+   "at": 82.0,
+   "session": "o0",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 82.1,
+   "session": "o1",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 82.2,
+   "session": "o2",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 82.3,
+   "session": "o3",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 82.4,
+   "session": "o4",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 82.5,
+   "session": "o5",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 82.6,
+   "session": "o6",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 82.7,
+   "session": "o7",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 82.8,
+   "session": "o8",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 82.9,
+   "session": "o9",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 83.0,
+   "session": "o10",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 83.1,
+   "session": "o11",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 83.2,
+   "session": "o12",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 83.3,
+   "session": "o13",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 88.0,
+   "session": "o0",
+   "activity": "compacting"
+  },
+  {
+   "at": 88.1,
+   "session": "o1",
+   "activity": "compacting"
+  },
+  {
+   "at": 88.2,
+   "session": "o2",
+   "activity": "compacting"
+  },
+  {
+   "at": 88.3,
+   "session": "o3",
+   "activity": "compacting"
+  },
+  {
+   "at": 88.4,
+   "session": "o4",
+   "activity": "compacting"
+  },
+  {
+   "at": 88.5,
+   "session": "o5",
+   "activity": "compacting"
+  },
+  {
+   "at": 88.6,
+   "session": "o6",
+   "activity": "compacting"
+  },
+  {
+   "at": 88.7,
+   "session": "o7",
+   "activity": "compacting"
+  },
+  {
+   "at": 88.8,
+   "session": "o8",
+   "activity": "compacting"
+  },
+  {
+   "at": 88.9,
+   "session": "o9",
+   "activity": "compacting"
+  },
+  {
+   "at": 89.0,
+   "session": "o10",
+   "activity": "compacting"
+  },
+  {
+   "at": 89.1,
+   "session": "o11",
+   "activity": "compacting"
+  },
+  {
+   "at": 89.2,
+   "session": "o12",
+   "activity": "compacting"
+  },
+  {
+   "at": 89.3,
+   "session": "o13",
+   "activity": "compacting"
+  },
+  {
+   "at": 94.0,
+   "session": "o0",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 94.1,
+   "session": "o1",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 94.2,
+   "session": "o2",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 94.3,
+   "session": "o3",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 94.4,
+   "session": "o4",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 94.5,
+   "session": "o5",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 94.6,
+   "session": "o6",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 94.7,
+   "session": "o7",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 94.8,
+   "session": "o8",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 94.9,
+   "session": "o9",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 95.0,
+   "session": "o10",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 95.1,
+   "session": "o11",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 95.2,
+   "session": "o12",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 95.3,
+   "session": "o13",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 100.0,
+   "session": "o0",
+   "activity": "unknown"
+  },
+  {
+   "at": 100.1,
+   "session": "o1",
+   "activity": "unknown"
+  },
+  {
+   "at": 100.2,
+   "session": "o2",
+   "activity": "unknown"
+  },
+  {
+   "at": 100.3,
+   "session": "o3",
+   "activity": "unknown"
+  },
+  {
+   "at": 100.4,
+   "session": "o4",
+   "activity": "unknown"
+  },
+  {
+   "at": 100.5,
+   "session": "o5",
+   "activity": "unknown"
+  },
+  {
+   "at": 100.6,
+   "session": "o6",
+   "activity": "unknown"
+  },
+  {
+   "at": 100.7,
+   "session": "o7",
+   "activity": "unknown"
+  },
+  {
+   "at": 100.8,
+   "session": "o8",
+   "activity": "unknown"
+  },
+  {
+   "at": 100.9,
+   "session": "o9",
+   "activity": "unknown"
+  },
+  {
+   "at": 101.0,
+   "session": "o10",
+   "activity": "unknown"
+  },
+  {
+   "at": 101.1,
+   "session": "o11",
+   "activity": "unknown"
+  },
+  {
+   "at": 101.2,
+   "session": "o12",
+   "activity": "unknown"
+  },
+  {
+   "at": 101.3,
+   "session": "o13",
+   "activity": "unknown"
+  },
+  {
+   "at": 106.0,
+   "session": "o0",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 106.1,
+   "session": "o1",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 106.2,
+   "session": "o2",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 106.3,
+   "session": "o3",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 106.4,
+   "session": "o4",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 106.5,
+   "session": "o5",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 106.6,
+   "session": "o6",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 106.7,
+   "session": "o7",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 106.8,
+   "session": "o8",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 106.9,
+   "session": "o9",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 107.0,
+   "session": "o10",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 107.1,
+   "session": "o11",
+   "activity": "coding"
+  },
+  {
+   "at": 107.2,
+   "session": "o12",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 107.3,
+   "session": "o13",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 112.0,
+   "session": "o0",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 112.1,
+   "session": "o1",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 112.2,
+   "session": "o2",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 112.3,
+   "session": "o3",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 112.4,
+   "session": "o4",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 112.5,
+   "session": "o5",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 112.6,
+   "session": "o6",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 112.7,
+   "session": "o7",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 112.8,
+   "session": "o8",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 112.9,
+   "session": "o9",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 113.0,
+   "session": "o10",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 113.1,
+   "session": "o11",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 113.2,
+   "session": "o12",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 113.3,
+   "session": "o13",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 118,
+   "session": "o0",
+   "activity": "thinking"
+  },
+  {
+   "at": 118,
+   "session": "o1",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 118,
+   "session": "o2",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 118,
+   "session": "o3",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 118,
+   "session": "o4",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 118,
+   "session": "o5",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 118,
+   "session": "o6",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 118,
+   "session": "o7",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 118,
+   "session": "o8",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 118,
+   "session": "o9",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 118,
+   "session": "o10",
+   "activity": "idle"
+  },
+  {
+   "at": 118,
+   "session": "o11",
+   "activity": "napping"
+  },
+  {
+   "at": 118,
+   "session": "o12",
+   "activity": "done"
+  },
+  {
+   "at": 118,
+   "session": "o13",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 124,
+   "session": "o0",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 124,
+   "session": "o1",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 124,
+   "session": "o2",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 124,
+   "session": "o3",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 124,
+   "session": "o4",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 124,
+   "session": "o5",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 124,
+   "session": "o6",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 124,
+   "session": "o7",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 124,
+   "session": "o8",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 124,
+   "session": "o9",
+   "activity": "idle"
+  },
+  {
+   "at": 124,
+   "session": "o10",
+   "activity": "napping"
+  },
+  {
+   "at": 124,
+   "session": "o11",
+   "activity": "done"
+  },
+  {
+   "at": 124,
+   "session": "o12",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 124,
+   "session": "o13",
+   "activity": "compacting"
+  },
+  {
+   "at": 130,
+   "session": "o0",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 130,
+   "session": "o1",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 130,
+   "session": "o2",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 130,
+   "session": "o3",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 130,
+   "session": "o4",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 130,
+   "session": "o5",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 130,
+   "session": "o6",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 130,
+   "session": "o7",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 130,
+   "session": "o8",
+   "activity": "idle"
+  },
+  {
+   "at": 130,
+   "session": "o9",
+   "activity": "napping"
+  },
+  {
+   "at": 130,
+   "session": "o10",
+   "activity": "done"
+  },
+  {
+   "at": 130,
+   "session": "o11",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 130,
+   "session": "o12",
+   "activity": "compacting"
+  },
+  {
+   "at": 130,
+   "session": "o13",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 136,
+   "session": "o0",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 136,
+   "session": "o1",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 136,
+   "session": "o2",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 136,
+   "session": "o3",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 136,
+   "session": "o4",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 136,
+   "session": "o5",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 136,
+   "session": "o6",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 136,
+   "session": "o7",
+   "activity": "idle"
+  },
+  {
+   "at": 136,
+   "session": "o8",
+   "activity": "napping"
+  },
+  {
+   "at": 136,
+   "session": "o9",
+   "activity": "done"
+  },
+  {
+   "at": 136,
+   "session": "o10",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 136,
+   "session": "o11",
+   "activity": "compacting"
+  },
+  {
+   "at": 136,
+   "session": "o12",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 136,
+   "session": "o13",
+   "activity": "unknown"
+  },
+  {
+   "at": 142,
+   "session": "o0",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 142,
+   "session": "o1",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 142,
+   "session": "o2",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 142,
+   "session": "o3",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 142,
+   "session": "o4",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 142,
+   "session": "o5",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 142,
+   "session": "o6",
+   "activity": "idle"
+  },
+  {
+   "at": 142,
+   "session": "o7",
+   "activity": "napping"
+  },
+  {
+   "at": 142,
+   "session": "o8",
+   "activity": "done"
+  },
+  {
+   "at": 142,
+   "session": "o9",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 142,
+   "session": "o10",
+   "activity": "compacting"
+  },
+  {
+   "at": 142,
+   "session": "o11",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 142,
+   "session": "o12",
+   "activity": "unknown"
+  },
+  {
+   "at": 142,
+   "session": "o13",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 148,
+   "session": "o0",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 148,
+   "session": "o1",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 148,
+   "session": "o2",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 148,
+   "session": "o3",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 148,
+   "session": "o4",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 148,
+   "session": "o5",
+   "activity": "idle"
+  },
+  {
+   "at": 148,
+   "session": "o6",
+   "activity": "napping"
+  },
+  {
+   "at": 148,
+   "session": "o7",
+   "activity": "done"
+  },
+  {
+   "at": 148,
+   "session": "o8",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 148,
+   "session": "o9",
+   "activity": "compacting"
+  },
+  {
+   "at": 148,
+   "session": "o10",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 148,
+   "session": "o11",
+   "activity": "unknown"
+  },
+  {
+   "at": 148,
+   "session": "o12",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 148,
+   "session": "o13",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 154,
+   "session": "o0",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 154,
+   "session": "o1",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 154,
+   "session": "o2",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 154,
+   "session": "o3",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 154,
+   "session": "o4",
+   "activity": "idle"
+  },
+  {
+   "at": 154,
+   "session": "o5",
+   "activity": "napping"
+  },
+  {
+   "at": 154,
+   "session": "o6",
+   "activity": "done"
+  },
+  {
+   "at": 154,
+   "session": "o7",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 154,
+   "session": "o8",
+   "activity": "compacting"
+  },
+  {
+   "at": 154,
+   "session": "o9",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 154,
+   "session": "o10",
+   "activity": "unknown"
+  },
+  {
+   "at": 154,
+   "session": "o11",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 154,
+   "session": "o12",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 154,
+   "session": "o13",
+   "activity": "thinking"
+  },
+  {
+   "at": 160,
+   "session": "o0",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 160,
+   "session": "o1",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 160,
+   "session": "o2",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 160,
+   "session": "o3",
+   "activity": "idle"
+  },
+  {
+   "at": 160,
+   "session": "o4",
+   "activity": "napping"
+  },
+  {
+   "at": 160,
+   "session": "o5",
+   "activity": "done"
+  },
+  {
+   "at": 160,
+   "session": "o6",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 160,
+   "session": "o7",
+   "activity": "compacting"
+  },
+  {
+   "at": 160,
+   "session": "o8",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 160,
+   "session": "o9",
+   "activity": "unknown"
+  },
+  {
+   "at": 160,
+   "session": "o10",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 160,
+   "session": "o11",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 160,
+   "session": "o12",
+   "activity": "thinking"
+  },
+  {
+   "at": 160,
+   "session": "o13",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 166,
+   "session": "o0",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 166,
+   "session": "o1",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 166,
+   "session": "o2",
+   "activity": "idle"
+  },
+  {
+   "at": 166,
+   "session": "o3",
+   "activity": "napping"
+  },
+  {
+   "at": 166,
+   "session": "o4",
+   "activity": "done"
+  },
+  {
+   "at": 166,
+   "session": "o5",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 166,
+   "session": "o6",
+   "activity": "compacting"
+  },
+  {
+   "at": 166,
+   "session": "o7",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 166,
+   "session": "o8",
+   "activity": "unknown"
+  },
+  {
+   "at": 166,
+   "session": "o9",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 166,
+   "session": "o10",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 166,
+   "session": "o11",
+   "activity": "thinking"
+  },
+  {
+   "at": 166,
+   "session": "o12",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 166,
+   "session": "o13",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 172,
+   "session": "o0",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 172,
+   "session": "o1",
+   "activity": "idle"
+  },
+  {
+   "at": 172,
+   "session": "o2",
+   "activity": "napping"
+  },
+  {
+   "at": 172,
+   "session": "o3",
+   "activity": "done"
+  },
+  {
+   "at": 172,
+   "session": "o4",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 172,
+   "session": "o5",
+   "activity": "compacting"
+  },
+  {
+   "at": 172,
+   "session": "o6",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 172,
+   "session": "o7",
+   "activity": "unknown"
+  },
+  {
+   "at": 172,
+   "session": "o8",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 172,
+   "session": "o9",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 172,
+   "session": "o10",
+   "activity": "thinking"
+  },
+  {
+   "at": 172,
+   "session": "o11",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 172,
+   "session": "o12",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 172,
+   "session": "o13",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 178,
+   "session": "o0",
+   "activity": "idle"
+  },
+  {
+   "at": 178,
+   "session": "o1",
+   "activity": "napping"
+  },
+  {
+   "at": 178,
+   "session": "o2",
+   "activity": "done"
+  },
+  {
+   "at": 178,
+   "session": "o3",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 178,
+   "session": "o4",
+   "activity": "compacting"
+  },
+  {
+   "at": 178,
+   "session": "o5",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 178,
+   "session": "o6",
+   "activity": "unknown"
+  },
+  {
+   "at": 178,
+   "session": "o7",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 178,
+   "session": "o8",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 178,
+   "session": "o9",
+   "activity": "thinking"
+  },
+  {
+   "at": 178,
+   "session": "o10",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 178,
+   "session": "o11",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 178,
+   "session": "o12",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 178,
+   "session": "o13",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 184,
+   "session": "o0",
+   "activity": "napping"
+  },
+  {
+   "at": 184,
+   "session": "o1",
+   "activity": "done"
+  },
+  {
+   "at": 184,
+   "session": "o2",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 184,
+   "session": "o3",
+   "activity": "compacting"
+  },
+  {
+   "at": 184,
+   "session": "o4",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 184,
+   "session": "o5",
+   "activity": "unknown"
+  },
+  {
+   "at": 184,
+   "session": "o6",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 184,
+   "session": "o7",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 184,
+   "session": "o8",
+   "activity": "thinking"
+  },
+  {
+   "at": 184,
+   "session": "o9",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 184,
+   "session": "o10",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 184,
+   "session": "o11",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 184,
+   "session": "o12",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 184,
+   "session": "o13",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 190,
+   "session": "o0",
+   "activity": "done"
+  },
+  {
+   "at": 190,
+   "session": "o1",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 190,
+   "session": "o2",
+   "activity": "compacting"
+  },
+  {
+   "at": 190,
+   "session": "o3",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 190,
+   "session": "o4",
+   "activity": "unknown"
+  },
+  {
+   "at": 190,
+   "session": "o5",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 190,
+   "session": "o6",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 190,
+   "session": "o7",
+   "activity": "thinking"
+  },
+  {
+   "at": 190,
+   "session": "o8",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 190,
+   "session": "o9",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 190,
+   "session": "o10",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 190,
+   "session": "o11",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 190,
+   "session": "o12",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 190,
+   "session": "o13",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 196,
+   "session": "o0",
+   "activity": "error",
+   "error": "server_error"
+  },
+  {
+   "at": 196,
+   "session": "o1",
+   "activity": "compacting"
+  },
+  {
+   "at": 196,
+   "session": "o2",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 196,
+   "session": "o3",
+   "activity": "unknown"
+  },
+  {
+   "at": 196,
+   "session": "o4",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 196,
+   "session": "o5",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 196,
+   "session": "o6",
+   "activity": "thinking"
+  },
+  {
+   "at": 196,
+   "session": "o7",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 196,
+   "session": "o8",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 196,
+   "session": "o9",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 196,
+   "session": "o10",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 196,
+   "session": "o11",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 196,
+   "session": "o12",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 196,
+   "session": "o13",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 202,
+   "session": "o0",
+   "activity": "compacting"
+  },
+  {
+   "at": 202,
+   "session": "o1",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 202,
+   "session": "o2",
+   "activity": "unknown"
+  },
+  {
+   "at": 202,
+   "session": "o3",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 202,
+   "session": "o4",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 202,
+   "session": "o5",
+   "activity": "thinking"
+  },
+  {
+   "at": 202,
+   "session": "o6",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 202,
+   "session": "o7",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 202,
+   "session": "o8",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 202,
+   "session": "o9",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 202,
+   "session": "o10",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 202,
+   "session": "o11",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 202,
+   "session": "o12",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 202,
+   "session": "o13",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 208,
+   "session": "o0",
+   "activity": "rateLimited"
+  },
+  {
+   "at": 208,
+   "session": "o1",
+   "activity": "unknown"
+  },
+  {
+   "at": 208,
+   "session": "o2",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 208,
+   "session": "o3",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 208,
+   "session": "o4",
+   "activity": "thinking"
+  },
+  {
+   "at": 208,
+   "session": "o5",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 208,
+   "session": "o6",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 208,
+   "session": "o7",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 208,
+   "session": "o8",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 208,
+   "session": "o9",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 208,
+   "session": "o10",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 208,
+   "session": "o11",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 208,
+   "session": "o12",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 208,
+   "session": "o13",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 214,
+   "session": "o0",
+   "activity": "unknown"
+  },
+  {
+   "at": 214,
+   "session": "o1",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 214,
+   "session": "o2",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 214,
+   "session": "o3",
+   "activity": "thinking"
+  },
+  {
+   "at": 214,
+   "session": "o4",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 214,
+   "session": "o5",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 214,
+   "session": "o6",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 214,
+   "session": "o7",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 214,
+   "session": "o8",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 214,
+   "session": "o9",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 214,
+   "session": "o10",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 214,
+   "session": "o11",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 214,
+   "session": "o12",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 214,
+   "session": "o13",
+   "activity": "idle"
+  },
+  {
+   "at": 220,
+   "session": "o0",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 44,
+    "ci": "none",
+    "review": "none"
+   }
+  },
+  {
+   "at": 220,
+   "session": "o1",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 220,
+   "session": "o2",
+   "activity": "thinking"
+  },
+  {
+   "at": 220,
+   "session": "o3",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 220,
+   "session": "o4",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 220,
+   "session": "o5",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 220,
+   "session": "o6",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 220,
+   "session": "o7",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 220,
+   "session": "o8",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 220,
+   "session": "o9",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 220,
+   "session": "o10",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 220,
+   "session": "o11",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 220,
+   "session": "o12",
+   "activity": "idle"
+  },
+  {
+   "at": 220,
+   "session": "o13",
+   "activity": "napping"
+  },
+  {
+   "at": 226,
+   "session": "o0",
+   "activity": "delegating",
+   "count": 2
+  },
+  {
+   "at": 226,
+   "session": "o1",
+   "activity": "thinking"
+  },
+  {
+   "at": 226,
+   "session": "o2",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 226,
+   "session": "o3",
+   "activity": "running",
+   "target": "npm test"
+  },
+  {
+   "at": 226,
+   "session": "o4",
+   "activity": "reading",
+   "target": "README.md"
+  },
+  {
+   "at": 226,
+   "session": "o5",
+   "activity": "delegating",
+   "count": 12
+  },
+  {
+   "at": 226,
+   "session": "o6",
+   "activity": "needsPermission",
+   "tool": "Bash"
+  },
+  {
+   "at": 226,
+   "session": "o7",
+   "activity": "needsAnswer"
+  },
+  {
+   "at": 226,
+   "session": "o8",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 41,
+    "ci": "pending",
+    "review": "required"
+   }
+  },
+  {
+   "at": 226,
+   "session": "o9",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 42,
+    "ci": "passing",
+    "review": "approved"
+   }
+  },
+  {
+   "at": 226,
+   "session": "o10",
+   "activity": "waitingOnPR",
+   "pr": {
+    "number": 43,
+    "ci": "failing",
+    "review": "changesRequested"
+   }
+  },
+  {
+   "at": 226,
+   "session": "o11",
+   "activity": "idle"
+  },
+  {
+   "at": 226,
+   "session": "o12",
+   "activity": "napping"
+  },
+  {
+   "at": 226,
+   "session": "o13",
+   "activity": "done"
+  },
+  {
+   "at": 232,
+   "session": "o0",
+   "activity": "leaving"
+  },
+  {
+   "at": 242,
+   "session": "o0",
+   "activity": "arriving"
+  },
+  {
+   "at": 250,
+   "session": "o0",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 232,
+   "session": "o3",
+   "activity": "leaving"
+  },
+  {
+   "at": 242,
+   "session": "o3",
+   "activity": "arriving"
+  },
+  {
+   "at": 250,
+   "session": "o3",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 232,
+   "session": "o6",
+   "activity": "leaving"
+  },
+  {
+   "at": 242,
+   "session": "o6",
+   "activity": "arriving"
+  },
+  {
+   "at": 250,
+   "session": "o6",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  },
+  {
+   "at": 232,
+   "session": "o9",
+   "activity": "leaving"
+  },
+  {
+   "at": 242,
+   "session": "o9",
+   "activity": "arriving"
+  },
+  {
+   "at": 250,
+   "session": "o9",
+   "activity": "coding",
+   "target": "Checkout.swift"
+  }
+ ]
+}

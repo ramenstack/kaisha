@@ -15,7 +15,8 @@ public struct DeskRecord: Sendable, Equatable, Codable {
     }
 }
 
-/// Gives each session a stable desk; new sessions take the free desk nearest the front (PRD FR-5).
+/// Gives each session a stable desk (PRD FR-5). New sessions take a free desk in their zone, an active
+/// newcomer the free window-zone desk nearest a window (`assign(zoned:…)`, DeskZones.swift, FR-33).
 public struct DeskAllocator: Sendable, Equatable {
     public let deskCount: Int
     public internal(set) var records: [String: DeskRecord]

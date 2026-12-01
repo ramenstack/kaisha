@@ -10,6 +10,8 @@ public struct TranscriptSessionInfo: Sendable, Equatable {
     public var inFlightTool: String?
     public var inFlightSince: Date?
     public var lastRecordAt: Date?
+    /// From the newest main-chain response that used the prompt cache (FR-34).
+    public var promptCache: PromptCache?
 
     public init(rootId: String, sessionId: String) {
         self.rootId = rootId
@@ -30,6 +32,12 @@ struct TranscriptSessionTracker: Sendable {
     /// In-flight tool uses, oldest first (bounded).
     private var pending: [Pending] = []
     private static let maxPending = 32
+    /// When the newest main-chain user line (prompt or tool result) was written: the next request
+    /// goes out right after it, so it marks when that request refreshed the cache.
+    private var lastUserAt: Date?
+    /// The response the prompt cache was last refreshed by, and the TTL of the newest write.
+    private var cacheMessageKey: String?
+    private var cacheTTL: TimeInterval?
 
     init(rootId: String, sessionId: String) {
         info = TranscriptSessionInfo(rootId: rootId, sessionId: sessionId)
@@ -43,11 +51,13 @@ struct TranscriptSessionTracker: Sendable {
         switch record.kind {
         case .assistant:
             if let model = record.model { info.model = model }
+            applyCache(record)
             for use in record.toolUses where !pending.contains(where: { $0.id == use.id }) {
                 pending.append(Pending(id: use.id, name: use.name, at: record.at))
             }
             if pending.count > Self.maxPending { pending.removeFirst(pending.count - Self.maxPending) }
         case .user:
+            if let at = record.at { lastUserAt = at }
             let finished = Set(record.toolResultIds)
             pending.removeAll { finished.contains($0.id) }
         case .other:
@@ -55,5 +65,19 @@ struct TranscriptSessionTracker: Sendable {
         }
         info.inFlightTool = pending.last?.name
         info.inFlightSince = pending.last?.at
+    }
+
+    /// A response that read or wrote the cache refreshed it when its request went out. One response
+    /// spans several lines (one per content block, tool results in between), so only its first line
+    /// counts. Without a preceding user line (a tail read from mid-file) its first line stands in.
+    private mutating func applyCache(_ record: TranscriptRecord) {
+        guard let usage = record.usage, let key = record.messageKey, let at = record.at,
+            usage.cacheRead > 0 || usage.cacheWrite > 0
+        else { return }
+        if let ttl = PromptCache.ttl(of: usage) { cacheTTL = ttl }
+        guard key != cacheMessageKey else { return }
+        cacheMessageKey = key
+        let sentAt = lastUserAt.map { min($0, at) } ?? at
+        info.promptCache = PromptCache(refreshedAt: sentAt, ttl: cacheTTL ?? PromptCache.fiveMinutes)
     }
 }

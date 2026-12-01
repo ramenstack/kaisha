@@ -7,7 +7,7 @@
 #   2. a PermissionRequest piped through the real `kaisha-bridge hook` shows as needs-you
 #      (measured; the PRD budget is 1 s) — and the bridge prints nothing and exits 0;
 #   3. a status line frame brings plan limits (the time card fills in); transcript fixtures bring
-#      tokens and cost;
+#      tokens, cost and the prompt-cache countdown;
 #   4. a fake `gh` brings the session's PR status.
 # Needs a Debug build (it reads the app's debug-state.json).
 # Usage: scripts/e2e-check.sh path/to/Kaisha.app
@@ -55,7 +55,8 @@ register claude-desktop
 # Enhanced Mode reads as installed: the installer's own golden output, in the temp Claude root.
 cp "$FIXTURES/settings/empty.installed.json" "$CLAUDE/settings.json"
 # Its transcript (usage + branch), re-keyed to the fake session and moved to the last few minutes:
-# Kaisha counts usage only inside its 8-day window, so the fixture's own dates would age out.
+# Kaisha counts usage only inside its 8-day window, so the fixture's own dates would age out. Its
+# cache writes get the 1-hour TTL breakdown that subscription sessions write today.
 python3 -I - "$FIXTURES/transcripts/recent-1.jsonl" "$CLAUDE/projects/p/$SID.jsonl" "$SID" <<'PY'
 import datetime, json, sys
 source, target, sid = sys.argv[1:]
@@ -69,6 +70,11 @@ with open(target, "w", encoding="utf-8") as out:
         if isinstance(line.get("timestamp"), str):
             moved = parse(line["timestamp"]) + shift
             line["timestamp"] = moved.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        message = line.get("message")
+        usage = message.get("usage") if isinstance(message, dict) else None
+        if isinstance(usage, dict) and usage.get("cache_creation_input_tokens"):
+            usage["cache_creation"] = {"ephemeral_1h_input_tokens": usage["cache_creation_input_tokens"],
+                                       "ephemeral_5m_input_tokens": 0}
         out.write(json.dumps(line).replace("00000000-0000-4000-8000-000000000006", sid) + "\n")
 PY
 # A fake gh: an open PR with failing CI and changes requested.
@@ -81,7 +87,7 @@ esac
 GH
 chmod +x "$WORK/bin/gh"
 
-state() { python3 -I -c "import json,sys;d=json.load(open(sys.argv[1]));print(eval(sys.argv[2]))" "$STATE" "$1" 2>/dev/null; }
+state() { python3 -I -c "import json,sys,time;d=json.load(open(sys.argv[1]));print(eval(sys.argv[2]))" "$STATE" "$1" 2>/dev/null; }
 wait_for() { # $1 = python expression on d, $2 = timeout seconds
     deadline=$(( $(now_ms) + $2 * 1000 ))
     while [ "$(now_ms)" -lt "$deadline" ]; do
@@ -118,12 +124,17 @@ fi
 [ "$code" -eq 0 ] || fail "bridge exited $code"
 [ -s "$WORK/out" ] && fail "bridge wrote to stdout"
 
-echo "3. status line limits, transcript tokens and cost"
+echo "3. status line limits, transcript tokens, cost and prompt cache"
 sed "s/11111111-2222-4333-8444-555555555555/$SID/" "$FIXTURES/statusline/full.json" | KAISHA_HOME="$HOME_DIR" "$BRIDGE" statusline
 wait_for "d['limits']=='5h 63.0 / 7d 21.5'" 5 || fail "plan limits not shown ($(state "d['limits']"))"
 wait_for "d['timeCard']=='available'" 5 || fail "time card not filled in ($(state "d['timeCard']"))"
 wait_for "int($session.get('tokens','0'))>0" 15 || fail "no tokens from the transcript"
+# Its newest request went out ~5.5 min ago (right after the tool result before it), with 1-hour writes.
+cache_left="int($session.get('cacheExpiresAt','0')) - time.time()"
+wait_for "$session.get('cacheTTL')=='3600' and 3000 < $cache_left < 3600" 5 \
+    || fail "prompt cache not shown (TTL $(state "$session.get('cacheTTL')"), $(state "int($cache_left)") s left)"
 echo "   limits: $(state "d['limits']") · time card: $(state "d['timeCard']") · session tokens: $(state "$session.get('tokens')") · cost: \$$(state "$session.get('costUSD')")"
+echo "   prompt cache: $(state "$session.get('cacheTTL')") s TTL, cold in $(state "int($cache_left) // 60") min"
 
 echo "4. PR status from gh"
 # Approve the prompt and finish the turn, so the session is idle and its PR is followed.

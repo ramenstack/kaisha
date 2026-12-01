@@ -680,6 +680,17 @@
   - The check fails as it should on a wrong expectation (tested against a hand-made state file).
 - **Not verified:** a screenshot of the window itself. `screencapture` needs Screen Recording, which the shell doesn't have.
 
+## 2026-11-27 — GitHub Actions ran out; skip the macOS rerun after a merge
+- **What:** CI stopped starting jobs ("recent account payments have failed or your spending limit needs to be increased"). The repo had used the whole $12 of included Actions compute for November (GitHub Free, private repo):
+  - macOS `core-tests-and-build`: 183 min, $11.35 (126 min on pull requests, 57 min rerun on main after merges);
+  - Linux jobs: 190 min, $1.14; Dependabot is free.
+- **Change:** on a push to main, the `changes` job now looks up the merged PR the commit came from. If that PR head's tree is identical to main's and its `ci-ok` passed, the macOS job is skipped, because that exact code was already tested.
+  - Any lookup failure, a different tree (main moved before the merge) or a head that wasn't green falls through to the usual path filter.
+  - The job gains read-only `pull-requests` and `checks` permissions for the lookups.
+  - Saves about $3.50 a month at November's pace (the 18 macOS reruns on main).
+- **Verified:** ran the new step locally against real data. All of the last 12 merges to main are recognized as already tested, and the initial commit (no PR) falls through. With a shimmed `git` or `gh`, the macOS job still runs on a code change when the tree differs, the PR head isn't green, or the GitHub API fails. Pull request runs are unchanged.
+- **Not verified:** the change on GitHub itself, because Actions is blocked. The PR waits until Ian adds a payment method and an Actions budget, or until the included compute resets at 00:00 UTC on 2026-12-01.
+
 ## 2026-11-28 — Free and open source: no billing, open-source licenses
 - **Decision (Ian):** Kaisha will be free and, in time, open source. No license activation, trial or pricing; donations maybe later. Recorded in ADR-0006. The Lemon Squeezy plan was already in doubt: Lemon Squeezy is folding into Stripe Managed Payments.
 - **Licenses:**
@@ -715,14 +726,23 @@
   - `scripts/e2e-check.sh` now starts with Enhanced Mode reading as on (the installer's golden settings) and checks all three states live: desktop session only → `noTerminalSession`; the same session as a terminal one → `waitingForData`; after the status line → `available`.
 - **Docs:** the Enhanced Mode guide gains "If the Time card stays empty"; PRD FR-14 notes that only terminal sessions run the status line.
 
+## 2026-11-28 — #30 and #31 merged before CI could run (Ian's call)
+- **Why:** GitHub Actions stays blocked for billing until 2026-12-01. Ian chose to merge #30 (open-source licenses) and #31 (Time Card) after a full local check, rather than wait. #29 (the CI change itself) waits for real CI.
+- **How:**
+  - Built main + #30 + #31 on a local branch, keeping both progress-log entries in date order.
+  - Ran every CI step on it: the lint job (gitleaks 8.30.1, SwiftLint 0.65.1 `--strict`, docs, sprites, sounds, contrast, perf audit logic, appcast tool, Semgrep `p/default` with the local 1.166.0 against CI's 1.185.0) and the macOS job (core tests `--parallel`, a clean unsigned build, app tests, bridge contract, status line wrapper). Also ran the live end-to-end and desk-zones checks. All passed.
+  - Merged each PR at its exact tested head (`--match-head-commit`). Main's tree after #31 (`9b4bbdc`) is byte-identical to the tested tree.
+- **Not checked:** the UI smoke tests (`KaishaUITests`). They need macOS Automation Mode, which is off on this Mac and needs Ian's password to turn on. Semgrep ran a slightly older version than CI.
+- **Still to come:** #29 now includes main, so its CI run after the reset also covers #30 and #31 on GitHub, UI tests included.
+
 ## 2026-11-28 — A local gate: every CI check on this Mac
 - **Question (Ian):** can Kaisha run its tests locally only and merge when they pass? What's required?
 - **Answer:** yes, through Ian's `lean-ci` skill: `local-check.sh` records a pass for the exact commit, `local-attest.sh` posts it as a `local/check` status, and `merge-when-green.sh` merges on it. What it needs is in the new guide `docs/guides/local-verify.md`:
   - Ian turns on Automation Mode once, for the UI smoke tests;
   - Ian adds the repo to the skill's `attest-allowed`;
-  - the failed checks a billing block leaves must not reach the pull request (CI off until Actions is back, or the macOS job moved to the Mac for good);
+  - the failed checks a billing block leaves must not stop the merge: `merge-when-green.sh --local-pass` (added 2026-11-29) lets a `local/check` pass stand in for checks GitHub never started;
   - the merge rule accepts `local/check`.
-  The last two change the gate, so each is Ian's call in its own pull request.
+  Both change the gate, so using a local pass is Ian's call, and the merge rule changes in its own pull request.
 - **Built:** `scripts/verify.sh` runs both CI jobs with the commands and tool pins from `ci.yml` (`--job lint|macos|all`).
   - It refuses a branch that doesn't contain `origin/main`, because CI tests a pull request merged with main; until now that was checked by hand.
   - It stops at a clear message when Automation Mode is off, instead of the UI test runner hanging.
@@ -730,3 +750,120 @@
   - Lint job: 13 steps pass. Semgrep 1.166.0 ran; CI pins 1.185.0, and the script reports that.
   - macOS job: core tests and the build pass, then it stops at "Automation Mode … is off" with the fix.
   - A checkout at `153f33b`, behind main, is refused with `git merge origin/main` as the fix.
+
+## 2026-11-29 — Prompt-cache countdown on the session card
+- **Question (Ian):** how does [claude-code-usage-bar](https://github.com/leeguooooo/claude-code-usage-bar) track Claude Code usage, and can Kaisha do the same?
+  - It's a status line command. Its 5-hour and weekly bars, context % and cost come from the status line, as Kaisha's Time card and session cards already do; Kaisha's expense slip goes further (per session, 7 days, by model).
+  - Its desktop panel reads the Claude desktop app's `plan-usage-history.json`. Not adopted: it's undocumented (ADR-0004 allows plan limits only from the status line), and on Ian's Mac it held 28 readings in 30 days, the newest two days old, with no reset times.
+  - Its network extras (relay balance, IP checks, self-update) and its account-id read are out of bounds for Kaisha.
+  - Worth adopting: the prompt-cache countdown and a limit forecast. **Ian chose the cache countdown only.**
+- **What:** the session card shows "Prompt cache: 52 min left", seconds in the last minute, then "cold" (FR-34). The last 5 minutes (the last minute of a 5-minute cache) are in the warning color; a tooltip says why it matters.
+  - `TranscriptSessionTracker` finds the newest main-chain response that read or wrote the cache. Its request went out right after the user line before it, so that line's time is when the cache was refreshed. Lines of the same response don't move it, and subagent turns don't count.
+  - The TTL is that of the newest cache write: 1 hour when all its writes are 1-hour ones, else 5 minutes (also with no breakdown, or before any write is seen). This session's own transcript had 3,960 responses with 1-hour writes, 7 with none, and no mixed ones.
+  - `PromptCache` on `SessionState`; `CacheCountdown` makes the text and level and says when they next change, so the card's `TimelineView` redraws once a minute, then once a second in the last minute. Debug state gains `cacheTTL` and `cacheExpiresAt`.
+  - It comes from the transcript, so desktop-app sessions get it too, unlike plan limits.
+- **Fixed along the way:** the office-scene snapshot failed every evening. The test pinned the sky to noon, but the scene's update loop repainted it from the real clock as soon as it rendered. `OfficeScene.pinnedSkyDate` and `skyCalendar` now pin it.
+- **Tests:**
+  - Core: new suites "Prompt cache" (TTL table, anchor, later responses, subagents, mid-file reads) and "Cache countdown" (text and level table; ticks land exactly where the line changes). The fixture transcript test checks the cache too. 256 passing.
+  - App: a new `prompt-cache` snapshot (warm, ending soon, cold) in light and dark. 6 passing, at 20:56 local, which the office scene used to fail.
+  - `scripts/e2e-check.sh` gives the fixture's cache writes the 1-hour breakdown and checks the countdown live: "3600 s TTL, cold in 54 min". `e2e: OK`.
+
+## 2026-11-29 — No sprite covers another: office and waiting room re-laid out
+- **Goal (Ian):** "make sure that there are no sprites that overlap".
+- **Found (on main, 9b4bbdc):**
+  - Name plates had no dark background: `setName` sized the plate only when the text changed, and `init` had already set it. White names sat on walls and props: "Payments API" disappeared into the filing cabinet.
+  - Desk neighbours stand one tile apart, 32 pt across and 16 pt up the screen, but a 14-character plate is 59 pt wide. Plates and bubbles stacked above heads covered the neighbour up-left: `PR ✓` over "Mobile app", `PR ✗` over "Infra", `!!` over "Analytics", and the "Design system", "Mobile app" and "Infra" plates crowding each other. The two islands also stacked on screen: island 1's front row sat exactly 32 pt above island 2's back row, so any plate above a head landed on the character behind.
+  - Stand spots were reused with `index % n` (3 per prop, 4 at the bucho), so a fourth session at the copier stood inside the first. The time-clock spots stood inside island 1's front desks. Bubbles sat only 10 above their character in z, so a desk in front could hide them.
+  - Waiting room: benches 1.2 tiles apart with seats 0.85 tiles apart, so plates and "Zzz" covered the sleepers on the bench behind.
+  - The new check, run on main, finds 104 overlaps in all-states, 642 in full-house and 58 in the full waiting room.
+- **Fix** (positions, plate and bubble placement, z-order; no art resized or renamed):
+  - Office (`OfficeLayout`):
+    - Two islands in an L. The window island runs along the window wall (columns 4.4–6.4); the wall island runs along the left wall (rows 2.5–4.5), with turned desks and mirrored sprites (the art guide's SW→SE mirror). The islands never stack on screen.
+    - `OverlayPlacement`: back rows (facing you) carry plate and bubble above the head, leaning away from the neighbour up-left (up-right on the wall island), so they land on the walls. Front rows (backs to you) carry them on the floor below their feet, with the bubble's tail pointing up. Bubble tails now point at their owner.
+    - The filing cabinet, copier and shredder stand on the window wall in the back corner. The time clock sits under the wall clock, and the elevator is beside it on the left wall. The bucho's desk faces the room from the front corner, with "YOU" beside it.
+    - One spot per prop and one at the bucho's desk. Anyone else waits at their desk with the same overlay (`AnimationCatalog.seatedClip`: typing, a raised hand with "!", or idle with the clock).
+    - Plates and bubbles draw 1,000 above their character, above every desk, prop and character.
+    - The elevator is now behind the desks, so arrivals walk out toward you (walk SW, or SE mirrored) and leavers walk away (NE or NW).
+  - Waiting room: benches line the walls, two end to end under the windows and one along the left wall (mirrored). The vending machine and water cooler stand on the left wall near the front, the rack by the reception counter, and the plant at the front.
+  - The plate background is drawn again (FR-18).
+- **The check:**
+  - `OfficeOverlapTests` walks the real scenes through every second of `Simulator/full-house.json` and `all-states.json`, and checks the full waiting room. The new timeline has 12 desks, 2 sessions in the break room and 10 waiting, all with 14-character plates; every prop gets crowded and every desk shows every state.
+  - `OfficeLayoutOverlapTests` checks every desk and stand spot against every other in every state, with worst-case plates and every bubble measured from real nodes. It also checks feet against furniture, the window zone and the waiting-room seats.
+  - Frames are what's painted: the art's opaque pixels, and shape paths plus half the stroke.
+- **Snapshots:** `office-all-states` re-recorded, with the sky pinned to noon UTC through `pinnedSkyDate` (the same hunk as #33). New: `office-full-house` (a pending-PR bubble at every desk) and `waiting-room-full`.
+- **Verified:**
+  - Core: 252 tests. App: 15 tests (`KaishaTests`); the XCUITest smoke suite didn't run because macOS Automation Mode is off.
+  - Lint, the sprite check and the contrast check pass; no colours changed.
+  - Live Debug renders of full-house (day sky, Reduce Motion) and of the waiting room.
+  - `scripts/desk-zones-check.sh` updated for the new window zone (desks 0–5).
+- **Left alone:**
+  - Walking paths: characters still cross desks and each other while they walk (fixed the same day, next entry).
+  - Front-row characters show front-facing frames, because there is no seated NE art.
+  - The ink-coloured break-room sign on the dark background (contrast predates this change).
+  - The art guide's 2×1-tile final desk, which won't fit 12 desks on this floor.
+- **Docs:** PRD FR-18 (no sprite covers another) and §9.5 (one session per spot); art guide §3.9 (waiting-room layout, mirrored bench and desk); waiting-room guide (window zone).
+
+## 2026-11-29 — Walks follow the aisles: nobody walks through a desk or a person
+- **Ask (via the coordinating session, for Ian's goal):** "no sprites overlap" includes characters while they walk, so close the gap PR #34 had left alone.
+- **Found on PR #34's head (95c5c92):** walks were straight lines (`SKAction.move`), so characters walked through desks, props and each other. A burst of arrivals stacked twelve people in the elevator doorway. Nothing checked frames mid-walk.
+- **Fix:**
+  - **Aisles.** `OfficeLayout.aisleLinks` is a waypoint graph along the floor's aisles: the corridor in front of the props, the strips behind each back row, the aisles in front of each front row, and across the middle to the bucho's desk. Every seat and stand spot joins it at its own `aisle` point. Every link keeps 0.32 tiles from every spot (two 0.15-tile shadows) and 0.17 from furniture. `Aisles.route` takes the shortest way.
+  - **One walker at a time where ways cross.** The scene moves walkers itself, frame by frame (`OfficeScene+Walking`), on a clock that stops while the scene is paused. A walk starts only if its whole way keeps 0.35 tiles from every other walker at every moment, and a spot's clearance from everyone standing still. Otherwise the character waits its turn where it is: an arrival waits in the elevator, out of sight. A character whose goal changes mid-walk finishes the walk, then goes on.
+  - **Plates and bubbles.** They hide while a character walks or waits to move on, and show once it's home. A resting character's plate and bubble also hide while a walker, or a leaver in the doorway, passes under them.
+  - **Walk strips.** Walkers show the SW or NE walk strip, facing the way they go (mirrored for SE and NW), and their pose returns when they arrive. Leavers walk to the doorway and fade out there. Sessions that leave the office (to the waiting room or home) finish their walk out.
+  - **Room changes.** The time clock and the wall clock move up the left wall (row 1.6 → 1.25), so the way behind the wall island stays open. The elevator door narrows (rows 0.05–0.95), the shredder spot moves 0.1 left (3.4 → 3.3), and the aisle to the bucho's desk keeps clear of the 部長 plate.
+- **The check:**
+  - `OfficeWalkTests` plays full-house and all-states with motion on, stepped 1/15 s (frames run through `SKRenderer`, without a view). Each frame: no footprint enters a desk, prop or another footprint, and the plate and bubble rules hold for everything on screen, leavers included until they fade in the doorway. It also asserts that walks happened (123 in full-house, 99 in all-states) and that nobody waited over 12 s for a clear way (longest: 5.9 s and 7.9 s).
+  - `OfficeAisleTests` checks every link's clearance and that every spot reaches every other.
+  - `Simulator/full-house.json` gains a leave-and-return phase (four sessions at once). One desk session (o11) is 13 h quiet, so it walks out to the waiting room and back.
+  - On 95c5c92 the walk check finds 474 overlaps (full-house) and 403 (all-states); now 0 and 0.
+- **Snapshots:** `office-all-states`, `office-full-house` and `waiting-room-full` re-recorded for the moved clock, door and shredder spot. Reviewed, along with live Debug renders with motion on.
+- **Verified:** core: 252 tests. App: 18 tests (`KaishaTests`); the XCUITest smoke suite didn't run because Automation Mode is off. Lint, the sprite check and the contrast check pass; `scripts/desk-zones-check.sh` passes live.
+- **Still left alone:** front-row characters show front-facing seated frames (no NE seated art); the ink-coloured break-room sign; the art guide's 2×1-tile final desk.
+
+## 2026-11-30 — Docs refreshed, reorganized and moved to Minimal App II
+- **Ask (Ian):** "update all of the documentation and organize them. Create a skill for this along side using the minimal app ii design system. Refactor the midjourney artwork prompts to have waiting room and new office. Clean and minimalistic style."
+- **Base:** this branch carries PR #33 (prompt-cache countdown) and PR #34 (the re-laid-out office) merged in, so the docs describe the code as it will be once both land.
+- **Docs site in Minimal App II:**
+  - **Design files:** `scripts/docs/minimal-app/` holds verbatim copies of the design system's `tokens.json`, `bundle.css` and `bundle.js` (claude.ai artifact BF1zZg15cn9sDFRkWBah94). `scripts/docs/design.py` turns the tokens into CSS variables: dark by default, light under `data-theme="light"` or from the system setting, light for print. It also draws the system's icons from `bundle.js`.
+  - **Layout:** the site layer `style.css` uses `--ma-*` tokens only. Almanac (`almanac.css`) is removed.
+  - **Pages:** each reads like a library app:
+    - a sidebar of documents by section, with a filter and the current page as an inset pill;
+    - a titlebar with breadcrumbs and an Auto, Dark or Light switch;
+    - a reading column;
+    - an outline on wide screens;
+    - a status bar with the doc's ID, source and generator.
+  - **Home:** a stat strip (documents, current phase, plan steps) above a filterable documents table and a progress table. The sidebar is a drawer under 860 px.
+  - **Checklists:** pages listed in `CHECKLISTS` get a working checklist kept in the reader's browser; the Midjourney prompts page is the first.
+  - **Tests:** `test_markdown.py` gains design tests: both themes, aliases resolved, every `--ma-*` variable the stylesheets use is defined, icons from the bundle.
+- **Organized:**
+  - **Sections:** eight, in reading order: Start here, Guides, Product, Art and design, Decisions, Delivery, Engineering, Open source. The same in `build.py`, the docs map and the README's Docs table.
+  - **New guides:**
+    - `docs/guides/office.md`: the room, who sits where, poses and bubbles, plates, walking;
+    - `docs/guides/settings-and-data.md`: every setting, every file Kaisha keeps, starting fresh;
+    - `docs/guides/releasing.md`: the release flow and Ian's one-time setup, moved out of this log's 2026-11-17 entry.
+  - **One copy of each fact:**
+    - The "builds before 2026-11-27" note now appears once, in the Enhanced Mode guide.
+    - The README's pose table links to the office guide.
+  - **Skill:** `.claude/skills/kaisha-docs/SKILL.md` holds the routine. Find what changed, update the docs it touches (a table of change → docs), update the art prompts when the office changes, keep the four indexes in step, build and look at the site in both themes and at phone width, refresh the design-system copies, and ship.
+- **Brought up to date (from a read-only audit against the code):**
+  - **README:**
+    - status (Phases 1 and 1.1 built);
+    - Close Session is the one exception to read-only;
+    - the pose table (rate limit, subagents, the "!!" error bubble);
+    - the 2 s poll while a session needs you;
+    - tie colour by project folder;
+    - debug variables, simulator timelines, test suites, Disable Enhanced Mode.
+  - **CLAUDE.md:**
+    - the docs design system and the skill;
+    - the bridge, e2e and docs commands;
+    - the office files;
+    - the poller rule;
+    - the golden-file re-record command;
+    - a gotcha for office layout changes.
+  - **Guides:**
+    - Enhanced Mode: the Partly on row, which sessions run the status line;
+    - waiting room: the real setting labels, 6-hour removal steps, the benches;
+    - rebuild and relaunch.
+  - **PRD, compliance roadmap, design profile and CONTRIBUTING:** see their diffs.
+- **Art:** `docs/art/midjourney-prompts.md` replaces the hand-made `midjourney-guide.html`, so every doc is now Markdown. Its prompts and the prompt guide's style block cover the new office (the L of two islands) and the waiting room in a clean, minimal style, inside the locked spec.

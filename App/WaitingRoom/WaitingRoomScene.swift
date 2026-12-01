@@ -3,23 +3,58 @@ import KaishaCore
 import SpriteKit
 
 /// Where everything sits on the waiting-room floor (2F 待合室, FR-32). Same 480×320 canvas and
-/// grid as the office, so final art can share its tile sizes (docs/art/prompt-guide.md §5.4).
+/// grid as the office, so final art can share its tile sizes (docs/art/prompt-guide.md §3.9).
+///
+/// Benches line the walls like the office's desk islands, so every sleeper's plate and "Zzz"
+/// sit on a wall and never cover another sleeper (`OfficeOverlapTests`).
 enum WaitingRoomLayout {
     static let grid = OfficeLayout.grid
 
-    /// Three benches, front to back from the windows; each seats three on its front edge (drawn
-    /// in front of the bench, with the backrest behind).
-    static let benches: [CGPoint] = [CGPoint(x: 3.3, y: 1.5), CGPoint(x: 3.3, y: 2.7), CGPoint(x: 3.3, y: 3.9)]
-    static let benchSize = CGSize(width: 2.5, height: 0.42)
-    static let seats: [CGPoint] = benches.flatMap { bench in
-        [-0.85, 0.0, 0.85].map { CGPoint(x: bench.x + $0, y: bench.y + 0.14) }
+    /// A bench along the window wall (long side along the columns) or turned along the left wall.
+    struct Bench {
+        let center: CGPoint
+        let alongColumns: Bool
+
+        var size: CGSize { alongColumns ? CGSize(width: 2.5, height: 0.42) : CGSize(width: 0.42, height: 2.5) }
     }
 
-    static let vendingMachine = CGPoint(x: 6.35, y: 0.45)
-    static let waterCooler = CGPoint(x: 5.45, y: 0.35)
-    static let plant = CGPoint(x: 0.5, y: 0.5)
-    static let magazineRack = CGPoint(x: 0.3, y: 2.6)
-    static let reception = CGPoint(x: 6.0, y: 3.4)
+    /// Two benches end to end under the windows and one along the left wall; each seats three,
+    /// one tile apart, on its front edge (drawn in front of the bench, with the backrest behind).
+    static let benches: [Bench] = [
+        Bench(center: CGPoint(x: 2.45, y: 0.35), alongColumns: true),
+        Bench(center: CGPoint(x: 5.45, y: 0.35), alongColumns: true),
+        Bench(center: CGPoint(x: 0.35, y: 2.5), alongColumns: false),
+    ]
+
+    /// A seat: where the sleeper sits, which way they face, where their plate and bubble go.
+    struct Seat {
+        let point: CGPoint
+        let facing: ScreenFacing
+        let overlay: OverlayPlacement
+    }
+
+    static let seats: [Seat] = benches.flatMap { bench in
+        [-1.0, 0.0, 1.0].map { offset -> Seat in
+            bench.alongColumns
+                ? Seat(
+                    point: CGPoint(x: bench.center.x + offset, y: bench.center.y + 0.14), facing: .southWest,
+                    overlay: .aboveRight)
+                : Seat(
+                    point: CGPoint(x: bench.center.x + 0.14, y: bench.center.y + offset), facing: .southEast,
+                    overlay: .aboveLeft)
+        }
+    }
+
+    // Props: vending machine and water cooler on the left wall by the front, magazine rack and
+    // reception counter on the right, a plant at the front.
+    static let vendingMachine = Footprint(center: CGPoint(x: 0.4, y: 4.55), size: CGSize(width: 0.5, height: 0.7))
+    static let waterCooler = Footprint(center: CGPoint(x: 0.3, y: 3.95), size: CGSize(width: 0.32, height: 0.32))
+    static let magazineRack = Footprint(center: CGPoint(x: 6.75, y: 1.6), size: CGSize(width: 0.25, height: 0.6))
+    static let reception = Footprint(center: CGPoint(x: 6.0, y: 3.4), size: CGSize(width: 0.6, height: 1.4))
+    static let plant = Footprint(center: CGPoint(x: 3.2, y: 4.65), size: CGSize(width: 0.35, height: 0.35))
+
+    /// "+N more" when more sessions wait than there are seats.
+    static let moreSign = CGPoint(x: 4.9, y: 4.6)
 }
 
 /// The waiting-room floor: quiet sessions doze on benches. Placeholder art in the office's style.
@@ -54,7 +89,7 @@ final class WaitingRoomScene: SKScene {
             characters[id] = nil
         }
         for (index, session) in seated.enumerated() {
-            let seat = WaitingRoomLayout.grid.point(WaitingRoomLayout.seats[index])
+            let seat = WaitingRoomLayout.seats[index]
             let node =
                 characters[session.id]
                 ?? {
@@ -63,12 +98,13 @@ final class WaitingRoomScene: SKScene {
                     characters[session.id] = node
                     return node
                 }()
-            node.place(at: seat)
-            // Sit on top of this bench but behind the next one: left seats would otherwise sort
-            // behind their own bench (isometric depth rises to the left).
+            node.place(at: WaitingRoomLayout.grid.point(seat.point))
+            // Sit on top of this bench: end seats would otherwise sort behind their own bench
+            // (isometric depth is measured at the bench's center).
             let bench = WaitingRoomLayout.benches[index / 3]
-            node.zPosition = IsoGrid.depth(WaitingRoomLayout.grid.point(bench)) + 1 + CGFloat(index % 3) * 0.01
-            node.setFacingAway(false)
+            node.zPosition = IsoGrid.depth(WaitingRoomLayout.grid.point(bench.center)) + 1 + CGFloat(index % 3) * 0.01
+            node.setFacing(seat.facing)
+            node.setOverlay(seat.overlay)
             node.apply(.napping, reduceMotion: reduceMotion)
         }
         let extra = waiting.count - seated.count
@@ -100,7 +136,7 @@ final class WaitingRoomScene: SKScene {
 
         titleLabel.position = CGPoint(x: 70, y: 14)
         noteLabel.position = CGPoint(x: OfficeLayout.canvas.width - 80, y: 14)
-        moreLabel.position = grid.point(4.9, 4.6)
+        moreLabel.position = grid.point(WaitingRoomLayout.moreSign)
         emptyLabel.position = CGPoint(x: OfficeLayout.canvas.width / 2, y: OfficeLayout.canvas.height / 2 - 30)
         for label in [titleLabel, noteLabel, moreLabel, emptyLabel] {
             label.zPosition = 2_000
@@ -132,15 +168,15 @@ final class WaitingRoomScene: SKScene {
                     [up(a, 30), up(b, 30), up(b, 80), up(a, 80)], fill: PlaceholderArt.window,
                     stroke: PlaceholderArt.windowFrame))
         }
-        // The elevator you arrive by, with the floor sign above it.
-        let doorTop = grid.point(0, OfficeLayout.elevator.y - 0.5)
-        let doorBottom = grid.point(0, OfficeLayout.elevator.y + 0.5)
+        // The elevator you arrive by (same shaft as the office), with the floor sign above it.
+        let doorTop = grid.point(0, OfficeLayout.elevatorDoor.lowerBound)
+        let doorBottom = grid.point(0, OfficeLayout.elevatorDoor.upperBound)
         walls.addChild(
             PlaceholderArt.polygon(
                 [doorTop, doorBottom, up(doorBottom, 58), up(doorTop, 58)], fill: PlaceholderArt.elevator,
                 stroke: PlaceholderArt.windowFrame))
         let sign = PlaceholderArt.label("2F", size: 8, color: PlaceholderArt.ink, bold: true)
-        sign.position = up(grid.point(0, OfficeLayout.elevator.y), 68)
+        sign.position = up(grid.point(0, WaitingRoomScene.floorSignRow), 68)
         walls.addChild(sign)
         addChild(walls)
     }
@@ -154,46 +190,49 @@ final class WaitingRoomScene: SKScene {
         }
         for bench in WaitingRoomLayout.benches {
             let node = SKNode()
-            node.addChild(PlaceholderArt.isoPrism(center: bench, size: WaitingRoomLayout.benchSize, height: 9))
-            let backCenter = CGPoint(x: bench.x, y: bench.y - 0.17)
-            let backrest = PlaceholderArt.isoPrism(
-                center: backCenter, size: CGSize(width: 2.5, height: 0.08), height: 20)
-            let offset = (grid.point(backCenter), grid.point(bench))
+            node.addChild(PlaceholderArt.isoPrism(center: bench.center, size: bench.size, height: 9))
+            // The backrest runs along the wall side of the seat.
+            let backCenter =
+                bench.alongColumns
+                ? CGPoint(x: bench.center.x, y: bench.center.y - 0.17)
+                : CGPoint(x: bench.center.x - 0.17, y: bench.center.y)
+            let backSize = bench.alongColumns ? CGSize(width: 2.5, height: 0.08) : CGSize(width: 0.08, height: 2.5)
+            let backrest = PlaceholderArt.isoPrism(center: backCenter, size: backSize, height: 20)
+            let offset = (grid.point(backCenter), grid.point(bench.center))
             backrest.position = CGPoint(x: offset.0.x - offset.1.x, y: offset.0.y - offset.1.y)
             node.addChild(backrest)
-            place(node, at: bench)
+            place(node, at: bench.center)
         }
+        let vending = WaitingRoomLayout.vendingMachine
         place(
-            PlaceholderArt.isoPrism(
-                center: WaitingRoomLayout.vendingMachine, size: CGSize(width: 0.7, height: 0.5), height: 46,
-                colors: Self.vending), at: WaitingRoomLayout.vendingMachine)
+            PlaceholderArt.isoPrism(center: vending.center, size: vending.size, height: 46, colors: Self.vending),
+            at: vending.center)
+        let cooler = WaitingRoomLayout.waterCooler
         place(
-            PlaceholderArt.isoPrism(
-                center: WaitingRoomLayout.waterCooler, size: CGSize(width: 0.32, height: 0.32), height: 30,
-                colors: .steel), at: WaitingRoomLayout.waterCooler)
-        place(
-            PlaceholderArt.isoPrism(
-                center: WaitingRoomLayout.magazineRack, size: CGSize(width: 0.25, height: 0.8), height: 22),
-            at: WaitingRoomLayout.magazineRack)
+            PlaceholderArt.isoPrism(center: cooler.center, size: cooler.size, height: 30, colors: .steel),
+            at: cooler.center)
+        let rack = WaitingRoomLayout.magazineRack
+        place(PlaceholderArt.isoPrism(center: rack.center, size: rack.size, height: 22), at: rack.center)
+        let reception = WaitingRoomLayout.reception
         let counter = SKNode()
-        counter.addChild(
-            PlaceholderArt.isoPrism(
-                center: WaitingRoomLayout.reception, size: CGSize(width: 0.6, height: 1.4), height: 24))
+        counter.addChild(PlaceholderArt.isoPrism(center: reception.center, size: reception.size, height: 24))
         let ticket = PlaceholderArt.label("受付", size: 7, color: PlaceholderArt.ink, bold: true)
         ticket.position = CGPoint(x: 0, y: 30)
         counter.addChild(ticket)
-        place(counter, at: WaitingRoomLayout.reception)
+        place(counter, at: reception.center)
+        let pot = WaitingRoomLayout.plant
         let plant = SKNode()
-        plant.addChild(
-            PlaceholderArt.isoPrism(
-                center: WaitingRoomLayout.plant, size: CGSize(width: 0.35, height: 0.35), height: 12))
+        plant.addChild(PlaceholderArt.isoPrism(center: pot.center, size: pot.size, height: 12))
         let leaves = SKShapeNode(circleOfRadius: 11)
         leaves.fillColor = Self.leaf
         leaves.strokeColor = PlaceholderArt.outline
         leaves.position = CGPoint(x: 0, y: 22)
         plant.addChild(leaves)
-        place(plant, at: WaitingRoomLayout.plant)
+        place(plant, at: pot.center)
     }
+
+    /// The floor sign ("2F") sits above the elevator door.
+    static let floorSignRow: CGFloat = (OfficeLayout.elevatorDoor.lowerBound + OfficeLayout.elevatorDoor.upperBound) / 2
 
     // Lounge colors: warmer and greener than the office, so the two floors read apart.
     private static let carpetA = NSColor(hex: 0x9AA48C)

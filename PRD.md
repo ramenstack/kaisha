@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | 0.1 (draft) |
-| Date | 2026-11-16 |
+| Date | 2026-11-30 (first draft 2026-11-16) |
 | Author | Ian Mapa |
 | Status | Draft — approved for v0 build |
 | Owners | Product / Engineering / Security: Ian Mapa |
@@ -52,9 +52,9 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 | KPI | Target | Measurement |
 |---|---|---|
 | Time-to-notice "needs you" | Median < 10 s from state entry to focusing the session | Local counter: `needsPermission/needsAnswer` start → focus click or state exit (Diagnostics) |
-| State accuracy | ≥ 95% (Enhanced) / ≥ 85% (zero-config) | Scripted 50-transition session vs. ground truth (`Tests/Accuracy`) |
+| State accuracy | ≥ 95% (Enhanced) / ≥ 85% (zero-config) | Scripted 50-transition session vs. ground truth (`Packages/KaishaCore/Tests/KaishaCoreTests/AccuracyTests.swift`) |
 | Daily use | Panel or menu opened ≥ 5 days/week for 4 consecutive weeks | Local-only usage counter, shown in Diagnostics |
-| Resource cost | CPU avg < 1% panel hidden, < 5% panel visible; RSS < 150 MB | Instruments + `Tests/Performance` |
+| Resource cost | CPU avg < 1% panel hidden, < 5% panel visible; RSS < 150 MB | Instruments + `scripts/perf/audit.py` |
 | Integration safety | 0 incidents of Claude Code breakage from Enhanced Mode in 30 days | Manual log + installer test suite |
 | v2 adoption | 100 downloads and 5 outside issues or pull requests in month 1 after the public launch | GitHub Releases download counts, issues and pull requests |
 
@@ -80,13 +80,13 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 **J1 — First launch (zero-config)**
 1. Ian opens Kaisha.app → the menu bar shows a tiny office icon.
 2. Within 3 s, the floating office panel shows one salaryman per live session at a desk, with a name plate (session name) and a pose for its state.
-3. A one-time tip offers Enhanced Mode for "per-tool animations and plan limits".
+3. A three-page welcome opens once: what Kaisha reads, the optional Enhanced Mode (per-tool animations and plan limits), and the permissions macOS may ask for. Welcome Tour… in the menu shows it again.
 - *Unhappy:* no sessions → office lights dimmed, "No one's at work yet." `~/.claude` missing → setup hint with the docs link. `claude` CLI not found → registry-only mode, flagged in Diagnostics.
 
 **J2 — An agent needs a decision (primary journey)**
 1. A session hits a permission prompt → its salaryman stands, walks to the bucho's desk (yours), and holds up a document awaiting your hanko; red "!" bubble; menu bar badge shows `1`.
 2. Ian clicks the salaryman → Kaisha focuses that session's terminal tab or the Claude desktop app.
-3. Ian approves in Claude Code → the salaryman bows, walks back, and starts typing.
+3. Ian approves in Claude Code → the hanko thump plays (if sounds are on), and the salaryman walks back to his desk along the aisles and gets back to work. He bows only when the turn ends.
 - *Unhappy:* focusing fails (unsupported terminal) → toast "Couldn't focus — session id copied". The state goes stale (missed event) → reconciled within 10 s by the `claude agents` poll.
 
 **J3 — Enable Enhanced Mode**
@@ -97,7 +97,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 
 **J4 — Waiting on a PR**
 1. A session opens a PR and finishes its turn → its salaryman files a ringi-sho (稟議書) in the circulation tray and sits checking his watch; amber ⏳ CI badge.
-2. CI fails → red ✗ badge, optional notification "CI failed on #42 (kaisha)". Changes requested → amber "!".
+2. CI fails → red ✗ badge, optional notification "CI failed on #42 (kaisha)". Changes requested → the PR bubble turns red.
 3. PR merged → the salaryman bows; the PR badge clears.
 
 **J5 — Check usage**
@@ -116,10 +116,10 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 
 **Session discovery & state (zero-config tier)**
 - **FR-1** Discover live sessions from `<claudeRoot>/sessions/*.json` (default root `~/.claude`, plus any configured `CLAUDE_CONFIG_DIR` roots) within 1 s of file creation using FSEvents. Verify liveness with `kill(pid, 0)` plus a `procStart` match. Remove a session within 5 s of its process exiting.
-- **FR-2** Reconcile with `claude agents --json` on registry change (debounced 300 ms) and every 10 s (every 30 s when Enhanced Mode is healthy). Map `status` / `waitingFor` / `state` per §9.4. Decode tolerantly (unknown fields and values ignored, missing CLI → registry-only).
+- **FR-2** Reconcile with `claude agents --json` on registry change (debounced 300 ms) and every 10 s: every 2 s while any session needs you, so approvals clear quickly, and every 30 s when Enhanced Mode's hooks are healthy. Map `status` / `waitingFor` / `state` per §9.4. Decode tolerantly (unknown fields and values ignored, missing CLI → registry-only).
 - **FR-3** Tail each live session's transcript (`<root>/projects/<encoded-cwd>/<sessionId>.jsonl`, or `transcript_path` from hooks) incrementally from a stored byte offset. Extract only `gitBranch`, `model`, `message.usage` (deduped by `message.id` + `requestId`), and the last in-flight `tool_use` name. Never persist message content.
 - **FR-4** The StateEngine computes one `Activity` per session using the precedence rules in §9.4. Transient states expire automatically (`done` after 4 s, `arriving` after its walk-in animation).
-- **FR-5** Desks: each session keeps a stable desk (keyed by `sessionId`, persisted). New sessions take the free desk nearest the front. 12 desks render (3 rows × 4); overflow shows "+N in the break room" and is listed in the menu. An ended session plays its exit animation, then frees the desk.
+- **FR-5** Desks: each session keeps a stable desk (keyed by `sessionId`, persisted). A new session takes a free desk in its zone (FR-33): an active newcomer takes the free window-zone desk nearest a window. 12 desks render as two islands (島) of three back-to-back pairs: the window island under the windows (desks 0–5) and the wall island along the left wall (desks 6–11), see §9.5. Overflow shows "+N in the break room" and is listed in the menu. An ended session plays its exit animation, then frees the desk.
 
 **Enhanced Mode (opt-in tier)**
 - **FR-6** Settings → Enhanced Mode shows a human-readable diff of the exact `~/.claude/settings.json` change and requires an explicit **Enable** click.
@@ -153,24 +153,29 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - draggable, with 3 scales (1×, 2×, 3× of the 480×320 art canvas);
   - remembers its position per display, with an adjustable opacity and a click-through toggle;
   - renders at ≤ 30 fps, and pauses rendering when occluded or hidden.
-- **FR-18** An isometric office scene: the bucho's desk (you) at the front, 12 employee desks, and props per `docs/art/prompt-guide.md`. Each session is a salaryman with a name plate (session name, truncated to 14 chars), a tie color hashed from its project, and hair and suit colors hashed from the session (palette swap, `App/Resources/Sprites/palette-swap.json`). The windows show a city skyline that follows the local clock (day, dusk, night). Activities are animated per §9.5, with speech bubbles and badges as overlays.
+- **FR-18** An isometric office scene: the bucho's desk (you) at the front, 12 employee desks, and props per `docs/art/prompt-guide.md`. Each session is a salaryman with a name plate (session name, truncated to 14 chars), a tie color hashed from its project, and hair and suit colors hashed from the session (palette swap, `App/Resources/Sprites/palette-swap.json`). The windows show a city skyline that follows the local clock (day, dusk, night). Activities are animated per §9.5, with speech bubbles and badges as overlays. No sprite covers another: a name plate or bubble never covers another character, plate, bubble or sign, text never hides behind a prop, and no two characters share a spot or bump into each other, even while walking (worst case: every desk full, 14-character plates, the widest bubble; checked by `OfficeOverlapTests`, `OfficeLayoutOverlapTests` and, frame by frame with motion on, `OfficeWalkTests`). Depth that's meant to be there, like a character behind their own desk, is fine.
 - **FR-19** Accessibility:
-  - Reduce Motion → static poses plus icon bubbles.
+  - Reduce Motion → static poses plus icon bubbles. No walks: characters move to their spot at once.
   - VoiceOver → each desk is an element labeled "<name>, <activity>, <elapsed>".
   - Keyboard → arrow keys move between desks, Return focuses the session, Space shows its card.
 - **FR-20** Placeholder art ships first: programmatic isometric blocks and figures. The `AnimationCatalog` maps each `Activity` to atlas frames, with a fallback to placeholders, so final art drops in with no code changes.
 
 **Menu bar**
 - **FR-21** `MenuBarExtra` with a template icon and a badge showing the number of sessions in `needsPermission` or `needsAnswer`. The dropdown contains:
-  - the session list (state glyph, name, project, time in state);
-  - usage mini-bars;
-  - Open Office, Settings, Diagnostics and Quit.
+  - the session list (state glyph, name, project, time in state), needs-you sessions first;
+  - "+N in the break room" when there are more sessions than desks;
+  - the collapsible waiting-room section (FR-32);
+  - the time card (plan limits) and the expense slip (tokens and estimated cost);
+  - the Simulator row (FR-30), in Debug builds or with ⌥ held;
+  - Export Today's Report…, Welcome Tour… and Waiting Room…;
+  - Open Office, Diagnostics…, Settings… and Quit.
 
 **Interaction**
 - **FR-22** The hover card (or Space key) shows:
   - session name, project (`~`-abbreviated cwd), branch and entrypoint (`cli` / `claude-desktop`);
   - activity and redacted target, plus time in state;
   - model, context %, tokens and estimated cost;
+  - how long the prompt cache stays warm (FR-34);
   - PR number and CI/review status.
 - **FR-23** Click to focus:
   - **`cli` in tmux** (registry `tmux` field) → `tmux switch-client` / `select-window`.
@@ -200,7 +205,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 **Settings, diagnostics, tooling**
 - **FR-28** Settings:
   - launch at login (`SMAppService`);
-  - Claude roots;
+  - Claude roots, shown read-only (`~/.claude` plus `CLAUDE_CONFIG_DIR` when set);
   - Enhanced Mode;
   - notifications and sound;
   - panel behavior;
@@ -221,6 +226,10 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - **Coming back:** any activity brings a session back, to its old desk when it's free.
   - **Widget and totals:** the widget shows only sessions at work; usage and the report still count waiting sessions.
 - **FR-33** **Desks by activity** (added 2026-11-27). The six desks nearest the windows are the window zone. Active sessions (working, needs you, just finished, or quiet under 5 minutes) sit there; sessions quiet 5 minutes or more move to the other six, farthest first. A session keeps its desk while it's in its zone, moves when its zone has a free desk, and stays put when it's full. Pinned desks win over zones.
+- **FR-34** **Prompt-cache countdown** (added 2026-11-29). The session card shows how long the session's prompt cache stays warm: "Prompt cache: 52 min left", seconds in the last minute, then "cold". The last 5 minutes (the last minute of a 5-minute cache) show in the warning color, and a tooltip says why it matters: after it goes cold, the next reply pays to cache the whole conversation again, at more than the input price, instead of reading it at a fraction of it.
+  - **Source:** the session's own transcript, so desktop-app sessions get it too (no status line needed). Only usage numbers and timestamps are read.
+  - **When:** the newest main-chain response that read or wrote the cache refreshed it when its request went out, right after the user line before it (a prompt or tool result). Lines of the same response don't move it; subagent turns don't refresh it.
+  - **How long:** the TTL of the newest cache write: 1 hour when all its writes are 1-hour ones, otherwise 5 minutes (also when the transcript has no TTL breakdown or no write was seen yet).
 - **FR-31** **Close Session** (added 2026-11-26, ADR-0005). A background session (`claude --bg`, `kind: background` in `claude agents --json`) can be closed from the office right-click menu, the menu bar row's context menu, or a VoiceOver action. Kaisha confirms with an alert that names the exact command, then runs `claude stop <id>` (argv only, validated short id, the session's own Claude root). The conversation is kept, and the session leaves the office within 5 s. Interactive sessions are never signalled. Clicking a background session copies `claude attach <id>`, because there's no window to focus. Its card shows "Background" as the host.
 
 ### 6.2 Nice-to-have (post-v1)
@@ -291,10 +300,10 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 | Bridge CLI | `kaisha-bridge` + swift-argument-parser | 1.8.2 | Tiny signed helper for hooks and the status line |
 | Project generation | XcodeGen (`project.yml`) | 2.46.0 | No `.pbxproj` merge conflicts; agent-friendly |
 | Auto-update | Sparkle | 2.10.1 | Standard for notarized direct-distribution Mac apps (EdDSA-signed) |
-| Tests | Swift Testing (bundled) + XCTest (UI/perf) + swift-snapshot-testing | bundled / 1.19.7 | Modern parametrized tests; snapshot tests for widget and cards |
+| Tests | Swift Testing (bundled) + XCTest (UI) + in-repo snapshot helper (`AppTests/SnapshotSupport.swift`) | bundled | Modern parametrized tests; snapshot tests for cards, onboarding and the office |
 | Format / lint | `swift format` (toolchain-bundled) + SwiftLint | bundled / 0.65.1 | Formatting and lint rules |
 | Secrets scan | gitleaks | 8.30.1 | Pre-commit + CI |
-| Git hooks | pre-commit | 4.7.0 | gitleaks, format, lint, commitlint |
+| Git hooks | pre-commit | 4.7.0 | gitleaks, format, lint, the commit-message check (`scripts/commit-msg-check.sh`) |
 | SAST | Semgrep CE | 1.185.0 | Free on private repos (CodeQL needs paid GHAS on private repos) |
 | Packaging | `xcodebuild archive` + `xcrun notarytool` + create-dmg | Xcode 27.2 / 1.3.0 | Developer ID–signed, notarized, stapled DMG |
 | Release | release-please-action | v5.0.0 | Changelog and semver from Conventional Commits |
@@ -461,6 +470,15 @@ A signal older than its source's freshness window (hooks 120 s, agents 15 s, reg
 | `error` | Head in hands | `sweat_panic` | sweat drop |
 | `compacting` | Feeding the shredder | `shred` | — |
 | `rateLimited` | Staring at the time-card clock | `stare_clock` | clock |
+| `unknown` | Seated, idle | `sit_idle` | "?" |
+
+Until the final art lands, the overlays are placeholder text bubbles (`App/Office/BubbleNode.swift`): "!!" for an error, and "PR ✓", "PR ✗", "PR .." or "PR" for a pull request, red when CI fails or changes are requested.
+
+**Layout** (`App/Office/OfficeLayout.swift`). The 12 desks form two islands (島) of three back-to-back pairs, in an L: the window island under the windows (desks 0–5) and the wall island along the left wall (desks 6–11). The bucho's desk, marked "YOU", faces the room from the front corner. The filing cabinet, copier and shredder stand along the window wall in the back corner, the time clock stands under the wall clock on the left wall, and the elevator is on the left wall in the back corner. Signs along the bottom edge show "+N in the break room" (left) and "待合室 · N waiting" (right). Back-row sitters face the room, with plate and bubble above the head; front-row sitters have their backs to you, with plate and bubble on the floor in front of them.
+
+Each prop and the bucho's desk take one session at a time, first come, first served. The rest wait seated at their own desks with the same overlay (typing for the copier, filing cabinet and shredder; a raised hand with "!" for the bucho; idle with the clock for the time clock; `AnimationCatalog.seatedClip`), so no two characters ever share a spot. The elevator is a doorway: sessions walk out of it toward their desks and back into it when they leave.
+
+Walks follow the aisles (`OfficeLayout.aisleLinks`) around desks, props and everyone at a seat or stand spot, showing the walk strip that faces the way they go. A walk starts only when its whole way is clear of every other walker; until then the character waits where it is (an arrival waits in the elevator). A walker's plate and bubble hide until it arrives, and plates and bubbles of characters at rest hide while a walker passes under them.
 
 ### 9.6 Concurrency
 - `IngestServer`, `RegistryWatcher`, `AgentsPoller`, `TranscriptTailer` and `PRWatcher` are actors emitting `SourceEvent`s into an `AsyncStream`.
@@ -468,6 +486,8 @@ A signal older than its source's freshness window (hooks 120 s, agents 15 s, reg
 - SpriteKit runs on the main thread. The scene subscribes to Store diffs and never polls.
 
 ## 10. File & Folder Structure
+
+> This is the v0 plan (2026-11-16), kept for history. The repo has grown since; for the current layout, see the architecture map in `CLAUDE.md` and the repo itself.
 
 ```
 kaisha/
@@ -582,7 +602,7 @@ kaisha/
 ├── .editorconfig
 ├── .gitattributes
 ├── .gitignore
-├── config.example.json                # documented Kaisha config keys (no secrets)
+├── config.example.json                # planned config keys (stale: settings live in UserDefaults, §11)
 ├── CHANGELOG.md
 ├── CLAUDE.md
 ├── LICENSE                            # MIT (code)
@@ -594,24 +614,39 @@ kaisha/
 └── README.md
 ```
 
-> There is no `.env.example`: v1 has no secrets. Signing and notarization credentials live in the login Keychain locally and in GitHub Actions encrypted secrets (§13.6). `config.example.json` documents the runtime config.
+**Since then** (not in the plan above):
+- `App/Office/OfficeLayout.swift` (desks, props, stand spots and aisles), `App/Office/Walks.swift` and `App/Office/OfficeScene+Walking.swift` (walks along the aisles).
+- `App/WaitingRoom/` (FR-32).
+- `AppTests/` (the snapshot suite and the office geometry suites) and `UITests/` (XCUITest smoke), in place of `Tests/`.
+- More `Simulator/*.json` timelines.
+- `docs/guides/` (how-tos).
+- `scripts/` for release (`scripts/release/`), perf, a11y, sprites, sounds and docs.
+
+> There is no `.env.example`: v1 has no secrets. Signing and notarization credentials live in the login Keychain locally and in GitHub Actions encrypted secrets (§13.6). `config.example.json` is left over from this plan: the app never writes a `config.json`, and its settings live in UserDefaults (§11).
 
 ## 11. Data Model
 
-Storage: `~/Library/Application Support/Kaisha/` (`config.json`, `desks.json`, `usage-ledger.json`, `cursors.json`, `office-time.json`, `onboarding.json`, `backups/`), `~/.kaisha/` (`bin/`, `run/ingest.sock`), and the App Group container (`snapshot.json`). Every record carries `machineId` and `rootId`. This is the local equivalent of tenant scoping, so a future multi-Mac / team office can aggregate without schema changes. There are no shared mutable singletons. RLS is not applicable (no database).
+Storage:
+- `~/Library/Application Support/Kaisha/`: `desks.json`, `usage-ledger.json`, `cursors.json`, `office-time.json`, `onboarding.json`, `enhanced-mode.json`, `limits.json`, `limit-alerts.json` and `backups/` (plus `debug-state.json` in Debug builds).
+- `~/.kaisha/`: `bin/`, `run/ingest.sock` and `original-statusline`.
+- The App Group container: `snapshot.json`.
+- UserDefaults for settings (there is no `config.json`): `office.*` keys (nap threshold, waiting-room hours, tool-target privacy, aliases, desk pins), `panel.*` keys, `alerts.*` keys, `limitAlertsEnabled` and `updates.beta`.
+
+Usage and limit records carry `rootId`, the local equivalent of tenant scoping. `machineId` isn't stored yet; a future multi-Mac / team office would add it. There are no shared mutable singletons. RLS is not applicable (no database).
 
 | Entity | Fields (type) | Relationships / indexes | Sensitivity |
 |---|---|---|---|
-| `Machine` | `machineId: UUID`, `hostname: String` | 1 per install | **Internal** (hostname may identify the user) |
-| `ClaudeRoot` | `rootId: String` (hash of path), `path: String`, `label: String`, `enabled: Bool` | Machine 1→N | **Sensitive-internal** (path contains username) |
-| `Session` (in memory) | `id: String` (sessionId), `rootId`, `machineId`, `pid: Int32`, `name: String`, `cwd: String`, `project: String`, `gitBranch: String?`, `entrypoint: enum`, `kind: enum`, `startedAt: Date`, `activity: Activity`, `activitySince: Date`, `toolTarget: String?` (redacted), `waitingFor: String?`, `pr: PRStatus?`, `model: String?`, `contextPct: Double?`, `tokens: TokenTotals`, `costUSD: Decimal?`, `deskIndex: Int`, `alias: String?` | Keyed by `(rootId, id)` | **Sensitive**: `name`, `cwd`, `toolTarget`, `gitBranch` (may contain client or project names) |
-| `DeskAssignment` (persisted) | `rootId`, `sessionId`, `deskIndex: Int`, `pinned: Bool`, `alias: String?`, `assignedAt: Date` | Unique `(rootId, sessionId)`; unique `deskIndex` among live | Sensitive (alias) |
+| `Machine` (planned, not stored in v1) | `machineId: UUID`, `hostname: String` | 1 per install | **Internal** (hostname may identify the user) |
+| `ClaudeRoot` (not persisted) | `rootId: String` (`default`, or a hash of the path), `path: String`, `label: String` | From `~/.claude` and `CLAUDE_CONFIG_DIR` at launch | **Sensitive-internal** (path contains username) |
+| `Session` (in memory) | `id: String` (sessionId), `rootId`, `pid: Int32`, `name: String`, `cwd: String`, `project: String`, `gitBranch: String?`, `entrypoint: enum`, `kind: enum`, `startedAt: Date`, `activity: Activity`, `activitySince: Date`, `toolTarget: String?` (redacted), `waitingFor: String?`, `pr: PRStatus?`, `model: String?`, `contextPct: Double?`, `tokens: TokenTotals`, `costUSD: Decimal?`, `deskIndex: Int`, `alias: String?` | Keyed by `(rootId, id)` | **Sensitive**: `name`, `cwd`, `toolTarget`, `gitBranch` (may contain client or project names) |
+| `DeskAssignment` (persisted, `desks.json`) | `sessionId`, `deskIndex: Int`, `pinned: Bool`, `assignedAt: Date`, `lastSeenAt: Date` | Unique `sessionId`; unique `deskIndex` among live | Internal (aliases and pins are settings) |
 | `ActivityEvent` (in-memory ring, 200) | `id: UUID`, `rootId`, `sessionId`, `source: enum`, `kind: String`, `toolName: String?`, `at: Date` | Per session | Internal (no content) |
-| `UsageSnapshot` (persisted, latest per root) | `rootId`, `capturedAt: Date`, `fiveHour: {usedPct: Double, resetsAt: Date}`, `sevenDay: {usedPct, resetsAt}`, `sourceSessionId: String` | Latest wins | Internal |
-| `DailyUsage` (persisted, 400 days) | `rootId`, `date: String (YYYY-MM-DD)`, `model: String`, `inputTokens, outputTokens, cacheCreationTokens, cacheReadTokens: Int64`, `estCostUSD: Decimal` | Unique `(rootId, date, model)` | Internal |
-| `TranscriptCursor` (persisted) | `path: String`, `inode: UInt64`, `offset: UInt64`, `recentMessageKeys: [String]` (≤ 512, for dedup) | Unique `path` | Sensitive-internal (path) |
+| `UsageSnapshot` (persisted, `limits.json`, latest per root) | `rootId`, `capturedAt: Date`, `fiveHour: {usedPct: Double, resetsAt: Date}`, `sevenDay: {usedPct, resetsAt}` | Latest wins | Internal |
+| `DailyUsage` (persisted, `usage-ledger.json`, 400 days) | `rootId`, `date: String (YYYY-MM-DD)`, `model: String`, `inputTokens, outputTokens, cacheCreationTokens, cacheReadTokens: Int64`, `estCostUSD: Decimal` | Unique `(rootId, date, model)` | Internal |
+| `TranscriptCursor` (persisted, `cursors.json`) | `path: String`, `inode: UInt64`, `offset: UInt64`, `recentMessageKeys: [String]` (≤ 512, for dedup) | Unique `path` | Sensitive-internal (path) |
 | `PRStatus` | `number: Int`, `url: URL`, `title: String`, `state`, `isDraft`, `ci: pending\|passing\|failing\|none`, `review: required\|approved\|changesRequested\|none`, `checkedAt: Date` | Session 1→0..1 | **Sensitive** (title) |
-| `Settings` (`config.json`) | `enhancedMode: Bool`, `originalStatusLine: {type, command, padding}?`, `notifications: {...}`, `sound: Bool`, `panel: {scale, opacity, alwaysOnTop, clickThrough, framesByDisplay}`, `napAfterMin: Int`, `toolTargetPrivacy: off\|redacted\|full`, `roots: [ClaudeRoot]` | Singleton per machine | Sensitive-internal (original command) |
+| `Settings` (UserDefaults) | `office.napMinutes`, `office.waitingRoomHours`, `office.waitingRoomRemoveHours`, `office.toolTargetPrivacy: off\|redacted\|full`, `office.aliases`, `office.deskPins`; `panel.scale`, `panel.opacity`, `panel.alwaysOnTop`, `panel.clickThrough` (AppKit saves the frame); `alerts.notifyNeedsYou`, `alerts.notifyPR`, `alerts.sound`, `limitAlertsEnabled`; `updates.beta` | One per user | Sensitive (aliases) |
+| `EnhancedModeState` (`enhanced-mode.json`; the command also in `~/.kaisha/original-statusline` for the wrapper) | `installedAt: Date`, `originalStatusLine: String?` (the user's `statusLine` object as JSON), `lastBackup: String?` | Present only while Enhanced Mode is on | Sensitive-internal (original command) |
 | `SessionDayUsage` (persisted in `usage-ledger.json`, 8 days) | `sessionId`, `date: String (YYYY-MM-DD)`, tokens and `estCostUSD` | Unique `(sessionId, date)`; feeds the daily office report | Internal (no content) |
 | `OfficeTimeDay` (persisted, `office-time.json`, 35 days) | `date`, `sessionId`, `name (≤ 80)`, `project (≤ 80)`, `gitBranch?`, `firstSeen`, `lastSeen`, seconds per bucket (working, needsYou, waitingOnPR, idle, blocked) | Unique `(date, sessionId)`; observed only while Kaisha runs | Internal (labels, no content) |
 | `WidgetSnapshot` (App Group) | `schema: 1`, `generatedAt`, `needsYou: Int`, `desks: [{deskIndex, label (≤14), activityCode, since}]`, `usage: {fiveHourPct, fiveHourResetsAt, sevenDayPct, sevenDayResetsAt, todayCostUSD}` | — | Sensitive (labels); **no paths, no targets** |
@@ -649,7 +684,7 @@ Kaisha has no network API in v1. Its interfaces are a local IPC protocol, a CLI,
 | `kaisha-bridge uninstall` | Remove Kaisha entries from `settings.json` | Same code path as the in-app Disable; prints the backup path |
 | `kaisha-bridge version` | Print version | semver |
 
-**12.3 URL scheme** — `kaisha://focus?session=<sessionId>`, `kaisha://open`, `kaisha://settings/enhanced`. Parameters are validated against live sessions, and unknown sessions are ignored.
+**12.3 URL scheme** — `kaisha://focus?session=<sessionId>`, `kaisha://open`, `kaisha://settings`, `kaisha://settings/general`, `kaisha://settings/enhanced`. Parameters are validated against live sessions, and unknown sessions are ignored.
 
 **12.4 Installed Claude Code settings (exact shape)**
 ```json
@@ -686,7 +721,7 @@ The same entry is repeated for every event in FR-9. Per the hooks docs, `command
 | S | — | N/A (user-initiated in the UI or CLI) |
 | T | Corrupting `settings.json` breaks Claude Code | Timestamped backup, JSON merge of owned entries only, atomic rename, re-parse validation, auto-restore on failure, golden-file tests |
 | R | User can't tell what changed | Diff preview before apply; backup path shown; log entry |
-| I | The original status line command leaks | Stored in `config.json` (`0600`); never in logs or the widget |
+| I | The original status line command leaks | Stored in `enhanced-mode.json` and `~/.kaisha/original-statusline` (`0600`); never in logs or the widget |
 | D | A wrapper failure blanks the status line | The wrapper always runs the original command, even if the bridge is missing or fails; it survives app deletion |
 | E | Symlink tricks redirect the write | Resolve the path; refuse if outside `$HOME` or not a regular file; refuse if managed policy controls hooks |
 
@@ -734,7 +769,7 @@ ASVS targets web apps, so only the applicable chapters are mapped. N/A chapters 
 | V6 Stored cryptography | — | **N/A**: Kaisha stores no secrets. Signing and Sparkle keys stay in the Keychain and GitHub secrets, outside the app |
 | V7 Errors & logging | All | `os.Logger` with `.private` for paths, names and targets; no content, inputs or commands in logs; Diagnostics redaction |
 | V8 Data protection | Snapshot, config, cursors | Data minimization (no content), `0600` / `0700` permissions, minimal widget snapshot |
-| V10 Malicious code / supply chain | Dependencies, build | 3 pinned SPM deps (`Package.resolved` committed), Dependabot, Semgrep, gitleaks, signed and notarized builds |
+| V10 Malicious code / supply chain | Dependencies, build | 2 pinned SPM deps, Swift Argument Parser and Sparkle (`Package.resolved` committed), Dependabot, Semgrep, gitleaks, signed and notarized builds |
 | V12 Files & resources | `settings.json`, transcripts | Path resolution, symlink and regular-file checks, atomic writes, backups |
 | V13 API | IPC, URL scheme | Versioned envelope, rate limiting, input validation, no data returned |
 | V14 Configuration | Build | Hardened runtime, minimal entitlements (App Group; Apple Events usage strings), no debug entitlements in release |
@@ -755,7 +790,7 @@ Deny-by-default capabilities:
 | Field / data | Classification | Controls |
 |---|---|---|
 | Transcript content, prompts, tool inputs and outputs | **Confidential** | Never persisted, logged, or displayed (except redacted target) |
-| Original status line command | Confidential | `config.json` `0600`; not logged |
+| Original status line command | Confidential | `enhanced-mode.json` and `~/.kaisha/original-statusline`, `0600`; not logged |
 | `cwd`, paths, root paths, hostname | Sensitive-internal | Displayed `~`-abbreviated; `.private` in logs; excluded from the widget |
 | Session names, aliases, branch, PR title | Sensitive | Displayed in the app; widget labels truncated; `.private` in logs |
 | Activity states, counts, tokens, cost, limits | Internal | Persisted as aggregates |
@@ -815,8 +850,8 @@ Deny-by-default capabilities:
 | 3. SAST | ubuntu | ✅ | Semgrep 1.185.0 (`p/default`) |
 | 4. Core unit tests | macos-26 | ✅ | `swift test --package-path Packages/KaishaCore` |
 | 5. App build + UI smoke | macos-26 | ✅ | `xcodegen generate` → `xcodebuild build test` (unsigned) |
-| 6. Snapshot tests | macos-26 | ✅ (v1+) | swift-snapshot-testing |
-| 7. Performance budget | macos-26 | Optional (nightly) | XCTest metrics |
+| 6. Snapshot tests | macos-26 | ✅ (v1+) | `AppTests/SnapshotSupport.swift` (in-repo, no library) |
+| 7. Performance budget | local (Release build) | Before a release | `scripts/perf/audit.py`; CI runs only its logic tests (`scripts/perf/test_audit.py`) |
 | 8. Package (tags only) | macos-26 | ✅ for release | archive → sign → notarize → staple → DMG → appcast |
 | 9. Publish | ubuntu | Manual approval (env `release`) | GitHub Release + appcast upload |
 
@@ -874,10 +909,10 @@ jobs:
 | Unit (KaishaCore) | Parsers (registry, agents, hooks, status line, transcripts), ActivityClassifier, StateEngine precedence and freshness, DeskAllocator, UsageEngine and PriceTable math, Redactor, Frame codec | Swift Testing (parameterized, table-driven) | ≥ 80% Core |
 | Security-critical unit | SettingsMerger, EnhancedModeInstaller (install, uninstall, idempotence, invalid JSON, symlink, managed policy), IngestServer (peer uid, caps, allow-list), bridge stdout-empty contract | Swift Testing + golden files | ≥ 90% |
 | Integration | Bridge → socket → StateEngine end to end; wrapper script preserves the original status line output byte for byte; `gh` stubbed via a fake binary on `PATH` | XCTest + temp dirs (`KAISHA_CLAUDE_ROOT`, `KAISHA_HOME` overrides — tests never touch the real `~/.claude`) | Every flow in §9.2 |
-| Snapshot | Hover card, time card, menu dropdown, widget S/M/L, light/dark | swift-snapshot-testing 1.19.7 | All views |
+| Snapshot | Time card (three states), prompt-cache line, onboarding pages, the office (all states, full house) and the waiting room, light/dark; the hover card, menu and widgets render in the Debug gallery (`KAISHA_DEBUG_GALLERY`) | `AppTests/SnapshotSupport.swift` (in-repo) | The views listed |
 | UI smoke | App launches, menu bar item exists, panel opens and closes, simulator timeline renders | XCUITest | Critical paths |
-| Accuracy | Scripted 50-transition timeline vs. expected activity, zero-config and Enhanced | `Tests/Accuracy` | ≥ 95% / ≥ 85% |
-| Performance | 16 synthetic sessions × 50 events/s for 10 min: CPU, RSS, dropped critical events = 0; bridge p95 | XCTest `measure`, `Tests/Performance` | Budgets in §7 |
+| Accuracy | Scripted 50-transition timeline vs. expected activity, zero-config and Enhanced | `Packages/KaishaCore/Tests/KaishaCoreTests/AccuracyTests.swift` | ≥ 95% / ≥ 85% |
+| Performance | 16 synthetic sessions × 50 events/s for 10 min: CPU, RSS, dropped critical events = 0; bridge p95 | `scripts/perf/audit.py` | Budgets in §7 |
 | Security | SAST (Semgrep), secrets (gitleaks), dependencies (Dependabot), fuzzing of IPC frames, transcript lines and settings shapes (incl. JSONC, 10 MB files). DAST and IaC are N/A. | Swift Testing fuzz loops | Every release |
 
 - **Test data:** `scripts/capture-fixtures.sh` records real payloads from Ian's machine (registry, `claude agents --json`, hook stdin, status line stdin, transcript slices) and redacts paths, names, commands and content before saving them to `Fixtures/`. Re-capture on each Claude Code minor version; contract tests fail loudly on new or removed fields.
@@ -922,13 +957,13 @@ jobs:
 | XcodeGen | 2.46.0 | Generate `Kaisha.xcodeproj` from `project.yml` |
 | SwiftLint | 0.65.1 | Lint |
 | swift-format | bundled | Formatting (`.swift-format`) |
-| pre-commit | 4.7.0 | Git hooks: gitleaks, swift format, SwiftLint, commitlint |
+| pre-commit | 4.7.0 | Git hooks: gitleaks, swift format, SwiftLint, docs and sprite checks, the commit-message check (`scripts/commit-msg-check.sh`) |
 | gitleaks | 8.30.1 | Secrets scan |
 | Semgrep CE | 1.185.0 | SAST |
 | create-dmg | 1.3.0 | DMG packaging |
-| Sparkle | 2.10.1 | Updates + `generate_appcast` |
+| Sparkle | 2.10.1 | Updates (the appcast is signed by `scripts/release/appcast.py`) |
 | swift-argument-parser | 1.8.2 | Bridge CLI |
-| swift-snapshot-testing | 1.19.7 | Snapshot tests |
+| `AppTests/SnapshotSupport.swift` | in-repo | Snapshot tests (no third-party library) |
 | Aseprite | latest | Sprite cleanup and export (art) |
 
 All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are pinned with `exact:` versions and `Package.resolved` is committed.

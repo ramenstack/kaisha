@@ -23,7 +23,6 @@ Regenerate: replace the token values with the design tokens exported from Claude
 | Text muted | `#6E6357` | `#B3A796` |
 | Border | `#D8CBB3` | `#4A4139` |
 | Accent / needs you | `#C8372D` | `#E0574C` |
-| Accent hover | `#B4322A` | `#C94E44` |
 | Waiting on PR / warning (glyphs, bars) | `#B07A12` | `#F0B848` |
 | Done / CI passing (glyphs, bars) | `#3A9455` | `#62C47F` |
 | Accent as text | `#B4322A` | `#F2867D` |
@@ -45,15 +44,20 @@ All text/background pairs must meet WCAG 2.2 AA (≥ 4.5:1), and state glyphs, f
 |---|---|---|---|
 | needsPermission | Accent | `seal.fill` | red "!" |
 | needsAnswer | Accent | `hand.raised.fill` | red "?" |
-| error | Accent | `exclamationmark.triangle.fill` | sweat drop |
+| error | Accent | `exclamationmark.triangle.fill` | red "!!" |
 | rateLimited | Warning | `clock.badge.exclamationmark` | clock |
 | waitingOnPR | Warning | `tray.full.fill` | CI badge |
 | coding | Monitor glow | `keyboard` | — |
 | running | Monitor glow | `printer.fill` | — |
 | reading | Monitor glow | `books.vertical.fill` | — |
+| delegating | Monitor glow | `person.2.fill` | "×N" (2 or more) |
+| compacting | Monitor glow | `doc.badge.ellipsis` | — |
 | thinking | Text muted | `ellipsis.bubble` | "…" |
 | done | Done | `checkmark.circle.fill` | — |
-| idle / napping | Text muted | `cup.and.saucer.fill` / `zzz` | Zzz |
+| idle | Text muted | `cup.and.saucer.fill` | — |
+| napping | Text muted | `zzz` | "Zzz" |
+| arriving / leaving | Text muted | `figure.walk.arrival` / `figure.walk.departure` | — |
+| unknown | Text muted | `questionmark.circle` | "?" |
 
 ## Component conventions
 - Corner radius 6 pt on cards and panel chrome; 0 pt inside the pixel scene.

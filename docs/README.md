@@ -1,38 +1,55 @@
 # Docs map
 
-Where Kaisha's documentation lives, and where a new doc goes. Markdown is the source for every doc; `docs/html/` is generated from it.
+Where Kaisha's documentation lives, and where a new doc goes. Markdown is the source of every doc; `docs/html/` is the site generated from it (open `docs/html/index.html`).
 
-## Layout
+## Sections
 
-| Path | What it holds | Notes |
+The site's sidebar groups the docs into these sections, in this order.
+
+| Section | Docs | What they're for |
 |---|---|---|
-| `README.md` (repo root) | What Kaisha is, setup, using it, development | Start here |
-| `PRD.md` (repo root) | Product requirements: architecture, state model, security, roadmap | Source of truth for decisions |
-| `CLAUDE.md` (repo root) | Commands, rules and security boundaries for coding agents | |
-| `LICENSE`, `LICENSE-ASSETS.md`, `TRADEMARKS.md`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md` (repo root) | The licenses (MIT code, CC BY 4.0 art and docs), the name and icon, third-party notices, how to contribute | ADR-0006. Update the notices when a dependency changes |
-| `docs/guides/` | How-to guides for using and running Kaisha | One task per guide |
-| `docs/implementation-plan.md` | The phased checklist `/build` works through | Path is fixed: `/build` and other tools read it |
+| Start here | [README](../README.md), this map | What Kaisha is, setup, using it, development; where things are |
+| Guides | [The office](guides/office.md), [Waiting room](guides/waiting-room.md), [Expense slip](guides/expense-slip.md), [Enhanced Mode](guides/enhanced-mode.md), [Settings and data](guides/settings-and-data.md), [Rebuild and relaunch](guides/rebuild-and-run.md), [Releasing](guides/releasing.md), [Merge on a local pass](guides/local-verify.md) | One task or feature per guide |
+| Product | [PRD](../PRD.md) | Requirements, architecture, state model, security, roadmap. The source of truth for decisions |
+| Art and design | [Art prompt guide](art/prompt-guide.md), [Midjourney prompts](art/midjourney-prompts.md), [Art references](art/references/README.md), [App design profile](../.claude/design-profile.md) | The art spec and its prompts, and the app UI's look |
+| Decisions | [`adr/`](adr/) | Architecture decision records, `NNNN-short-title.md` |
+| Delivery | [Implementation plan](implementation-plan.md), [Progress log](progress-log.md), [Compliance roadmap](compliance-roadmap.md) | What's planned, what was done, and what's needed before going public |
+| Engineering | [Agent guide (CLAUDE.md)](../CLAUDE.md), [Contributing](../CONTRIBUTING.md) | Commands, rules and security boundaries; how to contribute |
+| Open source | [Art, sounds and docs license](../LICENSE-ASSETS.md), [Trademarks](../TRADEMARKS.md), [Third-party notices](../THIRD_PARTY_NOTICES.md) | ADR-0006: MIT code, CC BY 4.0 art and docs, the name and icon reserved |
+
+## Folders
+
+| Path | Holds | Rules |
+|---|---|---|
+| `docs/guides/` | How-to guides | One task per guide |
+| `docs/adr/` | Decision records | Next number in order; never renumber |
+| `docs/art/` | Art spec, prompts, palette (`kaisha-palette.gpl`), references | Path is fixed: the sprite tools read it |
+| `docs/implementation-plan.md` | The phased checklist `/build` works through | Path is fixed |
 | `docs/progress-log.md` | What was built, measured and decided, by date | Path is fixed; a new entry for every change |
-| `docs/compliance-roadmap.md` | What's needed before Kaisha goes public | |
-| `docs/adr/` | Architecture decision records, `NNNN-short-title.md` | Numbered in order; never renumber |
-| `docs/art/` | Art spec and prompts (office and the waiting-room floors), the palette, references, the Midjourney guide | Paths are read by the sprite tools |
-| `docs/html/` | Generated HTML site (open `docs/html/index.html`) | Never edit by hand |
-
-## Guides
-
-| Guide | For |
-|---|---|
-| [Rebuild and relaunch Kaisha](guides/rebuild-and-run.md) | Getting a fix onto your Mac: `scripts/rebuild-and-run.sh` |
-| [Enhanced Mode](guides/enhanced-mode.md) | Turning it on, and what each problem message means |
-| [Expense slip](guides/expense-slip.md) | Where the cost readout is, and how it's calculated |
-| [Waiting room](guides/waiting-room.md) | Desks by activity, the waiting room and its window, removal after 48 h, the settings |
-| [Merge on a local pass](guides/local-verify.md) | Running CI's checks on this Mac (`scripts/verify.sh`) and merging on the result |
+| `docs/html/` | The generated site | Never edit by hand |
+| `scripts/docs/` | The site builder, its Markdown converter, the design system copy | See below |
+| `.claude/skills/kaisha-docs/` | The docs skill: how to keep the docs true, organized and published | Use it after any change |
 
 ## Adding or changing a doc
 
-1. Write Markdown in the folder from the table. A how-to goes in `docs/guides/`; a decision gets the next ADR number in `docs/adr/`.
-2. A new file also needs a line in `documents()` in `scripts/docs/build.py`, so it appears in the HTML site. ADRs are picked up automatically.
-3. Run `scripts/build-docs.sh` and commit `docs/html/` with the Markdown. Pre-commit and CI fail when the HTML is stale.
-4. Link it from this map and from the README's Docs table.
+The [docs skill](../.claude/skills/kaisha-docs/SKILL.md) has the full routine. In short:
 
-The HTML uses Ian's Almanac design system (`scripts/docs/almanac.css`, copied verbatim; layout in `scripts/docs/style.css`).
+1. Write Markdown in the folder from the tables above.
+2. Add a line to `documents()` in `scripts/docs/build.py` so it appears in the site: source, slug, title, section, one-line blurb. ADRs are picked up automatically.
+3. Link it from this map and from the README's Docs table.
+4. Run `scripts/build-docs.sh` and commit `docs/html/` with the Markdown. Pre-commit and CI fail when the HTML is stale.
+
+## The site's design
+
+The site uses Ian's **Minimal App II** design system and reads like a library app:
+- a sidebar of documents by section, with a filter;
+- a titlebar with breadcrumbs and an Auto, Dark or Light switch;
+- a reading column;
+- a status bar that says where each page comes from.
+
+The parts:
+- `scripts/docs/minimal-app/` holds verbatim copies of the system's tokens, stylesheet and icons. Refresh them from the design system; never edit them.
+- `scripts/docs/design.py` turns the tokens into CSS variables.
+- `scripts/docs/style.css` is the site layer, in the system's tokens only.
+
+The only network request is the system's web fonts (Inter and JetBrains Mono, from Google Fonts). Offline, pages fall back to system fonts.
