@@ -829,7 +829,7 @@ body { min-height: 100vh; }
 <tr><td>SAST</td><td>Semgrep CE</td><td>1.185.0</td><td>Free on private repos (CodeQL needs paid GHAS on private repos)</td></tr>
 <tr><td>Packaging</td><td><code>xcodebuild archive</code> + <code>xcrun notarytool</code> + create-dmg</td><td>Xcode 27.2 / 1.3.0</td><td>Developer ID–signed, notarized, stapled DMG</td></tr>
 <tr><td>Release</td><td>release-please-action</td><td>v5.0.0</td><td>Changelog and semver from Conventional Commits</td></tr>
-<tr><td>CI</td><td>GitHub Actions (<code>ubuntu-latest</code> for lint, <code>macos-26</code> for build/test — verify the label)</td><td>—</td><td>Native GitHub; macOS minutes cost 10× on private repos, so CI stays lean</td></tr>
+<tr><td>CI</td><td>GitHub Actions (<code>ubuntu-latest</code> for lint) + the local gate on Ian's Mac for build/test (<code>scripts/verify.sh --job macos</code>, attested as <code>local/check</code>)</td><td>—</td><td>macOS minutes cost 10× on private repos, so no macOS runner except the signed release</td></tr>
 <tr><td>Agent tooling</td><td>XcodeBuildMCP</td><td>2.7.1</td><td>Lets Claude Code build, test and run the macOS app</td></tr>
 <tr><td>Pixel font</td><td>DotGothic16 (OFL)</td><td>—</td><td>Commercial-OK, Japanese glyphs</td></tr>
 <tr><td>Storage</td><td>JSON files (no database)</td><td>—</td><td>Tiny data; easy to inspect; no migration tooling needed in v1</td></tr>
@@ -1374,9 +1374,9 @@ body { min-height: 100vh; }
 <tr><td>1. Secrets scan</td><td>ubuntu</td><td>✅</td><td>gitleaks 8.30.1</td></tr>
 <tr><td>2. Lint + format check</td><td>ubuntu</td><td>✅</td><td>SwiftLint 0.65.1 (container), <code>swift format lint</code></td></tr>
 <tr><td>3. SAST</td><td>ubuntu</td><td>✅</td><td>Semgrep 1.185.0 (<code>p/default</code>)</td></tr>
-<tr><td>4. Core unit tests</td><td>macos-26</td><td>✅</td><td><code>swift test --package-path Packages/KaishaCore</code></td></tr>
-<tr><td>5. App build + UI smoke</td><td>macos-26</td><td>✅</td><td><code>xcodegen generate</code> → <code>xcodebuild build test</code> (unsigned)</td></tr>
-<tr><td>6. Snapshot tests</td><td>macos-26</td><td>✅ (v1+)</td><td><code>AppTests/SnapshotSupport.swift</code> (in-repo, no library)</td></tr>
+<tr><td>4. Core unit tests</td><td>Ian's Mac (local gate)</td><td>✅ for code changes</td><td><code>swift test --package-path Packages/KaishaCore</code></td></tr>
+<tr><td>5. App build + UI smoke</td><td>Ian's Mac (local gate)</td><td>✅ for code changes</td><td><code>xcodegen generate</code> → <code>xcodebuild build test</code> (unsigned)</td></tr>
+<tr><td>6. Snapshot tests</td><td>Ian's Mac (local gate)</td><td>✅ for code changes</td><td><code>AppTests/SnapshotSupport.swift</code> (in-repo, no library)</td></tr>
 <tr><td>7. Performance budget</td><td>local (Release build)</td><td>Before a release</td><td><code>scripts/perf/audit.py</code>; CI runs only its logic tests (<code>scripts/perf/test_audit.py</code>)</td></tr>
 <tr><td>8. Package (tags only)</td><td>macos-26</td><td>✅ for release</td><td>archive → sign → notarize → staple → DMG → appcast</td></tr>
 <tr><td>9. Publish</td><td>ubuntu</td><td>Manual approval (env <code>release</code>)</td><td>GitHub Release + appcast upload</td></tr>
@@ -1390,40 +1390,32 @@ body { min-height: 100vh; }
 <li><code>scripts/release.sh</code> does the packaging; <code>scripts/release/appcast.py</code> signs the appcast with OpenSSL ed25519, so Sparkle's own tools aren't needed.</li>
 <li>The appcast and DMGs must be served from a public HTTPS host (the repository is private); see the progress log.</li>
 </ul></li>
-<li><strong>Cost control:</strong> macOS minutes cost 10× on private repos. macOS jobs run only when <code>**/*.swift</code>, <code>project.yml</code> or <code>Packages/**</code> change (<code>paths</code> filter), with <code>concurrency: cancel-in-progress</code>, and the SPM cache is keyed on <code>Package.resolved</code>.</li>
+<li><strong>Cost control:</strong> macOS minutes cost 10× on private repos, so stages 4–6 run on Ian's Mac, not GitHub (since 2026-11-30):
+<ul>
+<li><code>scripts/verify.sh --job macos</code> runs them through lean-ci's <code>local-check.sh</code>, and <code>local-attest.sh</code> posts the pass as a <code>local/check</code> commit status;</li>
+<li><code>ci-ok</code> requires that status, from the repo owner, on the head commit of any pull request that changes code;</li>
+<li>CI runs only on pull requests to <code>main</code> (no re-run after a merge), with <code>concurrency: cancel-in-progress</code>;</li>
+<li>the only macOS runner left is stage 8, on a version tag after approval. The unsigned dry run is local (<code>scripts/release.sh --unsigned</code>).</li>
+<li>Guide: <code>docs/guides/local-verify.md</code>.</li>
+</ul></li>
 <li><strong>No long-lived cloud credentials:</strong> there is no cloud. Signing secrets are scoped to the <code>release</code> environment.</li>
 </ul>
-<p>Skeletal <code>ci.yml</code>:</p>
+<p>Skeletal <code>ci.yml</code> (the real one is <code>.github/workflows/ci.yml</code>):</p>
 <div class="code"><div class="kd-code__head"><span>yaml</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-yaml">name: ci
 on:
-  pull_request:
-  push: { branches: [main] }
-concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+  pull_request: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: ci-${{ github.event.pull_request.number || github.ref }}, cancel-in-progress: true }
 jobs:
-  lint:
+  lint: # ubuntu: gitleaks, SwiftLint, docs, sprites, sounds, contrast, perf logic, appcast, Semgrep
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: gitleaks/gitleaks-action@v2
-      - run: docker run --rm -v &quot;$PWD:/w&quot; -w /w ghcr.io/realm/swiftlint:0.65.1 swiftlint --strict
-      - run: pipx run semgrep==1.185.0 scan --config p/default --error
-  core-tests:
-    needs: lint
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v5
-      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
-      - run: swift test --package-path Packages/KaishaCore --parallel
-  app-build:
-    needs: core-tests
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v5
-      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
-      - run: brew install xcodegen
-      - run: xcodegen generate
-      - run: xcodebuild -scheme Kaisha -destination &#x27;platform=macOS&#x27; test CODE_SIGNING_ALLOWED=NO</code></pre></div>
-<p>(Pin third-party actions by commit SHA when the workflow is created.)</p>
+  ci-ok: # the one required check
+    if: always()
+    needs: [lint]
+    runs-on: ubuntu-latest
+    # green when lint passed and, if the PR changes code, its head commit has a successful
+    # `local/check` status posted by the repo owner (the macOS checks, run on Ian&#x27;s Mac)</code></pre></div>
+<p>(Third-party actions are pinned by commit SHA.)</p>
 <p><strong>Rollback:</strong></p>
 <ul>
 <li><strong>Bad release:</strong> publish <code>vX.Y.Z+1</code> that reverts the change; Sparkle never downgrades automatically. The previous DMG stays on GitHub Releases for manual reinstall.</li>
@@ -1553,7 +1545,7 @@ jobs:
 <tr><td>Click-to-focus unreliable across terminals</td><td>Medium</td><td>Low</td><td>Tiered focusers; graceful fallback (copy session id)</td><td>Ian</td></tr>
 <tr><td>Undocumented desktop deep-link route changes</td><td>Medium</td><td>Low</td><td>Validate <code>hostSessionId</code> against <code>^local_[A-Za-z0-9-]{1,64}$</code>; fall back to activating Claude.app; re-check the route on each Claude desktop update</td><td>Ian</td></tr>
 <tr><td>Platform competition (Anthropic or editor extensions ship similar views)</td><td>Medium</td><td>High (for sales)</td><td>Differentiate on a native ambient widget, usage + PR in one place, Japanese office charm, multi-agent adapters (v2)</td><td>Ian</td></tr>
-<tr><td>Private-repo macOS CI cost</td><td>High</td><td>Low</td><td>Linux lint; path filters; cancel-in-progress; nightly-only performance tests</td><td>Ian</td></tr>
+<tr><td>Private-repo macOS CI cost</td><td>High</td><td>Low</td><td>Linux lint only on GitHub; the macOS checks run on Ian's Mac and gate merges as <code>local/check</code>; no CI re-run after a merge; cancel-in-progress; local performance tests</td><td>Ian</td></tr>
 </tbody>
 </table></div>
 <h2 id="20-roadmap--milestones">20. Roadmap &amp; Milestones<a class="anchor" href="#20-roadmap--milestones" aria-label="Link to this section">#</a></h2>

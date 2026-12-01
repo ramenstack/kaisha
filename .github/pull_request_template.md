@@ -14,6 +14,7 @@
 - [ ] `swift test --package-path Packages/KaishaCore`
 - [ ] `xcodebuild -scheme Kaisha -destination 'platform=macOS' test`
 - [ ] Manually verified with the simulator or live sessions
+- [ ] Code changes: `local-check.sh` passed and `local-attest.sh` posted `local/check` on the latest commit (the macOS checks run on Ian's Mac — docs/guides/local-verify.md)
 - [ ] CI `ci-ok` is green on the latest commit (required before merge — see CLAUDE.md "Merge rule")
 
 ## Screenshots / GIF (UI changes)

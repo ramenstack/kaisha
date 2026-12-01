@@ -1,19 +1,22 @@
 #!/bin/bash
-# Kaisha's local gate: the checks CI runs (.github/workflows/ci.yml), on this Mac. A pass here can
-# stand in for CI when Ian opts the repo in to lean-ci's local merge flow:
-#   local-check.sh (runs this) → local-attest.sh (posts `local/check`) → merge-when-green.sh
+# Kaisha's local gate, on this Mac. GitHub CI (.github/workflows/ci.yml) runs only the Linux
+# lint; the macOS checks run here and nowhere else (macOS runners bill at 10x on this private
+# repo). For a pull request that changes code, `ci-ok` needs this job's pass posted as `local/check`:
+#   local-check.sh (runs --job macos) → local-attest.sh (posts `local/check`) → merge-when-green.sh
 #
 # Usage: scripts/verify.sh [--job lint|macos|all]      (default: all)
-#   lint   CI's `lint` job: gitleaks, SwiftLint, docs, sprites, sounds, contrast, perf audit logic,
-#          release appcast tool, Semgrep
-#   macos  CI's `core-tests-and-build` job: core tests, unsigned build, app snapshot + UI smoke
-#          tests, bridge contract, status line wrapper
+#   lint   the same checks as CI's `lint` job: gitleaks, SwiftLint, docs, sprites, sounds,
+#          contrast, perf audit logic, release appcast tool, Semgrep
+#   macos  the macOS checks: core tests, unsigned build, app snapshot + UI smoke tests, bridge
+#          contract, status line wrapper. Every step gets a temp KAISHA_HOME and
+#          KAISHA_CLAUDE_ROOT (the app hosting the tests too), so the real ~/.claude, ~/.kaisha
+#          and Application Support are never touched
 #
-# Same commands as CI, with the tool versions CI pins (read from ci.yml): a different gitleaks or
-# SwiftLint fails the run; a different Semgrep is reported. Keep this file in step with ci.yml.
+# The lint job uses the tool versions CI pins (read from ci.yml): a different gitleaks or SwiftLint
+# fails the run; a different Semgrep is reported. Keep the lint job in step with ci.yml.
 #
-# Refuses to run unless HEAD contains origin/main. GitHub CI tests a pull request merged with
-# main, so a local pass has to cover main's latest changes too: merge main into the branch first.
+# Refuses to run unless HEAD contains origin/main, so a pass covers main's latest changes too
+# (GitHub CI tests a pull request merged with main): merge main into the branch first.
 #
 # The UI smoke tests need macOS Automation Mode, turned on once with your password:
 #   automationmodetool enable-automationmode-without-authentication
@@ -24,7 +27,7 @@ job="all"
 while [ $# -gt 0 ]; do
     case "$1" in
         --job) job="${2:-}"; shift 2 ;;
-        -h|--help) sed -n 2,21p "$0"; exit 0 ;;
+        -h|--help) sed -n 2,23p "$0"; exit 0 ;;
         *) echo "verify: unknown argument $1 (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -102,8 +105,18 @@ automation_mode() {
     return 1
 }
 
+isolate() { # temp Kaisha and Claude Code roots for every macOS step, removed on exit
+    ISOLATED="$(mktemp -d "${TMPDIR:-/tmp}/kaisha-verify-macos.XXXXXX")" || return 1
+    trap 'rm -rf "$ISOLATED"' EXIT
+    mkdir -p "$ISOLATED/home" "$ISOLATED/claude/sessions" || return 1
+    export KAISHA_HOME="$ISOLATED/home" KAISHA_CLAUDE_ROOT="$ISOLATED/claude"
+    # xcodebuild hands TEST_RUNNER_-prefixed variables to the test process (the hosting app).
+    export TEST_RUNNER_KAISHA_HOME="$KAISHA_HOME" TEST_RUNNER_KAISHA_CLAUDE_ROOT="$KAISHA_CLAUDE_ROOT"
+}
+
 macos_job() {
     echo "   $(xcodebuild -version | head -1), macOS $(sw_vers -productVersion)"
+    step "Temp KAISHA_HOME and KAISHA_CLAUDE_ROOT" isolate
     step "KaishaCore tests" swift test --package-path Packages/KaishaCore --parallel
     step "xcodegen generate" xcodegen generate
     step "Build app, widget and bridge (unsigned)" xcodebuild -project Kaisha.xcodeproj -scheme Kaisha \

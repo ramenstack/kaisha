@@ -465,53 +465,76 @@ body { min-height: 100vh; }
 <article class="kd-doc">
 <h1 id="merge-on-a-local-pass">Merge on a local pass<a class="anchor" href="#merge-on-a-local-pass" aria-label="Link to this section">#</a></h1>
 <p class="kd-docmeta"><span><span class="ma-code-cell"><b>KD</b> <span>#10</span></span></span><span>Guides</span><span><code>docs/guides/local-verify.md</code></span></p>
-<p>Kaisha's pull requests normally merge when GitHub CI's <code>ci-ok</code> is green. When GitHub Actions is unavailable (no minutes left, an outage), or to save the macOS minutes, the same checks can run on this Mac instead. A pass is then posted to the pull request and merged the usual way.</p>
+<p>GitHub bills macOS runners at 10× on this private repo, so Kaisha's macOS checks don't run on GitHub. GitHub CI runs only the Linux lint. The macOS checks run on this Mac, and their pass is posted to the pull request as a <code>local/check</code> commit status. <code>ci-ok</code>, the one check a merge waits for, needs both:</p>
+<ul>
+<li>lint passed on GitHub;</li>
+<li>for a pull request that changes code, a successful <code>local/check</code> on its head commit, posted by <code>ramenstack</code>.</li>
+</ul>
+<p>Docs-only pull requests need only the lint.</p>
 <h2 id="the-pieces">The pieces<a class="anchor" href="#the-pieces" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <thead><tr><th>Piece</th><th>Where</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>scripts/verify.sh</code></td><td>This repo</td><td>Runs every check CI runs, with CI's pinned tool versions. Refuses unless the branch contains the latest <code>main</code></td></tr>
-<tr><td><code>local-check.sh</code></td><td>Ian's <code>lean-ci</code> skill</td><td>Runs the repo's checks and records a pass for that exact commit, on a clean tree</td></tr>
-<tr><td><code>local-attest.sh</code></td><td>Ian's <code>lean-ci</code> skill</td><td>Posts the recorded pass to GitHub as a <code>local/check</code> commit status</td></tr>
+<tr><td><code>scripts/verify.sh</code></td><td>This repo</td><td>Runs the macOS checks (<code>--job macos</code>) or the same checks as CI's lint (<code>--job lint</code>). Refuses unless the branch contains the latest <code>main</code></td></tr>
+<tr><td><code>local-check.sh</code></td><td>Ian's <code>lean-ci</code> skill</td><td>Runs <code>scripts/verify.sh --job macos</code> (through <code>repos/ramenstack__kaisha.sh</code>) and records a pass for that exact commit, on a clean tree</td></tr>
+<tr><td><code>local-attest.sh</code></td><td>Ian's <code>lean-ci</code> skill</td><td>Posts the recorded pass to GitHub as a <code>local/check</code> commit status. Kaisha is opted in (<code>attest-allowed</code>, 2026-11-30)</td></tr>
+<tr><td><code>ci.yml</code> → <code>ci-ok</code></td><td>GitHub</td><td>Green when lint passed and, for code changes, the head commit has a successful <code>local/check</code> from <code>ramenstack</code>. Waits up to 3 minutes for the status</td></tr>
 <tr><td><code>merge-when-green.sh</code></td><td>Ian's <code>ship-it</code> skill</td><td>Merges once nothing is failing or pending, at exactly the tested commit</td></tr>
 </tbody>
 </table></div>
-<h2 id="run-the-checks">Run the checks<a class="anchor" href="#run-the-checks" aria-label="Link to this section">#</a></h2>
-<div class="code"><div class="kd-code__head"><span>bash</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-bash">scripts/verify.sh               # both CI jobs</code></pre></div>
-<div class="code"><div class="kd-code__head"><span>bash</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-bash">scripts/verify.sh --job lint    # CI&#x27;s lint job only</code></pre></div>
-<div class="code"><div class="kd-code__head"><span>bash</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-bash">scripts/verify.sh --job macos   # CI&#x27;s macOS job only</code></pre></div>
+<h2 id="what-counts-as-a-code-change">What counts as a code change<a class="anchor" href="#what-counts-as-a-code-change" aria-label="Link to this section">#</a></h2>
+<p>A pull request needs the local pass when it touches any of these paths (the same list is in <code>ci.yml</code> and the <code>CLAUDE.md</code> Merge rule):</p>
 <ul>
-<li><strong>The lint job:</strong> gitleaks over the tracked files, SwiftLint <code>--strict</code>, the docs converter and HTML check, sprites, sounds, contrast, perf audit logic, the appcast tool, and Semgrep <code>p/default</code>.</li>
-<li><strong>The macOS job:</strong> core tests, an unsigned build, the app snapshot and UI smoke tests, the bridge contract, and the status line wrapper.</li>
-<li><strong>Tool versions:</strong> a gitleaks or SwiftLint version different from the one <code>ci.yml</code> pins fails the run. A different Semgrep version is only reported.</li>
-<li><strong>A branch behind <code>main</code></strong> is refused, because CI tests a pull request merged with <code>main</code>. Run <code>git merge origin/main</code> first.</li>
+<li><code>App/</code>, <code>AppTests/</code>, <code>UITests/</code>, <code>Widget/</code>, <code>Bridge/</code>, <code>Packages/</code>, <code>Config/</code>, <code>Simulator/</code>;</li>
+<li><code>scripts/test-*</code> and <code>scripts/verify.sh</code>;</li>
+<li><code>project.yml</code>, <code>.swiftlint.yml</code> and <code>.github/workflows/</code>.</li>
 </ul>
-<h2 id="whats-needed-before-a-local-pass-can-merge">What's needed before a local pass can merge<a class="anchor" href="#whats-needed-before-a-local-pass-can-merge" aria-label="Link to this section">#</a></h2>
+<h2 id="run-the-checks">Run the checks<a class="anchor" href="#run-the-checks" aria-label="Link to this section">#</a></h2>
+<div class="code"><div class="kd-code__head"><span>bash</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-bash">scripts/verify.sh --job macos   # the macOS checks: the part of the gate GitHub doesn&#x27;t run</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>bash</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-bash">scripts/verify.sh --job lint    # the same checks as CI&#x27;s lint job</code></pre></div>
+<div class="code"><div class="kd-code__head"><span>bash</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-bash">scripts/verify.sh               # both</code></pre></div>
+<ul>
+<li><strong>The macOS job:</strong>
+<ul>
+<li>core tests, an unsigned build, the app snapshot and UI smoke tests, the bridge contract, and the status line wrapper;</li>
+<li>every step gets a temp <code>KAISHA_HOME</code> and <code>KAISHA_CLAUDE_ROOT</code>, the app that hosts the tests included, so the real <code>~/.claude</code>, <code>~/.kaisha</code>, Application Support and the widget's data are never touched.</li>
+</ul></li>
+<li><strong>The lint job:</strong>
+<ul>
+<li>gitleaks over the tracked files, SwiftLint <code>--strict</code>, the docs converter and HTML check, sprites, sounds, contrast, perf audit logic, the appcast tool, and Semgrep <code>p/default</code>;</li>
+<li>a gitleaks or SwiftLint version different from the one <code>ci.yml</code> pins fails the run; a different Semgrep version is only reported.</li>
+</ul></li>
+<li><strong>A branch behind <code>main</code> is refused,</strong> so a pass always covers <code>main</code>'s latest changes. Run <code>git merge origin/main</code> first.</li>
+</ul>
+<h2 id="each-code-pull-request">Each code pull request<a class="anchor" href="#each-code-pull-request" aria-label="Link to this section">#</a></h2>
+<ol>
+<li>Commit. If <code>main</code> moved, merge <code>origin/main</code> into the branch.</li>
+<li><code>~/.claude/skills/lean-ci/scripts/local-check.sh</code></li>
+<li>Push.</li>
+<li><code>~/.claude/skills/lean-ci/scripts/local-attest.sh</code></li>
+<li>Open the pull request (<code>gh pr create</code>) if it doesn't exist yet.</li>
+<li><code>~/.claude/skills/ship-it/merge-when-green.sh &lt;number&gt;</code></li>
+</ol>
+<p><code>ci-ok</code> waits up to 3 minutes for the status. If it finished first, run steps 2 and 4, then re-run it: <code>gh run rerun &lt;run-id&gt; --failed</code>. Every new push needs a new local pass for its head commit.</p>
+<h2 id="one-time-setup">One-time setup<a class="anchor" href="#one-time-setup" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
-<thead><tr><th>#</th><th>Step</th><th>Who</th></tr></thead>
+<thead><tr><th>#</th><th>Step</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>Turn on macOS Automation Mode once, so the UI smoke tests can run: <code>automationmodetool enable-automationmode-without-authentication</code>. Without it, the macOS job stops at that step instead of hanging</td><td>Ian (needs his password)</td></tr>
-<tr><td>2</td><td>Opt the repo in: add <code>ramenstack/kaisha</code> to <code>~/.claude/skills/lean-ci/attest-allowed</code></td><td>Ian</td></tr>
-<tr><td>3</td><td>Point <code>local-check.sh</code> at <code>scripts/verify.sh</code>. Its command list for this repo (<code>repos/ramenstack__kaisha.sh</code> in the skill) runs only the macOS job and predates the main check</td><td>After Ian picks a setup</td></tr>
-<tr><td>4</td><td>Let the local pass stand in for checks GitHub never started. While Actions is blocked, every push leaves failed checks, and <code>merge-when-green.sh</code> never merges over a failure unless it runs with <code>--local-pass</code>: then a successful <code>local/check</code> status stands in for checks whose jobs never started. A check that ran and failed still stops the merge</td><td>Ready (<code>--local-pass</code>, added 2026-11-29); using it is Ian's call, with step 5</td></tr>
-<tr><td>5</td><td>Update the merge rule in <code>CLAUDE.md</code>: the gate is <code>ci-ok</code>, or a <code>local/check</code> pass from this flow</td><td>Ian's yes; its own pull request</td></tr>
+<tr><td>1</td><td>Turn on macOS Automation Mode, so the UI smoke tests can run: <code>automationmodetool enable-automationmode-without-authentication</code>. Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge</td><td>Ian (needs his password)</td></tr>
+<tr><td>2</td><td>Opt the repo in to <code>local-attest.sh</code>: <code>ramenstack/kaisha</code> in <code>~/.claude/skills/lean-ci/attest-allowed</code></td><td>Done 2026-11-30</td></tr>
+<tr><td>3</td><td>Point <code>local-check.sh</code> at the repo's gate: <code>repos/ramenstack__kaisha.sh</code> runs <code>scripts/verify.sh --job macos</code></td><td>Done 2026-11-30</td></tr>
 </tbody>
 </table></div>
-<h2 id="then-for-each-pull-request">Then, for each pull request<a class="anchor" href="#then-for-each-pull-request" aria-label="Link to this section">#</a></h2>
-<ol>
-<li>Merge <code>main</code> into the branch, if it moved, and push.</li>
-<li><code>~/.claude/skills/lean-ci/scripts/local-check.sh</code></li>
-<li><code>~/.claude/skills/lean-ci/scripts/local-attest.sh</code></li>
-<li><code>~/.claude/skills/ship-it/merge-when-green.sh --local-pass &lt;number&gt;</code></li>
-</ol>
 <h2 id="limits">Limits<a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>A commit status is a claim</strong> posted with Ian's GitHub token. GitHub's Free plan can't require checks on a private repo, so the guarantee comes from these scripts, not from GitHub.</li>
-<li><strong>Some things only CI covers.</strong> The local pass runs on this Mac's macOS and Xcode. CI's runner is older (macOS 26), and it has no snapshot references, so CI only renders the snapshots.</li>
+<li><strong>A commit status is a claim</strong> posted with Ian's GitHub token. <code>ci-ok</code> accepts only one posted by <code>ramenstack</code>, but GitHub's Free plan can't require checks on a private repo, so the guarantee comes from these scripts and the Merge rule, not from GitHub.</li>
+<li><strong>The checks run on this Mac's macOS and Xcode</strong> (snapshot references exist for <code>macos-27</code>). An older macOS isn't covered any more; GitHub's runner was macOS 26 and only rendered the snapshots.</li>
+<li><strong>When GitHub Actions is blocked</strong> (no minutes left, an outage), the lint never starts. <code>merge-when-green.sh --local-pass</code> lets a <code>local/check</code> pass stand in for checks whose jobs never started, but the local pass covers only the macOS checks: run <code>scripts/verify.sh --job lint</code> too. Using it is Ian's call.</li>
+<li><strong>Releases</strong> still build, sign and notarize on a GitHub macOS runner (<code>release.yml</code>), only for a version tag and only after Ian approves the <code>release</code> environment. The unsigned dry run is local: <code>scripts/release.sh --unsigned</code>.</li>
 </ul>
 </article>
 </main>
-<aside class="kd-outline" aria-label="On this page"><p class="ma-group__label">On this page</p><a class="toc-2" href="#the-pieces">The pieces</a><a class="toc-2" href="#run-the-checks">Run the checks</a><a class="toc-2" href="#whats-needed-before-a-local-pass-can-merge">What&#x27;s needed before a local pass can merge</a><a class="toc-2" href="#then-for-each-pull-request">Then, for each pull request</a><a class="toc-2" href="#limits">Limits</a></aside>
+<aside class="kd-outline" aria-label="On this page"><p class="ma-group__label">On this page</p><a class="toc-2" href="#the-pieces">The pieces</a><a class="toc-2" href="#what-counts-as-a-code-change">What counts as a code change</a><a class="toc-2" href="#run-the-checks">Run the checks</a><a class="toc-2" href="#each-code-pull-request">Each code pull request</a><a class="toc-2" href="#one-time-setup">One-time setup</a><a class="toc-2" href="#limits">Limits</a></aside>
 </div>
 <footer class="ma-statusbar kd-statusbar"><span><span class="ma-code-cell"><b>KD</b> <span>#10</span></span></span><span><code>docs/guides/local-verify.md</code></span><span>Generated by <code>scripts/build-docs.sh</code></span></footer>
 </div>

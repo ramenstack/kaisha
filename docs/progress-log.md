@@ -867,3 +867,22 @@
     - rebuild and relaunch.
   - **PRD, compliance roadmap, design profile and CONTRIBUTING:** see their diffs.
 - **Art:** `docs/art/midjourney-prompts.md` replaces the hand-made `midjourney-guide.html`, so every doc is now Markdown. Its prompts and the prompt guide's style block cover the new office (the L of two islands) and the waiting room in a clean, minimal style, inside the locked spec.
+
+## 2026-11-30 — The macOS checks run on this Mac, not on GitHub
+- **Asked (Ian):** take Kaisha's macOS 3-core Actions job off GitHub, because it was eating the $18 Actions budget, and make the CI lean.
+- **Why:** lean-ci's `audit.sh` for December, a few hours in:
+  - three runs of the macOS job billed 170 of Kaisha's 201 minutes (22 real minutes at $0.062);
+  - re-running CI on `main` after merges billed 17 more;
+  - in November the macOS job was 1,530 of Kaisha's 1,726 billed minutes.
+- **CI (`ci.yml`):**
+  - GitHub runs only the Linux `lint` job (unchanged) and `ci-ok`. The macOS `core-tests-and-build` job and the `changes` job are gone.
+  - `ci-ok` is green when lint passed and, for a pull request that changes code, its head commit has a successful `local/check` status posted by `ramenstack`. It waits up to 3 minutes for the status. The code paths are the old macOS job's filter plus `scripts/verify.sh`.
+  - It runs only on pull requests to `main`, or by hand. There's no re-run after a merge, and stacked pull requests run once they target `main`. Concurrency is per pull request.
+- **Release (`release.yml`):** the unsigned dry-run job, which ran on macOS from a branch, is gone; the dry run is local (`scripts/release.sh --unsigned`). The signed `package` job stays: it runs only for a version tag, after Ian approves the `release` environment, and it's where the signing keys live.
+- **Local gate:** `scripts/verify.sh --job macos` is now the only place the macOS checks run.
+  - Every step gets a temp `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT`. The app that hosts the tests gets them too, through the `TEST_RUNNER_` prefix. The runner had no `~/.claude`, but this Mac does.
+- **lean-ci (Ian's skill, outside the repo):**
+  - `repos/ramenstack__kaisha.sh` now runs `scripts/verify.sh --job macos`, rather than its own copy of the old job;
+  - `ramenstack/kaisha` is in `attest-allowed`.
+- **Docs:** the `CLAUDE.md` Merge rule (the order of steps for a code pull request) and gotchas; the local-verify guide, rewritten now that the local pass is the normal path; the releasing guide; PRD §8, §15 and §19; README; CONTRIBUTING; the PR template; the `kaisha-docs` skill.
+- **Needs Ian:** turn on Automation Mode once (`automationmodetool enable-automationmode-without-authentication`, with his password). Until then `verify.sh --job macos` stops before the UI smoke tests, and no code pull request can merge, this one included.
