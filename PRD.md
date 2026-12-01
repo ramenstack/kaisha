@@ -171,6 +171,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - session name, project (`~`-abbreviated cwd), branch and entrypoint (`cli` / `claude-desktop`);
   - activity and redacted target, plus time in state;
   - model, context %, tokens and estimated cost;
+  - how long the prompt cache stays warm (FR-34);
   - PR number and CI/review status.
 - **FR-23** Click to focus:
   - **`cli` in tmux** (registry `tmux` field) → `tmux switch-client` / `select-window`.
@@ -221,6 +222,10 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - **Coming back:** any activity brings a session back, to its old desk when it's free.
   - **Widget and totals:** the widget shows only sessions at work; usage and the report still count waiting sessions.
 - **FR-33** **Desks by activity** (added 2026-11-27). The six desks nearest the windows are the window zone. Active sessions (working, needs you, just finished, or quiet under 5 minutes) sit there; sessions quiet 5 minutes or more move to the other six, farthest first. A session keeps its desk while it's in its zone, moves when its zone has a free desk, and stays put when it's full. Pinned desks win over zones.
+- **FR-34** **Prompt-cache countdown** (added 2026-11-29). The session card shows how long the session's prompt cache stays warm: "Prompt cache: 52 min left", seconds in the last minute, then "cold". The last 5 minutes (the last minute of a 5-minute cache) show in the warning color, and a tooltip says why it matters: after it goes cold, the next reply pays to cache the whole conversation again, at more than the input price, instead of reading it at a fraction of it.
+  - **Source:** the session's own transcript, so desktop-app sessions get it too (no status line needed). Only usage numbers and timestamps are read.
+  - **When:** the newest main-chain response that read or wrote the cache refreshed it when its request went out, right after the user line before it (a prompt or tool result). Lines of the same response don't move it; subagent turns don't refresh it.
+  - **How long:** the TTL of the newest cache write: 1 hour when all its writes are 1-hour ones, otherwise 5 minutes (also when the transcript has no TTL breakdown or no write was seen yet).
 - **FR-31** **Close Session** (added 2026-11-26, ADR-0005). A background session (`claude --bg`, `kind: background` in `claude agents --json`) can be closed from the office right-click menu, the menu bar row's context menu, or a VoiceOver action. Kaisha confirms with an alert that names the exact command, then runs `claude stop <id>` (argv only, validated short id, the session's own Claude root). The conversation is kept, and the session leaves the office within 5 s. Interactive sessions are never signalled. Clicking a background session copies `claude attach <id>`, because there's no window to focus. Its card shows "Background" as the host.
 
 ### 6.2 Nice-to-have (post-v1)

@@ -734,3 +734,20 @@
   - Merged each PR at its exact tested head (`--match-head-commit`). Main's tree after #31 (`9b4bbdc`) is byte-identical to the tested tree.
 - **Not checked:** the UI smoke tests (`KaishaUITests`). They need macOS Automation Mode, which is off on this Mac and needs Ian's password to turn on. Semgrep ran a slightly older version than CI.
 - **Still to come:** #29 now includes main, so its CI run after the reset also covers #30 and #31 on GitHub, UI tests included.
+
+## 2026-11-29 — Prompt-cache countdown on the session card
+- **Question (Ian):** how does [claude-code-usage-bar](https://github.com/leeguooooo/claude-code-usage-bar) track Claude Code usage, and can Kaisha do the same?
+  - It's a status line command. Its 5-hour and weekly bars, context % and cost come from the status line, as Kaisha's Time card and session cards already do; Kaisha's expense slip goes further (per session, 7 days, by model).
+  - Its desktop panel reads the Claude desktop app's `plan-usage-history.json`. Not adopted: it's undocumented (ADR-0004 allows plan limits only from the status line), and on Ian's Mac it held 28 readings in 30 days, the newest two days old, with no reset times.
+  - Its network extras (relay balance, IP checks, self-update) and its account-id read are out of bounds for Kaisha.
+  - Worth adopting: the prompt-cache countdown and a limit forecast. **Ian chose the cache countdown only.**
+- **What:** the session card shows "Prompt cache: 52 min left", seconds in the last minute, then "cold" (FR-34). The last 5 minutes (the last minute of a 5-minute cache) are in the warning color; a tooltip says why it matters.
+  - `TranscriptSessionTracker` finds the newest main-chain response that read or wrote the cache. Its request went out right after the user line before it, so that line's time is when the cache was refreshed. Lines of the same response don't move it, and subagent turns don't count.
+  - The TTL is that of the newest cache write: 1 hour when all its writes are 1-hour ones, else 5 minutes (also with no breakdown, or before any write is seen). This session's own transcript had 3,960 responses with 1-hour writes, 7 with none, and no mixed ones.
+  - `PromptCache` on `SessionState`; `CacheCountdown` makes the text and level and says when they next change, so the card's `TimelineView` redraws once a minute, then once a second in the last minute. Debug state gains `cacheTTL` and `cacheExpiresAt`.
+  - It comes from the transcript, so desktop-app sessions get it too, unlike plan limits.
+- **Fixed along the way:** the office-scene snapshot failed every evening. The test pinned the sky to noon, but the scene's update loop repainted it from the real clock as soon as it rendered. `OfficeScene.pinnedSkyDate` and `skyCalendar` now pin it.
+- **Tests:**
+  - Core: new suites "Prompt cache" (TTL table, anchor, later responses, subagents, mid-file reads) and "Cache countdown" (text and level table; ticks land exactly where the line changes). The fixture transcript test checks the cache too. 256 passing.
+  - App: a new `prompt-cache` snapshot (warm, ending soon, cold) in light and dark. 6 passing, at 20:56 local, which the office scene used to fail.
+  - `scripts/e2e-check.sh` gives the fixture's cache writes the 1-hour breakdown and checks the countdown live: "3600 s TTL, cold in 54 min". `e2e: OK`.

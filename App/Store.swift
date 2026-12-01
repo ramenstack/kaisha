@@ -202,8 +202,10 @@ final class Store {
         /// Debug builds only: dumps labels and states (never paths or targets) to
         /// `<appSupport>/debug-state.json` so the office can be verified from a shell.
         private func writeDebugState(_ snapshot: OfficeSnapshot) {
-            let sessions = snapshot.allSessions.map { session in
-                [
+            let sessions = snapshot.allSessions.map { session -> [String: String] in
+                let cache = session.promptCache
+                let cacheExpiresAt = cache.map { String(Int($0.expiresAt.timeIntervalSince1970)) } ?? "-"
+                return [
                     "name": session.name,
                     "activity": session.activity.code,
                     "desk": snapshot.waitingRoom.contains { $0.id == session.id }
@@ -213,6 +215,8 @@ final class Store {
                     "model": session.model ?? "-",
                     "tokens": String(session.usage?.totals.tokens.total ?? 0),
                     "costUSD": "\(session.usage?.displayCostUSD ?? 0)",
+                    "cacheTTL": cache.map { String(Int($0.ttl)) } ?? "-",
+                    "cacheExpiresAt": cacheExpiresAt,
                     "pr": session.pr.map { "#\($0.number) ci=\($0.ci.rawValue) review=\($0.review.rawValue)" } ?? "-",
                     "label": session.activity.label,
                 ]

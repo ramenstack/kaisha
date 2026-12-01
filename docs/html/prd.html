@@ -631,6 +631,7 @@ html { -webkit-text-size-adjust: 100%; }
 <li>session name, project (<code>~</code>-abbreviated cwd), branch and entrypoint (<code>cli</code> / <code>claude-desktop</code>);</li>
 <li>activity and redacted target, plus time in state;</li>
 <li>model, context %, tokens and estimated cost;</li>
+<li>how long the prompt cache stays warm (FR-34);</li>
 <li>PR number and CI/review status.</li>
 </ul></li>
 <li><strong>FR-23</strong> Click to focus:
@@ -697,6 +698,12 @@ html { -webkit-text-size-adjust: 100%; }
 <li><strong>Widget and totals:</strong> the widget shows only sessions at work; usage and the report still count waiting sessions.</li>
 </ul></li>
 <li><strong>FR-33</strong> <strong>Desks by activity</strong> (added 2026-11-27). The six desks nearest the windows are the window zone. Active sessions (working, needs you, just finished, or quiet under 5 minutes) sit there; sessions quiet 5 minutes or more move to the other six, farthest first. A session keeps its desk while it's in its zone, moves when its zone has a free desk, and stays put when it's full. Pinned desks win over zones.</li>
+<li><strong>FR-34</strong> <strong>Prompt-cache countdown</strong> (added 2026-11-29). The session card shows how long the session's prompt cache stays warm: "Prompt cache: 52 min left", seconds in the last minute, then "cold". The last 5 minutes (the last minute of a 5-minute cache) show in the warning color, and a tooltip says why it matters: after it goes cold, the next reply pays to cache the whole conversation again, at more than the input price, instead of reading it at a fraction of it.
+<ul>
+<li><strong>Source:</strong> the session's own transcript, so desktop-app sessions get it too (no status line needed). Only usage numbers and timestamps are read.</li>
+<li><strong>When:</strong> the newest main-chain response that read or wrote the cache refreshed it when its request went out, right after the user line before it (a prompt or tool result). Lines of the same response don't move it; subagent turns don't refresh it.</li>
+<li><strong>How long:</strong> the TTL of the newest cache write: 1 hour when all its writes are 1-hour ones, otherwise 5 minutes (also when the transcript has no TTL breakdown or no write was seen yet).</li>
+</ul></li>
 <li><strong>FR-31</strong> <strong>Close Session</strong> (added 2026-11-26, ADR-0005). A background session (<code>claude --bg</code>, <code>kind: background</code> in <code>claude agents --json</code>) can be closed from the office right-click menu, the menu bar row's context menu, or a VoiceOver action. Kaisha confirms with an alert that names the exact command, then runs <code>claude stop &lt;id&gt;</code> (argv only, validated short id, the session's own Claude root). The conversation is kept, and the session leaves the office within 5 s. Interactive sessions are never signalled. Clicking a background session copies <code>claude attach &lt;id&gt;</code>, because there's no window to focus. Its card shows "Background" as the host.</li>
 </ul>
 <h3 id="62-nice-to-have-post-v1">6.2 Nice-to-have (post-v1)<a class="anchor" href="#62-nice-to-have-post-v1" aria-label="Link to this section">#</a></h3>

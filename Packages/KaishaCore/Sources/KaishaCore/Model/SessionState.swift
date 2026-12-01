@@ -24,6 +24,8 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     /// From the transcript (FR-3).
     public internal(set) var gitBranch: String?
     public internal(set) var model: String?
+    /// When the prompt cache goes cold, from the transcript (FR-34).
+    public internal(set) var promptCache: PromptCache?
     /// Tokens and estimated cost (FR-15); filled in by the pipeline.
     public internal(set) var usage: SessionUsage?
     /// Redacted target of the current tool (FR-11), from hooks. Display only.

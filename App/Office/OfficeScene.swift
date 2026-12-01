@@ -18,6 +18,11 @@ final class OfficeScene: SKScene {
     private var skyline: Skyline?
     private var skyPhase: SkyPhase?
     private var lastSkyCheck: TimeInterval = 0
+    /// Pins the sky to one moment instead of the local clock (snapshots), read in `skyCalendar`.
+    var pinnedSkyDate: Date? {
+        didSet { refreshSky() }
+    }
+    var skyCalendar: Calendar = .current
     private let dimmer = SKShapeNode(rectOf: OfficeLayout.canvas)
     private let emptyLabel = PlaceholderArt.label("No one's at work yet", size: 11, color: .white, bold: true)
     private let hintLabel = PlaceholderArt.label("", size: 8, color: .white)
@@ -52,8 +57,8 @@ final class OfficeScene: SKScene {
     }
 
     /// Repaints the window views when the local clock moves to a new sky (day / dusk / night).
-    func refreshSky(at date: Date = .now, calendar: Calendar = .current) {
-        var phase = Skyline.phase(at: date, calendar: calendar)
+    func refreshSky(at date: Date = .now) {
+        var phase = Skyline.phase(at: pinnedSkyDate ?? date, calendar: skyCalendar)
         #if DEBUG
             phase = DebugRender.forcedSkyPhase ?? phase
         #endif
