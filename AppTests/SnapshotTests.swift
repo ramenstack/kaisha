@@ -57,6 +57,19 @@ final class SnapshotTests: XCTestCase {
         }
     }
 
+    func testPromptCacheLine() async throws {
+        let cache = PromptCache(refreshedAt: Self.now, ttl: PromptCache.oneHour)
+        let frames = [52 * 60.0, 42, 0].map { left in
+            CacheCountdown.make(cache, now: cache.expiresAt.addingTimeInterval(-left))
+        }
+        try await Snapshot.assert("prompt-cache", size: CGSize(width: 240, height: 84)) {
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(frames, id: \.text) { PromptCacheLabel(countdown: $0) }
+            }
+            .padding(10)
+        }
+    }
+
     func testOnboardingPages() async throws {
         let store = Store(paths: Self.paths())
         for page in OnboardingView.Page.allCases {

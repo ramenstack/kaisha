@@ -33,18 +33,23 @@ enum Line {
         return json(object)
     }
 
-    static func toolResult(_ toolUseId: String, session: String = "11111111-1111-4111-8111-111111111111") -> String {
+    static func toolResult(
+        _ toolUseId: String, session: String = "11111111-1111-4111-8111-111111111111",
+        at: String = "2026-11-16T10:00:05.000Z", sidechain: Bool = false
+    ) -> String {
         json([
-            "type": "user", "sessionId": session, "timestamp": "2026-11-16T10:00:05.000Z",
+            "type": "user", "sessionId": session, "timestamp": at, "isSidechain": sidechain,
             "message": [
                 "role": "user", "content": [["type": "tool_result", "tool_use_id": toolUseId, "content": "OUT"]],
             ],
         ])
     }
 
-    static func prompt(session: String = "11111111-1111-4111-8111-111111111111") -> String {
+    static func prompt(
+        session: String = "11111111-1111-4111-8111-111111111111", at: String = "2026-11-16T09:59:00.000Z"
+    ) -> String {
         json([
-            "type": "user", "sessionId": session, "timestamp": "2026-11-16T09:59:00.000Z",
+            "type": "user", "sessionId": session, "timestamp": at,
             "message": ["role": "user", "content": "SECRET PROMPT"],
         ])
     }
@@ -299,5 +304,10 @@ struct TranscriptTailerTests {
             total == TokenCounts(input: 8, output: 9735, cacheWrite5m: 17978, cacheWrite1h: 0, cacheRead: 1_402_077))
         #expect(batch.sessions.first?.inFlightTool == "Bash")
         #expect(batch.sessions.first?.gitBranch == "feature/fixture")
+        // The newest response's request went out after the tool result at 20:53:01.769; its writes
+        // carry no TTL breakdown, so they are 5-minute writes.
+        let cache = try #require(batch.sessions.first?.promptCache)
+        #expect(cache.refreshedAt == TranscriptRecord.parseDate("2026-11-16T20:53:01.769Z"))
+        #expect(cache.ttl == PromptCache.fiveMinutes)
     }
 }

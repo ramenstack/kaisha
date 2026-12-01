@@ -127,7 +127,7 @@ public struct StateReducer: Sendable {
         return sessions != before
     }
 
-    /// Applies transcript info (branch, model, in-flight tool) for known sessions.
+    /// Applies transcript info (branch, model, in-flight tool, prompt cache) for known sessions.
     @discardableResult
     public mutating func applyTranscript(_ infos: [TranscriptSessionInfo], now: Date) -> Bool {
         let before = sessions
@@ -135,6 +135,7 @@ public struct StateReducer: Sendable {
             guard var session = sessions[info.sessionId] else { continue }
             session.gitBranch = info.gitBranch ?? session.gitBranch
             session.model = info.model ?? session.model
+            session.promptCache = info.promptCache ?? session.promptCache
             session.transcriptActivity = info.inFlightTool.flatMap { ActivityClassifier.activity(forTool: $0) }
             session.transcriptAt = session.transcriptActivity == nil ? nil : (info.inFlightSince ?? now)
             sessions[info.sessionId] = session

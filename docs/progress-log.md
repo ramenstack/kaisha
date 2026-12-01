@@ -680,6 +680,17 @@
   - The check fails as it should on a wrong expectation (tested against a hand-made state file).
 - **Not verified:** a screenshot of the window itself. `screencapture` needs Screen Recording, which the shell doesn't have.
 
+## 2026-11-27 — GitHub Actions ran out; skip the macOS rerun after a merge
+- **What:** CI stopped starting jobs ("recent account payments have failed or your spending limit needs to be increased"). The repo had used the whole $12 of included Actions compute for November (GitHub Free, private repo):
+  - macOS `core-tests-and-build`: 183 min, $11.35 (126 min on pull requests, 57 min rerun on main after merges);
+  - Linux jobs: 190 min, $1.14; Dependabot is free.
+- **Change:** on a push to main, the `changes` job now looks up the merged PR the commit came from. If that PR head's tree is identical to main's and its `ci-ok` passed, the macOS job is skipped, because that exact code was already tested.
+  - Any lookup failure, a different tree (main moved before the merge) or a head that wasn't green falls through to the usual path filter.
+  - The job gains read-only `pull-requests` and `checks` permissions for the lookups.
+  - Saves about $3.50 a month at November's pace (the 18 macOS reruns on main).
+- **Verified:** ran the new step locally against real data. All of the last 12 merges to main are recognized as already tested, and the initial commit (no PR) falls through. With a shimmed `git` or `gh`, the macOS job still runs on a code change when the tree differs, the PR head isn't green, or the GitHub API fails. Pull request runs are unchanged.
+- **Not verified:** the change on GitHub itself, because Actions is blocked. The PR waits until Ian adds a payment method and an Actions budget, or until the included compute resets at 00:00 UTC on 2026-12-01.
+
 ## 2026-11-28 — Free and open source: no billing, open-source licenses
 - **Decision (Ian):** Kaisha will be free and, in time, open source. No license activation, trial or pricing; donations maybe later. Recorded in ADR-0006. The Lemon Squeezy plan was already in doubt: Lemon Squeezy is folding into Stripe Managed Payments.
 - **Licenses:**
@@ -714,6 +725,32 @@
   - A new snapshot, `time-card-no-terminal`, in light and dark. App tests: 5 passing.
   - `scripts/e2e-check.sh` now starts with Enhanced Mode reading as on (the installer's golden settings) and checks all three states live: desktop session only → `noTerminalSession`; the same session as a terminal one → `waitingForData`; after the status line → `available`.
 - **Docs:** the Enhanced Mode guide gains "If the Time card stays empty"; PRD FR-14 notes that only terminal sessions run the status line.
+
+## 2026-11-28 — #30 and #31 merged before CI could run (Ian's call)
+- **Why:** GitHub Actions stays blocked for billing until 2026-12-01. Ian chose to merge #30 (open-source licenses) and #31 (Time Card) after a full local check, rather than wait. #29 (the CI change itself) waits for real CI.
+- **How:**
+  - Built main + #30 + #31 on a local branch, keeping both progress-log entries in date order.
+  - Ran every CI step on it: the lint job (gitleaks 8.30.1, SwiftLint 0.65.1 `--strict`, docs, sprites, sounds, contrast, perf audit logic, appcast tool, Semgrep `p/default` with the local 1.166.0 against CI's 1.185.0) and the macOS job (core tests `--parallel`, a clean unsigned build, app tests, bridge contract, status line wrapper). Also ran the live end-to-end and desk-zones checks. All passed.
+  - Merged each PR at its exact tested head (`--match-head-commit`). Main's tree after #31 (`9b4bbdc`) is byte-identical to the tested tree.
+- **Not checked:** the UI smoke tests (`KaishaUITests`). They need macOS Automation Mode, which is off on this Mac and needs Ian's password to turn on. Semgrep ran a slightly older version than CI.
+- **Still to come:** #29 now includes main, so its CI run after the reset also covers #30 and #31 on GitHub, UI tests included.
+
+## 2026-11-29 — Prompt-cache countdown on the session card
+- **Question (Ian):** how does [claude-code-usage-bar](https://github.com/leeguooooo/claude-code-usage-bar) track Claude Code usage, and can Kaisha do the same?
+  - It's a status line command. Its 5-hour and weekly bars, context % and cost come from the status line, as Kaisha's Time card and session cards already do; Kaisha's expense slip goes further (per session, 7 days, by model).
+  - Its desktop panel reads the Claude desktop app's `plan-usage-history.json`. Not adopted: it's undocumented (ADR-0004 allows plan limits only from the status line), and on Ian's Mac it held 28 readings in 30 days, the newest two days old, with no reset times.
+  - Its network extras (relay balance, IP checks, self-update) and its account-id read are out of bounds for Kaisha.
+  - Worth adopting: the prompt-cache countdown and a limit forecast. **Ian chose the cache countdown only.**
+- **What:** the session card shows "Prompt cache: 52 min left", seconds in the last minute, then "cold" (FR-34). The last 5 minutes (the last minute of a 5-minute cache) are in the warning color; a tooltip says why it matters.
+  - `TranscriptSessionTracker` finds the newest main-chain response that read or wrote the cache. Its request went out right after the user line before it, so that line's time is when the cache was refreshed. Lines of the same response don't move it, and subagent turns don't count.
+  - The TTL is that of the newest cache write: 1 hour when all its writes are 1-hour ones, else 5 minutes (also with no breakdown, or before any write is seen). This session's own transcript had 3,960 responses with 1-hour writes, 7 with none, and no mixed ones.
+  - `PromptCache` on `SessionState`; `CacheCountdown` makes the text and level and says when they next change, so the card's `TimelineView` redraws once a minute, then once a second in the last minute. Debug state gains `cacheTTL` and `cacheExpiresAt`.
+  - It comes from the transcript, so desktop-app sessions get it too, unlike plan limits.
+- **Fixed along the way:** the office-scene snapshot failed every evening. The test pinned the sky to noon, but the scene's update loop repainted it from the real clock as soon as it rendered. `OfficeScene.pinnedSkyDate` and `skyCalendar` now pin it.
+- **Tests:**
+  - Core: new suites "Prompt cache" (TTL table, anchor, later responses, subagents, mid-file reads) and "Cache countdown" (text and level table; ticks land exactly where the line changes). The fixture transcript test checks the cache too. 256 passing.
+  - App: a new `prompt-cache` snapshot (warm, ending soon, cold) in light and dark. 6 passing, at 20:56 local, which the office scene used to fail.
+  - `scripts/e2e-check.sh` gives the fixture's cache writes the 1-hour breakdown and checks the countdown live: "3600 s TTL, cold in 54 min". `e2e: OK`.
 
 ## 2026-11-29 — No sprite covers another: office and waiting room re-laid out
 - **Goal (Ian):** "make sure that there are no sprites that overlap".
@@ -767,4 +804,3 @@
 - **Snapshots:** `office-all-states`, `office-full-house` and `waiting-room-full` re-recorded for the moved clock, door and shredder spot. Reviewed, along with live Debug renders with motion on.
 - **Verified:** core: 252 tests. App: 18 tests (`KaishaTests`); the XCUITest smoke suite didn't run because Automation Mode is off. Lint, the sprite check and the contrast check pass; `scripts/desk-zones-check.sh` passes live.
 - **Still left alone:** front-row characters show front-facing seated frames (no NE seated art); the ink-coloured break-room sign; the art guide's 2×1-tile final desk.
-

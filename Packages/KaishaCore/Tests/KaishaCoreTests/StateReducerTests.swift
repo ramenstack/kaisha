@@ -145,10 +145,12 @@ struct StateReducerTests {
         info.inFlightSince = .t0
         info.gitBranch = "feature/x"
         info.model = "claude-opus-5-5"
+        info.promptCache = PromptCache(refreshedAt: .t0, ttl: PromptCache.oneHour)
         reducer.applyTranscript([info], now: .t0)
         #expect(reducer.sessions[idA]?.activity == .coding(target: nil))
         #expect(reducer.sessions[idA]?.gitBranch == "feature/x")
         #expect(reducer.sessions[idA]?.model == "claude-opus-5-5")
+        #expect(reducer.sessions[idA]?.promptCache == PromptCache(refreshedAt: .t0, ttl: PromptCache.oneHour))
 
         reducer.tick(now: .t0.plus(11 * 60))
         #expect(reducer.sessions[idA]?.activity == .thinking)

@@ -20,7 +20,7 @@ The same numbers appear in two other places:
 
 | Where | What you get |
 |---|---|
-| Hover a salaryman in the office | That session's tokens and cost on its session card |
+| Hover a salaryman in the office | That session's tokens and cost on its session card, and how long its prompt cache stays warm ([below](#prompt-cache-countdown)) |
 | Menu → **Export Today's Report…** | Tokens and estimated cost per session for the day, as CSV and Markdown |
 
 ## How it's calculated
@@ -96,6 +96,22 @@ The slip shows **Today $3.36 · 2.9M tokens**, and the model line reads **Opus 5
 
 It is what the same tokens would cost at API list prices. It is not your bill: on a Pro or Max plan you pay a flat subscription. Read the slip as the value of the work your agents did. Your plan's real limits are on the **Time card**, which needs Enhanced Mode.
 
+## Prompt cache countdown
+
+A session card also shows **Prompt cache: 52 min left**: how long that session's prompt cache stays warm.
+
+- **Why it matters:** while the cache is warm, the next reply reads the conversation from it at a tenth of the input price or less (see the `cacheRead` prices in `PriceTable.json`). Once it's cold, the next reply writes the whole conversation to the cache again, at 1.25× the input price (5-minute cache) or 2× (1-hour cache). On a long conversation that is the most expensive reply of the session.
+- **What you see:** minutes, then seconds in the last minute, then **Prompt cache: cold**. The last 5 minutes (the last minute of a 5-minute cache) are in the warning color. Hover the line for a reminder of why it matters.
+
+How Kaisha works it out, from the session's transcript (so desktop-app sessions get it too):
+
+1. Find the newest response in the main conversation whose `usage` read or wrote the cache. Subagent turns don't count: they have their own cache.
+2. Its request went out right after the user line before it (your prompt or a tool result). That is when the cache was refreshed.
+3. The TTL is the one the newest cache write used. `usage.cache_creation` splits writes into `ephemeral_1h_input_tokens` and `ephemeral_5m_input_tokens`: only 1-hour writes mean 1 hour (subscriptions write these); anything else, or no breakdown, means 5 minutes.
+4. The cache is warm until the refresh time plus the TTL.
+
+A reply in flight refreshes the cache before its first line reaches the transcript, so for a few seconds after you send a message the card can still show the old countdown.
+
 ## Display rules
 
 - Money rounds to the cent. Anything above $0 and under $0.01 shows as `<$0.01`.
@@ -121,5 +137,8 @@ A file that doesn't parse, or a price outside 0–10,000, is ignored, and Kaisha
 | `Packages/KaishaCore/Sources/KaishaCore/Engine/PriceTable.swift` | Price lookup and the cost formula |
 | `App/Resources/PriceTable.json` | The bundled prices |
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift` | Reads `usage` and builds the dedup key |
+| `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptSessionTracker.swift` | Finds when the prompt cache was last refreshed, and its TTL |
+| `Packages/KaishaCore/Sources/KaishaCore/Presentation/CacheCountdown.swift` | The countdown's text, level and when it next changes |
+| `App/Cards/PromptCacheLine.swift` | The line on the session card |
 
-Requirement: PRD **FR-15**.
+Requirements: PRD **FR-15**; the prompt-cache countdown is **FR-34**.

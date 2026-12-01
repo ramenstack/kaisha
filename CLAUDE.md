@@ -57,5 +57,5 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Claude Code snapshots hooks at session start; running sessions need a restart to pick up Enhanced Mode.
 - macOS 15+ prompts for App Group access unless the group id is team-ID-prefixed and signed correctly.
 - WidgetKit reload budgets are limited: the widget shows "as of"; the panel and menu are primary.
-- macOS CI minutes cost 10× on this private repo — keep path filters and cancel-in-progress.
+- macOS CI minutes cost 10× on this private repo ($0.062 vs $0.006 a minute; GitHub Free includes $12 a month). Keep path filters and cancel-in-progress. A push to main skips the macOS job when its code is identical to a merged PR head whose `ci-ok` passed. When Actions is blocked for billing, nothing merges: wait for the reset on the 1st (UTC) or for Ian to add a budget.
 - Art: placeholder-first. Final sprites must follow `docs/art/prompt-guide.md` naming and sizes so `AnimationCatalog` picks them up with no code changes. Drop them into `App/Resources/Sprites/Characters.atlas/` over the generated placeholders. Hair, suit and tie must use only the `swap-*` palette keys (`palette-swap.json`).

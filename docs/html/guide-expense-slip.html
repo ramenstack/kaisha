@@ -447,7 +447,7 @@ html { -webkit-text-size-adjust: 100%; }
 <div class="table"><table>
 <thead><tr><th>Where</th><th>What you get</th></tr></thead>
 <tbody>
-<tr><td>Hover a salaryman in the office</td><td>That session's tokens and cost on its session card</td></tr>
+<tr><td>Hover a salaryman in the office</td><td>That session's tokens and cost on its session card, and how long its prompt cache stays warm (<a href="#prompt-cache-countdown">below</a>)</td></tr>
 <tr><td>Menu → <strong>Export Today's Report…</strong></td><td>Tokens and estimated cost per session for the day, as CSV and Markdown</td></tr>
 </tbody>
 </table></div>
@@ -511,6 +511,20 @@ fast mode: cost × fastMultiplier (2 for the models that have one)</code></pre><
 <p>The slip shows <strong>Today $3.36 · 2.9M tokens</strong>, and the model line reads <strong>Opus 5.5 · 2.9M · $3.36</strong>. The same tokens in fast mode cost $6.72.</p>
 <h2 id="what-api-equivalent-means">What "API-equivalent" means<a class="anchor" href="#what-api-equivalent-means" aria-label="Link to this section">#</a></h2>
 <p>It is what the same tokens would cost at API list prices. It is not your bill: on a Pro or Max plan you pay a flat subscription. Read the slip as the value of the work your agents did. Your plan's real limits are on the <strong>Time card</strong>, which needs Enhanced Mode.</p>
+<h2 id="prompt-cache-countdown">Prompt cache countdown<a class="anchor" href="#prompt-cache-countdown" aria-label="Link to this section">#</a></h2>
+<p>A session card also shows <strong>Prompt cache: 52 min left</strong>: how long that session's prompt cache stays warm.</p>
+<ul>
+<li><strong>Why it matters:</strong> while the cache is warm, the next reply reads the conversation from it at a tenth of the input price or less (see the <code>cacheRead</code> prices in <code>PriceTable.json</code>). Once it's cold, the next reply writes the whole conversation to the cache again, at 1.25× the input price (5-minute cache) or 2× (1-hour cache). On a long conversation that is the most expensive reply of the session.</li>
+<li><strong>What you see:</strong> minutes, then seconds in the last minute, then <strong>Prompt cache: cold</strong>. The last 5 minutes (the last minute of a 5-minute cache) are in the warning color. Hover the line for a reminder of why it matters.</li>
+</ul>
+<p>How Kaisha works it out, from the session's transcript (so desktop-app sessions get it too):</p>
+<ol>
+<li>Find the newest response in the main conversation whose <code>usage</code> read or wrote the cache. Subagent turns don't count: they have their own cache.</li>
+<li>Its request went out right after the user line before it (your prompt or a tool result). That is when the cache was refreshed.</li>
+<li>The TTL is the one the newest cache write used. <code>usage.cache_creation</code> splits writes into <code>ephemeral_1h_input_tokens</code> and <code>ephemeral_5m_input_tokens</code>: only 1-hour writes mean 1 hour (subscriptions write these); anything else, or no breakdown, means 5 minutes.</li>
+<li>The cache is warm until the refresh time plus the TTL.</li>
+</ol>
+<p>A reply in flight refreshes the cache before its first line reaches the transcript, so for a few seconds after you send a message the card can still show the old countdown.</p>
 <h2 id="display-rules">Display rules<a class="anchor" href="#display-rules" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Money rounds to the cent. Anything above $0 and under $0.01 shows as <code>&lt;$0.01</code>.</li>
@@ -535,14 +549,17 @@ fast mode: cost × fastMultiplier (2 for the models that have one)</code></pre><
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/PriceTable.swift</code></td><td>Price lookup and the cost formula</td></tr>
 <tr><td><code>App/Resources/PriceTable.json</code></td><td>The bundled prices</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift</code></td><td>Reads <code>usage</code> and builds the dedup key</td></tr>
+<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptSessionTracker.swift</code></td><td>Finds when the prompt cache was last refreshed, and its TTL</td></tr>
+<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Presentation/CacheCountdown.swift</code></td><td>The countdown's text, level and when it next changes</td></tr>
+<tr><td><code>App/Cards/PromptCacheLine.swift</code></td><td>The line on the session card</td></tr>
 </tbody>
 </table></div>
-<p>Requirement: PRD <strong>FR-15</strong>.</p>
+<p>Requirements: PRD <strong>FR-15</strong>; the prompt-cache countdown is <strong>FR-34</strong>.</p>
 </article>
 <footer class="kd-footer"><div class="al-end"><span class="al-end__block"></span><span class="al-end__bar"></span>
 <span class="al-end__note">Generated from docs/guides/expense-slip.md by scripts/build-docs.sh. Edit the Markdown, not this file.</span></div></footer>
 </main>
-<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#where-to-find-it">Where to find it</a><a class="toc-2" href="#how-its-calculated">How it&#x27;s calculated</a><a class="toc-3" href="#1-read-token-counts-from-transcripts">1. Read token counts from transcripts</a><a class="toc-3" href="#2-count-each-response-once">2. Count each response once</a><a class="toc-3" href="#3-price-each-response">3. Price each response</a><a class="toc-3" href="#4-add-it-up-by-day">4. Add it up by day</a><a class="toc-3" href="#5-session-lines-the-status-line-wins">5. Session lines: the status line wins</a><a class="toc-3" href="#worked-example">Worked example</a><a class="toc-2" href="#what-api-equivalent-means">What &quot;API-equivalent&quot; means</a><a class="toc-2" href="#display-rules">Display rules</a><a class="toc-2" href="#change-the-prices">Change the prices</a><a class="toc-2" href="#where-it-lives-in-the-code">Where it lives in the code</a></div></div></aside>
+<aside class="kd-outline" aria-label="On this page"><div class="al-toc"><div class="al-toc__group"><p class="al-eyebrow">On this page</p><a class="toc-2" href="#where-to-find-it">Where to find it</a><a class="toc-2" href="#how-its-calculated">How it&#x27;s calculated</a><a class="toc-3" href="#1-read-token-counts-from-transcripts">1. Read token counts from transcripts</a><a class="toc-3" href="#2-count-each-response-once">2. Count each response once</a><a class="toc-3" href="#3-price-each-response">3. Price each response</a><a class="toc-3" href="#4-add-it-up-by-day">4. Add it up by day</a><a class="toc-3" href="#5-session-lines-the-status-line-wins">5. Session lines: the status line wins</a><a class="toc-3" href="#worked-example">Worked example</a><a class="toc-2" href="#what-api-equivalent-means">What &quot;API-equivalent&quot; means</a><a class="toc-2" href="#prompt-cache-countdown">Prompt cache countdown</a><a class="toc-2" href="#display-rules">Display rules</a><a class="toc-2" href="#change-the-prices">Change the prices</a><a class="toc-2" href="#where-it-lives-in-the-code">Where it lives in the code</a></div></div></aside>
 </div>
 <script>
 document.querySelectorAll(".al-code__copy").forEach(function (button) {
