@@ -62,7 +62,7 @@ scripts/verify.sh               # both
 
 | # | Step | Status |
 |---|---|---|
-| 1 | Turn on macOS Automation Mode, so the UI smoke tests can run: `automationmodetool enable-automationmode-without-authentication`. Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge | Ian (needs his password) |
+| 1 | Let Xcode turn on macOS Automation Mode for the UI smoke tests without a password: `automationmodetool enable-automationmode-without-authentication` (asks for Ian's). `automationmodetool` then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge | Done 2026-11-30 (Ian) |
 | 2 | Opt the repo in to `local-attest.sh`: `ramenstack/kaisha` in `~/.claude/skills/lean-ci/attest-allowed` | Done 2026-11-30 |
 | 3 | Point `local-check.sh` at the repo's gate: `repos/ramenstack__kaisha.sh` runs `scripts/verify.sh --job macos` | Done 2026-11-30 |
 

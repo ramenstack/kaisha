@@ -1733,7 +1733,7 @@ Both change the gate, so using a local pass is Ian's call, and the merge rule ch
 </ul></li>
 <li>Both workflow files parse as YAML.</li>
 </ul></li>
-<li><strong>Needs Ian:</strong> turn on Automation Mode once (<code>automationmodetool enable-automationmode-without-authentication</code>, with his password). Until then <code>verify.sh --job macos</code> stops before the UI smoke tests, and no code pull request can merge, this one included.</li>
+<li><strong>Automation Mode:</strong> Ian ran <code>automationmodetool enable-automationmode-without-authentication</code>. It doesn't switch Automation Mode on; it lets Xcode switch it on for UI tests without a password. <code>automationmodetool</code> then reports "disabled" with "DOES NOT REQUIRE user authentication". <code>verify.sh</code> had checked only for "enabled", so it now accepts either state.</li>
 </ul>
 </article>
 </main>

@@ -899,4 +899,4 @@
     - Bugdeteer #23, whose head has a real `local/check` from `ramenstack`: green;
     - the same status with a different expected owner: red.
   - Both workflow files parse as YAML.
-- **Needs Ian:** turn on Automation Mode once (`automationmodetool enable-automationmode-without-authentication`, with his password). Until then `verify.sh --job macos` stops before the UI smoke tests, and no code pull request can merge, this one included.
+- **Automation Mode:** Ian ran `automationmodetool enable-automationmode-without-authentication`. It doesn't switch Automation Mode on; it lets Xcode switch it on for UI tests without a password. `automationmodetool` then reports "disabled" with "DOES NOT REQUIRE user authentication". `verify.sh` had checked only for "enabled", so it now accepts either state.

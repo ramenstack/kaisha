@@ -520,7 +520,7 @@ body { min-height: 100vh; }
 <div class="table"><table>
 <thead><tr><th>#</th><th>Step</th><th>Status</th></tr></thead>
 <tbody>
-<tr><td>1</td><td>Turn on macOS Automation Mode, so the UI smoke tests can run: <code>automationmodetool enable-automationmode-without-authentication</code>. Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge</td><td>Ian (needs his password)</td></tr>
+<tr><td>1</td><td>Let Xcode turn on macOS Automation Mode for the UI smoke tests without a password: <code>automationmodetool enable-automationmode-without-authentication</code> (asks for Ian's). <code>automationmodetool</code> then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge</td><td>Done 2026-11-30 (Ian)</td></tr>
 <tr><td>2</td><td>Opt the repo in to <code>local-attest.sh</code>: <code>ramenstack/kaisha</code> in <code>~/.claude/skills/lean-ci/attest-allowed</code></td><td>Done 2026-11-30</td></tr>
 <tr><td>3</td><td>Point <code>local-check.sh</code> at the repo's gate: <code>repos/ramenstack__kaisha.sh</code> runs <code>scripts/verify.sh --job macos</code></td><td>Done 2026-11-30</td></tr>
 </tbody>

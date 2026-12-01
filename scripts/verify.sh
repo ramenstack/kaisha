@@ -18,16 +18,17 @@
 # Refuses to run unless HEAD contains origin/main, so a pass covers main's latest changes too
 # (GitHub CI tests a pull request merged with main): merge main into the branch first.
 #
-# The UI smoke tests need macOS Automation Mode, turned on once with your password:
+# The UI smoke tests need macOS Automation Mode. Allow Xcode to turn it on without a password,
+# once (it asks for yours):
 #   automationmodetool enable-automationmode-without-authentication
-# Without it, the macos job stops before the tests instead of hanging.
+# Without that, the macos job stops before the tests instead of hanging.
 set -uo pipefail
 
 job="all"
 while [ $# -gt 0 ]; do
     case "$1" in
         --job) job="${2:-}"; shift 2 ;;
-        -h|--help) sed -n 2,23p "$0"; exit 0 ;;
+        -h|--help) sed -n 2,24p "$0"; exit 0 ;;
         *) echo "verify: unknown argument $1 (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -98,9 +99,13 @@ lint_job() {
     step "Semgrep p/default" semgrep scan --config p/default --metrics=off --error --quiet
 }
 
-automation_mode() {
-    if automationmodetool 2>/dev/null | grep -q "Automation Mode is enabled"; then return 0; fi
-    echo "   The UI smoke tests need macOS Automation Mode, which is off. Turn it on once:"
+automation_mode() { # on now, or Xcode may turn it on for the UI tests without a password
+    local status
+    status="$(automationmodetool 2>/dev/null)"
+    if grep -q "Automation Mode is enabled" <<< "$status" \
+        || grep -q "DOES NOT REQUIRE user authentication" <<< "$status"; then return 0; fi
+    echo "   The UI smoke tests need macOS Automation Mode, which needs a password to turn on."
+    echo "   Allow it without one, once (asks for your password):"
     echo "     automationmodetool enable-automationmode-without-authentication"
     return 1
 }
