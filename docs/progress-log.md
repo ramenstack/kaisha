@@ -900,3 +900,6 @@
     - the same status with a different expected owner: red.
   - Both workflow files parse as YAML.
 - **Automation Mode:** Ian ran `automationmodetool enable-automationmode-without-authentication`. It doesn't switch Automation Mode on; it lets Xcode switch it on for UI tests without a password. `automationmodetool` then reports "disabled" with "DOES NOT REQUIRE user authentication". `verify.sh` had checked only for "enabled", so it now accepts either state.
+- **UI test runner killed before connecting:** with Automation Mode allowed, the UI smoke tests still failed: "Test crashed with signal kill before establishing connection".
+  - The cause: Xcode makes `KaishaUITests-Runner.app` from Apple's `XCTRunner` and rewrites its `Info.plist`. With `CODE_SIGNING_ALLOWED=NO`, nothing signs it again, so `codesign --verify` fails ("code has no resources but signature indicates they must be present"), and this Mac kills it. GitHub's runners let it run.
+  - The fix: the macOS job now builds the test products (`build-for-testing`), signs the runner and its test bundle ad hoc, then runs `test-without-building`. The app, widget and bridge stay unsigned.

@@ -1734,6 +1734,11 @@ Both change the gate, so using a local pass is Ian's call, and the merge rule ch
 <li>Both workflow files parse as YAML.</li>
 </ul></li>
 <li><strong>Automation Mode:</strong> Ian ran <code>automationmodetool enable-automationmode-without-authentication</code>. It doesn't switch Automation Mode on; it lets Xcode switch it on for UI tests without a password. <code>automationmodetool</code> then reports "disabled" with "DOES NOT REQUIRE user authentication". <code>verify.sh</code> had checked only for "enabled", so it now accepts either state.</li>
+<li><strong>UI test runner killed before connecting:</strong> with Automation Mode allowed, the UI smoke tests still failed: "Test crashed with signal kill before establishing connection".
+<ul>
+<li>The cause: Xcode makes <code>KaishaUITests-Runner.app</code> from Apple's <code>XCTRunner</code> and rewrites its <code>Info.plist</code>. With <code>CODE_SIGNING_ALLOWED=NO</code>, nothing signs it again, so <code>codesign --verify</code> fails ("code has no resources but signature indicates they must be present"), and this Mac kills it. GitHub's runners let it run.</li>
+<li>The fix: the macOS job now builds the test products (<code>build-for-testing</code>), signs the runner and its test bundle ad hoc, then runs <code>test-without-building</code>. The app, widget and bridge stay unsigned.</li>
+</ul></li>
 </ul>
 </article>
 </main>

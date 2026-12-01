@@ -41,7 +41,8 @@ scripts/verify.sh               # both
 
 - **The macOS job:**
   - core tests, an unsigned build, the app snapshot and UI smoke tests, the bridge contract, and the status line wrapper;
-  - every step gets a temp `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT`, the app that hosts the tests included, so the real `~/.claude`, `~/.kaisha`, Application Support and the widget's data are never touched.
+  - every step gets a temp `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT`, the app that hosts the tests included, so the real `~/.claude`, `~/.kaisha`, Application Support and the widget's data are never touched;
+  - the UI test runner is signed ad hoc between building and testing. With signing off, Xcode leaves the runner's signature invalid, and macOS kills it before it connects. GitHub's runners let it run.
 - **The lint job:**
   - gitleaks over the tracked files, SwiftLint `--strict`, the docs converter and HTML check, sprites, sounds, contrast, perf audit logic, the appcast tool, and Semgrep `p/default`;
   - a gitleaks or SwiftLint version different from the one `ci.yml` pins fails the run; a different Semgrep version is only reported.

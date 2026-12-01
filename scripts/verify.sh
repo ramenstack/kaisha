@@ -119,6 +119,18 @@ isolate() { # temp Kaisha and Claude Code roots for every macOS step, removed on
     export TEST_RUNNER_KAISHA_HOME="$KAISHA_HOME" TEST_RUNNER_KAISHA_CLAUDE_ROOT="$KAISHA_CLAUDE_ROOT"
 }
 
+# Xcode makes the UI test runner from Apple's XCTRunner and rewrites its Info.plist. With
+# CODE_SIGNING_ALLOWED=NO nothing signs it again, so its bundle signature is invalid, and macOS kills
+# it before it connects ("Test crashed with signal kill before establishing connection"). GitHub's
+# runners let it run; a personal Mac doesn't. An ad hoc signature on the runner and its test bundle
+# fixes that; the app, widget and bridge stay unsigned.
+sign_ui_test_runner() {
+    local runner=build/DerivedData/Build/Products/Debug/KaishaUITests-Runner.app
+    codesign --force --sign - "$runner/Contents/PlugIns/KaishaUITests.xctest" &&
+        codesign --force --sign - "$runner" &&
+        codesign --verify --strict --deep "$runner"
+}
+
 macos_job() {
     echo "   $(xcodebuild -version | head -1), macOS $(sw_vers -productVersion)"
     step "Temp KAISHA_HOME and KAISHA_CLAUDE_ROOT" isolate
@@ -128,10 +140,14 @@ macos_job() {
         -destination 'platform=macOS' -quiet -derivedDataPath build/DerivedData \
         -onlyUsePackageVersionsFromResolvedFile build CODE_SIGNING_ALLOWED=NO
     step "Automation Mode for the UI smoke tests" automation_mode
+    step "Build the test products (unsigned)" xcodebuild -project Kaisha.xcodeproj -scheme Kaisha \
+        -destination 'platform=macOS' -quiet -derivedDataPath build/DerivedData \
+        -onlyUsePackageVersionsFromResolvedFile build-for-testing CODE_SIGNING_ALLOWED=NO
+    step "Sign the UI test runner ad hoc" sign_ui_test_runner
     step "App snapshot + UI smoke tests" xcodebuild -project Kaisha.xcodeproj -scheme Kaisha \
         -destination 'platform=macOS' -quiet -derivedDataPath build/DerivedData \
         -onlyUsePackageVersionsFromResolvedFile -resultBundlePath "build/AppTests-$(date +%s).xcresult" \
-        test CODE_SIGNING_ALLOWED=NO
+        test-without-building CODE_SIGNING_ALLOWED=NO
     local bridge=build/DerivedData/Build/Products/Debug/Kaisha.app/Contents/Helpers/kaisha-bridge
     step "Bridge contract" scripts/test-bridge-contract.sh "$bridge"
     step "Status line wrapper is byte-identical" scripts/test-statusline-wrapper.sh "$bridge"
