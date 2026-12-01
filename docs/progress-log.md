@@ -680,6 +680,17 @@
   - The check fails as it should on a wrong expectation (tested against a hand-made state file).
 - **Not verified:** a screenshot of the window itself. `screencapture` needs Screen Recording, which the shell doesn't have.
 
+## 2026-11-27 — GitHub Actions ran out; skip the macOS rerun after a merge
+- **What:** CI stopped starting jobs ("recent account payments have failed or your spending limit needs to be increased"). The repo had used the whole $12 of included Actions compute for November (GitHub Free, private repo):
+  - macOS `core-tests-and-build`: 183 min, $11.35 (126 min on pull requests, 57 min rerun on main after merges);
+  - Linux jobs: 190 min, $1.14; Dependabot is free.
+- **Change:** on a push to main, the `changes` job now looks up the merged PR the commit came from. If that PR head's tree is identical to main's and its `ci-ok` passed, the macOS job is skipped, because that exact code was already tested.
+  - Any lookup failure, a different tree (main moved before the merge) or a head that wasn't green falls through to the usual path filter.
+  - The job gains read-only `pull-requests` and `checks` permissions for the lookups.
+  - Saves about $3.50 a month at November's pace (the 18 macOS reruns on main).
+- **Verified:** ran the new step locally against real data. All of the last 12 merges to main are recognized as already tested, and the initial commit (no PR) falls through. With a shimmed `git` or `gh`, the macOS job still runs on a code change when the tree differs, the PR head isn't green, or the GitHub API fails. Pull request runs are unchanged.
+- **Not verified:** the change on GitHub itself, because Actions is blocked. The PR waits until Ian adds a payment method and an Actions budget, or until the included compute resets at 00:00 UTC on 2026-12-01.
+
 ## 2026-11-28 — Free and open source: no billing, open-source licenses
 - **Decision (Ian):** Kaisha will be free and, in time, open source. No license activation, trial or pricing; donations maybe later. Recorded in ADR-0006. The Lemon Squeezy plan was already in doubt: Lemon Squeezy is folding into Stripe Managed Payments.
 - **Licenses:**
@@ -714,6 +725,15 @@
   - A new snapshot, `time-card-no-terminal`, in light and dark. App tests: 5 passing.
   - `scripts/e2e-check.sh` now starts with Enhanced Mode reading as on (the installer's golden settings) and checks all three states live: desktop session only → `noTerminalSession`; the same session as a terminal one → `waitingForData`; after the status line → `available`.
 - **Docs:** the Enhanced Mode guide gains "If the Time card stays empty"; PRD FR-14 notes that only terminal sessions run the status line.
+
+## 2026-11-28 — #30 and #31 merged before CI could run (Ian's call)
+- **Why:** GitHub Actions stays blocked for billing until 2026-12-01. Ian chose to merge #30 (open-source licenses) and #31 (Time Card) after a full local check, rather than wait. #29 (the CI change itself) waits for real CI.
+- **How:**
+  - Built main + #30 + #31 on a local branch, keeping both progress-log entries in date order.
+  - Ran every CI step on it: the lint job (gitleaks 8.30.1, SwiftLint 0.65.1 `--strict`, docs, sprites, sounds, contrast, perf audit logic, appcast tool, Semgrep `p/default` with the local 1.166.0 against CI's 1.185.0) and the macOS job (core tests `--parallel`, a clean unsigned build, app tests, bridge contract, status line wrapper). Also ran the live end-to-end and desk-zones checks. All passed.
+  - Merged each PR at its exact tested head (`--match-head-commit`). Main's tree after #31 (`9b4bbdc`) is byte-identical to the tested tree.
+- **Not checked:** the UI smoke tests (`KaishaUITests`). They need macOS Automation Mode, which is off on this Mac and needs Ian's password to turn on. Semgrep ran a slightly older version than CI.
+- **Still to come:** #29 now includes main, so its CI run after the reset also covers #30 and #31 on GitHub, UI tests included.
 
 ## 2026-11-29 — Prompt-cache countdown on the session card
 - **Question (Ian):** how does [claude-code-usage-bar](https://github.com/leeguooooo/claude-code-usage-bar) track Claude Code usage, and can Kaisha do the same?
