@@ -35,9 +35,18 @@ That adds a `Signed-off-by: Your Name <you@example.com>` line, matching your git
 2. Run the core tests: `swift test --package-path Packages/KaishaCore`.
 3. Build and run the app tests: `xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO -only-testing:KaishaTests`.
 4. Lint: `scripts/lint.sh`.
-5. If you edited a Markdown doc, rebuild the HTML docs with `scripts/build-docs.sh` and include `docs/html/`.
+5. If you changed `Bridge/`, run the bridge contract and status line wrapper tests against the `kaisha-bridge` from that build (`Kaisha.app/Contents/Helpers/kaisha-bridge` in the Debug products folder):
+   ```bash
+   scripts/test-bridge-contract.sh path/to/kaisha-bridge
+   scripts/test-statusline-wrapper.sh path/to/kaisha-bridge
+   ```
+6. If you edited a Markdown doc, rebuild the HTML docs with `scripts/build-docs.sh` and include `docs/html/`.
 
-Use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`…). Every pull request must pass CI before it's merged.
+Use [Conventional Commits](https://www.conventionalcommits.org/). Every pull request must pass CI before it's merged.
+
+The `commit-msg` hook (`scripts/commit-msg-check.sh`, installed by `scripts/bootstrap.sh`) rejects a commit when:
+- the subject isn't `type(scope)!: description`, where the lowercase scope and the `!` are optional, the type is one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `ci`, `build`, `revert` or `style`, and the description is 1–100 characters;
+- the message mentions "claude", "anthropic", "co-authored-by" or "generated with" anywhere, in any case. Write "the CLI" or "agents" instead of naming the tool.
 
 **The rules that never bend** are in the "Security boundaries" section of `CLAUDE.md`. The main ones:
 - Tests and dev runs never touch your real `~/.claude`.

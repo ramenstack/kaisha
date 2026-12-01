@@ -200,7 +200,7 @@ enum OfficeLayout {
     static let filingCabinet = Footprint(center: CGPoint(x: 1.4, y: 0.305), size: CGSize(width: 0.55, height: 0.45))
     static let copier = Footprint(center: CGPoint(x: 2.4, y: 0.355), size: CGSize(width: 0.7, height: 0.55))
     static let shredder = Footprint(center: CGPoint(x: 3.4, y: 0.255), size: CGSize(width: 0.4, height: 0.35))
-    /// Under the wall clock (left wall, row 1.6).
+    /// Under the wall clock (left wall, row 1.25).
     static let timeClock = Footprint(center: CGPoint(x: 0.205, y: 1.25), size: CGSize(width: 0.25, height: 0.45))
     static let wallClockRow: CGFloat = 1.25
 

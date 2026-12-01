@@ -111,11 +111,11 @@
 - [x] ✓ completed 2026-11-17 Performance audit: 16 synthetic sessions × 50 events/s for 10 min within the PRD §7 budgets; fix regressions
 - [x] ✓ completed 2026-11-17 Accessibility audit: VoiceOver walk-through, keyboard-only, Reduce Motion/Transparency, contrast
 - [x] ✓ completed 2026-11-17 Complete snapshot + XCUITest smoke suites; audit all empty/error states
-- [~] MANUAL: Enroll in the Apple Developer Program; create a Developer ID Application certificate and an App Store Connect API key for notarytool — steps in the progress log, "Phase 1.1 · D … Needs Ian"
-- [~] MANUAL: Generate the Sparkle EdDSA key pair; store the private key in the Keychain + GitHub `release` environment secrets — steps in the progress log, "Phase 1.1 · D … Needs Ian"
-- [x] ✓ completed 2026-11-17 Add `.github/workflows/release.yml` (release-please, archive, sign, notarize, staple, create-dmg, `generate_appcast`, GitHub Release) + `scripts/release.sh`
+- [~] MANUAL: Enroll in the Apple Developer Program; create a Developer ID Application certificate and an App Store Connect API key for notarytool — steps in `docs/guides/releasing.md`
+- [~] MANUAL: Generate the Sparkle EdDSA key pair; store the private key in the Keychain + GitHub `release` environment secrets — steps in `docs/guides/releasing.md`
+- [x] ✓ completed 2026-11-17 Add `.github/workflows/release.yml` (release-please, archive, sign, notarize, staple, create-dmg, a signed appcast from `scripts/release/appcast.py`, GitHub Release) + `scripts/release.sh`
 - [x] ✓ completed 2026-11-17 Integrate Sparkle 2.10.1 (beta + stable channels)
-- [~] MANUAL: Install the notarized DMG on a clean macOS user account; verify Gatekeeper, App Group, Enhanced Mode, uninstall — steps in the progress log, "Phase 1.1 · D … Needs Ian"
+- [~] MANUAL: Install the notarized DMG on a clean macOS user account; verify Gatekeeper, App Group, Enhanced Mode, uninstall — steps in `docs/guides/releasing.md`
 
 ### Phase 2 — Scale / Open source
 **Exit criteria:** Kaisha is free and open source in a public repository, installs from a notarized DMG or Homebrew with auto-updates, and has a support policy and a privacy statement. ✗ Not complete
@@ -127,6 +127,7 @@
 - [x] ✓ completed 2026-11-29 Prompt-cache countdown on the session card, from the transcript, so desktop-app sessions get it too (FR-34; requested by Ian)
 - [x] ✓ completed 2026-11-28 Free and open source: no pricing, trial or license activation. `LICENSE` (MIT), `LICENSE-ASSETS.md` (CC BY 4.0), `TRADEMARKS.md`, `THIRD_PARTY_NOTICES.md`, `CONTRIBUTING.md` (DCO), ADR-0006 (decided by Ian)
 - [x] ✓ completed 2026-11-29 No sprite covers another: office and waiting room re-laid out so no plate, bubble or character covers another, checked over every desk, state and spot, and walks follow the aisles without bumping anyone, checked frame by frame (FR-18; requested by Ian)
+- [x] ✓ completed 2026-11-30 Docs refreshed and reorganized into eight sections with a new office guide; the docs site moved to Ian's Minimal App II design system; the `kaisha-docs` skill keeps them current; Midjourney prompts rewritten as Markdown for the new office and the waiting room, in a clean, minimal style (requested by Ian)
 - [ ] Privacy statement ("Kaisha collects nothing"; what Sparkle and `gh` send) in the README, the site and the About window
 - [ ] Ship `LICENSE` and `THIRD_PARTY_NOTICES.md` in the app bundle, with an Acknowledgements view in About (required before the first public release)
 - [ ] [MANUAL] Make the repository public: run gitleaks over the full history first, then turn on private vulnerability reporting (PRD Open Question 9)

@@ -30,10 +30,10 @@
 
 | Control | Status | Implementation path |
 |---|---|---|
-| Developer ID signing | TODO (Phase 1.1) | Apple Developer Program enrollment; Developer ID Application certificate |
-| Notarization + stapling | TODO (Phase 1.1) | `xcrun notarytool` in `release.yml` |
+| Developer ID signing | READY | Pipeline in `scripts/release.sh` and `.github/workflows/release.yml`; needs Ian's Developer ID (Apple Developer Program enrollment, Developer ID Application certificate) |
+| Notarization + stapling | READY | `xcrun notarytool` and `stapler` in `scripts/release.sh`, run by `release.yml`; needs Ian's App Store Connect notary key |
 | Hardened runtime, minimal entitlements | READY | ADR-0003 |
-| Permission usage strings | TODO | Apple Events (Terminal, iTerm2), notifications — clear, honest copy |
+| Permission usage strings | DONE | `NSAppleEventsUsageDescription` in `App/Info.plist` (Terminal, iTerm2). Notifications need no usage string |
 
 ## Security assurance (SOC 2-style, lightweight)
 
@@ -42,7 +42,7 @@
 | Change management via PRs | DONE | GitHub Flow + ship-it flow |
 | Dependency scanning | DONE | Dependabot (SPM + Actions) |
 | SAST + secrets scanning | DONE | Semgrep in CI; gitleaks in CI and pre-commit |
-| Signed updates | TODO (Phase 1.1) | Sparkle EdDSA |
+| Signed updates | READY | Sparkle EdDSA: `scripts/release.sh` signs and verifies the appcast (`scripts/release/appcast.py`), run by `release.yml`; needs Ian's Sparkle keys |
 | Vulnerability SLAs | READY | PRD §13.9; private reporting in `CONTRIBUTING.md` |
 | Incident response runbook | TODO (Phase 2) | Triage, patch release, user notice |
 

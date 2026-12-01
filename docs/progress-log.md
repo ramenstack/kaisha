@@ -804,3 +804,50 @@
 - **Snapshots:** `office-all-states`, `office-full-house` and `waiting-room-full` re-recorded for the moved clock, door and shredder spot. Reviewed, along with live Debug renders with motion on.
 - **Verified:** core: 252 tests. App: 18 tests (`KaishaTests`); the XCUITest smoke suite didn't run because Automation Mode is off. Lint, the sprite check and the contrast check pass; `scripts/desk-zones-check.sh` passes live.
 - **Still left alone:** front-row characters show front-facing seated frames (no NE seated art); the ink-coloured break-room sign; the art guide's 2×1-tile final desk.
+
+## 2026-11-30 — Docs refreshed, reorganized and moved to Minimal App II
+- **Ask (Ian):** "update all of the documentation and organize them. Create a skill for this along side using the minimal app ii design system. Refactor the midjourney artwork prompts to have waiting room and new office. Clean and minimalistic style."
+- **Base:** this branch carries PR #33 (prompt-cache countdown) and PR #34 (the re-laid-out office) merged in, so the docs describe the code as it will be once both land.
+- **Docs site in Minimal App II:**
+  - **Design files:** `scripts/docs/minimal-app/` holds verbatim copies of the design system's `tokens.json`, `bundle.css` and `bundle.js` (claude.ai artifact BF1zZg15cn9sDFRkWBah94). `scripts/docs/design.py` turns the tokens into CSS variables: dark by default, light under `data-theme="light"` or from the system setting, light for print. It also draws the system's icons from `bundle.js`.
+  - **Layout:** the site layer `style.css` uses `--ma-*` tokens only. Almanac (`almanac.css`) is removed.
+  - **Pages:** each reads like a library app:
+    - a sidebar of documents by section, with a filter and the current page as an inset pill;
+    - a titlebar with breadcrumbs and an Auto, Dark or Light switch;
+    - a reading column;
+    - an outline on wide screens;
+    - a status bar with the doc's ID, source and generator.
+  - **Home:** a stat strip (documents, current phase, plan steps) above a filterable documents table and a progress table. The sidebar is a drawer under 860 px.
+  - **Checklists:** pages listed in `CHECKLISTS` get a working checklist kept in the reader's browser; the Midjourney prompts page is the first.
+  - **Tests:** `test_markdown.py` gains design tests: both themes, aliases resolved, every `--ma-*` variable the stylesheets use is defined, icons from the bundle.
+- **Organized:**
+  - **Sections:** eight, in reading order: Start here, Guides, Product, Art and design, Decisions, Delivery, Engineering, Open source. The same in `build.py`, the docs map and the README's Docs table.
+  - **New guides:**
+    - `docs/guides/office.md`: the room, who sits where, poses and bubbles, plates, walking;
+    - `docs/guides/settings-and-data.md`: every setting, every file Kaisha keeps, starting fresh;
+    - `docs/guides/releasing.md`: the release flow and Ian's one-time setup, moved out of this log's 2026-11-17 entry.
+  - **One copy of each fact:**
+    - The "builds before 2026-11-27" note now appears once, in the Enhanced Mode guide.
+    - The README's pose table links to the office guide.
+  - **Skill:** `.claude/skills/kaisha-docs/SKILL.md` holds the routine. Find what changed, update the docs it touches (a table of change → docs), update the art prompts when the office changes, keep the four indexes in step, build and look at the site in both themes and at phone width, refresh the design-system copies, and ship.
+- **Brought up to date (from a read-only audit against the code):**
+  - **README:**
+    - status (Phases 1 and 1.1 built);
+    - Close Session is the one exception to read-only;
+    - the pose table (rate limit, subagents, the "!!" error bubble);
+    - the 2 s poll while a session needs you;
+    - tie colour by project folder;
+    - debug variables, simulator timelines, test suites, Disable Enhanced Mode.
+  - **CLAUDE.md:**
+    - the docs design system and the skill;
+    - the bridge, e2e and docs commands;
+    - the office files;
+    - the poller rule;
+    - the golden-file re-record command;
+    - a gotcha for office layout changes.
+  - **Guides:**
+    - Enhanced Mode: the Partly on row, which sessions run the status line;
+    - waiting room: the real setting labels, 6-hour removal steps, the benches;
+    - rebuild and relaunch.
+  - **PRD, compliance roadmap, design profile and CONTRIBUTING:** see their diffs.
+- **Art:** `docs/art/midjourney-prompts.md` replaces the hand-made `midjourney-guide.html`, so every doc is now Markdown. Its prompts and the prompt guide's style block cover the new office (the L of two islands) and the waiting room in a clean, minimal style, inside the locked spec.

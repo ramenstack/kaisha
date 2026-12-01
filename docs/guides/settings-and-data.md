@@ -1,0 +1,108 @@
+# Settings and data
+
+Every setting Kaisha has, and every file it keeps on your Mac. Open Settings from the menu (**Settings…**). It has two tabs: **General** and **Enhanced Mode**.
+
+## General
+
+### Office panel
+
+| Setting | What it does |
+|---|---|
+| Scale | Draws the office at 1×, 2× or 3× |
+| Always on top | Keeps the panel above other windows |
+| Opacity | 40% to 100%. With Reduce Transparency on (System Settings → Accessibility → Display), the panel stays opaque |
+| Click-through | Clicks pass through the panel to the windows below |
+
+### Office
+
+| Setting | What it does |
+|---|---|
+| Nap after idle | How long a session sits idle before it dozes ("Zzz"): 5 to 120 minutes, default 15 |
+| Waiting room for quiet sessions | On by default. **Move there after** sets the quiet time before a session leaves for the waiting room: 1 to 72 hours, default 12 |
+| Remove from the waiting room after a while | On by default. **Remove after** sets how long a session stays there: 1 to 168 hours in 6-hour steps, default 48 |
+| Tool details | What the hover card shows for the current tool. **Hidden**; **Redacted**, the default (file name, program, host); or **Full**. Never stored, and never in the widget |
+
+The waiting-room settings are also in the Waiting Room window. See the [waiting room guide](waiting-room.md).
+
+### Startup
+
+**Launch at login** starts Kaisha when you log in.
+
+### Updates
+
+- **Check for updates automatically**.
+- **Get beta updates** (Sparkle's beta channel).
+- **Check for Updates…**
+
+Updates are signed and notarized, and Kaisha contacts only its update feed. Development builds have no feed, so this section says updates are unavailable.
+
+### Alerts
+
+All off by default.
+
+| Setting | What it does |
+|---|---|
+| Notify when a session needs you | A notification for a permission prompt or a question |
+| Office sounds | A chime when a session needs you, and a hanko thump when a permission request is answered. **Play chime** and **Play hanko** preview them |
+| Notify when CI fails or changes are requested | For the PR of a session's branch (needs `gh`) |
+| Notify at 80% and 95% of plan limits | For the 5-hour and weekly limits (needs Enhanced Mode) |
+
+### Claude Code
+
+Read-only. This section shows:
+- the Claude Code folders Kaisha reads: `~/.claude`, plus `CLAUDE_CONFIG_DIR` if you set it;
+- where it found the `claude` CLI;
+- whether `claude agents` is answering.
+
+## Enhanced Mode
+
+Turn on the hooks and status line wrapper, see the exact `settings.json` change first, repair or disable them. See the [Enhanced Mode guide](enhanced-mode.md).
+
+## Where Kaisha keeps its data
+
+Kaisha keeps everything on your Mac, in three places.
+
+### `~/Library/Application Support/Kaisha/`
+
+The app's state:
+
+| File | Holds |
+|---|---|
+| `desks.json` | Which session sits at which desk |
+| `usage-ledger.json` | Token counts for the expense slip (8 days) |
+| `cursors.json` | How far Kaisha has read each transcript |
+| `office-time.json` | Hours per state for the daily report |
+| `onboarding.json` | Whether you've seen the welcome |
+| `enhanced-mode.json` | Enhanced Mode's state |
+| `limits.json` | The latest plan limits from the status line |
+| `limit-alerts.json` | Which limit alerts have already fired |
+| `backups/` | Copies of your `settings.json` taken before Enhanced Mode changed it |
+
+### `~/.kaisha/`
+
+What Claude Code's settings point at when Enhanced Mode is on:
+- `bin/`: the `kaisha-bridge` helper and the status line wrapper;
+- `run/`: its socket.
+
+### The widget's App Group container
+
+`snapshot.json`: the office snapshot the widget draws.
+
+Settings, pinned desks and renamed labels are kept in Kaisha's preferences (UserDefaults, `com.ianmapa.kaisha`).
+
+No file holds prompts, transcript content, tool inputs or commands.
+
+## Starting fresh
+
+1. In Kaisha, turn off Enhanced Mode first: Settings → Enhanced Mode → **Disable Enhanced Mode**. That restores your `settings.json`.
+2. Quit Kaisha.
+3. Delete `~/Library/Application Support/Kaisha/` and `~/.kaisha/`.
+4. Optionally, reset the settings in Terminal:
+
+   ```bash
+   defaults delete com.ianmapa.kaisha
+   ```
+
+If the app is already gone, `~/.kaisha/bin/kaisha-bridge uninstall` removes Kaisha's hooks from `settings.json` instead.
+
+For development and tests, `KAISHA_HOME` replaces both `~/.kaisha` and the Application Support folder, and `KAISHA_CLAUDE_ROOT` replaces `~/.claude`. Point both at temporary folders so nothing touches your real data.

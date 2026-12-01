@@ -1,6 +1,6 @@
 # Rebuild and relaunch Kaisha
 
-Kaisha has no installer yet, so a fix reaches your Mac only when you rebuild from `main` and relaunch. Do it whenever a pull request merges. The Enhanced Mode fix of `2026-11-27` is one example: older builds can't open the Enhanced Mode tab at all.
+Kaisha has no installer yet, so a fix reaches your Mac only when you rebuild from `main` and relaunch. Do it whenever a pull request merges.
 
 ## One command
 
@@ -30,7 +30,7 @@ Options: `--no-pull` builds the current checkout; `--no-relaunch` builds without
 
 ## Check you're on the new build
 
-- The script ends with "Kaisha is running the build from `<commit>`". Compare it with `git log --oneline -1`.
+- The script prints "Kaisha is running the build from `<commit>`." Compare it with `git log --oneline -1`.
 - From the menu: **Settings… → Enhanced Mode**. If the tab opens and shows **What it changes**, you're on a build with the fix.
 
 ## Then turn on Enhanced Mode

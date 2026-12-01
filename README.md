@@ -2,7 +2,10 @@
 
 > Your coding agents, at their desks. A native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office — plus your plan usage on a time card.
 
-**Status:** pre-alpha. Phase 1 (core features) is built: the office, opt-in Enhanced Mode, plan limits, tokens and cost, PR status, click to focus, alerts, the widget, Diagnostics and the simulator. Phase 1.1 (polish) is under way. The art pipeline is in: script-generated placeholder sprites wait in the atlas for Ian's final art. Ian is dogfooding Enhanced Mode. See [`docs/implementation-plan.md`](docs/implementation-plan.md).
+**Status:** pre-alpha.
+- Phases 1 and 1.1 are built: the office, opt-in Enhanced Mode, plan limits, tokens and cost, PR status, click to focus, alerts, the widget, Diagnostics, the simulator, and the release pipeline. Only Ian's signing steps remain.
+- Phase 2 is under way. Close Session, the waiting room, desks by activity, the prompt-cache countdown and the re-laid-out office have landed.
+- The art pipeline is in: script-generated placeholder sprites wait in the atlas for Ian's final art. See [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ## What it does
 
@@ -19,13 +22,15 @@
   | **Ringi-sho** in the tray, checking watch | Waiting on PR / CI |
   | Sipping tea, or **inemuri** (dozing) | Idle |
   | Bows | Turn done |
-  | Sweat drop | Error |
+  | Red "!!" bubble (a sweat drop in the final art) | Error |
   | At the shredder | Compacting context |
+  | At the time clock, ⏱ | Rate-limited |
+  | Typing, "×N" bubble | Running N subagents |
 
-  Sessions in the same repo wear the same tie color, and hair and suit vary by session. The city outside the windows follows your local clock: day, dusk, then night.
+  Each prop and your desk take one session at a time; the rest wait at their desks with the same bubble. Sessions in the same project folder wear the same tie colour, and hair and suit vary by session. The city outside the windows follows your local clock: day, dusk, then night. The room, the desks, the bubbles and walking are explained in [`docs/guides/office.md`](docs/guides/office.md).
 
 - **Menu bar**: a badge with how many agents need you, plus a session list. Click a session to go to its window, the same as clicking its salaryman.
-- **Desks by activity**: active sessions sit at the six desks nearest the windows; sessions quiet for 5 minutes move to desks farther away.
+- **Desks by activity**: active sessions sit at the window island, the six desks under the windows; sessions quiet for 5 minutes move to the wall island.
 - **Waiting room (待合室)**: sessions quiet for 12 hours leave the office for the waiting room, a second floor with its own **Waiting Room** window (menu → **Waiting Room…**): the 2F lounge where they doze, the rules, and a list. After 48 hours there they're removed. Any activity brings them back. Change both thresholds in that window or in Settings → General → Office. See [`docs/guides/waiting-room.md`](docs/guides/waiting-room.md).
 - **First run**: a three-page welcome that shows what Kaisha reads, offers Enhanced Mode (nothing is installed until you review and enable it in Settings), and explains which permissions macOS may ask for later and when. Reopen it from the menu's **Welcome Tour…**.
 - **Office sounds** (off by default): a chime when a session needs you, and a hanko thump when a permission request is answered. Turn them on in Settings → General → Alerts. The sounds are synthesized by a script; no downloaded audio.
@@ -37,31 +42,31 @@
 
 ## Principles
 
-- **Local-only.** Nothing leaves your Mac. No accounts, no analytics.
-- **Read-only toward Claude Code.** Kaisha observes; it never approves, sends, or stops anything.
+- **Local-only.** No data leaves your Mac: no accounts, no analytics. The only network requests are Sparkle's update check and, if you have it, `gh` asking GitHub about your PRs.
+- **Read-only toward Claude Code.** Kaisha observes; it never approves or sends anything. The one exception is **Close Session…**, which stops a background session with `claude stop` after you confirm ([ADR-0005](docs/adr/0005-close-background-sessions.md)).
 - **Zero-config by default.** Enhanced Mode (per-tool animation + plan limits) is opt-in, shows you the exact `settings.json` diff first, backs it up, and uninstalls cleanly.
 
 ## Docs
 
-Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). The pages are generated from the Markdown below by `scripts/build-docs.sh` and use Ian's **Almanac** design system (Paper, with Night in dark mode).
+Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). The site is generated from the Markdown below by `scripts/build-docs.sh` and uses Ian's **Minimal App II** design system, in dark or light. [`docs/README.md`](docs/README.md) maps the folder: what lives where, and where a new doc goes. The `kaisha-docs` skill ([`.claude/skills/kaisha-docs/SKILL.md`](.claude/skills/kaisha-docs/SKILL.md)) keeps them current.
 
-[`docs/README.md`](docs/README.md) maps the folder: what lives where, and where a new doc goes.
-
-| Group | Doc | Purpose |
+| Section | Doc | Purpose |
 |---|---|---|
-| Guides | [`docs/guides/rebuild-and-run.md`](docs/guides/rebuild-and-run.md) | **Rebuild from main and relaunch Kaisha** (`scripts/rebuild-and-run.sh`) |
-| Guides | [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md) | Turning on Enhanced Mode, and what to do when it won't |
-| Guides | [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md) | **Expense slip: where to find it and how cost is calculated** |
+| Guides | [`docs/guides/office.md`](docs/guides/office.md) | **The office**: the two desk islands, your desk, the props, plates and bubbles, walking |
 | Guides | [`docs/guides/waiting-room.md`](docs/guides/waiting-room.md) | Waiting room and desks by activity: who moves where, the Waiting Room window, the settings |
+| Guides | [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md) | **Expense slip: where to find it and how cost is calculated**, and the prompt-cache countdown |
+| Guides | [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md) | Turning on Enhanced Mode, and what to do when it won't |
+| Guides | [`docs/guides/settings-and-data.md`](docs/guides/settings-and-data.md) | Every setting, every file Kaisha keeps, and how to start fresh |
+| Guides | [`docs/guides/rebuild-and-run.md`](docs/guides/rebuild-and-run.md) | **Rebuild from main and relaunch Kaisha** (`scripts/rebuild-and-run.sh`) |
+| Guides | [`docs/guides/releasing.md`](docs/guides/releasing.md) | How a signed release runs, and the one-time setup |
 | Product | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
-| Delivery | [`docs/implementation-plan.md`](docs/implementation-plan.md) | Phased checklist driven by `/build` |
-| Delivery | [`docs/progress-log.md`](docs/progress-log.md) | Dated progress notes |
-| Delivery | [`docs/compliance-roadmap.md`](docs/compliance-roadmap.md) | What's needed before going public |
-| Open source | [`CONTRIBUTING.md`](CONTRIBUTING.md), [`TRADEMARKS.md`](TRADEMARKS.md), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | How to contribute (DCO), the name and icon, third-party licenses |
-| Design | [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md) | Art style bible and prompts for producing all sprites and UI |
-| Design | [`docs/art/midjourney-guide.html`](docs/art/midjourney-guide.html) | The same prompts adapted for Midjourney, with copy buttons and a progress checklist (open in a browser) |
+| Art and design | [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md) | Art style bible, locked spec and prompts for every sprite, tile, prop and UI screen |
+| Art and design | [`docs/art/midjourney-prompts.md`](docs/art/midjourney-prompts.md) | The same prompts adapted for Midjourney, with copy buttons and a checklist in the site |
+| Art and design | [`docs/art/references/README.md`](docs/art/references/README.md), [`.claude/design-profile.md`](.claude/design-profile.md) | How reference images are named; the app UI's colours, type and components |
 | Decisions | [`docs/adr/`](docs/adr/) | Architecture decision records |
-| Engineering | [`CLAUDE.md`](CLAUDE.md) | Commands, rules and security boundaries for coding agents |
+| Delivery | [`docs/implementation-plan.md`](docs/implementation-plan.md), [`docs/progress-log.md`](docs/progress-log.md), [`docs/compliance-roadmap.md`](docs/compliance-roadmap.md) | The phased checklist driven by `/build`, dated progress notes, what's needed before going public |
+| Engineering | [`CLAUDE.md`](CLAUDE.md), [`CONTRIBUTING.md`](CONTRIBUTING.md) | Commands, rules and security boundaries for coding agents; how to contribute (DCO) |
+| Open source | [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md), [`TRADEMARKS.md`](TRADEMARKS.md), [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | The art and docs license, the name and icon, third-party licenses |
 
 ## Requirements
 
@@ -80,7 +85,7 @@ Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). T
 
 ### Enhanced Mode (optional)
 
-Without it, Kaisha polls `claude agents` every 10 s, so a short permission prompt can come and go unseen. Enhanced Mode adds background hooks and a status line wrapper. With it:
+Without it, Kaisha polls `claude agents` every 10 s (every 2 s while a session needs you), so a short permission prompt can still come and go unseen. Enhanced Mode adds background hooks and a status line wrapper. With it:
 - you're notified of a permission prompt within a second;
 - you see exactly what each session is doing (file, program or host);
 - you get your plan limits and live per-session cost.
@@ -88,7 +93,7 @@ Without it, Kaisha polls `claude agents` every 10 s, so a short permission promp
 1. **Settings… → Enhanced Mode** (or **Enable Enhanced Mode…** on the time card), review the exact `settings.json` change, then click **Enable Enhanced Mode**.
 2. Restart running sessions so they pick up the hooks.
 
-Won't turn on? See [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md). Builds before 2026-11-27 couldn't open the Enhanced Mode tab at all: run `scripts/rebuild-and-run.sh` to get the fix.
+Won't turn on? See [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md).
 
 What it changes:
 - Every hook is `async: true`, so it can't block, approve or change a session.
@@ -100,15 +105,15 @@ What it changes:
 
 - **Hover** a salaryman for the session card: project, branch, activity, model, context, tokens, cost, how long the prompt cache stays warm, and PR.
 - **Click** to jump to the session: its Terminal/iTerm2 tab, its tmux pane, or the exact session in the Claude desktop app.
-- **Right-click** for Open PR, Reveal Project, Copy Session ID, Rename Label and Pin Desk.
+- **Right-click** for Focus, Open PR, Reveal Project, Copy Session ID, Rename Label and Pin Desk, plus **Close Session…** for a background session.
 - **Close a background session** (`claude --bg`): right-click it in the office, or in the menu bar list, and choose **Close Session…**. Kaisha asks first, then runs `claude stop <id>`. The conversation is kept; `claude attach <id>` or `claude --resume` opens it again. Clicking a background session copies `claude attach <id>`. Terminal and Desktop sessions close where they run; Kaisha never stops them.
-- **Keyboard:** click the office, then use the arrow keys, Return (focus) and Space (card).
+- **Keyboard:** click the office, then use the arrow keys, Return (focus), Space (card) and Esc (hide the card).
 - **Alerts:** notifications, sound and plan-limit alerts are off by default. Turn them on in **Settings → General → Alerts**.
 - **Diagnostics…** in the menu shows each data source's health and recent events. **Copy diagnostics** produces a report with no names, paths or content.
 
 ## Uninstalling Enhanced Mode
 
-In-app: **Settings → Enhanced Mode → Disable**. That removes exactly Kaisha's hook entries and restores your original status line. If the app is already deleted:
+In-app: **Settings → Enhanced Mode → Disable Enhanced Mode**. That removes exactly Kaisha's hook entries and restores your original status line. If the app is already deleted:
 
 ```bash
 ~/.kaisha/bin/kaisha-bridge uninstall
@@ -119,10 +124,13 @@ In-app: **Settings → Enhanced Mode → Disable**. That removes exactly Kaisha'
 ## Development
 
 ```bash
-scripts/bootstrap.sh                                   # brew bundle, pre-commit install, xcodegen generate
+scripts/bootstrap.sh                                   # brew bundle, pre-commit install, Config/Local.xcconfig, xcodegen generate
 scripts/rebuild-and-run.sh                             # pull main, build Debug, relaunch Kaisha
 swift test --package-path Packages/KaishaCore          # Core tests (fast)
 xcodegen generate && xcodebuild -scheme Kaisha -destination 'platform=macOS' build
+xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO -only-testing:KaishaTests
+scripts/lint.sh                                        # SwiftLint + swift format lint
+scripts/build-docs.sh                                  # rebuild the docs site (docs/html)
 scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/test-statusline-wrapper.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/e2e-check.sh <Debug Kaisha.app>                # isolated end-to-end check (fake session, real bridge)
@@ -130,8 +138,9 @@ scripts/desk-zones-check.sh <Debug Kaisha.app> [dir]   # isolated live check: de
 ```
 
 Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT` to temp dirs. Debug-build helpers:
-- `KAISHA_SIMULATOR_TIMELINE=Simulator/all-states.json` replays a scripted office (or use `/simulate`, or the menu's Simulator row, or hold ⌥ in release builds);
-- `KAISHA_DEBUG_RENDER=<png>` renders the office offscreen;
+- `KAISHA_SIMULATOR_TIMELINE=$PWD/Simulator/all-states.json` (an absolute path) replays a scripted office: `all-states`, `busy-morning` or `full-house` (every desk full, 2 in the break room, 10 waiting). Or use `/simulate`, the menu's Simulator row, or hold ⌥ in release builds;
+- `KAISHA_DEBUG_RENDER=<png>` renders the office offscreen; `KAISHA_DEBUG_RENDER_WAITING=<png>` opens the Waiting Room window and renders its floor;
+- `KAISHA_DEBUG_REDUCE_MOTION=1` makes moves instant and poses still, for renders;
 - `KAISHA_DEBUG_GALLERY=<dir>` renders the settings, menu, cards and widgets in light and dark;
 - `KAISHA_DEBUG_SKY=day|dusk|night` pins the window skyline;
 - `KAISHA_DEBUG_ONBOARDING=1` shows the welcome again;
@@ -140,7 +149,7 @@ Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISH
 Quality gates:
 - `python3 -I -B scripts/perf/audit.py --app <Release Kaisha.app>` measures every PRD §7 budget. It runs 16 fake sessions at 50 hook events/s through the real bridge, then a typical office and a hidden panel, fully isolated.
 - `python3 -I -B scripts/a11y/contrast.py` checks every design-token pairing against WCAG 2.2 AA.
-- The `KaishaTests` snapshot suite covers SwiftUI surfaces and the office scene, light and dark.
+- The `KaishaTests` suite covers SwiftUI surfaces and the office scene in light and dark (snapshots), plus the office checks: no sprite covers another, and walks follow the aisles frame by frame (`OfficeLayoutOverlapTests`, `OfficeOverlapTests`, `OfficeAisleTests`, `OfficeWalkTests`).
 - The `KaishaUITests` smoke suite covers onboarding and the office's VoiceOver labels; it runs in CI.
 
 Art: `scripts/check-sprites.sh` validates `App/Resources/Sprites` against [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md), and `python3 -I -B scripts/sprites/generate_placeholders.py` regenerates the placeholder frames. It never overwrites final art. `python3 -I -B scripts/sounds/synthesize.py` regenerates the office sounds in `App/Resources/Sounds/`.
@@ -150,7 +159,7 @@ Art: `scripts/check-sprites.sh` validates `App/Resources/Sprites` against [`docs
 Kaisha ships as a notarized DMG with Sparkle 2 updates (stable and beta channels; Settings → General → Updates).
 - `scripts/release.sh --unsigned` does a local dry run: a universal app, a DMG and an appcast entry.
 - Real releases go through release-please (run by hand), then `.github/workflows/release.yml`. That workflow signs with Developer ID, notarizes, staples, signs the appcast (EdDSA) and publishes, gated by the `release` environment's approval.
-- The one-time setup (certificates, keys, secrets, the public appcast host) is in [`docs/progress-log.md`](docs/progress-log.md) under "Phase 1.1 · D".
+- The one-time setup (certificates, keys, secrets, the public appcast host) is in [`docs/guides/releasing.md`](docs/guides/releasing.md).
 
 ## License
 
