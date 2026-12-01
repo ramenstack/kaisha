@@ -1,7 +1,8 @@
 name: ci
 
 # Runs on every PR and every push to main. The cheap Linux jobs always run; the macOS job
-# (10x minutes on this private repo) runs only when code or build config changed.
+# (10x the cost of Linux on this private repo) runs only when code or build config changed,
+# and not on a push to main whose code is identical to a merged PR head that CI already passed.
 # `ci-ok` is the single required check: it is green only when every job that ran passed.
 on:
   pull_request:
@@ -19,6 +20,10 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read # which merged PR a push to main came from
+      checks: read # whether that PR head's ci-ok passed
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
@@ -29,7 +34,26 @@ jobs:
         id: diff
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          # A push to main whose tree is identical to the head of the merged PR it came from,
+          # where that head's ci-ok passed, was already tested: skip the macOS job. Any lookup
+          # failure falls through to the normal diff below.
+          if [ "$EVENT" = push ]; then
+            PR_HEAD="$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
+              -q '[.[] | select(.merged_at != null and .base.ref == "main")][0].head.sha // empty' || true)"
+            if [ -n "$PR_HEAD" ]; then
+              HEAD_TREE="$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$PR_HEAD" -q .tree.sha || true)"
+              GREEN="$(gh api "repos/$GITHUB_REPOSITORY/commits/$PR_HEAD/check-runs?check_name=ci-ok" \
+                -q '[.check_runs[] | select(.conclusion == "success")] | length' || true)"
+              if [ -n "$HEAD_TREE" ] && [ "$HEAD_TREE" = "$(git rev-parse "$GITHUB_SHA^{tree}")" ] \
+                && [ "${GREEN:-0}" -gt 0 ]; then
+                echo "Same code as merged PR head $PR_HEAD, whose ci-ok passed: skipping the macOS job."
+                echo "code=false" >> "$GITHUB_OUTPUT"; exit 0
+              fi
+            fi
+          fi
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
             echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
