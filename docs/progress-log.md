@@ -903,3 +903,19 @@
 - **UI test runner killed before connecting:** with Automation Mode allowed, the UI smoke tests still failed: "Test crashed with signal kill before establishing connection".
   - The cause: Xcode makes `KaishaUITests-Runner.app` from Apple's `XCTRunner` and rewrites its `Info.plist`. With `CODE_SIGNING_ALLOWED=NO`, nothing signs it again, so `codesign --verify` fails ("code has no resources but signature indicates they must be present"), and this Mac kills it. GitHub's runners let it run.
   - The fix: the macOS job now builds the test products (`build-for-testing`), signs the runner and its test bundle ad hoc, then runs `test-without-building`. The app, widget and bridge stay unsigned.
+
+## 2026-11-30 — The local check closes your Kaisha for the UI tests and reopens it
+- **Asked (Ian):** reopen Kaisha after the local check's tests close it.
+- **What we found:**
+  - During the checks for #36, the Debug build Ian had open closed without a crash report; the cause wasn't found.
+  - A later run showed the tests don't quit an `/Applications` copy. They only terminate the copy they launch.
+  - The next two runs failed one UI test, `testOnboardingRunsOnceAndRecordsCompletion`: a click on "Next" didn't reach the welcome window. The test's own log names what covered the button:
+    - the test app's own always-on-top "Kaisha Office" panel;
+    - a full-screen Claude desktop window.
+    The click landed on the panel. The other onboarding test already hides that panel (`KAISHA_PERF_PANEL=hidden`) for this reason; this one didn't. Ian's own Kaisha was closed in the second of those runs, so it wasn't the cause, but its panel is always on top too.
+- **Fixed:** `testOnboardingRunsOnceAndRecordsCompletion` hides the office panel on its first launch, and the assertion that failed now says what's on screen.
+- **Built:** `scripts/verify.sh --job macos` now:
+  - closes the Kaisha you have open (`/Applications` or a Debug build; a test build under `build/` is left alone) right before the app tests;
+  - on exit, passed or failed, reopens that same `Kaisha.app` with `open -g`, with the run's temp `KAISHA_*` variables removed so it uses the real data.
+- **Docs:** the local-verify guide, and `verify.sh --help`.
+- **Verified:** the reopen happens on a failed run too. Kaisha was closed before the tests and reopened from `/Applications` afterwards, with none of the run's `KAISHA_*` variables in its environment.
