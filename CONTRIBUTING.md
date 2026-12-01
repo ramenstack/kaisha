@@ -42,7 +42,7 @@ That adds a `Signed-off-by: Your Name <you@example.com>` line, matching your git
    ```
 6. If you edited a Markdown doc, rebuild the HTML docs with `scripts/build-docs.sh` and include `docs/html/`.
 
-Use [Conventional Commits](https://www.conventionalcommits.org/). Every pull request must pass CI before it's merged.
+Use [Conventional Commits](https://www.conventionalcommits.org/). Every pull request must pass the gate before it's merged: CI's lint on GitHub and, when it changes code, the macOS checks on Ian's Mac ([docs/guides/local-verify.md](docs/guides/local-verify.md)).
 
 The `commit-msg` hook (`scripts/commit-msg-check.sh`, installed by `scripts/bootstrap.sh`) rejects a commit when:
 - the subject isn't `type(scope)!: description`, where the lowercase scope and the `!` are optional, the type is one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `perf`, `ci`, `build`, `revert` or `style`, and the description is 1–100 characters;

@@ -104,5 +104,5 @@ Source: the claude.ai Design System artifact https://claude.ai/artifact/BF1zZg15
 ## 7. Ship
 
 - Put the Markdown, `docs/html/`, the progress-log entry and any plan tick in the same commit as the change they describe.
-- Follow Ian's ship-it flow: branch, commit, PR, and merge only on a green `ci-ok` (see `CLAUDE.md` Merge rule).
+- Follow Ian's ship-it flow: branch, commit, PR, and merge only on a green `ci-ok` (see `CLAUDE.md` Merge rule; a docs-only change needs only the lint, a code change also the `local/check` pass from this Mac).
 - No Claude attribution anywhere in git or GitHub.

@@ -7,13 +7,13 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Rebuild + relaunch Ian's app after a merge: `scripts/rebuild-and-run.sh` (pulls main, Debug build into Xcode's DerivedData, quits and reopens Kaisha; `--no-pull`, `--no-relaunch`). Guide: `docs/guides/rebuild-and-run.md`.
 - Generate project: `xcodegen generate` (`project.yml` is the source of truth; `.xcodeproj` is git-ignored)
 - Core tests (fast, run often): `swift test --package-path Packages/KaishaCore`
-- App build + tests: `xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO` (`KaishaTests`: snapshots plus the office geometry suites `OfficeLayoutOverlapTests`, `OfficeOverlapTests`, `OfficeAisleTests`, `OfficeWalkTests`; XCUITest smoke `KaishaUITests`; locally use `-only-testing:KaishaTests` unless macOS Automation Mode is enabled; record snapshots with `TEST_RUNNER_KAISHA_RECORD_SNAPSHOTS=1`)
+- App build + tests: `xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO` (`KaishaTests`: snapshots plus the office geometry suites `OfficeLayoutOverlapTests`, `OfficeOverlapTests`, `OfficeAisleTests`, `OfficeWalkTests`; XCUITest smoke `KaishaUITests`; locally use `-only-testing:KaishaTests` unless macOS Automation Mode is allowed (see Gotchas); record snapshots with `TEST_RUNNER_KAISHA_RECORD_SNAPSHOTS=1`). The app that hosts `KaishaTests` writes to `KAISHA_HOME` and binds the ingest socket, so locally set `TEST_RUNNER_KAISHA_HOME` and `TEST_RUNNER_KAISHA_CLAUDE_ROOT` to temp dirs, or use `scripts/verify.sh --job macos`, which does
 - Release dry run: `scripts/release.sh --unsigned` (universal app + DMG + signed-with-a-throwaway-key appcast in `build/release/<version>`); signed releases only via `.github/workflows/release.yml` (never publish or push tags by hand)
 - Perf audit (PRD §7): `python3 -I -B scripts/perf/audit.py --app <Release Kaisha.app>` (isolated; ~16 min); contrast: `python3 -I -B scripts/a11y/contrast.py`
-- Bridge and status line checks (CI runs both): `scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge`, `scripts/test-statusline-wrapper.sh <same>`; end to end (isolated, Debug build): `scripts/e2e-check.sh <Kaisha.app>`
+- Bridge and status line checks (the local gate runs both): `scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge`, `scripts/test-statusline-wrapper.sh <same>`; end to end (isolated, Debug build): `scripts/e2e-check.sh <Kaisha.app>`
 - Docs: `scripts/build-docs.sh` (`--check` in CI); routine in the `kaisha-docs` skill
 - Lint: `scripts/lint.sh` (SwiftLint + `swift format lint` over App, AppTests, UITests, Widget, Bridge, Packages)
-- Local gate, every check CI runs (`--job lint|macos|all`; refuses a branch behind main): `scripts/verify.sh`. Merging on a local pass: `docs/guides/local-verify.md`
+- Local gate (`--job lint|macos|all`; refuses a branch behind main): `scripts/verify.sh`. `--job macos` is the only place the macOS checks run, and its pass is part of the merge gate (Merge rule). Guide: `docs/guides/local-verify.md`
 - Live data check: `claude agents --json`, `ls ~/.claude/sessions/*.json`
 - Live desk/waiting-room check (isolated, Debug build): `scripts/desk-zones-check.sh <Kaisha.app> [renders-dir]`
 - Sprites: `scripts/check-sprites.sh` (art spec checks); placeholder frames: `python3 -I -B scripts/sprites/generate_placeholders.py`
@@ -38,10 +38,11 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Spawn processes with argv arrays (no shell). Pass AppleScript parameters as descriptors, never as interpolated strings.
 
 ## Merge rule (non-negotiable)
-- **Every PR must pass CI before it is merged.** The gate is the `ci-ok` check on the PR's *current head commit*; it is green only when lint and, for code changes, the macOS tests + build passed.
-- Before `gh pr merge`, run `gh pr checks <n> --watch --fail-fast` and merge only if it exits 0. Pending, failing, cancelled, or missing checks = do not merge. Local tests passing is required but **not** sufficient.
-- A new push restarts CI — wait again, even for docs-only commits.
-- If CI fails: fix on the same branch and push; never merge red, never bypass, never "fix it in a follow-up".
+- **Every PR must pass the gate before it is merged.** The gate is the `ci-ok` check on the PR's *current head commit*. GitHub CI runs only the Linux lint; the macOS checks (core tests, unsigned build, app snapshot + UI smoke tests, bridge contract, status line wrapper) run on Ian's Mac. `ci-ok` is green only when lint passed and, for a PR that changes code (`App`, `AppTests`, `UITests`, `Widget`, `Bridge`, `Packages`, `Config`, `Simulator`, `scripts/test-*`, `scripts/verify.sh`, `project.yml`, `.swiftlint.yml`, `.github/workflows`), its head commit carries a successful `local/check` status posted by `ramenstack`.
+- For a code PR, in this order: commit → merge `origin/main` if it moved → `~/.claude/skills/lean-ci/scripts/local-check.sh` (runs `scripts/verify.sh --job macos` and records the pass for that commit) → push → `~/.claude/skills/lean-ci/scripts/local-attest.sh` (posts `local/check`) → `gh pr create` on the first push → `~/.claude/skills/ship-it/merge-when-green.sh <n>`. If `ci-ok` finished before the status was posted, re-run it: `gh run rerun <run-id> --failed`.
+- Before `gh pr merge`, run `gh pr checks <n> --watch --fail-fast` and merge only if it exits 0. Pending, failing, cancelled, or missing checks = do not merge.
+- A new push restarts CI — wait again, even for docs-only commits, and run the local check again for the new head commit.
+- If CI or the local check fails: fix on the same branch and push; never merge red, never bypass, never "fix it in a follow-up".
 - GitHub can't enforce this on this private repo (Free plan); once on GitHub Pro (or public), make `ci-ok` a required status check on `main`.
 
 ## Conventions
@@ -61,6 +62,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Claude Code snapshots hooks at session start; running sessions need a restart to pick up Enhanced Mode.
 - macOS 15+ prompts for App Group access unless the group id is team-ID-prefixed and signed correctly.
 - WidgetKit reload budgets are limited: the widget shows "as of"; the panel and menu are primary.
-- macOS CI minutes cost 10× on this private repo ($0.062 vs $0.006 a minute; GitHub Free includes $12 a month). Keep path filters and cancel-in-progress. A push to main skips the macOS job when its code is identical to a merged PR head whose `ci-ok` passed. When Actions is blocked for billing, nothing merges: wait for the reset on the 1st (UTC) or for Ian to add a budget.
+- GitHub bills macOS minutes at 10× on this private repo ($0.062 vs $0.006 a minute), so no workflow uses a macOS runner except the signed release (`release.yml`: version tags only, after Ian approves the `release` environment). Never add one. CI runs only on pull requests to `main` (no re-run on a push to main), with cancel-in-progress. When Actions is blocked for billing, nothing merges: wait for the reset on the 1st (UTC) or for Ian to raise the budget.
+- The local macOS check needs macOS Automation Mode for the UI smoke tests. Ian allowed it without a password on 2026-11-30 (`automationmodetool enable-automationmode-without-authentication`, which asks for his); Xcode then turns it on for each UI test run. If that setting is lost (a new Mac, an OS reinstall), `scripts/verify.sh --job macos` stops before the tests, and no code PR can merge until Ian runs it again.
 - Office layout: any change to `OfficeLayout` must keep the four office geometry suites green, and update the window zone hardcoded in `scripts/desk-zones-check.sh` (`WINDOW = {0, …, 5}`), the office guide and the art prompts (`kaisha-docs` skill).
 - Art: placeholder-first. Final sprites must follow `docs/art/prompt-guide.md` naming and sizes so `AnimationCatalog` picks them up with no code changes. Drop them into `App/Resources/Sprites/Characters.atlas/` over the generated placeholders. Hair, suit and tie must use only the `swap-*` palette keys (`palette-swap.json`).

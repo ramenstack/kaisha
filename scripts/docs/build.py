@@ -50,7 +50,7 @@ def documents():
         ("docs/guides/releasing.md", "guide-releasing", "Releasing", "Guides",
          "How a signed release runs, and Ian's one-time setup: certificates, keys, GitHub, the first install."),
         ("docs/guides/local-verify.md", "guide-local-verify", "Merge on a local pass", "Guides",
-         "Run every CI check on this Mac with scripts/verify.sh, and what merging on that pass needs."),
+         "The macOS checks run on this Mac with scripts/verify.sh, not on GitHub; every code PR merges on their local pass."),
         ("PRD.md", "prd", "Product requirements", "Product",
          "Goals, requirements, architecture, state model, security, roadmap."),
         ("docs/art/prompt-guide.md", "art-prompt-guide", "Art prompt guide", "Art and design",

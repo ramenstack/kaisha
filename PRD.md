@@ -307,7 +307,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 | SAST | Semgrep CE | 1.185.0 | Free on private repos (CodeQL needs paid GHAS on private repos) |
 | Packaging | `xcodebuild archive` + `xcrun notarytool` + create-dmg | Xcode 27.2 / 1.3.0 | Developer ID–signed, notarized, stapled DMG |
 | Release | release-please-action | v5.0.0 | Changelog and semver from Conventional Commits |
-| CI | GitHub Actions (`ubuntu-latest` for lint, `macos-26` for build/test — verify the label) | — | Native GitHub; macOS minutes cost 10× on private repos, so CI stays lean |
+| CI | GitHub Actions (`ubuntu-latest` for lint) + the local gate on Ian's Mac for build/test (`scripts/verify.sh --job macos`, attested as `local/check`) | — | macOS minutes cost 10× on private repos, so no macOS runner except the signed release |
 | Agent tooling | XcodeBuildMCP | 2.7.1 | Lets Claude Code build, test and run the macOS app |
 | Pixel font | DotGothic16 (OFL) | — | Commercial-OK, Japanese glyphs |
 | Storage | JSON files (no database) | — | Tiny data; easy to inspect; no migration tooling needed in v1 |
@@ -848,9 +848,9 @@ Deny-by-default capabilities:
 | 1. Secrets scan | ubuntu | ✅ | gitleaks 8.30.1 |
 | 2. Lint + format check | ubuntu | ✅ | SwiftLint 0.65.1 (container), `swift format lint` |
 | 3. SAST | ubuntu | ✅ | Semgrep 1.185.0 (`p/default`) |
-| 4. Core unit tests | macos-26 | ✅ | `swift test --package-path Packages/KaishaCore` |
-| 5. App build + UI smoke | macos-26 | ✅ | `xcodegen generate` → `xcodebuild build test` (unsigned) |
-| 6. Snapshot tests | macos-26 | ✅ (v1+) | `AppTests/SnapshotSupport.swift` (in-repo, no library) |
+| 4. Core unit tests | Ian's Mac (local gate) | ✅ for code changes | `swift test --package-path Packages/KaishaCore` |
+| 5. App build + UI smoke | Ian's Mac (local gate) | ✅ for code changes | `xcodegen generate` → `xcodebuild build test` (unsigned) |
+| 6. Snapshot tests | Ian's Mac (local gate) | ✅ for code changes | `AppTests/SnapshotSupport.swift` (in-repo, no library) |
 | 7. Performance budget | local (Release build) | Before a release | `scripts/perf/audit.py`; CI runs only its logic tests (`scripts/perf/test_audit.py`) |
 | 8. Package (tags only) | macos-26 | ✅ for release | archive → sign → notarize → staple → DMG → appcast |
 | 9. Publish | ubuntu | Manual approval (env `release`) | GitHub Release + appcast upload |
@@ -860,43 +860,33 @@ Deny-by-default capabilities:
   - release-please runs by hand; when its PR merges it dispatches `release.yml` on the new tag.
   - `scripts/release.sh` does the packaging; `scripts/release/appcast.py` signs the appcast with OpenSSL ed25519, so Sparkle's own tools aren't needed.
   - The appcast and DMGs must be served from a public HTTPS host (the repository is private); see the progress log.
-- **Cost control:** macOS minutes cost 10× on private repos. macOS jobs run only when `**/*.swift`, `project.yml` or `Packages/**` change (`paths` filter), with `concurrency: cancel-in-progress`, and the SPM cache is keyed on `Package.resolved`.
+- **Cost control:** macOS minutes cost 10× on private repos, so stages 4–6 run on Ian's Mac, not GitHub (since 2026-11-30):
+  - `scripts/verify.sh --job macos` runs them through lean-ci's `local-check.sh`, and `local-attest.sh` posts the pass as a `local/check` commit status;
+  - `ci-ok` requires that status, from the repo owner, on the head commit of any pull request that changes code;
+  - CI runs only on pull requests to `main` (no re-run after a merge), with `concurrency: cancel-in-progress`;
+  - the only macOS runner left is stage 8, on a version tag after approval. The unsigned dry run is local (`scripts/release.sh --unsigned`).
+  - Guide: `docs/guides/local-verify.md`.
 - **No long-lived cloud credentials:** there is no cloud. Signing secrets are scoped to the `release` environment.
 
-Skeletal `ci.yml`:
+Skeletal `ci.yml` (the real one is `.github/workflows/ci.yml`):
 
 ```yaml
 name: ci
 on:
-  pull_request:
-  push: { branches: [main] }
-concurrency: { group: ci-${{ github.ref }}, cancel-in-progress: true }
+  pull_request: { branches: [main] }
+  workflow_dispatch:
+concurrency: { group: ci-${{ github.event.pull_request.number || github.ref }}, cancel-in-progress: true }
 jobs:
-  lint:
+  lint: # ubuntu: gitleaks, SwiftLint, docs, sprites, sounds, contrast, perf logic, appcast, Semgrep
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: gitleaks/gitleaks-action@v2
-      - run: docker run --rm -v "$PWD:/w" -w /w ghcr.io/realm/swiftlint:0.65.1 swiftlint --strict
-      - run: pipx run semgrep==1.185.0 scan --config p/default --error
-  core-tests:
-    needs: lint
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v5
-      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
-      - run: swift test --package-path Packages/KaishaCore --parallel
-  app-build:
-    needs: core-tests
-    runs-on: macos-26
-    steps:
-      - uses: actions/checkout@v5
-      - run: sudo xcode-select -s /Applications/Xcode_27.2.app
-      - run: brew install xcodegen
-      - run: xcodegen generate
-      - run: xcodebuild -scheme Kaisha -destination 'platform=macOS' test CODE_SIGNING_ALLOWED=NO
+  ci-ok: # the one required check
+    if: always()
+    needs: [lint]
+    runs-on: ubuntu-latest
+    # green when lint passed and, if the PR changes code, its head commit has a successful
+    # `local/check` status posted by the repo owner (the macOS checks, run on Ian's Mac)
 ```
-(Pin third-party actions by commit SHA when the workflow is created.)
+(Third-party actions are pinned by commit SHA.)
 
 **Rollback:**
 - **Bad release:** publish `vX.Y.Z+1` that reverts the change; Sparkle never downgrades automatically. The previous DMG stays on GitHub Releases for manual reinstall.
@@ -1007,7 +997,7 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 | Click-to-focus unreliable across terminals | Medium | Low | Tiered focusers; graceful fallback (copy session id) | Ian |
 | Undocumented desktop deep-link route changes | Medium | Low | Validate `hostSessionId` against `^local_[A-Za-z0-9-]{1,64}$`; fall back to activating Claude.app; re-check the route on each Claude desktop update | Ian |
 | Platform competition (Anthropic or editor extensions ship similar views) | Medium | High (for sales) | Differentiate on a native ambient widget, usage + PR in one place, Japanese office charm, multi-agent adapters (v2) | Ian |
-| Private-repo macOS CI cost | High | Low | Linux lint; path filters; cancel-in-progress; nightly-only performance tests | Ian |
+| Private-repo macOS CI cost | High | Low | Linux lint only on GitHub; the macOS checks run on Ian's Mac and gate merges as `local/check`; no CI re-run after a merge; cancel-in-progress; local performance tests | Ian |
 
 ## 20. Roadmap & Milestones
 

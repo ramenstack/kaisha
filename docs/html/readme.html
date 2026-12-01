@@ -525,7 +525,7 @@ body { min-height: 100vh; }
 <tr><td>Guides</td><td><a href="guide-settings-and-data.html"><code>docs/guides/settings-and-data.md</code></a></td><td>Every setting, every file Kaisha keeps, and how to start fresh</td></tr>
 <tr><td>Guides</td><td><a href="guide-rebuild-and-run.html"><code>docs/guides/rebuild-and-run.md</code></a></td><td><strong>Rebuild from main and relaunch Kaisha</strong> (<code>scripts/rebuild-and-run.sh</code>)</td></tr>
 <tr><td>Guides</td><td><a href="guide-releasing.html"><code>docs/guides/releasing.md</code></a></td><td>How a signed release runs, and the one-time setup</td></tr>
-<tr><td>Guides</td><td><a href="guide-local-verify.html"><code>docs/guides/local-verify.md</code></a></td><td>Run CI's checks on this Mac and merge on a local pass, and what that needs</td></tr>
+<tr><td>Guides</td><td><a href="guide-local-verify.html"><code>docs/guides/local-verify.md</code></a></td><td>The macOS checks run on this Mac, not GitHub; every code PR merges on their local pass</td></tr>
 <tr><td>Product</td><td><a href="prd.html"><code>PRD.md</code></a></td><td>Product requirements: architecture, state model, security, roadmap</td></tr>
 <tr><td>Art and design</td><td><a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a></td><td>Art style bible, locked spec and prompts for every sprite, tile, prop and UI screen</td></tr>
 <tr><td>Art and design</td><td><a href="art-midjourney-prompts.html"><code>docs/art/midjourney-prompts.md</code></a></td><td>The same prompts adapted for Midjourney, with copy buttons and a checklist in the site</td></tr>
@@ -597,7 +597,7 @@ scripts/test-bridge-contract.sh &lt;Kaisha.app&gt;/Contents/Helpers/kaisha-bridg
 scripts/test-statusline-wrapper.sh &lt;Kaisha.app&gt;/Contents/Helpers/kaisha-bridge
 scripts/e2e-check.sh &lt;Debug Kaisha.app&gt;                # isolated end-to-end check (fake session, real bridge)
 scripts/desk-zones-check.sh &lt;Debug Kaisha.app&gt; [dir]   # isolated live check: desks by activity, waiting room
-scripts/verify.sh [--job lint|macos]                    # every check CI runs, on this Mac (docs/guides/local-verify.md)</code></pre></div>
+scripts/verify.sh [--job lint|macos]                    # local gate: macOS checks + CI&#x27;s lint (docs/guides/local-verify.md)</code></pre></div>
 <p>Dev and test runs never touch the real <code>~/.claude</code>. Set <code>KAISHA_HOME</code> and <code>KAISHA_CLAUDE_ROOT</code> to temp dirs. Debug-build helpers:</p>
 <ul>
 <li><code>KAISHA_SIMULATOR_TIMELINE=$PWD/Simulator/all-states.json</code> (an absolute path) replays a scripted office: <code>all-states</code>, <code>busy-morning</code> or <code>full-house</code> (every desk full, 2 in the break room, 10 waiting). Or use <code>/simulate</code>, the menu's Simulator row, or hold ⌥ in release builds;</li>
@@ -613,7 +613,7 @@ scripts/verify.sh [--job lint|macos]                    # every check CI runs, o
 <li><code>python3 -I -B scripts/perf/audit.py --app &lt;Release Kaisha.app&gt;</code> measures every PRD §7 budget. It runs 16 fake sessions at 50 hook events/s through the real bridge, then a typical office and a hidden panel, fully isolated.</li>
 <li><code>python3 -I -B scripts/a11y/contrast.py</code> checks every design-token pairing against WCAG 2.2 AA.</li>
 <li>The <code>KaishaTests</code> suite covers SwiftUI surfaces and the office scene in light and dark (snapshots), plus the office checks: no sprite covers another, and walks follow the aisles frame by frame (<code>OfficeLayoutOverlapTests</code>, <code>OfficeOverlapTests</code>, <code>OfficeAisleTests</code>, <code>OfficeWalkTests</code>).</li>
-<li>The <code>KaishaUITests</code> smoke suite covers onboarding and the office's VoiceOver labels; it runs in CI.</li>
+<li>The <code>KaishaUITests</code> smoke suite covers onboarding and the office's VoiceOver labels; it runs in the local gate (<code>scripts/verify.sh --job macos</code>), which needs macOS Automation Mode.</li>
 </ul>
 <p>Art: <code>scripts/check-sprites.sh</code> validates <code>App/Resources/Sprites</code> against <a href="art-prompt-guide.html"><code>docs/art/prompt-guide.md</code></a>, and <code>python3 -I -B scripts/sprites/generate_placeholders.py</code> regenerates the placeholder frames. It never overwrites final art. <code>python3 -I -B scripts/sounds/synthesize.py</code> regenerates the office sounds in <code>App/Resources/Sounds/</code>.</p>
 <h2 id="releases">Releases<a class="anchor" href="#releases" aria-label="Link to this section">#</a></h2>

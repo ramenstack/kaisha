@@ -867,3 +867,39 @@
     - rebuild and relaunch.
   - **PRD, compliance roadmap, design profile and CONTRIBUTING:** see their diffs.
 - **Art:** `docs/art/midjourney-prompts.md` replaces the hand-made `midjourney-guide.html`, so every doc is now Markdown. Its prompts and the prompt guide's style block cover the new office (the L of two islands) and the waiting room in a clean, minimal style, inside the locked spec.
+
+## 2026-11-30 — The macOS checks run on this Mac, not on GitHub
+- **Asked (Ian):** take Kaisha's macOS 3-core Actions job off GitHub, because it was eating the $18 Actions budget, and make the CI lean.
+- **Why:** lean-ci's `audit.sh` for December, a few hours in:
+  - three runs of the macOS job billed 170 of Kaisha's 201 minutes (22 real minutes at $0.062);
+  - re-running CI on `main` after merges billed 17 more;
+  - in November the macOS job was 1,530 of Kaisha's 1,726 billed minutes.
+- **CI (`ci.yml`):**
+  - GitHub runs only the Linux `lint` job (unchanged) and `ci-ok`. The macOS `core-tests-and-build` job and the `changes` job are gone.
+  - `ci-ok` is green when lint passed and, for a pull request that changes code, its head commit has a successful `local/check` status posted by `ramenstack`. It waits up to 3 minutes for the status. The code paths are the old macOS job's filter plus `scripts/verify.sh`.
+  - It runs only on pull requests to `main`, or by hand. There's no re-run after a merge, and stacked pull requests run once they target `main`. Concurrency is per pull request.
+- **Release (`release.yml`):** the unsigned dry-run job, which ran on macOS from a branch, is gone; the dry run is local (`scripts/release.sh --unsigned`). The signed `package` job stays: it runs only for a version tag, after Ian approves the `release` environment, and it's where the signing keys live.
+- **Local gate:** `scripts/verify.sh --job macos` is now the only place the macOS checks run.
+  - Every step gets a temp `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT`. The app that hosts the tests gets them too, through the `TEST_RUNNER_` prefix. The runner had no `~/.claude`, but this Mac does.
+- **lean-ci (Ian's skill, outside the repo):**
+  - `repos/ramenstack__kaisha.sh` now runs `scripts/verify.sh --job macos`, rather than its own copy of the old job;
+  - `ramenstack/kaisha` is in `attest-allowed`.
+- **Docs:** the `CLAUDE.md` Merge rule (the order of steps for a code pull request) and gotchas; the local-verify guide, rewritten now that the local pass is the normal path; the releasing guide; PRD §8, §15 and §19; README; CONTRIBUTING; the PR template; the `kaisha-docs` skill.
+- **Found on the way:** without isolation, the app that hosts `KaishaTests` writes `office-time.json`, `debug-state.json` and `snapshot.json` into the real Application Support. It also binds `~/.kaisha/run/ingest.sock`, the socket of the Kaisha that is running. The isolation above fixes this for the gate, and the `CLAUDE.md` app-test command now says how to isolate a manual run.
+- **Verified (2026-11-30, macOS 27.2.1, Xcode 27.2, branch at `5effed0`):**
+  - `scripts/verify.sh --job lint`: all 13 steps pass. Semgrep 1.166.0 ran; CI pins 1.185.0.
+  - `scripts/verify.sh --job macos`: temp roots, KaishaCore 259 tests, `xcodegen` and the unsigned build pass. It then stops at "Automation Mode … is off", as designed.
+  - `KaishaTests`, with the macOS job's isolation: 19 of 19 pass.
+    - The test host's environment held the temp `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT`, and its files landed there.
+    - No temp folder was left behind.
+  - `ci-ok`'s script, run against real pull requests:
+    - lint failed: red;
+    - a manual run: lint only;
+    - code PRs #32 to #35 with no `local/check`: red, naming the commit. #35 counts as code because it edited doc comments in three Swift files;
+    - Bugdeteer #23, whose head has a real `local/check` from `ramenstack`: green;
+    - the same status with a different expected owner: red.
+  - Both workflow files parse as YAML.
+- **Automation Mode:** Ian ran `automationmodetool enable-automationmode-without-authentication`. It doesn't switch Automation Mode on; it lets Xcode switch it on for UI tests without a password. `automationmodetool` then reports "disabled" with "DOES NOT REQUIRE user authentication". `verify.sh` had checked only for "enabled", so it now accepts either state.
+- **UI test runner killed before connecting:** with Automation Mode allowed, the UI smoke tests still failed: "Test crashed with signal kill before establishing connection".
+  - The cause: Xcode makes `KaishaUITests-Runner.app` from Apple's `XCTRunner` and rewrites its `Info.plist`. With `CODE_SIGNING_ALLOWED=NO`, nothing signs it again, so `codesign --verify` fails ("code has no resources but signature indicates they must be present"), and this Mac kills it. GitHub's runners let it run.
+  - The fix: the macOS job now builds the test products (`build-for-testing`), signs the runner and its test bundle ad hoc, then runs `test-without-building`. The app, widget and bridge stay unsigned.

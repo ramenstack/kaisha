@@ -497,7 +497,7 @@ body { min-height: 100vh; }
 scripts/test-statusline-wrapper.sh path/to/kaisha-bridge</code></pre></div></li>
 <li>If you edited a Markdown doc, rebuild the HTML docs with <code>scripts/build-docs.sh</code> and include <code>docs/html/</code>.</li>
 </ol>
-<p>Use <a href="https://www.conventionalcommits.org/" rel="noopener noreferrer">Conventional Commits</a>. Every pull request must pass CI before it's merged.</p>
+<p>Use <a href="https://www.conventionalcommits.org/" rel="noopener noreferrer">Conventional Commits</a>. Every pull request must pass the gate before it's merged: CI's lint on GitHub and, when it changes code, the macOS checks on Ian's Mac (<a href="guide-local-verify.html">docs/guides/local-verify.md</a>).</p>
 <p>The <code>commit-msg</code> hook (<code>scripts/commit-msg-check.sh</code>, installed by <code>scripts/bootstrap.sh</code>) rejects a commit when:</p>
 <ul>
 <li>the subject isn't <code>type(scope)!: description</code>, where the lowercase scope and the <code>!</code> are optional, the type is one of <code>feat</code>, <code>fix</code>, <code>docs</code>, <code>refactor</code>, <code>test</code>, <code>chore</code>, <code>perf</code>, <code>ci</code>, <code>build</code>, <code>revert</code> or <code>style</code>, and the description is 1–100 characters;</li>
