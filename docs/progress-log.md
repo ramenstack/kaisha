@@ -885,4 +885,18 @@
   - `repos/ramenstack__kaisha.sh` now runs `scripts/verify.sh --job macos`, rather than its own copy of the old job;
   - `ramenstack/kaisha` is in `attest-allowed`.
 - **Docs:** the `CLAUDE.md` Merge rule (the order of steps for a code pull request) and gotchas; the local-verify guide, rewritten now that the local pass is the normal path; the releasing guide; PRD §8, §15 and §19; README; CONTRIBUTING; the PR template; the `kaisha-docs` skill.
+- **Found on the way:** without isolation, the app that hosts `KaishaTests` writes `office-time.json`, `debug-state.json` and `snapshot.json` into the real Application Support. It also binds `~/.kaisha/run/ingest.sock`, the socket of the Kaisha that is running. The isolation above fixes this for the gate, and the `CLAUDE.md` app-test command now says how to isolate a manual run.
+- **Verified (2026-11-30, macOS 27.2.1, Xcode 27.2, branch at `5effed0`):**
+  - `scripts/verify.sh --job lint`: all 13 steps pass. Semgrep 1.166.0 ran; CI pins 1.185.0.
+  - `scripts/verify.sh --job macos`: temp roots, KaishaCore 259 tests, `xcodegen` and the unsigned build pass. It then stops at "Automation Mode … is off", as designed.
+  - `KaishaTests`, with the macOS job's isolation: 19 of 19 pass.
+    - The test host's environment held the temp `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT`, and its files landed there.
+    - No temp folder was left behind.
+  - `ci-ok`'s script, run against real pull requests:
+    - lint failed: red;
+    - a manual run: lint only;
+    - code PRs #32 to #35 with no `local/check`: red, naming the commit. #35 counts as code because it edited doc comments in three Swift files;
+    - Bugdeteer #23, whose head has a real `local/check` from `ramenstack`: green;
+    - the same status with a different expected owner: red.
+  - Both workflow files parse as YAML.
 - **Needs Ian:** turn on Automation Mode once (`automationmodetool enable-automationmode-without-authentication`, with his password). Until then `verify.sh --job macos` stops before the UI smoke tests, and no code pull request can merge, this one included.

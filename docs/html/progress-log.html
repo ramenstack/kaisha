@@ -1713,6 +1713,26 @@ Both change the gate, so using a local pass is Ian's call, and the merge rule ch
 <li><code>ramenstack/kaisha</code> is in <code>attest-allowed</code>.</li>
 </ul></li>
 <li><strong>Docs:</strong> the <code>CLAUDE.md</code> Merge rule (the order of steps for a code pull request) and gotchas; the local-verify guide, rewritten now that the local pass is the normal path; the releasing guide; PRD §8, §15 and §19; README; CONTRIBUTING; the PR template; the <code>kaisha-docs</code> skill.</li>
+<li><strong>Found on the way:</strong> without isolation, the app that hosts <code>KaishaTests</code> writes <code>office-time.json</code>, <code>debug-state.json</code> and <code>snapshot.json</code> into the real Application Support. It also binds <code>~/.kaisha/run/ingest.sock</code>, the socket of the Kaisha that is running. The isolation above fixes this for the gate, and the <code>CLAUDE.md</code> app-test command now says how to isolate a manual run.</li>
+<li><strong>Verified (2026-11-30, macOS 27.2.1, Xcode 27.2, branch at <code>5effed0</code>):</strong>
+<ul>
+<li><code>scripts/verify.sh --job lint</code>: all 13 steps pass. Semgrep 1.166.0 ran; CI pins 1.185.0.</li>
+<li><code>scripts/verify.sh --job macos</code>: temp roots, KaishaCore 259 tests, <code>xcodegen</code> and the unsigned build pass. It then stops at "Automation Mode … is off", as designed.</li>
+<li><code>KaishaTests</code>, with the macOS job's isolation: 19 of 19 pass.
+<ul>
+<li>The test host's environment held the temp <code>KAISHA_HOME</code> and <code>KAISHA_CLAUDE_ROOT</code>, and its files landed there.</li>
+<li>No temp folder was left behind.</li>
+</ul></li>
+<li><code>ci-ok</code>'s script, run against real pull requests:
+<ul>
+<li>lint failed: red;</li>
+<li>a manual run: lint only;</li>
+<li>code PRs #32 to #35 with no <code>local/check</code>: red, naming the commit. #35 counts as code because it edited doc comments in three Swift files;</li>
+<li>Bugdeteer #23, whose head has a real <code>local/check</code> from <code>ramenstack</code>: green;</li>
+<li>the same status with a different expected owner: red.</li>
+</ul></li>
+<li>Both workflow files parse as YAML.</li>
+</ul></li>
 <li><strong>Needs Ian:</strong> turn on Automation Mode once (<code>automationmodetool enable-automationmode-without-authentication</code>, with his password). Until then <code>verify.sh --job macos</code> stops before the UI smoke tests, and no code pull request can merge, this one included.</li>
 </ul>
 </article>
