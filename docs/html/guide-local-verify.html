@@ -498,7 +498,8 @@ body { min-height: 100vh; }
 <ul>
 <li>core tests, an unsigned build, the app snapshot and UI smoke tests, the bridge contract, and the status line wrapper;</li>
 <li>every step gets a temp <code>KAISHA_HOME</code> and <code>KAISHA_CLAUDE_ROOT</code>, the app that hosts the tests included, so the real <code>~/.claude</code>, <code>~/.kaisha</code>, Application Support and the widget's data are never touched;</li>
-<li>the UI test runner is signed ad hoc between building and testing. With signing off, Xcode leaves the runner's signature invalid, and macOS kills it before it connects. GitHub's runners let it run.</li>
+<li>the UI test runner is signed ad hoc between building and testing. With signing off, Xcode leaves the runner's signature invalid, and macOS kills it before it connects. GitHub's runners let it run;</li>
+<li>the Kaisha you have open (<code>/Applications</code> or a Debug build) is closed just before the app tests, because its always-on-top office panel can cover the windows the UI tests click. When the run ends, passed or failed, the job reopens that same <code>Kaisha.app</code> in the background, with your real data, not the run's temp folders.</li>
 </ul></li>
 <li><strong>The lint job:</strong>
 <ul>
