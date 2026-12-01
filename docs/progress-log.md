@@ -735,6 +735,22 @@
 - **Not checked:** the UI smoke tests (`KaishaUITests`). They need macOS Automation Mode, which is off on this Mac and needs Ian's password to turn on. Semgrep ran a slightly older version than CI.
 - **Still to come:** #29 now includes main, so its CI run after the reset also covers #30 and #31 on GitHub, UI tests included.
 
+## 2026-11-28 — A local gate: every CI check on this Mac
+- **Question (Ian):** can Kaisha run its tests locally only and merge when they pass? What's required?
+- **Answer:** yes, through Ian's `lean-ci` skill: `local-check.sh` records a pass for the exact commit, `local-attest.sh` posts it as a `local/check` status, and `merge-when-green.sh` merges on it. What it needs is in the new guide `docs/guides/local-verify.md`:
+  - Ian turns on Automation Mode once, for the UI smoke tests;
+  - Ian adds the repo to the skill's `attest-allowed`;
+  - the failed checks a billing block leaves must not stop the merge: `merge-when-green.sh --local-pass` (added 2026-11-29) lets a `local/check` pass stand in for checks GitHub never started;
+  - the merge rule accepts `local/check`.
+  Both change the gate, so using a local pass is Ian's call, and the merge rule changes in its own pull request.
+- **Built:** `scripts/verify.sh` runs both CI jobs with the commands and tool pins from `ci.yml` (`--job lint|macos|all`).
+  - It refuses a branch that doesn't contain `origin/main`, because CI tests a pull request merged with main; until now that was checked by hand.
+  - It stops at a clear message when Automation Mode is off, instead of the UI test runner hanging.
+- **Verified:**
+  - Lint job: 13 steps pass. Semgrep 1.166.0 ran; CI pins 1.185.0, and the script reports that.
+  - macOS job: core tests and the build pass, then it stops at "Automation Mode … is off" with the fix.
+  - A checkout at `153f33b`, behind main, is refused with `git merge origin/main` as the fix.
+
 ## 2026-11-29 — Prompt-cache countdown on the session card
 - **Question (Ian):** how does [claude-code-usage-bar](https://github.com/leeguooooo/claude-code-usage-bar) track Claude Code usage, and can Kaisha do the same?
   - It's a status line command. Its 5-hour and weekly bars, context % and cost come from the status line, as Kaisha's Time card and session cards already do; Kaisha's expense slip goes further (per session, 7 days, by model).

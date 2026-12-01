@@ -49,6 +49,8 @@ def documents():
          "Get a fix onto your Mac: scripts/rebuild-and-run.sh pulls main, builds and relaunches Kaisha."),
         ("docs/guides/releasing.md", "guide-releasing", "Releasing", "Guides",
          "How a signed release runs, and Ian's one-time setup: certificates, keys, GitHub, the first install."),
+        ("docs/guides/local-verify.md", "guide-local-verify", "Merge on a local pass", "Guides",
+         "Run every CI check on this Mac with scripts/verify.sh, and what merging on that pass needs."),
         ("PRD.md", "prd", "Product requirements", "Product",
          "Goals, requirements, architecture, state model, security, roadmap."),
         ("docs/art/prompt-guide.md", "art-prompt-guide", "Art prompt guide", "Art and design",

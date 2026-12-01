@@ -59,6 +59,7 @@ Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). T
 | Guides | [`docs/guides/settings-and-data.md`](docs/guides/settings-and-data.md) | Every setting, every file Kaisha keeps, and how to start fresh |
 | Guides | [`docs/guides/rebuild-and-run.md`](docs/guides/rebuild-and-run.md) | **Rebuild from main and relaunch Kaisha** (`scripts/rebuild-and-run.sh`) |
 | Guides | [`docs/guides/releasing.md`](docs/guides/releasing.md) | How a signed release runs, and the one-time setup |
+| Guides | [`docs/guides/local-verify.md`](docs/guides/local-verify.md) | Run CI's checks on this Mac and merge on a local pass, and what that needs |
 | Product | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
 | Art and design | [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md) | Art style bible, locked spec and prompts for every sprite, tile, prop and UI screen |
 | Art and design | [`docs/art/midjourney-prompts.md`](docs/art/midjourney-prompts.md) | The same prompts adapted for Midjourney, with copy buttons and a checklist in the site |
@@ -135,6 +136,7 @@ scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/test-statusline-wrapper.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/e2e-check.sh <Debug Kaisha.app>                # isolated end-to-end check (fake session, real bridge)
 scripts/desk-zones-check.sh <Debug Kaisha.app> [dir]   # isolated live check: desks by activity, waiting room
+scripts/verify.sh [--job lint|macos]                    # every check CI runs, on this Mac (docs/guides/local-verify.md)
 ```
 
 Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT` to temp dirs. Debug-build helpers:

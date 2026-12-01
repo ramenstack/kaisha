@@ -13,6 +13,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Bridge and status line checks (CI runs both): `scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge`, `scripts/test-statusline-wrapper.sh <same>`; end to end (isolated, Debug build): `scripts/e2e-check.sh <Kaisha.app>`
 - Docs: `scripts/build-docs.sh` (`--check` in CI); routine in the `kaisha-docs` skill
 - Lint: `scripts/lint.sh` (SwiftLint + `swift format lint` over App, AppTests, UITests, Widget, Bridge, Packages)
+- Local gate, every check CI runs (`--job lint|macos|all`; refuses a branch behind main): `scripts/verify.sh`. Merging on a local pass: `docs/guides/local-verify.md`
 - Live data check: `claude agents --json`, `ls ~/.claude/sessions/*.json`
 - Live desk/waiting-room check (isolated, Debug build): `scripts/desk-zones-check.sh <Kaisha.app> [renders-dir]`
 - Sprites: `scripts/check-sprites.sh` (art spec checks); placeholder frames: `python3 -I -B scripts/sprites/generate_placeholders.py`
