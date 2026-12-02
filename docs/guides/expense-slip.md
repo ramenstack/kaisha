@@ -13,28 +13,30 @@ It has four parts, top to bottom:
 |---|---|
 | **Today** and **7 days** | Estimated cost (large) and total tokens (small) for each window |
 | Model lines | Up to 4 models, largest 7-day cost first |
-| Session lines | Up to 6 live sessions, largest cost first |
-| Note | Always "API-equivalent estimate", plus "still counting recent transcripts" or "N tokens from unpriced models" when they apply |
+| Session lines | Up to 6 sessions in the office (the waiting room included), largest cost first. A line covers all of a session's retained days, not just today |
+| Note | Always "API-equivalent estimate", plus "still counting recent transcripts" or "N tokens from unpriced models" (over the 7 days) when they apply |
 
 The same numbers appear in two other places:
 
 | Where | What you get |
 |---|---|
 | Hover a salaryman in the office | That session's tokens and cost on its session card, and how long its prompt cache stays warm ([below](#prompt-cache-countdown)) |
-| Menu → **Export Today's Report…** | Tokens and estimated cost per session for the day, as CSV and Markdown |
+| Menu → **Export Today's Report…** | Tokens and estimated cost per session for the day, as CSV and Markdown (always the transcript estimate) |
 
 ## How it's calculated
 
+The short version follows. Every rule, with the code behind it, worked examples and the known limits: [How the expense slip is calculated](expense-slip-calculation.md).
+
 ### 1. Read token counts from transcripts
 
-Kaisha tails every transcript under `<Claude root>/projects/**/*.jsonl` (the default root is `~/.claude`). From each assistant response it reads the model id and the `usage` numbers. It never reads or stores the text.
+Kaisha tails every transcript under `<Claude root>/projects/**/*.jsonl` modified in the last 8 days (the default root is `~/.claude`). From each assistant response it reads the model id and the `usage` numbers. It never reads or stores the text.
 
 | Transcript field | Counts as |
 |---|---|
 | `usage.input_tokens` | Input |
 | `usage.output_tokens` | Output |
-| `usage.cache_creation.ephemeral_5m_input_tokens` | Cache write, 5-minute |
-| `usage.cache_creation.ephemeral_1h_input_tokens` | Cache write, 1-hour |
+| `usage.cache_creation_input_tokens` | Cache writes, all of them |
+| `usage.cache_creation.ephemeral_1h_input_tokens` | The 1-hour part of the cache writes; the rest are 5-minute writes |
 | `usage.cache_read_input_tokens` | Cache read |
 | `usage.speed` = `"fast"` | Fast mode (price multiplier) |
 
@@ -42,7 +44,7 @@ A response with no 5-minute / 1-hour breakdown has all of `usage.cache_creation_
 
 ### 2. Count each response once
 
-The CLI can write the same response to a transcript more than once. Kaisha keys each one on `message.id` + `requestId` and counts it once. Subagent (sidechain) responses cost tokens too, so they count.
+The CLI can write the same response to a transcript more than once. Kaisha keys each one on `message.id` + `requestId` and counts it once within that transcript file (it remembers the last 128 per file, across restarts). Subagent (sidechain) responses cost tokens too, so they count.
 
 ### 3. Price each response
 
@@ -72,7 +74,7 @@ A model that isn't in the table still has its tokens counted, but it adds no cos
 - **Today** is your local calendar day: midnight to midnight in your Mac's time zone.
 - **7 days** is today plus the 6 days before it.
 - **Model lines** use the 7-day totals.
-- Daily totals are kept for 400 days; per-session numbers for 8 days.
+- Daily totals are kept for 400 days; a session's numbers until it has been quiet for 8 days.
 
 ### 5. Session lines: the status line wins
 
@@ -125,7 +127,7 @@ A reply in flight refreshes the cache before its first line reaches the transcri
 2. Edit the prices (USD per million tokens). Keep `"version": 1`.
 3. Quit and reopen Kaisha. It reads the table at launch.
 
-A file that doesn't parse, or a price outside 0–10,000, is ignored, and Kaisha falls back to the bundled table.
+A file that doesn't parse, or isn't `"version": 1`, is ignored, and Kaisha uses the bundled table. A model row with a price below 0 or at least 10,000 is dropped, and the rest of your file is used. Your file replaces the bundled table: a model it leaves out has no price. New prices apply to responses counted from then on; usage already counted keeps its cost.
 
 ## Where it lives in the code
 
@@ -137,6 +139,8 @@ A file that doesn't parse, or a price outside 0–10,000, is ignored, and Kaisha
 | `Packages/KaishaCore/Sources/KaishaCore/Engine/PriceTable.swift` | Price lookup and the cost formula |
 | `App/Resources/PriceTable.json` | The bundled prices |
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift` | Reads `usage` and builds the dedup key |
+| `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptReader.swift`, `TranscriptTailer.swift` | A file's last 128 keys; which files are read, how fast and in what order |
+| `Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift` | Saves and reloads the ledger and the read positions |
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptSessionTracker.swift` | Finds when the prompt cache was last refreshed, and its TTL |
 | `Packages/KaishaCore/Sources/KaishaCore/Presentation/CacheCountdown.swift` | The countdown's text, level and when it next changes |
 | `App/Cards/PromptCacheLine.swift` | The line on the session card |

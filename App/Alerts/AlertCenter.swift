@@ -5,6 +5,7 @@ import UserNotifications
 /// Alerts when a session needs you (FR-25) or its PR needs attention (FR-26).
 /// The desk lamp, bubble and menu bar badge update immediately (scene + badge); notifications
 /// and sound are opt-in (off by default, to avoid doubling the agent CLI's own notifications).
+/// Whether macOS actually delivers them is tracked in `status`, shown in Settings → Alerts.
 @MainActor
 final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
     enum Keys {
@@ -19,6 +20,8 @@ final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
 
     /// Focus a session by id (wired to the office's focuser).
     var onFocus: ((String) -> Void)?
+    /// Whether macOS delivers Kaisha's notifications (Settings → Alerts).
+    let status = NotificationStatus()
 
     private var needsYou: Set<String>?
     private var pending: [String: Task<Void, Never>] = [:]
@@ -33,10 +36,36 @@ final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.category, actions: [focus], intentIdentifiers: [])
         ])
+        // Permission belongs to this copy of the app: a new build or install location has to ask
+        // again, even though the settings are already on. macOS prompts only if it hasn't asked yet.
+        if Self.anyNotificationsOn { requestPermission() } else { status.refresh() }
     }
 
-    static func requestPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    /// Any of the needs-you, PR or plan-limit notifications is on.
+    static var anyNotificationsOn: Bool {
+        let defaults = UserDefaults.standard
+        return defaults.bool(forKey: Keys.notifyNeedsYou) || defaults.bool(forKey: Keys.notifyPR)
+            || LimitAlerts.isEnabled
+    }
+
+    /// Asks macOS for permission (its prompt appears only the first time), then refreshes `status`.
+    func requestPermission() {
+        // The handler runs on a background queue: @Sendable, so it doesn't inherit the main actor.
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { @Sendable _, error in
+            let message = error?.localizedDescription
+            Task { @MainActor in
+                if let message { Log.ui.error("Notification permission: \(message, privacy: .public)") }
+                self.status.refresh()
+            }
+        }
+    }
+
+    /// Settings → Alerts: what a needs-you notification looks like, and whether macOS delivers it.
+    func sendTest() {
+        post(
+            id: "test-\(UUID().uuidString)", title: "A session needs you",
+            body: "Test from Kaisha: a session waiting on a permission prompt or a question looks like this.",
+            sessionId: "", focusable: false)
     }
 
     func process(_ snapshot: OfficeSnapshot) {
@@ -89,14 +118,22 @@ final class AlertCenter: NSObject, UNUserNotificationCenterDelegate {
         post(id: "needs-\(id)", title: "\(session.name) needs you", body: session.activity.label, sessionId: id)
     }
 
-    private func post(id: String, title: String, body: String, sessionId: String) {
+    private func post(id: String, title: String, body: String, sessionId: String, focusable: Bool = true) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
-        content.categoryIdentifier = Self.category
+        if focusable { content.categoryIdentifier = Self.category }
         content.userInfo = ["sessionId": sessionId]
         content.threadIdentifier = "sessions"
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+        let request = UNNotificationRequest(identifier: id, content: content, trigger: nil)
+        // macOS may refuse it (no permission, an unsigned build): record that for Settings, don't drop it.
+        UNUserNotificationCenter.current().add(request) { @Sendable error in
+            let message = error?.localizedDescription
+            Task { @MainActor in
+                if let message { Log.ui.error("Notification refused: \(message, privacy: .public)") }
+                self.status.recordDelivery(error: message)
+            }
+        }
     }
 
     // MARK: UNUserNotificationCenterDelegate

@@ -12,6 +12,7 @@ What's left is Ian's one-time setup below. Never publish a release or push a tag
 ## How a release runs
 
 1. **Dry run on your Mac** (no keys needed): `scripts/release.sh --unsigned` builds a universal app, a DMG and an appcast entry in `build/release/<version>`. The appcast is signed with a throwaway key.
+   - To install a DMG on your own Mac, use `scripts/release.sh --local` instead. It signs with your Apple Development team from `Config/Local.xcconfig`, as `scripts/rebuild-and-run.sh` does, and checks that the signature names the bundle ID. An unsigned app can't show notifications (macOS refuses them) or share the widget's App Group. Neither build is notarized; don't publish either.
 2. **Release PR:** Actions → **release-please** → Run workflow. It opens a pull request with `CHANGELOG.md` and the new version in `project.yml`.
 3. **Merge that PR.** release-please then starts `release.yml` on the new tag.
 4. **Approve the `release` run.** The environment waits for Ian. The job then:

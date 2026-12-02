@@ -47,6 +47,18 @@ All off by default.
 | Notify when CI fails or changes are requested | For the PR of a session's branch (needs `gh`) |
 | Notify at 80% and 95% of plan limits | For the 5-hour and weekly limits (needs Enhanced Mode) |
 
+With any notification on, a line under the toggles checks that macOS will actually show them:
+
+| What it says | What to do |
+|---|---|
+| Nothing (only **Send a Test Notification**) | Notifications work. The test shows what a needs-you notification looks like |
+| macOS hasn't asked yet whether Kaisha may send notifications | **Allow Notifications…** shows macOS's prompt |
+| Notifications for Kaisha are turned off in System Settings | **Open Notification Settings…**, then turn on **Allow notifications** for Kaisha |
+| This copy of Kaisha isn't signed for its bundle ID… | Install a signed build: a release, `scripts/rebuild-and-run.sh`, or `scripts/release.sh --local`. macOS refuses every notification from an unsigned build (`release.sh --unsigned`, CI builds) |
+| macOS refused the last notification: … | **Open Notification Settings…**; the text is macOS's own error |
+
+Kaisha asks macOS for permission when you turn a notification on, and again at launch while any is on, because a new build or a new install location needs its own permission.
+
 ### Claude Code
 
 Read-only. This section shows:
