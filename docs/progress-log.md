@@ -967,7 +967,6 @@
   - the code table was missing the reader, the tailer and the engine.
 - **Known limits written down, not fixed:** double counting in edge cases (the same response in two files, rewritten files, rescans, a crash between the two saves); model lines that share a display name; "3 5.sonnet" for old-style ids; `1000K` at 999,950 tokens.
 
-
 ## 2026-12-02 — Expense slip: the known limits fixed
 - **Asked:** fix the bugs in section 9 of `docs/guides/expense-slip-calculation.md`, each with a regression test.
 - **Built:**
@@ -979,3 +978,52 @@
 - **Docs:** the calculation guide (saving, upgrading from the old files, model grouping, ordering, formatting, known limits), the Expense slip guide, Settings and data, and PRD §11.
 - **Still open** (section 9): the same response in two files counts twice; a truncated file can recount older responses; a transcript resumed more than 60 days after its last change is read again (only days 60–400 back change); future dates; huge counts.
 - **Downgrading** to a build before this one starts the usage count fresh: it doesn't read `usage.json`.
+
+## 2026-12-02 — The Time card works for desktop-app sessions: limit checks
+- **Question (Ian):** the Time card still doesn't work; plan a fix. Then "Yes, build it".
+- **Why it was empty:**
+  - 9 of Ian's 10 sessions run in the desktop app, which never runs the status line. Kaisha's wrapper last ran 2026-11-27, so `limits.json` was never written.
+  - The card counted a terminal session idle since 2026-11-26 as open, so it said "Waiting for a terminal session's next reply" for good.
+  - Claude Code's docs offer no other source a program can read (no hook field, no telemetry metric, no machine-readable `/usage`).
+- **What works:** a headless `claude -p --output-format stream-json` request prints a `rate_limit_event`. With Claude Code 2.1.333 its `unifiedWindows` carries both windows. Three probes with Haiku, hooks off and nothing saved read 27–28% (5-hour) and 11% (weekly). A minimal request is about 2,600 tokens ($0.0005 at API prices); in Claude Code's safe mode, about 1,000 ($0.0002), with no `CLAUDE.md`, skills or plugins and no memory folder.
+- **Decision:** [ADR-0007](adr/0007-plan-limits-from-a-headless-check.md) amends ADR-0004 and adds Kaisha's own request as a second source, off by default.
+- **Built:**
+  - KaishaCore:
+    - `RateLimitEvent` parses the event: `unifiedWindows` first, then the documented top-level window; camelCase or snake_case.
+    - `PlanLimitsChecker` runs the request as an argv array:
+      - Haiku, no tools, no MCP, hooks off, no saved session, a 60 s timeout;
+      - the API key variables removed, so it uses the subscription login;
+      - in the 0700 `limits-check` folder;
+      - it keeps only the numbers, and a failure keeps a short reason of its own.
+    - `LimitsCheckSchedule`:
+      - only when no reading is newer than 15 min (5 when the menu opens);
+      - on its own only while a session worked in the last hour;
+      - at most every 15 min, backing off after failures to 4 h.
+    - `PlanLimits.source` (`statusLine` or `check`); old `limits.json` files load as status line readings.
+    - The pipeline:
+      - checks once a minute whether one is due;
+      - drops the check's own sessions from the registry and `claude agents`;
+      - reports `SourceHealth.limitsCheck`.
+    - Checks run only against the standard `~/.claude`; another root needs the `KAISHA_LIMITS_CHECK_BIN` stand-in.
+  - Time card states:
+    - `noSource` offers **Turn On Limit Checks** (and **Enable Enhanced Mode…** when it's off);
+    - `waitingForData`, `checking`, `waitingForCheck` and `checkFailed` explain the rest;
+    - bars from a check say "Checked 14:51".
+    - A terminal session counts as a source only if it was active in the last hour (`SessionState.isActive(within:now:)`).
+  - Settings → Time card: "Check plan limits with a small Claude request", with its cost and the last failure.
+  - The menu asks for a check when it opens. Diagnostics shows **Plan-limit checks**. The widget says "No plan limits yet" instead of "Plan limits need Enhanced Mode".
+- **Tests:**
+  - Core: 278 pass. New suites: the event parser (from a redacted copy of a real probe), the checker with a canned runner (exact argv, environment, failures), the schedule (13 cases), storage compatibility, session activity, and the pipeline (a check fills the snapshot; its own session never shows; a test root never runs a real check).
+  - Snapshots: `time-card-off` and `time-card-no-terminal` re-recorded; `time-card-checked` and `time-card-check-failed` added, light and dark.
+  - `scripts/e2e-check.sh`: a new step 5 relaunches with checks on and a stand-in `claude` that prints the captured stream. `e2e: OK`, with "5h 28.0 / 7d 11.0 from a check" and the request isolated (no saved session, hooks off).
+- **Docs:** ADR-0007, ADR-0004's status, PRD FR-14, the README, the Enhanced Mode guide's "If the Time card stays empty", the settings guide, the agent guide's gotchas.
+- **Security review** (`security-reviewer` agent): nothing blocking. The four security rules hold: argv only, nothing kept or logged, no credentials, and tests never touch the real `~/.claude`. Fixed in this change:
+  - The README and onboarding no longer say Kaisha sends nothing at all; they name limit checks.
+  - The request runs with `--safe-mode`, so your `CLAUDE.md`, skills and plugins no longer go with it: about 1,000 tokens instead of 2,600. A probe confirmed both windows still come back (5-hour 50%, weekly 14%).
+  - Reset times that aren't real dates (not finite, not positive, past 2100) are dropped in both parsers, and the countdown clamps instead of trapping. Before, one bad value saved in `limits.json` could crash Kaisha on every launch.
+  - Only working sessions count as active however long; waiting on you or a PR counts for an hour, so a permission prompt left overnight doesn't keep checks going.
+  - An app hosting XCTest never runs a real check, and the stand-in can't replace the real CLI for the standard root.
+  - The `limits-check` folder is set to 0700 even if it already existed.
+  - The card's call to action says checks count toward your plan.
+  - The e2e check starts with checks off whatever your own Settings say.
+- **Not fixed, written down in ADR-0007:** `ProcessRunner` reads a child's whole output before cutting it to size. This predates the change and affects every process Kaisha runs.

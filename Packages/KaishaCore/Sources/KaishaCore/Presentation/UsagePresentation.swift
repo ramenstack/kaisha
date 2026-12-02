@@ -1,6 +1,6 @@
 import Foundation
 
-/// Everything the time card shows (FR-14): plan-limit bars with reset countdowns.
+/// Everything the time card shows (FR-14): plan-limit bars with reset countdowns, or why there are none.
 public struct TimeCard: Sendable, Equatable {
     public enum Level: Sendable, Equatable { case normal, warning, critical }
 
@@ -15,36 +15,59 @@ public struct TimeCard: Sendable, Equatable {
 
     public enum State: Sendable, Equatable {
         case available
-        /// Limits come from the status line, so they need Enhanced Mode.
-        case enhancedModeOff
-        /// Enhanced Mode is on and a terminal session is open, but no status line with limits arrived
-        /// yet: it comes with that session's next reply (Pro, Max and Ultra plans only).
+        /// Nothing brings limits: checks are off and no terminal session was active in the last hour.
+        /// The card offers to turn checks on, and Enhanced Mode when it's off (status lines need it).
+        case noSource(enhancedModeOn: Bool)
+        /// Checks are off, Enhanced Mode is on and a terminal session was active in the last hour: its
+        /// next reply's status line brings limits (Pro, Max and Ultra plans only).
         case waitingForData
-        /// Enhanced Mode is on but no session runs the status line: only terminal sessions do, and the
-        /// desktop app doesn't.
-        case noTerminalSession
+        /// Checks are on and the first one is running.
+        case checking
+        /// Checks are on but none has run yet: they run while a session works, or when the menu opens.
+        case waitingForCheck
+        /// Checks are on and the last one failed (its reason).
+        case checkFailed(String)
     }
 
     public var state: State
     public var bars: [Bar]
     /// "as of 14:05" when the reading is older than 15 min.
     public var asOf: String?
+    /// Under the bars when the reading came from a limit check ("Checked 14:51"), or while one runs.
+    public var footnote: String?
 
-    /// `terminalSessionOpen`: some live session runs the status line (`SessionState.runsStatusLine`).
+    /// `terminalSessionOpen`: a session that runs the status line (`SessionState.runsStatusLine`) was
+    /// active in the last hour. `check`: plan-limit checks (ADR-0007).
     public static func make(
-        limits: PlanLimits?, enhancedModeOn: Bool, terminalSessionOpen: Bool = true, now: Date,
-        calendar: Calendar = .current, locale: Locale = .current
+        limits: PlanLimits?, enhancedModeOn: Bool, terminalSessionOpen: Bool = true,
+        check: LimitsCheckStatus = LimitsCheckStatus(), now: Date, calendar: Calendar = .current,
+        locale: Locale = .current
     ) -> TimeCard {
-        let waiting: State = terminalSessionOpen ? .waitingForData : .noTerminalSession
-        guard let limits else {
-            return TimeCard(state: enhancedModeOn ? waiting : .enhancedModeOff, bars: [], asOf: nil)
-        }
+        let empty = emptyState(enhancedModeOn: enhancedModeOn, terminalSessionOpen: terminalSessionOpen, check: check)
+        guard let limits else { return TimeCard(state: empty, bars: [], asOf: nil) }
         var bars: [Bar] = []
         if let five = limits.fiveHour { bars.append(bar("5-hour", five, now: now, calendar: calendar, locale: locale)) }
         if let week = limits.sevenDay { bars.append(bar("Weekly", week, now: now, calendar: calendar, locale: locale)) }
-        let asOf =
-            limits.isStale(now: now) ? "as of " + clock(limits.capturedAt, calendar: calendar, locale: locale) : nil
-        return TimeCard(state: bars.isEmpty ? waiting : .available, bars: bars, asOf: asOf)
+        guard !bars.isEmpty else { return TimeCard(state: empty, bars: [], asOf: nil) }
+        let stale = limits.isStale(now: now)
+        let asOf = stale ? "as of " + clock(limits.capturedAt, calendar: calendar, locale: locale) : nil
+        var footnote: String?
+        if check.running {
+            footnote = "Checking plan limits…"
+        } else if limits.source == .check {
+            footnote =
+                stale ? "From a limit check" : "Checked " + clock(limits.capturedAt, calendar: calendar, locale: locale)
+        }
+        return TimeCard(state: .available, bars: bars, asOf: asOf, footnote: footnote)
+    }
+
+    static func emptyState(enhancedModeOn: Bool, terminalSessionOpen: Bool, check: LimitsCheckStatus) -> State {
+        if check.enabled {
+            if check.running { return .checking }
+            if let error = check.lastError { return .checkFailed(error) }
+            return .waitingForCheck
+        }
+        return enhancedModeOn && terminalSessionOpen ? .waitingForData : .noSource(enhancedModeOn: enhancedModeOn)
     }
 
     static func bar(
@@ -63,7 +86,8 @@ public struct TimeCard: Sendable, Equatable {
 
     /// "resets in 42 min", "resets in 3h 12m", or "resets Thu 09:00".
     static func countdown(to date: Date, now: Date, calendar: Calendar, locale: Locale) -> String {
-        let seconds = Int(date.timeIntervalSince(now))
+        let interval = date.timeIntervalSince(now)
+        let seconds = interval.isFinite ? Int(max(-1e9, min(1e9, interval))) : 0
         if seconds < 3600 { return "resets in \(max(1, seconds / 60)) min" }
         if seconds < 24 * 3600 { return "resets in \(seconds / 3600)h \((seconds % 3600) / 60)m" }
         var style = Date.FormatStyle(date: .omitted, time: .omitted, locale: locale, calendar: calendar)
