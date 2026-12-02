@@ -192,6 +192,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
   - an optional sound plays.
   
   Notifications respect macOS Focus modes. They are off by default, to avoid duplicating Claude Code's own notifications.
+  While any notification is on, Settings → Alerts says when macOS won't show them (no permission, notifications turned off, an unsigned build, or macOS's last error), offers the fix, and can send a test notification. Kaisha asks for permission at launch too, since a new build or install location needs its own (2026-12-02).
 - **FR-26** CI failing or changes requested on a session's PR → red/amber badge, plus an optional notification.
 
 **Widget**

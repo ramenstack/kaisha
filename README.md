@@ -55,6 +55,7 @@ Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). T
 | Guides | [`docs/guides/office.md`](docs/guides/office.md) | **The office**: the two desk islands, your desk, the props, plates and bubbles, walking |
 | Guides | [`docs/guides/waiting-room.md`](docs/guides/waiting-room.md) | Waiting room and desks by activity: who moves where, the Waiting Room window, the settings |
 | Guides | [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md) | **Expense slip: where to find it and how cost is calculated**, and the prompt-cache countdown |
+| Guides | [`docs/guides/expense-slip-calculation.md`](docs/guides/expense-slip-calculation.md) | Every rule of the expense slip's calculation, checked against the code, with worked examples and known limits |
 | Guides | [`docs/guides/enhanced-mode.md`](docs/guides/enhanced-mode.md) | Turning on Enhanced Mode, and what to do when it won't |
 | Guides | [`docs/guides/settings-and-data.md`](docs/guides/settings-and-data.md) | Every setting, every file Kaisha keeps, and how to start fresh |
 | Guides | [`docs/guides/rebuild-and-run.md`](docs/guides/rebuild-and-run.md) | **Rebuild from main and relaunch Kaisha** (`scripts/rebuild-and-run.sh`) |
@@ -109,7 +110,7 @@ What it changes:
 - **Right-click** for Focus, Open PR, Reveal Project, Copy Session ID, Rename Label and Pin Desk, plus **Close Session…** for a background session.
 - **Close a background session** (`claude --bg`): right-click it in the office, or in the menu bar list, and choose **Close Session…**. Kaisha asks first, then runs `claude stop <id>`. The conversation is kept; `claude attach <id>` or `claude --resume` opens it again. Clicking a background session copies `claude attach <id>`. Terminal and Desktop sessions close where they run; Kaisha never stops them.
 - **Keyboard:** click the office, then use the arrow keys, Return (focus), Space (card) and Esc (hide the card).
-- **Alerts:** notifications, sound and plan-limit alerts are off by default. Turn them on in **Settings → General → Alerts**.
+- **Alerts:** notifications, sound and plan-limit alerts are off by default. Turn them on in **Settings → General → Alerts**. A line there tells you when macOS won't show them (permission off, or an unsigned build) and offers the fix, with a test notification.
 - **Diagnostics…** in the menu shows each data source's health and recent events. **Copy diagnostics** produces a report with no names, paths or content.
 
 ## Uninstalling Enhanced Mode
@@ -159,7 +160,7 @@ Art: `scripts/check-sprites.sh` validates `App/Resources/Sprites` against [`docs
 ## Releases
 
 Kaisha ships as a notarized DMG with Sparkle 2 updates (stable and beta channels; Settings → General → Updates).
-- `scripts/release.sh --unsigned` does a local dry run: a universal app, a DMG and an appcast entry.
+- `scripts/release.sh --unsigned` does a local dry run: a universal app, a DMG and an appcast entry. An unsigned app can't show notifications or share the widget's App Group, so to install a DMG on your own Mac use `scripts/release.sh --local`, signed with your development team (`Config/Local.xcconfig`).
 - Real releases go through release-please (run by hand), then `.github/workflows/release.yml`. That workflow signs with Developer ID, notarizes, staples, signs the appcast (EdDSA) and publishes, gated by the `release` environment's approval.
 - The one-time setup (certificates, keys, secrets, the public appcast host) is in [`docs/guides/releasing.md`](docs/guides/releasing.md).
 

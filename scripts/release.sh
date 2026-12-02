@@ -7,6 +7,11 @@
 #       EdDSA key made for this run (a file in a temp dir, never the Keychain) and verified,
 #       so the whole signing path is exercised. Nothing is notarized or published.
 #
+#   scripts/release.sh --local [--version X.Y.Z] [--build N] [--out DIR]
+#       For installing on this Mac: like --unsigned, but signed with your Apple Development team
+#       from Config/Local.xcconfig (as scripts/rebuild-and-run.sh builds). An unsigned app can't
+#       show notifications or share the widget's App Group; this one can. Not notarized.
+#
 #   scripts/release.sh --version X.Y.Z [--build N] [--out DIR]
 #       Signed release (release.yml on CI). Needs, from the environment:
 #         DEVELOPER_ID_IDENTITY  e.g. "Developer ID Application: Name (TEAMID)", in the keychain
@@ -23,16 +28,18 @@ set -eu
 cd "$(dirname "$0")/.."
 
 unsigned=0
+local=0
 version=""
 build=""
 out=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --unsigned) unsigned=1 ;;
+        --local) unsigned=1; local=1 ;;  # a dry run, signed for this Mac
         --version) version="$2"; shift ;;
         --build) build="$2"; shift ;;
         --out) out="$2"; shift ;;
-        -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
         *) echo "release.sh: unknown option $1" >&2; exit 2 ;;
     esac
     shift
@@ -59,7 +66,16 @@ if [ "$unsigned" = 0 ]; then
     done
 fi
 
-echo "==> Kaisha $version ($build): $([ "$unsigned" = 1 ] && echo 'unsigned dry run' || echo 'signed release')"
+if [ "$local" = 1 ]; then
+    grep -Eq '^[[:space:]]*DEVELOPMENT_TEAM[[:space:]]*=[[:space:]]*[A-Z0-9]{10}' Config/Local.xcconfig 2>/dev/null \
+        || { echo "release.sh: --local needs DEVELOPMENT_TEAM in Config/Local.xcconfig (see Local.example.xcconfig)" >&2; exit 2; }
+    mode="local build, signed with your development team"
+elif [ "$unsigned" = 1 ]; then
+    mode="unsigned dry run"
+else
+    mode="signed release"
+fi
+echo "==> Kaisha $version ($build): $mode"
 xcodegen generate --quiet
 
 # 1. Archive a universal Release build.
@@ -69,7 +85,11 @@ if [ "$unsigned" = 1 ]; then
     chmod 600 "$sparkle_key"
     feed_url="${KAISHA_APPCAST_URL:-https://example.invalid/kaisha/appcast.xml}"
     download_base="${KAISHA_DOWNLOAD_BASE:-https://example.invalid/kaisha}"
-    set -- CODE_SIGNING_ALLOWED=NO
+    if [ "$local" = 1 ]; then
+        set --  # Config/Local.xcconfig signs it (Base.xcconfig includes it)
+    else
+        set -- CODE_SIGNING_ALLOWED=NO
+    fi
 else
     sparkle_key="$SPARKLE_ED_KEY_FILE"
     feed_url="$KAISHA_APPCAST_URL"
@@ -111,6 +131,14 @@ notarize() { # $1 = file to notarize (a zip or the DMG)
         --wait --timeout 30m
 }
 
+if [ "$local" = 1 ]; then
+    # macOS takes the app's identity from its signature: it must name the bundle ID, or
+    # notifications are refused (2026-12-02).
+    codesign --verify --deep --strict "$app"
+    bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$plist")"
+    codesign -dv "$app" 2>&1 | grep -qx "Identifier=$bundle_id" \
+        || { echo "release.sh: the app isn't signed as $bundle_id" >&2; exit 1; }
+fi
 if [ "$unsigned" = 0 ]; then
     codesign --verify --deep --strict --verbose=2 "$app"
     ditto -c -k --keepParent "$app" "$work/Kaisha-notarize.zip"
@@ -151,5 +179,9 @@ python3 -I -B scripts/release/appcast.py verify --archive "$dmg" --signature "$s
 [ -d "$out/Kaisha.app" ] && rm -r "$out/Kaisha.app"
 ditto "$app" "$out/Kaisha.app"
 echo "==> $out: Kaisha.app ($archs), $(basename "$dmg") ($(du -h "$dmg" | cut -f1 | tr -d ' ')), appcast.xml"
-[ "$unsigned" = 1 ] && echo "    Unsigned dry run: not notarized; the appcast key was a throwaway — don't publish these."
+if [ "$local" = 1 ]; then
+    echo "    Signed for this Mac only: not notarized; the appcast key was a throwaway — install it here, don't publish it."
+elif [ "$unsigned" = 1 ]; then
+    echo "    Unsigned dry run: not notarized; the appcast key was a throwaway — don't publish these."
+fi
 exit 0

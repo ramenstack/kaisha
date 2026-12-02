@@ -932,3 +932,38 @@
   - The Tiles section explains that floors are textures, not rooms, and gives the Aseprite steps from a flat swatch to a 64×32 diamond. The new acceptance check is "a flat texture, no room", with what to do if a room appears.
   - The office, 2F and 3F concepts ask for a plain dark charcoal background and add `stars, outer space` to `--no`.
 - **Not verified:** the new prompts haven't been run in Midjourney here.
+
+## 2026-12-02 — Needs-you notifications reach you; the expense slip's calculation written up
+- **Asked (Ian):** a notification when a session needs attention, and a detailed document on how the expense slip is calculated.
+- **What we found:** the needs-you notification already existed (`AlertCenter`, FR-25), and Ian had it on, but macOS was refusing every one silently:
+  - Since 2026-11-30 the installed `/Applications` copy was the unsigned DMG (`release.sh --unsigned`). Its signature names "Kaisha", not `com.ianmapa.kaisha`, so `usernotificationsd` refused it: "Entitlement 'com.apple.private.usernotifications.bundle-identifiers' required", then "addRequest not allowed".
+  - Kaisha's log showed `Added notification request: [ hasError: 1 ]` for every needs-you event since. The signed Debug builds before it had `hasError: 0`.
+  - With a team-signed build the identity check passes (`matching bundle identifiers`), but macOS still answers "Notifications are not allowed for this application": notifications for Kaisha are turned off in System Settings. Turning them back on is Ian's call.
+  - `AlertCenter` dropped every error, so nothing said any of this.
+- **Built:**
+  - `NotificationHealth` (KaishaCore, Swift Testing table): allowed, not asked, denied, unsigned build, or macOS's last error, with the line Settings shows and the fix it offers.
+  - `NotificationStatus` (app):
+    - reads macOS's permission;
+    - checks that the app's own code signature names its bundle ID;
+    - records each delivery error;
+    - logs changes (`com.ianmapa.kaisha`, category `ui`).
+  - `AlertCenter`:
+    - asks for permission at launch while any notification is on, because a new build or install location needs its own;
+    - records every result of posting instead of dropping it;
+    - can send a test notification.
+  - Settings → Alerts, under the toggles:
+    - the problem, if there is one, with **Allow Notifications…** or **Open Notification Settings…**;
+    - **Send a Test Notification**.
+  - `scripts/release.sh --local`: a universal DMG signed with the team in `Config/Local.xcconfig`, checked to be signed as the bundle ID, for installing on this Mac. `/Applications/Kaisha.app` is now this build; the unsigned one is in the Trash.
+- **Expense slip:** `docs/guides/expense-slip-calculation.md` gives every rule from a transcript line to the slip, with file references, worked examples and known limits. Checked against the code, it corrected 11 points in the Expense slip guide:
+  - only `cache_creation_input_tokens` and the 1-hour part are used, and 5-minute writes are the rest;
+  - responses are counted once per transcript file (the last 128 per file), not globally;
+  - only transcripts modified in the last 8 days are read;
+  - a bad price row is dropped on its own, and the override replaces the bundled table rather than merging with it; new prices don't reprice past usage;
+  - session retention follows the last activity;
+  - session lines include the waiting room and cover all retained days;
+  - the unpriced count is over the 7 days;
+  - the report always uses the transcript estimate;
+  - the code table was missing the reader, the tailer and the engine.
+- **Known limits written down, not fixed:** double counting in edge cases (the same response in two files, rewritten files, rescans, a crash between the two saves); model lines that share a display name; "3 5.sonnet" for old-style ids; `1000K` at 999,950 tokens.
+

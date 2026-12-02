@@ -3,7 +3,7 @@ import KaishaCore
 import UserNotifications
 
 /// Opt-in plan-limit notifications at 80% and 95% (FR-16), once per limit window.
-/// Off by default; permission is requested only when the user turns them on.
+/// Off by default; permission is requested (by `AlertCenter`) when the user turns them on.
 @MainActor
 final class LimitAlerts {
     static let enabledKey = "limitAlertsEnabled"
@@ -20,11 +20,6 @@ final class LimitAlerts {
     }
 
     static var isEnabled: Bool { UserDefaults.standard.bool(forKey: enabledKey) }
-
-    /// Asks for notification permission (call when the user enables alerts).
-    static func requestPermission() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-    }
 
     func evaluate(_ limits: PlanLimits?, now: Date = Date()) {
         guard let limits, limits != lastLimits else { return }

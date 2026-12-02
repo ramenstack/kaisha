@@ -50,7 +50,7 @@ struct GeneralSettingsView: View {
             get: { key == AlertCenter.Keys.notifyNeedsYou ? notifyNeedsYou : notifyPR },
             set: { enabled in
                 if key == AlertCenter.Keys.notifyNeedsYou { notifyNeedsYou = enabled } else { notifyPR = enabled }
-                if enabled { AlertCenter.requestPermission() }
+                if enabled { store.alerts.requestPermission() }
             })
     }
 
@@ -65,7 +65,7 @@ struct GeneralSettingsView: View {
             get: { limitAlerts },
             set: { enabled in
                 limitAlerts = enabled
-                if enabled { LimitAlerts.requestPermission() }
+                if enabled { store.alerts.requestPermission() }
             })
     }
 
@@ -156,6 +156,9 @@ struct GeneralSettingsView: View {
                     "Off by default — the agent CLI sends its own notifications too. Notifications wait 3 s and respect Focus modes."
                 )
                 .font(.caption).foregroundStyle(Theme.textMuted)
+                if notifyNeedsYou || notifyPR || limitAlerts {
+                    NotificationHealthRow(alerts: store.alerts)
+                }
             }
             Section("Claude Code") {
                 ForEach(store.paths.claudeRoots) { root in
