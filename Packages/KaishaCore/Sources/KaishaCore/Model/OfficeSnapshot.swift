@@ -19,6 +19,8 @@ public struct SourceHealth: Sendable, Equatable {
     public var ingestInvalidFrames = 0
     /// GitHub CLI availability for PR features (FR-13).
     public var github: PRWatcher.Health = .notChecked
+    /// Plan-limit checks (ADR-0007): on or off, running, and the last failure.
+    public var limitsCheck = LimitsCheckStatus()
 
     public init() {}
 }
@@ -36,7 +38,7 @@ public struct OfficeSnapshot: Sendable, Equatable {
     public var needsYouCount: Int
     public var health: SourceHealth
     public var usage: UsageSummary
-    /// Freshest plan limits (default root first), from the status line.
+    /// Freshest plan limits (default root first), from the status line or a limit check.
     public var limits: PlanLimits?
     public var generatedAt: Date
 

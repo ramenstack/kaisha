@@ -2,13 +2,16 @@
 # End-to-end check of the Phase 1 primary journey on this Mac, fully isolated from the real
 # ~/.claude and ~/.kaisha (KAISHA_HOME + KAISHA_CLAUDE_ROOT temp dirs, fake `gh` on PATH):
 #   1. a fake live session (a `sleep` process with a matching registry entry) takes a desk; with
-#      Enhanced Mode on, the time card says only terminal sessions send plan limits while the
-#      session is a desktop-app one, and waits for a reply once it's a terminal one;
+#      Enhanced Mode on and limit checks off, the time card offers a way to get plan limits while
+#      the session is a desktop-app one, and waits for a reply once it's a terminal one;
 #   2. a PermissionRequest piped through the real `kaisha-bridge hook` shows as needs-you
 #      (measured; the PRD budget is 1 s) — and the bridge prints nothing and exits 0;
 #   3. a status line frame brings plan limits (the time card fills in); transcript fixtures bring
 #      tokens, cost and the prompt-cache countdown;
-#   4. a fake `gh` brings the session's PR status.
+#   4. a fake `gh` brings the session's PR status;
+#   5. relaunched with limit checks on (ADR-0007) and a stand-in `claude` (KAISHA_LIMITS_CHECK_BIN,
+#      it prints a captured `rate_limit_event`), the time card fills in from a check. No real
+#      Claude request is ever sent.
 # Needs a Debug build (it reads the app's debug-state.json).
 # Usage: scripts/e2e-check.sh path/to/Kaisha.app
 set -u
@@ -99,16 +102,18 @@ wait_for() { # $1 = python expression on d, $2 = timeout seconds
 session='next((s for s in d["sessions"] if s["name"]=="E2E session"),{})'
 
 BEFORE="$(pgrep -f "$APP/Contents/MacOS/Kaisha" | tr '\n' ' ')"
-open -n --env KAISHA_HOME="$HOME_DIR" --env KAISHA_CLAUDE_ROOT="$CLAUDE" --env PATH="$WORK/bin:/usr/bin:/bin" "$APP"
+# Limit checks off for steps 1-4 whatever your own Settings say (this launch only, NSArgumentDomain).
+open -n --env KAISHA_HOME="$HOME_DIR" --env KAISHA_CLAUDE_ROOT="$CLAUDE" --env PATH="$WORK/bin:/usr/bin:/bin" "$APP" \
+    --args -limits.checkEnabled NO
 sleep 1
 for pid in $(pgrep -f "$APP/Contents/MacOS/Kaisha"); do case " $BEFORE " in *" $pid "*) ;; *) APP_PID=$pid ;; esac; done
 
-echo "1. fake live session takes a desk; the time card explains where plan limits come from"
+echo "1. fake live session takes a desk; the time card offers a way to get plan limits"
 wait_for "$session.get('desk') not in (None,'overflow')" 10 || fail "session never seated"
-wait_for "d['timeCard']=='noTerminalSession'" 10 || fail "desktop-only time card: $(state "d['timeCard']")"
+wait_for "d['timeCard']=='noSource(enhancedModeOn: true)'" 10 || fail "desktop-only time card: $(state "d['timeCard']")"
 register cli
 wait_for "d['timeCard']=='waitingForData'" 10 || fail "terminal-session time card: $(state "d['timeCard']")"
-echo "   desktop session only: noTerminalSession · terminal session: $(state "d['timeCard']")"
+echo "   desktop session only: noSource · terminal session: $(state "d['timeCard']")"
 
 echo "2. PermissionRequest through the real bridge"
 sed "s/11111111-2222-4333-8444-555555555555/$SID/" "$FIXTURES/hooks/PermissionRequest.json" > "$WORK/permission.json"
@@ -141,6 +146,33 @@ echo "4. PR status from gh"
 sed "s/11111111-2222-4333-8444-555555555555/$SID/" "$FIXTURES/hooks/Stop.json" | KAISHA_HOME="$HOME_DIR" "$BRIDGE" hook
 wait_for "$session.get('pr','-').startswith('#42 ci=failing review=changesRequested')" 40 || fail "PR status not shown ($(state "$session.get('pr')"))"
 echo "   PR: $(state "$session.get('pr')") · label: $(state "$session.get('label')")"
+
+echo "5. limit checks on: the time card fills in from a check"
+# The stand-in records its arguments and prints a captured check's stream (no real request).
+cat > "$WORK/bin/claude-check" <<STANDIN
+#!/bin/sh
+printf '%s\n' "\$@" > "$WORK/check-args"
+cat "$FIXTURES/limits-check/stream.jsonl"
+STANDIN
+chmod +x "$WORK/bin/claude-check"
+kill "$APP_PID" 2>/dev/null
+while kill -0 "$APP_PID" 2>/dev/null; do sleep 0.1; done
+rm -f "$HOME_DIR/AppSupport/limits.json" "$STATE"
+BEFORE="$(pgrep -f "$APP/Contents/MacOS/Kaisha" | tr '\n' ' ')"
+# -limits.checkEnabled YES reaches the app's defaults for this launch only (NSArgumentDomain).
+open -n --env KAISHA_HOME="$HOME_DIR" --env KAISHA_CLAUDE_ROOT="$CLAUDE" --env PATH="$WORK/bin:/usr/bin:/bin" \
+    --env KAISHA_LIMITS_CHECK_BIN="$WORK/bin/claude-check" "$APP" --args -limits.checkEnabled YES
+sleep 1
+APP_PID=""
+for pid in $(pgrep -f "$APP/Contents/MacOS/Kaisha"); do case " $BEFORE " in *" $pid "*) ;; *) APP_PID=$pid ;; esac; done
+wait_for "d['limitsSource']=='check' and d['limits']=='5h 28.0 / 7d 11.0'" 15 \
+    || fail "no limits from a check ($(state "d['limits']"), source $(state "d['limitsSource']"), $(state "d['limitsCheck']"))"
+wait_for "d['timeCard']=='available'" 5 || fail "time card not filled in from a check ($(state "d['timeCard']"))"
+grep -qx -- '--no-session-persistence' "$WORK/check-args" && grep -qx -- '--safe-mode' "$WORK/check-args" \
+    && grep -qx '{"disableAllHooks":true}' "$WORK/check-args" \
+    || fail "the check didn't run isolated: $(tr '\n' ' ' < "$WORK/check-args" 2>/dev/null)"
+[ -s "$HOME_DIR/AppSupport/limits.json" ] || fail "the checked limits weren't saved"
+echo "   limits: $(state "d['limits']") from a $(state "d['limitsSource']") · time card: $(state "d['timeCard']")"
 
 if [ "$failures" -ne 0 ]; then echo "e2e: $failures failure(s)"; exit 1; fi
 echo "e2e: OK"

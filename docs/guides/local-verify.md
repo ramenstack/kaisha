@@ -43,7 +43,11 @@ scripts/verify.sh               # both
   - core tests, an unsigned build, the app snapshot and UI smoke tests, the bridge contract, and the status line wrapper;
   - every step gets a temp `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT`, the app that hosts the tests included, so the real `~/.claude`, `~/.kaisha`, Application Support and the widget's data are never touched;
   - the UI test runner is signed ad hoc between building and testing. With signing off, Xcode leaves the runner's signature invalid, and macOS kills it before it connects. GitHub's runners let it run;
-  - the Kaisha you have open (`/Applications` or a Debug build) is closed just before the app tests, because its always-on-top office panel can cover the windows the UI tests click. When the run ends, passed or failed, the job reopens that same `Kaisha.app` in the background, with your real data, not the run's temp folders.
+  - every Kaisha you have open (`/Applications`, or Debug builds from other worktrees) is closed just before the app tests, because an always-on-top office panel can cover the windows the UI tests click. When the run ends, passed or failed, the job reopens each of them in the background, with your real data, not the run's temp folders;
+  - one run at a time on this Mac. The app tests take the screen and Kaisha's bundle ID, so two runs at once break each other's UI tests. A run from another worktree waits for `/tmp/kaisha-app-tests.lock`, up to 30 minutes, and says whose run holds it. A lock left by a run that died is cleared on its own.
+- **While it runs** (about 2 minutes for the app tests):
+  - you can keep working in other apps. macOS may keep Kaisha behind your browser or editor, so the UI tests bring it to the front before every click and key press;
+  - leave Kaisha's own windows and its menu bar icon alone, and the pointer too. The clicks are real mouse events. On 2026-12-02, clicks on the welcome window during a run finished onboarding under a test and failed it.
 - **The lint job:**
   - gitleaks over the tracked files, SwiftLint `--strict`, the docs converter and HTML check, sprites, sounds, contrast, perf audit logic, the appcast tool, and Semgrep `p/default`;
   - a gitleaks or SwiftLint version different from the one `ci.yml` pins fails the run; a different Semgrep version is only reported.

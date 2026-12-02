@@ -10,8 +10,9 @@
 #   macos  the macOS checks: core tests, unsigned build, app snapshot + UI smoke tests, bridge
 #          contract, status line wrapper. Every step gets a temp KAISHA_HOME and
 #          KAISHA_CLAUDE_ROOT (the app hosting the tests too), so the real ~/.claude, ~/.kaisha
-#          and Application Support are never touched. The Kaisha you have open is closed for the
-#          app tests (its office panel can cover their windows) and reopened at the end, pass or fail
+#          and Application Support are never touched. Every Kaisha you have open is closed for the
+#          app tests (an office panel can cover their windows) and reopened at the end, pass or fail.
+#          The app tests take the screen: one run at a time on this Mac, others wait their turn
 #
 # The lint job uses the tool versions CI pins (read from ci.yml): a different gitleaks or SwiftLint
 # fails the run; a different Semgrep is reported. Keep the lint job in step with ci.yml.
@@ -111,41 +112,73 @@ automation_mode() { # on now, or Xcode may turn it on for the UI tests without a
     return 1
 }
 
-# The Kaisha you have open is closed for the app tests and reopened when the run ends, passed or
-# failed: its always-on-top office panel can cover the windows the UI tests click. On exit, the temp
+# Every Kaisha you have open (/Applications, Debug builds from other worktrees) is closed for the app
+# tests and reopened when the run ends, passed or failed: an always-on-top office panel can cover the
+# windows the UI tests click. The app tests also take the screen and Kaisha's bundle ID, so one run
+# at a time on this Mac gets them; a run from another worktree waits for the lock. On exit, the temp
 # roots are removed too.
 ISOLATED=""
-RELAUNCH=""
+RELAUNCH=()
+APP_TEST_LOCK=/tmp/kaisha-app-tests.lock
+LOCKED=""
 on_exit() {
     [ -z "$ISOLATED" ] || rm -rf "$ISOLATED"
-    [ -n "$RELAUNCH" ] || return 0
-    pgrep -f "^$RELAUNCH/Contents/MacOS/Kaisha" >/dev/null 2>&1 && return 0
-    echo "── Reopening $RELAUNCH"
-    # Without the run's temp roots: the reopened app must use the real ones.
-    env -u KAISHA_HOME -u KAISHA_CLAUDE_ROOT -u TEST_RUNNER_KAISHA_HOME -u TEST_RUNNER_KAISHA_CLAUDE_ROOT \
-        open -g "$RELAUNCH" || echo "   couldn't reopen it: open $RELAUNCH by hand"
+    local app
+    for app in ${RELAUNCH[@]+"${RELAUNCH[@]}"}; do
+        pgrep -f "^$app/Contents/MacOS/Kaisha" >/dev/null 2>&1 && continue
+        echo "── Reopening $app"
+        # Without the run's temp roots: the reopened app must use the real ones.
+        env -u KAISHA_HOME -u KAISHA_CLAUDE_ROOT -u TEST_RUNNER_KAISHA_HOME -u TEST_RUNNER_KAISHA_CLAUDE_ROOT \
+            open -g "$app" || echo "   couldn't reopen it: open $app by hand"
+    done
+    [ -z "$LOCKED" ] || rm -rf "$APP_TEST_LOCK"
 }
 trap on_exit EXIT
 
-close_running_kaisha() { # close the Kaisha you have open; on_exit reopens it
-    local pid exe
-    pid="$(pgrep -x Kaisha | head -1)"
-    if [ -z "$pid" ]; then
-        echo "   none open"; return 0
-    fi
-    exe="$(ps -o comm= -p "$pid")"
-    case "$exe" in
-        "$ROOT"/build/*) echo "   only a test build is running; left alone"; return 0 ;;
-        */Kaisha.app/Contents/MacOS/Kaisha) RELAUNCH="${exe%/Contents/MacOS/Kaisha}" ;;
-        *) echo "   Kaisha runs from an unexpected path ($exe); left open"; return 0 ;;
-    esac
-    kill -TERM "$pid" 2>/dev/null
-    local i
+lock_app_tests() { # one app test run at a time on this Mac; waits up to 30 min for another
+    local owner waited=0
+    until mkdir "$APP_TEST_LOCK" 2>/dev/null; do
+        owner="$(cat "$APP_TEST_LOCK/owner" 2>/dev/null)"
+        if [ -n "$owner" ] && ! kill -0 "${owner%% *}" 2>/dev/null; then
+            rm -rf "$APP_TEST_LOCK" # its run ended without unlocking
+            continue
+        fi
+        if [ "$waited" -ge 1800 ]; then
+            echo "   another run has held the app tests for 30 min (${owner:-owner unknown})."
+            echo "   If none is running, remove $APP_TEST_LOCK and run again."
+            return 1
+        fi
+        [ "$waited" -gt 0 ] || echo "   another run has the app tests (${owner:-its pid not recorded yet}); waiting"
+        sleep 5
+        waited=$((waited + 5))
+    done
+    LOCKED=1
+    echo "$$ $ROOT" > "$APP_TEST_LOCK/owner"
+    [ "$waited" -eq 0 ] || echo "   waited $waited s"
+}
+
+close_running_kaisha() { # close every Kaisha you have open; on_exit reopens them
+    local pid exe app i alive pids=()
+    for pid in $(pgrep -x Kaisha); do
+        exe="$(ps -o comm= -p "$pid")"
+        case "$exe" in
+            "$ROOT"/build/*) echo "   a test build of this tree is running; left alone"; continue ;;
+            */Kaisha.app/Contents/MacOS/Kaisha) app="${exe%/Contents/MacOS/Kaisha}" ;;
+            *) echo "   Kaisha runs from an unexpected path ($exe); left open"; continue ;;
+        esac
+        kill -TERM "$pid" 2>/dev/null
+        RELAUNCH+=("$app")
+        pids+=("$pid")
+        echo "   closing $app; reopened when the run ends"
+    done
+    [ ${#pids[@]} -gt 0 ] || { echo "   none to close"; return 0; }
     for i in 1 2 3 4 5 6 7 8 9 10; do
-        kill -0 "$pid" 2>/dev/null || { echo "   closed $RELAUNCH; reopened when the run ends"; return 0; }
+        alive=""
+        for pid in "${pids[@]}"; do kill -0 "$pid" 2>/dev/null && alive=1; done
+        [ -n "$alive" ] || return 0
         sleep 1
     done
-    echo "   $RELAUNCH didn't close; its office panel may cover the UI tests' windows"
+    echo "   not all of them closed; an office panel may cover the UI tests' windows"
 }
 
 isolate() { # temp Kaisha and Claude Code roots for every macOS step, removed on exit
@@ -181,7 +214,8 @@ macos_job() {
         -destination 'platform=macOS' -quiet -derivedDataPath build/DerivedData \
         -onlyUsePackageVersionsFromResolvedFile build-for-testing CODE_SIGNING_ALLOWED=NO
     step "Sign the UI test runner ad hoc" sign_ui_test_runner
-    step "Close the Kaisha you have open (reopened at the end)" close_running_kaisha
+    step "One app test run at a time on this Mac" lock_app_tests
+    step "Close the Kaishas you have open (reopened at the end)" close_running_kaisha
     step "App snapshot + UI smoke tests" xcodebuild -project Kaisha.xcodeproj -scheme Kaisha \
         -destination 'platform=macOS' -quiet -derivedDataPath build/DerivedData \
         -onlyUsePackageVersionsFromResolvedFile -resultBundlePath "build/AppTests-$(date +%s).xcresult" \

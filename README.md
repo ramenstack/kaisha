@@ -35,15 +35,15 @@
 - **First run**: a three-page welcome that shows what Kaisha reads, offers Enhanced Mode (nothing is installed until you review and enable it in Settings), and explains which permissions macOS may ask for later and when. Reopen it from the menu's **Welcome Tour…**.
 - **Office sounds** (off by default): a chime when a session needs you, and a hanko thump when a permission request is answered. Turn them on in Settings → General → Alerts. The sounds are synthesized by a script; no downloaded audio.
 - **Daily office report**: **Export Today's Report…** in the menu writes `kaisha-report-YYYY-MM-DD.csv` and `.md` into a folder you pick. Each session gets hours per state (working, needs you, waiting on PR, idle, blocked), tokens and estimated cost. Hours count only while Kaisha runs. The report holds names, projects, branches and numbers, never prompts or paths.
-- **Time card**: 5-hour and weekly plan usage with reset countdowns.
+- **Time card**: 5-hour and weekly plan usage with reset countdowns. It comes from a terminal session's status line (Enhanced Mode), or, if you work in the desktop app, from a small Claude request Kaisha sends when you turn on **limit checks** (about 1,000 tokens, at most every 15 minutes while you work) ([ADR-0007](docs/adr/0007-plan-limits-from-a-headless-check.md)).
 - **Expense slip (経費)**: click the 会社 icon in the menu bar; it sits under the time card. Today's and the last 7 days' API-equivalent cost and tokens, per model and per session. Where to find it and exactly how it's calculated: [`docs/guides/expense-slip.md`](docs/guides/expense-slip.md).
 - **Widget**: small, medium, and large desktop widgets with an office snapshot and usage bars.
 - **One click**: jump to the session's terminal tab or the Claude desktop app.
 
 ## Principles
 
-- **Local-only.** No data leaves your Mac: no accounts, no analytics. The only network requests are Sparkle's update check and, if you have it, `gh` asking GitHub about your PRs.
-- **Read-only toward Claude Code.** Kaisha observes; it never approves or sends anything. The one exception is **Close Session…**, which stops a background session with `claude stop` after you confirm ([ADR-0005](docs/adr/0005-close-background-sessions.md)).
+- **Local-only.** No data leaves your Mac: no accounts, no analytics. The only network requests are Sparkle's update check, `gh` asking GitHub about your PRs if you have it, and, only if you turn them on, **limit checks**: a one-line Haiku request through your own Claude Code, which carries none of your files or settings.
+- **Read-only toward Claude Code.** Kaisha observes; it never approves or sends anything to your sessions. The exceptions are **limit checks**, a separate one-line Haiku request you can turn on for the Time card, and **Close Session…**, which stops a background session with `claude stop` after you confirm ([ADR-0005](docs/adr/0005-close-background-sessions.md)).
 - **Zero-config by default.** Enhanced Mode (per-tool animation + plan limits) is opt-in, shows you the exact `settings.json` diff first, backs it up, and uninstalls cleanly.
 
 ## Docs

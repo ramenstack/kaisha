@@ -13,7 +13,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Bridge and status line checks (the local gate runs both): `scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge`, `scripts/test-statusline-wrapper.sh <same>`; end to end (isolated, Debug build): `scripts/e2e-check.sh <Kaisha.app>`
 - Docs: `scripts/build-docs.sh` (`--check` in CI); routine in the `kaisha-docs` skill
 - Lint: `scripts/lint.sh` (SwiftLint + `swift format lint` over App, AppTests, UITests, Widget, Bridge, Packages)
-- Local gate (`--job lint|macos|all`; refuses a branch behind main): `scripts/verify.sh`. `--job macos` is the only place the macOS checks run, and its pass is part of the merge gate (Merge rule). Guide: `docs/guides/local-verify.md`
+- Local gate (`--job lint|macos|all`; refuses a branch behind main; one macOS run at a time on this Mac, others wait on `/tmp/kaisha-app-tests.lock`): `scripts/verify.sh`. `--job macos` is the only place the macOS checks run, and its pass is part of the merge gate (Merge rule). Guide: `docs/guides/local-verify.md`
 - Live data check: `claude agents --json`, `ls ~/.claude/sessions/*.json`
 - Live desk/waiting-room check (isolated, Debug build): `scripts/desk-zones-check.sh <Kaisha.app> [renders-dir]`
 - Sprites: `scripts/check-sprites.sh` (art spec checks); placeholder frames: `python3 -I -B scripts/sprites/generate_placeholders.py`
@@ -60,6 +60,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 ## Gotchas
 - `~/.claude/sessions/*.json` is undocumented — decode tolerantly; `claude agents --json` is the documented fallback (~0.1 s CPU per call). The built-in poller runs every 10 s (2 s while a session needs you, 30 s with healthy hooks); don't add other pollers or poll faster.
 - Claude Code snapshots hooks at session start; running sessions need a restart to pick up Enhanced Mode.
+- The desktop app never runs the status line, so plan limits for desktop-only use come from **limit checks** (ADR-0007, off by default): a real `claude -p` Haiku request that counts toward Ian's plan, at most every 15 min while a session works (`LimitsCheckSchedule`). Never make them more frequent, and never let a test or dev run send one: checks run only against the standard `~/.claude`, and any other root needs the `KAISHA_LIMITS_CHECK_BIN` stand-in (`scripts/e2e-check.sh` step 5 uses one).
 - macOS 15+ prompts for App Group access unless the group id is team-ID-prefixed and signed correctly.
 - WidgetKit reload budgets are limited: the widget shows "as of"; the panel and menu are primary.
 - macOS refuses every notification from an unsigned build: its signature names "Kaisha", not the bundle ID (`usernotificationsd`: "addRequest not allowed"). Install signed builds (`scripts/rebuild-and-run.sh`, `scripts/release.sh --local`). Settings → Alerts shows the delivery state (`NotificationStatus`), and Kaisha logs it (`subsystem com.ianmapa.kaisha`, category `ui`). In zsh, run `/usr/bin/log`: plain `log` is a shell builtin.

@@ -37,7 +37,8 @@ struct MenuBarContent: View {
                     waitingRoom(snapshot.waitingRoom)
                 }
             }
-            TimeCardView(card: store.timeCard)
+            TimeCardView(card: store.timeCard, onTurnOnChecks: { store.setLimitsCheck(enabled: true) })
+                .onAppear { store.requestLimitsCheck() }
             ExpenseSlipView(slip: ExpenseSlip.make(usage: snapshot.usage, sessions: snapshot.allSessions))
             Divider()
             if store.simulating != nil || SimulatorController.isAvailable {

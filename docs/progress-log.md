@@ -967,7 +967,6 @@
   - the code table was missing the reader, the tailer and the engine.
 - **Known limits written down, not fixed:** double counting in edge cases (the same response in two files, rewritten files, rescans, a crash between the two saves); model lines that share a display name; "3 5.sonnet" for old-style ids; `1000K` at 999,950 tokens.
 
-
 ## 2026-12-02 — Expense slip: the known limits fixed
 - **Asked:** fix the bugs in section 9 of `docs/guides/expense-slip-calculation.md`, each with a regression test.
 - **Built:**
@@ -979,6 +978,81 @@
 - **Docs:** the calculation guide (saving, upgrading from the old files, model grouping, ordering, formatting, known limits), the Expense slip guide, Settings and data, and PRD §11.
 - **Still open** (section 9): the same response in two files counts twice; a truncated file can recount older responses; a transcript resumed more than 60 days after its last change is read again (only days 60–400 back change); future dates; huge counts.
 - **Downgrading** to a build before this one starts the usage count fresh: it doesn't read `usage.json`.
+
+## 2026-12-02 — The Time card works for desktop-app sessions: limit checks
+- **Question (Ian):** the Time card still doesn't work; plan a fix. Then "Yes, build it".
+- **Why it was empty:**
+  - 9 of Ian's 10 sessions run in the desktop app, which never runs the status line. Kaisha's wrapper last ran 2026-11-27, so `limits.json` was never written.
+  - The card counted a terminal session idle since 2026-11-26 as open, so it said "Waiting for a terminal session's next reply" for good.
+  - Claude Code's docs offer no other source a program can read (no hook field, no telemetry metric, no machine-readable `/usage`).
+- **What works:** a headless `claude -p --output-format stream-json` request prints a `rate_limit_event`. With Claude Code 2.1.333 its `unifiedWindows` carries both windows. Three probes with Haiku, hooks off and nothing saved read 27–28% (5-hour) and 11% (weekly). A minimal request is about 2,600 tokens ($0.0005 at API prices); in Claude Code's safe mode, about 1,000 ($0.0002), with no `CLAUDE.md`, skills or plugins and no memory folder.
+- **Decision:** [ADR-0007](adr/0007-plan-limits-from-a-headless-check.md) amends ADR-0004 and adds Kaisha's own request as a second source, off by default.
+- **Built:**
+  - KaishaCore:
+    - `RateLimitEvent` parses the event: `unifiedWindows` first, then the documented top-level window; camelCase or snake_case.
+    - `PlanLimitsChecker` runs the request as an argv array:
+      - Haiku, no tools, no MCP, hooks off, no saved session, a 60 s timeout;
+      - the API key variables removed, so it uses the subscription login;
+      - in the 0700 `limits-check` folder;
+      - it keeps only the numbers, and a failure keeps a short reason of its own.
+    - `LimitsCheckSchedule`:
+      - only when no reading is newer than 15 min (5 when the menu opens);
+      - on its own only while a session worked in the last hour;
+      - at most every 15 min, backing off after failures to 4 h.
+    - `PlanLimits.source` (`statusLine` or `check`); old `limits.json` files load as status line readings.
+    - The pipeline:
+      - checks once a minute whether one is due;
+      - drops the check's own sessions from the registry and `claude agents`;
+      - reports `SourceHealth.limitsCheck`.
+    - Checks run only against the standard `~/.claude`; another root needs the `KAISHA_LIMITS_CHECK_BIN` stand-in.
+  - Time card states:
+    - `noSource` offers **Turn On Limit Checks** (and **Enable Enhanced Mode…** when it's off);
+    - `waitingForData`, `checking`, `waitingForCheck` and `checkFailed` explain the rest;
+    - bars from a check say "Checked 14:51".
+    - A terminal session counts as a source only if it was active in the last hour (`SessionState.isActive(within:now:)`).
+  - Settings → Time card: "Check plan limits with a small Claude request", with its cost and the last failure.
+  - The menu asks for a check when it opens. Diagnostics shows **Plan-limit checks**. The widget says "No plan limits yet" instead of "Plan limits need Enhanced Mode".
+- **Tests:**
+  - Core: 278 pass. New suites: the event parser (from a redacted copy of a real probe), the checker with a canned runner (exact argv, environment, failures), the schedule (13 cases), storage compatibility, session activity, and the pipeline (a check fills the snapshot; its own session never shows; a test root never runs a real check).
+  - Snapshots: `time-card-off` and `time-card-no-terminal` re-recorded; `time-card-checked` and `time-card-check-failed` added, light and dark.
+  - `scripts/e2e-check.sh`: a new step 5 relaunches with checks on and a stand-in `claude` that prints the captured stream. `e2e: OK`, with "5h 28.0 / 7d 11.0 from a check" and the request isolated (no saved session, hooks off).
+- **Docs:** ADR-0007, ADR-0004's status, PRD FR-14, the README, the Enhanced Mode guide's "If the Time card stays empty", the settings guide, the agent guide's gotchas.
+- **Security review** (`security-reviewer` agent): nothing blocking. The four security rules hold: argv only, nothing kept or logged, no credentials, and tests never touch the real `~/.claude`. Fixed in this change:
+  - The README and onboarding no longer say Kaisha sends nothing at all; they name limit checks.
+  - The request runs with `--safe-mode`, so your `CLAUDE.md`, skills and plugins no longer go with it: about 1,000 tokens instead of 2,600. A probe confirmed both windows still come back (5-hour 50%, weekly 14%).
+  - Reset times that aren't real dates (not finite, not positive, past 2100) are dropped in both parsers, and the countdown clamps instead of trapping. Before, one bad value saved in `limits.json` could crash Kaisha on every launch.
+  - Only working sessions count as active however long; waiting on you or a PR counts for an hour, so a permission prompt left overnight doesn't keep checks going.
+  - An app hosting XCTest never runs a real check, and the stand-in can't replace the real CLI for the standard root.
+  - The `limits-check` folder is set to 0700 even if it already existed.
+  - The card's call to action says checks count toward your plan.
+  - The e2e check starts with checks off whatever your own Settings say.
+- **Not fixed, written down in ADR-0007:** `ProcessRunner` reads a child's whole output before cutting it to size. This predates the change and affects every process Kaisha runs.
+
+## 2026-12-02 — Onboarding UI tests: reliable while Ian works
+- **Asked:** make `testOnboardingRunsOnceAndRecordsCompletion` and `testOnboardingOpensEnhancedModeAndEnablesIt` reliable in the local gate. Both failed in `scripts/verify.sh --job macos` at 14:53 and passed on an immediate re-run.
+- **Cause**, from the failing run's result bundle, its screen recordings and the unified log:
+  - Kaisha is a menu bar app that XCTest launches in the background, and macOS 14+ refuses its `activate()` while you're using another app. The welcome window opened behind Ian's own windows: Firefox on the main display in one test, the Claude app on the left display in the other (he had just clicked it in the Dock).
+  - A UI-test click is a real mouse event. XCTest found another app's window over Next and ran its interruption handlers. Against Firefox that took 8 rounds of 10 s before it clicked anyway. In the other test, its alert handler started pressing buttons in Kaisha's menu bar window and failed with "Failed to get matching snapshot".
+  - Clicks by hand on the welcome window during the run then stepped through onboarding and closed it (`windows: []`).
+  - Not the cause: the notification permission prompt (none appeared), the display the window opened on, or stale snapshots (a symptom).
+  - Also found:
+    - the welcome window was never centered: `center()` ran before SwiftUI sized it, so it opened at x = −961 on a display spanning −1920…0, where centered is −1240;
+    - two sessions' gates ran at once at 15:07–15:12. Both launch the same `com.ianmapa.kaisha` and click the same screen, so each breaks the other's UI tests.
+- **Fixed:**
+  - App: the welcome window is sized before it's centered, and `orderFrontRegardless()` shows it in front even when activation is refused.
+  - UI tests:
+    - `click(_:in:)` brings Kaisha to the front again each round, up to 5 rounds, until the element is hittable, then clicks. It also clicks once Kaisha is in front and the element is only below a scroll view's fold: the click scrolls to it.
+    - An interruption monitor brings Kaisha forward when another app covers a click. It runs before XCTest's own handlers.
+    - Return and Enter in the link test now go to Kaisha, not to whichever app is in front, where the test checked nothing.
+  - `scripts/verify.sh`:
+    - one macOS app-test run at a time on this Mac: a run waits for `/tmp/kaisha-app-tests.lock`, up to 30 min, and clears a lock whose run died;
+    - it closes and reopens every open Kaisha, not only the first.
+- **Verified:**
+  - A scratch harness app (not committed) jumps in front of every screen 1.3, 3.3 and 5.3 s after each Kaisha launch. Before the fix, the Enhanced Mode test failed under it as on 2026-12-02. After, both tests pass.
+  - With the activation in `click` removed, the monitor alone handled each interruption in about 0.2 s.
+  - The lock was checked on its own: it takes a free lock, clears a dead run's lock, waits for a live one and takes it once it's released.
+  - `scripts/verify.sh --job macos` runs three times in a row before merging; the results are in the pull request.
+- **Still open:** clicking Kaisha's own windows or its menu bar icon during a run still breaks the UI tests. The local-verify guide says to leave them alone.
 
 ## 2026-12-02 — Expense slip: huge counts and future dates
 - **Asked:** fix the two remaining known limits in section 9 of `docs/guides/expense-slip-calculation.md` that have small, safe fixes, each with a regression test.

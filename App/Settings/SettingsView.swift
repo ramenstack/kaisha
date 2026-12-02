@@ -30,6 +30,7 @@ struct GeneralSettingsView: View {
     let store: Store
     let panel: OfficePanelController
     @AppStorage(LimitAlerts.enabledKey) private var limitAlerts = false
+    @AppStorage(Store.Keys.limitsCheck) private var limitsCheck = false
     @AppStorage(AlertCenter.Keys.notifyNeedsYou) private var notifyNeedsYou = false
     @AppStorage(AlertCenter.Keys.notifyPR) private var notifyPR = false
     @AppStorage(AlertCenter.Keys.sound) private var sound = false
@@ -67,6 +68,11 @@ struct GeneralSettingsView: View {
                 limitAlerts = enabled
                 if enabled { store.alerts.requestPermission() }
             })
+    }
+
+    /// Plan-limit checks (ADR-0007) go through the Store, which tells the pipeline.
+    private var limitsCheckBinding: Binding<Bool> {
+        Binding(get: { limitsCheck }, set: { store.setLimitsCheck(enabled: $0) })
     }
 
     var body: some View {
@@ -136,6 +142,22 @@ struct GeneralSettingsView: View {
                         .disabled(!updater.canCheckForUpdates)
                     Text("Updates are signed (EdDSA) and notarized; Kaisha only contacts the update feed.")
                         .font(.caption).foregroundStyle(Theme.textMuted)
+                }
+            }
+            Section("Time card") {
+                Toggle("Check plan limits with a small Claude request", isOn: limitsCheckBinding)
+                Text(
+                    "For Desktop app sessions, which don't send a status line. While a session works, at most "
+                        + "every 15 minutes, and when you open the menu: one Claude Haiku request of about 1,000 "
+                        + "tokens in safe mode (none of your files or settings), which counts toward your plan. "
+                        + "Skipped while a terminal session's status line keeps the card fresh."
+                )
+                .font(.caption).foregroundStyle(Theme.textMuted)
+                .fixedSize(horizontal: false, vertical: true)
+                if limitsCheck, let error = health.limitsCheck.lastError {
+                    Label("Last check failed: \(error)", systemImage: "exclamationmark.triangle")
+                        .font(.caption).foregroundStyle(Theme.warningText)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Section("Alerts") {

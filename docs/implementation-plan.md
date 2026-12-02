@@ -116,6 +116,7 @@
 - [x] ✓ completed 2026-11-17 Add `.github/workflows/release.yml` (release-please, archive, sign, notarize, staple, create-dmg, a signed appcast from `scripts/release/appcast.py`, GitHub Release) + `scripts/release.sh`
 - [x] ✓ completed 2026-11-17 Integrate Sparkle 2.10.1 (beta + stable channels)
 - [x] ✓ completed 2026-12-02 Notifications that reach you: Settings → Alerts shows whether macOS delivers them (permission, an unsigned build, the last error) with the fix and a test notification; permission is asked at launch; `scripts/release.sh --local` makes a team-signed DMG for this Mac
+- [x] ✓ completed 2026-12-02 A Time card for desktop-app users: opt-in limit checks (a small headless Haiku request, ADR-0007) as a second source of plan limits, with honest card states, a Settings toggle and a Diagnostics line
 - [~] MANUAL: Install the notarized DMG on a clean macOS user account; verify Gatekeeper, App Group, Enhanced Mode, uninstall — steps in `docs/guides/releasing.md`
 
 ### Phase 2 — Scale / Open source
