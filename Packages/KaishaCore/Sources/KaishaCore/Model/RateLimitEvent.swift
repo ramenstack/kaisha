@@ -51,8 +51,8 @@ public enum RateLimitEvent {
         guard let value, let utilization = value["utilization"]?.double, utilization.isFinite else { return nil }
         let percentage = min(100, max(0, (utilization * 1000).rounded() / 10))
         var resets: Date?
-        if let number = (value["resetsAt"] ?? value["resets_at"])?.double, number > 0 {
-            resets = Date(timeIntervalSince1970: number > 10_000_000_000 ? number / 1000 : number)
+        if let number = (value["resetsAt"] ?? value["resets_at"])?.double {
+            resets = StatusLineSnapshot.Limit.resetDate(epoch: number)
         } else if let string = (value["resetsAt"] ?? value["resets_at"])?.string {
             resets = TranscriptRecord.parseDate(string)
         }

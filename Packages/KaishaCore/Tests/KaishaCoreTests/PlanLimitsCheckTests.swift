@@ -120,6 +120,24 @@ struct RateLimitEventTests {
         #expect(millis?.fiveHour?.resetsAt == Date(timeIntervalSince1970: 1_796_263_800))
     }
 
+    @Test("reset times that aren't real dates are dropped, so a countdown can't trap")
+    func absurdResets() {
+        for raw in ["1e300", "-5", "0", "4102444800"] {
+            let limits = RateLimitEvent.limits(
+                streamJSON: LimitsCheckFixture.line(
+                    #"{"rateLimitType":"five_hour","utilization":0.5,"resetsAt":"# + raw + "}"),
+                rootId: "default", capturedAt: .t0)
+            #expect(limits?.fiveHour?.usedPercentage == 50, "\(raw)")
+            #expect(limits?.fiveHour?.resetsAt == nil, "\(raw)")
+        }
+        let card = TimeCard.make(
+            limits: PlanLimits(
+                rootId: "default", capturedAt: .t0,
+                fiveHour: .init(usedPercentage: 10, resetsAt: Date(timeIntervalSince1970: 1e15)), sevenDay: nil),
+            enhancedModeOn: true, now: .t0, calendar: utc, locale: Locale(identifier: "en_GB"))
+        #expect(card.bars.first?.percentText == "10%")
+    }
+
     @Test("no event, no limits")
     func none() {
         #expect(RateLimitEvent.limits(streamJSON: Data(), rootId: "default", capturedAt: .t0) == nil)
@@ -164,8 +182,8 @@ struct PlanLimitsCheckerTests {
         #expect(
             call.arguments == [
                 "-p", "OK", "--model", "haiku", "--output-format", "stream-json", "--verbose", "--max-turns", "1",
-                "--tools", "", "--system-prompt", "Reply with OK.", "--strict-mcp-config", "--no-session-persistence",
-                "--settings", #"{"disableAllHooks":true}"#,
+                "--tools", "", "--system-prompt", "Reply with OK.", "--safe-mode", "--strict-mcp-config",
+                "--no-session-persistence", "--settings", #"{"disableAllHooks":true}"#,
             ])
         #expect(call.currentDirectory == work)
         #expect(call.timeout == .seconds(60))
@@ -358,6 +376,14 @@ struct SessionActivityTests {
         session.idleStartedAt = nil
         session.activity = .leaving
         #expect(!session.isActive(within: 3600, now: .t0))
+        // Working counts however long; waiting on you counts only for the window.
+        session.activitySince = .t0.plus(-5 * 3600)
+        session.activity = .coding(target: nil)
+        #expect(session.isActive(within: 3600, now: .t0))
+        session.activity = .needsPermission(tool: "Bash")
+        #expect(!session.isActive(within: 3600, now: .t0))
+        session.activitySince = .t0.plus(-10 * 60)
+        #expect(session.isActive(within: 3600, now: .t0))
     }
 }
 
@@ -415,6 +441,29 @@ struct PipelineLimitsCheckTests {
         await pipeline.requestLimitsCheck()
         #expect(runner.calls.filter { $0.arguments.first == "-p" }.count == 1)
         await pipeline.stop()
+    }
+
+    @Test("an app hosting XCTest never runs a real check, even on the standard root")
+    func xctestHostNeedsStandIn() async throws {
+        let temp = try ShortTempDirectory()
+        let paths = Paths(
+            kaishaHome: temp.url.appending(path: "k"), appSupport: temp.url.appending(path: "a"),
+            claudeRoots: [ClaudeRoot.make(path: temp.url.appending(path: ".claude"), isDefault: true)],
+            homeDirectory: temp.url)
+        let runner = CannedRunner()
+        let checker = try #require(
+            SessionPipeline.makeLimitsChecker(
+                paths: paths, cli: URL(fileURLWithPath: "/usr/local/bin/claude"),
+                environment: ["XCTestConfigurationFilePath": "/tmp/x.xctestconfiguration"], runner: runner))
+        #expect(await checker.check(now: .t0) == .failed("Checks don't run in tests"))
+        #expect(runner.calls.isEmpty)
+        // The standard root outside tests uses the real CLI, and the stand-in can't replace it.
+        let real = try #require(
+            SessionPipeline.makeLimitsChecker(
+                paths: paths, cli: URL(fileURLWithPath: "/usr/local/bin/claude"),
+                environment: ["KAISHA_LIMITS_CHECK_BIN": "/tmp/other"], runner: runner))
+        _ = await real.check(now: .t0)
+        #expect(runner.calls.first?.executable.path == "/usr/local/bin/claude")
     }
 
     @Test("a test root never runs a real check without a stand-in")

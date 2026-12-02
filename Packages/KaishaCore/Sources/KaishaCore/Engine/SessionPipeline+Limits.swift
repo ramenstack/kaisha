@@ -85,8 +85,9 @@ extension SessionPipeline {
     }
 
     /// Checks run against the standard `~/.claude` with the `claude` Kaisha found. With another root
-    /// (a test's `KAISHA_CLAUDE_ROOT`) they run only with `KAISHA_LIMITS_CHECK_BIN`, a stand-in, so a
-    /// test or dev run never sends a real request.
+    /// (a test's `KAISHA_CLAUDE_ROOT`), or in an app hosting XCTest (which reads the real defaults),
+    /// they run only with `KAISHA_LIMITS_CHECK_BIN`, a stand-in, so a test or dev run never sends a real
+    /// request. The stand-in never replaces the real CLI otherwise.
     static func makeLimitsChecker(
         paths: Paths, cli: URL?, environment: [String: String], runner: any ProcessRunning
     ) -> PlanLimitsChecker? {
@@ -95,9 +96,14 @@ extension SessionPipeline {
         else { return nil }
         let standardRoot = paths.homeDirectory.appending(path: ".claude", directoryHint: .isDirectory)
         let isStandard = root.path.standardizedFileURL.path == standardRoot.standardizedFileURL.path
+        let underTest = environment["XCTestConfigurationFilePath"] != nil
         let standIn = environment["KAISHA_LIMITS_CHECK_BIN"].flatMap { $0.isEmpty ? nil : URL(fileURLWithPath: $0) }
-        let executable = standIn ?? (isStandard ? cli : nil)
-        let reason = isStandard ? "Claude Code wasn't found" : "Checks run only for your standard Claude folder"
+        let real = isStandard && !underTest
+        let executable = real ? cli : standIn
+        let reason =
+            real
+            ? "Claude Code wasn't found"
+            : underTest ? "Checks don't run in tests" : "Checks run only for your standard Claude folder"
         return PlanLimitsChecker(
             executable: executable, unavailableReason: reason, root: root, runner: runner, environment: environment,
             homeDirectory: paths.homeDirectory, workDirectory: workDirectory)

@@ -985,7 +985,7 @@
   - 9 of Ian's 10 sessions run in the desktop app, which never runs the status line. Kaisha's wrapper last ran 2026-11-27, so `limits.json` was never written.
   - The card counted a terminal session idle since 2026-11-26 as open, so it said "Waiting for a terminal session's next reply" for good.
   - Claude Code's docs offer no other source a program can read (no hook field, no telemetry metric, no machine-readable `/usage`).
-- **What works:** a headless `claude -p --output-format stream-json` request prints a `rate_limit_event`. With Claude Code 2.1.333 its `unifiedWindows` carries both windows. Three probes with Haiku, hooks off and nothing saved read 27–28% (5-hour) and 11% (weekly). A minimal request is about 2,600 tokens ($0.0005 at API prices).
+- **What works:** a headless `claude -p --output-format stream-json` request prints a `rate_limit_event`. With Claude Code 2.1.333 its `unifiedWindows` carries both windows. Three probes with Haiku, hooks off and nothing saved read 27–28% (5-hour) and 11% (weekly). A minimal request is about 2,600 tokens ($0.0005 at API prices); in Claude Code's safe mode, about 1,000 ($0.0002), with no `CLAUDE.md`, skills or plugins and no memory folder.
 - **Decision:** [ADR-0007](adr/0007-plan-limits-from-a-headless-check.md) amends ADR-0004 and adds Kaisha's own request as a second source, off by default.
 - **Built:**
   - KaishaCore:
@@ -1017,3 +1017,13 @@
   - Snapshots: `time-card-off` and `time-card-no-terminal` re-recorded; `time-card-checked` and `time-card-check-failed` added, light and dark.
   - `scripts/e2e-check.sh`: a new step 5 relaunches with checks on and a stand-in `claude` that prints the captured stream. `e2e: OK`, with "5h 28.0 / 7d 11.0 from a check" and the request isolated (no saved session, hooks off).
 - **Docs:** ADR-0007, ADR-0004's status, PRD FR-14, the README, the Enhanced Mode guide's "If the Time card stays empty", the settings guide, the agent guide's gotchas.
+- **Security review** (`security-reviewer` agent): nothing blocking. The four security rules hold: argv only, nothing kept or logged, no credentials, and tests never touch the real `~/.claude`. Fixed in this change:
+  - The README and onboarding no longer say Kaisha sends nothing at all; they name limit checks.
+  - The request runs with `--safe-mode`, so your `CLAUDE.md`, skills and plugins no longer go with it: about 1,000 tokens instead of 2,600. A probe confirmed both windows still come back (5-hour 50%, weekly 14%).
+  - Reset times that aren't real dates (not finite, not positive, past 2100) are dropped in both parsers, and the countdown clamps instead of trapping. Before, one bad value saved in `limits.json` could crash Kaisha on every launch.
+  - Only working sessions count as active however long; waiting on you or a PR counts for an hour, so a permission prompt left overnight doesn't keep checks going.
+  - An app hosting XCTest never runs a real check, and the stand-in can't replace the real CLI for the standard root.
+  - The `limits-check` folder is set to 0700 even if it already existed.
+  - The card's call to action says checks count toward your plan.
+  - The e2e check starts with checks off whatever your own Settings say.
+- **Not fixed, written down in ADR-0007:** `ProcessRunner` reads a child's whole output before cutting it to size. This predates the change and affects every process Kaisha runs.

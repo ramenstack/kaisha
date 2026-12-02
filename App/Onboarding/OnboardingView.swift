@@ -90,7 +90,9 @@ struct OnboardingView: View {
                     code: source.location)
             }
             Text("What it never does").font(.headline).accessibilityAddTraits(.isHeader)
-            bullet("network.slash", "Sends nothing anywhere. No accounts, no analytics.")
+            bullet(
+                "network.slash",
+                "Sends nothing anywhere, unless you turn on limit checks for the Time card. No accounts, no analytics.")
             bullet("eye.slash", "Never stores your prompts, code, commands or tool output.")
             bullet(
                 "lock.shield",

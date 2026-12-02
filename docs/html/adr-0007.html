@@ -484,14 +484,15 @@ body { min-height: 100vh; }
 <li>in camelCase, the binding window's type and reset time at the top level;</li>
 <li>both windows, each with <code>utilization</code> and <code>resetsAt</code>, under <code>unifiedWindows</code>. The docs don't list this field.</li>
 </ul>
-<p>One request on Haiku costs about 2,600 tokens with no tools and a one-line system prompt (about $0.0005 at API prices), and counts toward the plan.</p>
+<p>One request on Haiku in safe mode, with no tools and a one-line system prompt, costs about 1,000 tokens (about $0.0002 at API prices) and counts toward the plan. Without <code>--safe-mode</code> it was about 2,600 tokens, because Claude Code also loads your <code>CLAUDE.md</code> files, skills and plugins.</p>
 <h2 id="decision">Decision<a class="anchor" href="#decision" aria-label="Link to this section">#</a></h2>
 <p>Kaisha may read plan limits from its own headless request, as well as from the status line.</p>
 <ul>
 <li><strong>Off by default.</strong> Settings → Time card → "Check plan limits with a small Claude request", or <strong>Turn On Limit Checks</strong> on the card. Each check is a real request on your plan, so Kaisha never starts sending them on its own.</li>
 <li><strong>The request:</strong>
 <ul>
-<li><code>claude -p &quot;OK&quot; --model haiku --output-format stream-json --verbose --max-turns 1 --tools &quot;&quot; --system-prompt &quot;Reply with OK.&quot; --strict-mcp-config --no-session-persistence --settings &#x27;{&quot;disableAllHooks&quot;:true}&#x27;</code>;</li>
+<li><code>claude -p &quot;OK&quot; --model haiku --output-format stream-json --verbose --max-turns 1 --tools &quot;&quot; --system-prompt &quot;Reply with OK.&quot; --safe-mode --strict-mcp-config --no-session-persistence --settings &#x27;{&quot;disableAllHooks&quot;:true}&#x27;</code>;</li>
+<li>safe mode keeps the login but leaves out <code>CLAUDE.md</code>, skills, plugins, hooks and MCP, so nothing of yours goes with the request;</li>
 <li>run as an argv array (no shell), with input from <code>/dev/null</code> and a 60-second timeout;</li>
 <li>with <code>ANTHROPIC_API_KEY</code> and <code>ANTHROPIC_AUTH_TOKEN</code> removed from its environment, so it uses the subscription login;</li>
 <li>in its own working folder, <code>&lt;Application Support&gt;/Kaisha/limits-check</code> (0700).</li>
@@ -501,7 +502,7 @@ body { min-height: 100vh; }
 <ul>
 <li>only when no reading, from either source, is newer than 15 minutes (5 when you open the menu);</li>
 <li>on its own, only while a session is working or was in the last hour;</li>
-<li>at most every 15 minutes, backing off after failures to a 4-hour maximum.</li>
+<li>at most every 15 minutes on its own (opening the menu can add one every 5 minutes), backing off after failures to a 4-hour maximum.</li>
 </ul>
 <p>A terminal session's status line keeps the card fresh for free, so with one active, checks don't run.</p></li>
 <li><strong>Both windows come from <code>unifiedWindows</code>.</strong> If it disappears, Kaisha falls back to the documented top-level window and shows one bar.</li>
@@ -511,15 +512,16 @@ body { min-height: 100vh; }
 <li>sessions whose working folder is the check's folder are dropped from the registry and <code>claude agents</code> results;</li>
 <li>nothing is saved, so the expense slip never sees it.</li>
 </ul></li>
-<li><strong>Tests and dev runs never send a real request.</strong> The check runs only against the standard <code>~/.claude</code>. Any other root, such as a test's <code>KAISHA_CLAUDE_ROOT</code>, needs <code>KAISHA_LIMITS_CHECK_BIN</code>, a stand-in executable that the end-to-end check uses.</li>
+<li><strong>Tests and dev runs never send a real request.</strong> The check runs only against the standard <code>~/.claude</code>, and never in an app hosting XCTest. Any other root, such as a test's <code>KAISHA_CLAUDE_ROOT</code>, needs <code>KAISHA_LIMITS_CHECK_BIN</code>, a stand-in executable that the end-to-end check uses. The stand-in never replaces the real CLI for the standard root.</li>
 </ul>
 <p>ADR-0004 otherwise stands: Kaisha never reads Claude credentials or Keychain items, and never calls Anthropic endpoints itself. The request goes through Claude Code, with its own login.</p>
 <h2 id="consequences">Consequences<a class="anchor" href="#consequences" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>The Time Card works for desktop-app users who turn checks on, without Enhanced Mode.</li>
-<li>Each check uses a little of the plan, at most about 4 an hour while you work. The setting says so.</li>
+<li>Each check uses a little of the plan: about 4 an hour while you work, more only if you keep opening the menu. The setting and the card say so.</li>
 <li><code>unifiedWindows</code> is undocumented. A Claude Code update could drop it or change it; the parser tests (<code>PlanLimitsCheckTests</code>) and the fallback cover the documented fields.</li>
-<li>Claude Code may leave an empty <code>memory</code> folder for the check's working folder under <code>~/.claude/projects/</code>.</li>
+<li>Removing the API key variables doesn't cover every way to bill something else: an <code>apiKeyHelper</code> or <code>env</code> block in your Claude Code settings, or Bedrock or Vertex settings, still apply. Then checks fail and back off, or bill that key a fraction of a cent each; nothing leaks.</li>
+<li>The security review (2026-12-02) also noted that <code>ProcessRunner</code> reads a child's whole output before cutting it to size. A runaway or hostile <code>claude</code> could use a lot of memory for up to the 60-second timeout. That predates this change and affects every process Kaisha runs.</li>
 <li>If Anthropic documents a usage API or file that a program can read, adopt it with a new ADR and retire the checks.</li>
 </ul>
 </article>

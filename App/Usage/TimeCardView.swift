@@ -29,9 +29,10 @@ struct TimeCardView: View {
                 note(
                     enhancedModeOn
                         ? "Plan limits come from a terminal session's status line, which the Desktop app "
-                            + "doesn't run. Kaisha can check them with a small Claude request instead."
+                            + "doesn't run. Kaisha can check them with a small Claude request instead, which "
+                            + "counts toward your plan."
                         : "Plan limits come from a terminal session's status line (Enhanced Mode), or from a "
-                            + "small Claude request Kaisha can send for you.")
+                            + "small Claude request Kaisha can send for you, which counts toward your plan.")
                 HStack(spacing: 12) {
                     if let onTurnOnChecks {
                         Button("Turn On Limit Checks", action: onTurnOnChecks)

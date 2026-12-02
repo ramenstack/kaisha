@@ -148,9 +148,9 @@ struct GeneralSettingsView: View {
                 Toggle("Check plan limits with a small Claude request", isOn: limitsCheckBinding)
                 Text(
                     "For Desktop app sessions, which don't send a status line. While a session works, at most "
-                        + "every 15 minutes, and when you open the menu: one Claude Haiku request of about 2,600 "
-                        + "tokens, which counts toward your plan. Skipped while a terminal session's status line "
-                        + "keeps the card fresh."
+                        + "every 15 minutes, and when you open the menu: one Claude Haiku request of about 1,000 "
+                        + "tokens in safe mode (none of your files or settings), which counts toward your plan. "
+                        + "Skipped while a terminal session's status line keeps the card fresh."
                 )
                 .font(.caption).foregroundStyle(Theme.textMuted)
                 .fixedSize(horizontal: false, vertical: true)

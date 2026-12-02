@@ -501,10 +501,10 @@ body { min-height: 100vh; }
 <div class="table"><table>
 <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td>Check plan limits with a small Claude request</td><td>Off by default. For the desktop app, which never runs the status line: Kaisha sends one Claude Haiku request (about 2,600 tokens, counted toward your plan) and reads your 5-hour and weekly limits from its reply. At most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes. Skipped while a terminal session's status line keeps the card fresh. A failed check shows its reason here</td></tr>
+<tr><td>Check plan limits with a small Claude request</td><td>Off by default. For the desktop app, which never runs the status line: Kaisha sends one Claude Haiku request in safe mode (about 1,000 tokens, counted toward your plan, carrying none of your <code>CLAUDE.md</code> files, skills or plugins) and reads your 5-hour and weekly limits from its reply. At most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes. Skipped while a terminal session's status line keeps the card fresh. A failed check shows its reason here</td></tr>
 </tbody>
 </table></div>
-<p>Each check runs <code>claude -p</code> from Kaisha's <code>limits-check</code> folder with hooks off and nothing saved, so it never appears in the office or on the expense slip. Why and how: <a href="adr-0007.html">ADR-0007</a>.</p>
+<p>Each check runs <code>claude -p</code> in safe mode from Kaisha's <code>limits-check</code> folder, with hooks off and nothing saved, so it never appears in the office or on the expense slip. Why and how: <a href="adr-0007.html">ADR-0007</a>.</p>
 <h3 id="alerts">Alerts<a class="anchor" href="#alerts" aria-label="Link to this section">#</a></h3>
 <p>All off by default.</p>
 <div class="table"><table>
@@ -550,7 +550,7 @@ body { min-height: 100vh; }
 <tr><td><code>onboarding.json</code></td><td>Whether you've seen the welcome</td></tr>
 <tr><td><code>enhanced-mode.json</code></td><td>Enhanced Mode's state</td></tr>
 <tr><td><code>limits.json</code></td><td>The latest plan limits, from the status line or a limit check, and which one</td></tr>
-<tr><td><code>limits-check/</code></td><td>The empty working folder of limit checks. Claude Code may also leave an empty <code>memory</code> folder for it under <code>~/.claude/projects/</code></td></tr>
+<tr><td><code>limits-check/</code></td><td>The empty working folder of limit checks</td></tr>
 <tr><td><code>limit-alerts.json</code></td><td>Which limit alerts have already fired</td></tr>
 <tr><td><code>backups/</code></td><td>Copies of your <code>settings.json</code> taken before Enhanced Mode changed it</td></tr>
 </tbody>

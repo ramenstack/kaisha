@@ -37,7 +37,7 @@ Plan limits come from two places:
 - **Limit checks** ([ADR-0007](../adr/0007-plan-limits-from-a-headless-check.md)), for the desktop app. Turn them on in **Settings → Time card**, or with **Turn On Limit Checks** on the card. Kaisha then sends a small Claude Haiku request of its own and reads the limits from its reply:
   - at most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes;
   - never while a terminal session's status line keeps the card fresh;
-  - about 2,600 tokens each, which count toward your plan.
+  - about 1,000 tokens each, which count toward your plan. The request runs in Claude Code's safe mode, so none of your `CLAUDE.md` files, skills or plugins go with it.
 
   Checks don't need Enhanced Mode.
 

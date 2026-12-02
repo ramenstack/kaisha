@@ -3,9 +3,10 @@ import Foundation
 /// Reads plan limits with one small headless Claude Code request (ADR-0007, FR-14), for people
 /// whose sessions don't run the status line (the desktop app never does).
 ///
-/// The request is `claude -p` on Haiku with a one-line system prompt, no tools, no MCP servers, no
-/// hooks and nothing saved, so it costs about 2,600 tokens and never shows up as a session. Its
-/// `rate_limit_event` carries the 5-hour and weekly windows. The reply itself is never kept or logged.
+/// The request is `claude -p` on Haiku in safe mode (no CLAUDE.md, skills, plugins, hooks or MCP), with a
+/// one-line system prompt, no tools and nothing saved, so it costs about 1,000 tokens, carries nothing
+/// of yours, and never shows up as a session. Its `rate_limit_event` carries the 5-hour and weekly
+/// windows. The reply itself is never kept or logged.
 /// Runs only when Settings → Time card → "Check plan limits" is on; `LimitsCheckSchedule` says when.
 public actor PlanLimitsChecker {
     public enum Outcome: Sendable, Equatable {
@@ -22,6 +23,7 @@ public actor PlanLimitsChecker {
         "--max-turns", "1",
         "--tools", "",
         "--system-prompt", "Reply with OK.",
+        "--safe-mode",
         "--strict-mcp-config",
         "--no-session-persistence",
         "--settings", #"{"disableAllHooks":true}"#,
@@ -72,6 +74,8 @@ public actor PlanLimitsChecker {
         guard let executable else { return .failed(unavailableReason) }
         try? FileManager.default.createDirectory(
             at: workDirectory, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+        // An older or pre-made folder gets the same private mode.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: workDirectory.path)
         let result: ProcessResult
         do {
             result = try await runner.run(

@@ -102,7 +102,9 @@ wait_for() { # $1 = python expression on d, $2 = timeout seconds
 session='next((s for s in d["sessions"] if s["name"]=="E2E session"),{})'
 
 BEFORE="$(pgrep -f "$APP/Contents/MacOS/Kaisha" | tr '\n' ' ')"
-open -n --env KAISHA_HOME="$HOME_DIR" --env KAISHA_CLAUDE_ROOT="$CLAUDE" --env PATH="$WORK/bin:/usr/bin:/bin" "$APP"
+# Limit checks off for steps 1-4 whatever your own Settings say (this launch only, NSArgumentDomain).
+open -n --env KAISHA_HOME="$HOME_DIR" --env KAISHA_CLAUDE_ROOT="$CLAUDE" --env PATH="$WORK/bin:/usr/bin:/bin" "$APP" \
+    --args -limits.checkEnabled NO
 sleep 1
 for pid in $(pgrep -f "$APP/Contents/MacOS/Kaisha"); do case " $BEFORE " in *" $pid "*) ;; *) APP_PID=$pid ;; esac; done
 
@@ -166,7 +168,8 @@ for pid in $(pgrep -f "$APP/Contents/MacOS/Kaisha"); do case " $BEFORE " in *" $
 wait_for "d['limitsSource']=='check' and d['limits']=='5h 28.0 / 7d 11.0'" 15 \
     || fail "no limits from a check ($(state "d['limits']"), source $(state "d['limitsSource']"), $(state "d['limitsCheck']"))"
 wait_for "d['timeCard']=='available'" 5 || fail "time card not filled in from a check ($(state "d['timeCard']"))"
-grep -qx -- '--no-session-persistence' "$WORK/check-args" && grep -qx '{"disableAllHooks":true}' "$WORK/check-args" \
+grep -qx -- '--no-session-persistence' "$WORK/check-args" && grep -qx -- '--safe-mode' "$WORK/check-args" \
+    && grep -qx '{"disableAllHooks":true}' "$WORK/check-args" \
     || fail "the check didn't run isolated: $(tr '\n' ' ' < "$WORK/check-args" 2>/dev/null)"
 [ -s "$HOME_DIR/AppSupport/limits.json" ] || fail "the checked limits weren't saved"
 echo "   limits: $(state "d['limits']") from a $(state "d['limitsSource']") · time card: $(state "d['timeCard']")"

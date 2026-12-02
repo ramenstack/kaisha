@@ -40,9 +40,9 @@ Updates are signed and notarized, and Kaisha contacts only its update feed. Deve
 
 | Setting | What it does |
 |---|---|
-| Check plan limits with a small Claude request | Off by default. For the desktop app, which never runs the status line: Kaisha sends one Claude Haiku request (about 2,600 tokens, counted toward your plan) and reads your 5-hour and weekly limits from its reply. At most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes. Skipped while a terminal session's status line keeps the card fresh. A failed check shows its reason here |
+| Check plan limits with a small Claude request | Off by default. For the desktop app, which never runs the status line: Kaisha sends one Claude Haiku request in safe mode (about 1,000 tokens, counted toward your plan, carrying none of your `CLAUDE.md` files, skills or plugins) and reads your 5-hour and weekly limits from its reply. At most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes. Skipped while a terminal session's status line keeps the card fresh. A failed check shows its reason here |
 
-Each check runs `claude -p` from Kaisha's `limits-check` folder with hooks off and nothing saved, so it never appears in the office or on the expense slip. Why and how: [ADR-0007](../adr/0007-plan-limits-from-a-headless-check.md).
+Each check runs `claude -p` in safe mode from Kaisha's `limits-check` folder, with hooks off and nothing saved, so it never appears in the office or on the expense slip. Why and how: [ADR-0007](../adr/0007-plan-limits-from-a-headless-check.md).
 
 ### Alerts
 
@@ -94,7 +94,7 @@ The app's state:
 | `onboarding.json` | Whether you've seen the welcome |
 | `enhanced-mode.json` | Enhanced Mode's state |
 | `limits.json` | The latest plan limits, from the status line or a limit check, and which one |
-| `limits-check/` | The empty working folder of limit checks. Claude Code may also leave an empty `memory` folder for it under `~/.claude/projects/` |
+| `limits-check/` | The empty working folder of limit checks |
 | `limit-alerts.json` | Which limit alerts have already fired |
 | `backups/` | Copies of your `settings.json` taken before Enhanced Mode changed it |
 

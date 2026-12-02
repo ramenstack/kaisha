@@ -37,11 +37,11 @@ final class SmokeUITests: XCTestCase {
         let welcome = app.windows["Welcome to Kaisha"]
         XCTAssertTrue(welcome.waitForExistence(timeout: 15), "onboarding should open on first run")
         XCTAssertTrue(welcome.staticTexts["What Kaisha reads"].waitForExistence(timeout: 5))
-        clickInFront(welcome.buttons["Next"], of: app)
+        welcome.buttons["Next"].click()
         XCTAssertTrue(welcome.buttons["Review Enhanced Mode…"].waitForExistence(timeout: 5), onScreen(app))
-        clickInFront(welcome.buttons["Next"], of: app)
-        XCTAssertTrue(welcome.staticTexts["A few preferences"].waitForExistence(timeout: 5), onScreen(app))
-        clickInFront(welcome.buttons["Open the Office"], of: app)
+        welcome.buttons["Next"].click()
+        XCTAssertTrue(welcome.staticTexts["A few preferences"].waitForExistence(timeout: 5))
+        welcome.buttons["Open the Office"].click()
         XCTAssertTrue(welcome.waitForNonExistence(timeout: 5))
         XCTAssertTrue(FileManager.default.fileExists(atPath: onboardingDone.path))
         app.terminate()
@@ -55,15 +55,6 @@ final class SmokeUITests: XCTestCase {
         try FileManager.default.createDirectory(
             at: home.appending(path: "AppSupport"), withIntermediateDirectories: true)
         try Data(#"{"version":1000,"completedAt":"2026-01-01T00:00:00Z"}"#.utf8).write(to: onboardingDone)
-    }
-
-    /// Kaisha is a menu bar app, so macOS doesn't always bring its windows to the front; a click on a
-    /// window behind another app's lands on that app instead (a 2026-12-02 local run stayed on the
-    /// first onboarding page). Activate it and wait until the button can be clicked first.
-    private func clickInFront(_ button: XCUIElement, of app: XCUIApplication) {
-        app.activate()
-        XCTAssertTrue(waitUntilHittable(button), onScreen(app))
-        button.click()
     }
 
     /// What the app shows, for failure messages: window titles and the first button labels.

@@ -86,7 +86,8 @@ public struct TimeCard: Sendable, Equatable {
 
     /// "resets in 42 min", "resets in 3h 12m", or "resets Thu 09:00".
     static func countdown(to date: Date, now: Date, calendar: Calendar, locale: Locale) -> String {
-        let seconds = Int(date.timeIntervalSince(now))
+        let interval = date.timeIntervalSince(now)
+        let seconds = interval.isFinite ? Int(max(-1e9, min(1e9, interval))) : 0
         if seconds < 3600 { return "resets in \(max(1, seconds / 60)) min" }
         if seconds < 24 * 3600 { return "resets in \(seconds / 3600)h \((seconds % 3600) / 60)m" }
         var style = Date.FormatStyle(date: .omitted, time: .omitted, locale: locale, calendar: calendar)
