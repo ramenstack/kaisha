@@ -1,11 +1,11 @@
 # Midjourney prompts for Kaisha's art
 
-Copy-paste Midjourney prompts for every tile, prop, sprite and icon in the art spec, in a clean, minimal pixel-art style, for the current office (two desk islands in an L) and the 2F waiting room. File names, sizes, frame counts and the palette come from the [art prompt guide](prompt-guide.md) (§1.1, §3 and §8); the layouts come from the code (`App/Office/OfficeLayout.swift`, `App/WaitingRoom/WaitingRoomScene.swift`). Updated 2026-11-30.
+Copy-paste Midjourney prompts for every tile, prop, sprite and icon in the art spec, in a clean, minimal pixel-art style, for the current office (two desk islands in an L) and the 2F waiting room. File names, sizes, frame counts and the palette come from the [art prompt guide](prompt-guide.md) (§1.1, §3 and §8); the layouts come from the code (`App/Office/OfficeLayout.swift`, `App/WaitingRoom/WaitingRoomScene.swift`). Updated 2026-12-01.
 
 ## How to use
 
 1. Work top to bottom: style lock, tiles, office props, the salaryman base, animations, UI pieces and icons, then the waiting room. Each step's images become references for the next.
-2. Copy a prompt (every code block has a copy button), replace its placeholders, and run it in Midjourney.
+2. Copy a whole prompt block with its copy button. The parameters at its end (`--ar`, `--no` and the rest) are part of the prompt. Replace its placeholders, add nothing else, and run it in Midjourney.
 3. Keep the best image, clean it in Aseprite (see "After each job"), and export it under the file name shown above the prompt.
 4. Tick it off in the progress checklist at the end.
 
@@ -37,19 +37,17 @@ Until you have an image, delete its parameter (`--sref <SCENE_URL> --sw 200`, fo
 
 Reject drafts with clutter: paper piles, extra plants, posters, signage, cables, busy carpet or noisy texture.
 
-### Style words (already in every prompt)
+### Style words (already in the prompts: don't add them)
 
-```text
-clean minimal isometric pixel art, 2:1 dimetric projection, crisp square pixels, flat colors, simple shapes, clear silhouettes, selective 1-pixel dark outline, restrained palette of warm greige, grey-blue, honey wood, navy and white, soft even light from the top-left
-```
+Every scene, prop, sprite and icon prompt already ends with these words. Don't paste them in front of a prompt. The floor textures leave them out on purpose: "isometric" turns a texture into a room.
 
-### Negative list (the base of every `--no`)
+> clean minimal isometric pixel art, 2:1 dimetric projection, crisp square pixels, flat colors, simple shapes, clear silhouettes, selective 1-pixel dark outline, restrained palette of warm greige, grey-blue, honey wood, navy and white, soft even light from the top-left
 
-```text
---no text, letters, numbers, logo, watermark, clutter, texture, dithering, gradient, blur, 3d render, photo, painterly, depth of field
-```
+### Negative list (already in every `--no`)
 
-Props and scenery add `brand, label, red, orange, green`, except where an asset needs one of those colors (the hanko, the copier's scan light, the sage carpet and the plant). Floor textures swap `texture` for `noise, busy pattern`, because the texture is what you want there. The UI pieces and icons use a shorter list, since their status colors and glyphs are the point.
+> text, letters, numbers, logo, watermark, clutter, texture, dithering, gradient, blur, 3d render, photo, painterly, depth of field
+
+Props and scenery add `brand, label, red, orange, green`, except where an asset needs one of those colors (the hanko, the copier's scan light, the sage carpet and the plant). Floor textures swap `texture` for `noise, busy pattern`, because the texture is what you want there. They also add what would turn them into a room: `room, wall, furniture, isometric, perspective, sky, stars` and the like. The UI pieces and icons use a shorter list, since their status colors and glyphs are the point.
 
 ### Parameters used here
 
@@ -59,10 +57,10 @@ Props and scenery add `brand, label, red, orange, green`, except where an asset 
 | `--style raw` | Raw mode: less of Midjourney's house look, follows the prompt more literally. Keep it on. |
 | `--stylize 25` | Range 0–1000, default 100. Low keeps the art flat, literal and uncluttered. Try 0–50. |
 | `--ar W:H` | Aspect ratio, whole numbers. 1:1 for one asset, 3:2 for scenes and sheets, 2:1 or 3:1 for pose rows, 4:3 for the turnaround. |
-| `--sref URL --sw 200` | Style reference: your locked concept. `--sw` (0–1000, default 100) sets how strongly it applies. |
+| `--sref URL --sw 200` | Style reference: your locked concept. `--sw` (0–1000, default 100) sets how strongly it applies. The floor textures use `--sw 50`, so they take the concept's colors without its room. |
 | `--oref URL --ow 250` | Omni reference (V7 only): keeps your clean salaryman. `--ow` runs 1–1000 (default 100); raise it if the outfit drifts. |
 | `--no a, b, c` | Negative prompt. Used instead of an "avoid" sentence, which Midjourney would read as things to include. Put it last. |
-| `--tile` | Seamless repeating texture (carpet, wood, tatami). |
+| `--tile` | Seamless repeating texture. Only on the four floor textures (two carpets, wood, tatami). |
 | `--seed N` | Repeatable variations. Log it with the job ID. |
 | `--chaos 0–100` | Variety across a grid. Keep it at 0–10 for assets. |
 
@@ -89,7 +87,7 @@ The office is a 7 × 5 tile room on a 480×320 canvas. The back corner is at the
 **Export:** reference only → `docs/art/references/ref_scene_01_<desc>.png` · 480×320 at 1× (downscale from the upscale)
 
 ```text
-isometric view of a small Japanese office room from above, back corner at the top center, two walls and open front edges. Back-right wall: three wide windows onto a plain city skyline; near the back corner, a grey filing cabinet, a copier and a small shredder side by side against the wall; under the other windows, six desks in two back-to-back rows of three. Back-left wall: closed steel elevator doors in the back corner, a round white wall clock above a small time-card machine, then six desks in two back-to-back rows of three along the wall. The two desk groups form an L around open grey-blue carpet. Front corner: one larger dark-wood desk turned to face the room, with a small red hanko stamp. Four salarymen in navy suits at desks, monitors glowing cyan. Flat dark background outside the room. calm tidy Japanese office, few objects, plain walls, generous empty floor, clean minimal isometric pixel art, 2:1 dimetric projection, crisp square pixels, flat colors, simple shapes, clear silhouettes, selective 1-pixel dark outline, restrained palette of warm greige, grey-blue, honey wood, navy and white, soft even light from the top-left --ar 3:2 --v 7 --style raw --stylize 25 --no text, letters, numbers, logo, watermark, clutter, texture, dithering, gradient, blur, 3d render, photo, painterly, depth of field, ceiling, plants, posters, shelves, partitions, paper piles
+isometric view of a small Japanese office room from above, back corner at the top center, two walls and open front edges. Back-right wall: three wide windows onto a plain city skyline; near the back corner, a grey filing cabinet, a copier and a small shredder side by side against the wall; under the other windows, six desks in two back-to-back rows of three. Back-left wall: closed steel elevator doors in the back corner, a round white wall clock above a small time-card machine, then six desks in two back-to-back rows of three along the wall. The two desk groups form an L around open grey-blue carpet. Front corner: one larger dark-wood desk turned to face the room, with a small red hanko stamp. Four salarymen in navy suits at desks, monitors glowing cyan. Plain flat dark charcoal background outside the room, empty. calm tidy Japanese office, few objects, plain walls, generous empty floor, clean minimal isometric pixel art, 2:1 dimetric projection, crisp square pixels, flat colors, simple shapes, clear silhouettes, selective 1-pixel dark outline, restrained palette of warm greige, grey-blue, honey wood, navy and white, soft even light from the top-left --ar 3:2 --v 7 --style raw --stylize 25 --no text, letters, numbers, logo, watermark, clutter, stars, outer space, texture, dithering, gradient, blur, 3d render, photo, painterly, depth of field, ceiling, plants, posters, shelves, partitions, paper piles
 ```
 
 Accept when:
@@ -103,14 +101,24 @@ Then fold its palette into `docs/art/kaisha-palette.gpl`, keeping the eight `swa
 
 ## Tiles: floor, walls, windows
 
-Tiles define the grid; everything else sits on them. Midjourney won't hit 64×32 exactly, so make a texture you like and cut the diamonds in Aseprite.
+Tiles define the grid; everything else sits on them.
+
+**Floors are flat textures, not rooms.** The four floor prompts (the office carpet here, then the lounge carpet, wood and tatami) ask for a flat swatch seen from straight above. They leave out the isometric style words on purpose. Copy each block whole, parameters included, and add nothing in front of it. With "isometric", "dimetric" or "office" added, Midjourney draws a room instead of a floor.
+
+Make the 64×32 diamonds from the swatch in Aseprite:
+
+1. Downscale the swatch with nearest-neighbor and index it to `docs/art/kaisha-palette.gpl`.
+2. Crop an area: a plain one for variant A, one across a single seam for B. Scale it to 45×45.
+3. Rotate it 45°, then halve its height. That gives a 64×32 diamond with the seam running along the tile edge. Clean the seam into even 2:1 steps.
+
+The office carpet is nearly one color, so painting the diamonds straight in Aseprite (the base color plus a faint seam) works just as well.
 
 ### Office carpet
 
 **Export:** `tile_floor_carpet_a.png`, `tile_floor_carpet_b.png`, `tile_floor_carpet_c.png` · 64×32 each · cut three diamonds; paint B's faint seam and C's faint wear by hand
 
 ```text
-seamless office carpet tile texture, plain grey-blue, almost flat, faint square tile seams, seen from straight above, clean minimal pixel art, crisp square pixels, flat colors, restrained palette --tile --ar 1:1 --v 7 --style raw --stylize 25 --sref <SCENE_URL> --sw 200 --no text, letters, numbers, logo, watermark, noise, busy pattern, dithering, gradient, blur, 3d render, photo, painterly, depth of field
+top-down flat texture of plain grey-blue carpet tiles, square tiles in a straight grid with faint thin seams, almost one flat color, fills the whole image edge to edge, seen from straight above, simple pixel art, crisp square pixels, flat colors, restrained palette --tile --ar 1:1 --v 7 --style raw --stylize 25 --sref <SCENE_URL> --sw 50 --no text, letters, numbers, logo, watermark, room, wall, floor plan, furniture, desk, chair, door, window, plant, person, isometric, perspective, shadow, sky, stars, border, frame, noise, busy pattern, dithering, gradient, blur, 3d render, photo, painterly, depth of field
 ```
 
 ### Wall segments
@@ -131,6 +139,7 @@ one isometric office window for a wall facing left, shown three times side by si
 
 Accept when:
 
+- The carpet draft is a flat texture that fills the frame: no room, walls, furniture, sky or stars. If you get a room, check that you copied the whole block and added nothing in front of it. If it still happens, delete `--sref <SCENE_URL> --sw 50`.
 - Carpet tiles repeat seamlessly in a 6×6 test grid.
 - Walls meet the floor on the 2:1 line with no gaps.
 - Day, dusk and night share every frame pixel; only the glass changes (paste the frame in Aseprite).
@@ -532,7 +541,7 @@ Each bench is 2½ tiles long and seats three, one tile apart, on its front edge:
 **Export:** reference only → `docs/art/references/ref_floor2f_01_<desc>.png` · same 480×320 framing and 7 × 5 room as the office · upload it as `<LOUNGE_URL>`
 
 ```text
-isometric view of a small, quiet waiting room on the second floor of the same office, same room shape and camera: back corner at the top center, two walls and open front edges. Back-right wall: two tall windows onto a plain city skyline, two long wooden benches end to end beneath them, low backrests against the wall. Back-left wall: closed steel elevator doors in the back corner with a small blank plate above, a third long bench along the wall, then a slim water cooler and a navy drink vending machine near the front. Right side: a small wooden reception counter turned to face the room, and a low magazine rack further back along the right edge. Front: one potted plant. Open sage-green carpet in the middle. Three salarymen in navy suits dozing upright on the benches. Flat dark background outside the room. calm quiet room, few objects, plain warm walls, generous empty floor, clean minimal isometric pixel art, 2:1 dimetric projection, crisp square pixels, flat colors, simple shapes, clear silhouettes, selective 1-pixel dark outline, restrained palette of warm greige, grey-blue, honey wood, navy and white, soft even light from the top-left --ar 3:2 --v 7 --style raw --stylize 25 --sref <SCENE_URL> --sw 200 --no text, letters, numbers, logo, watermark, clutter, texture, dithering, gradient, blur, 3d render, photo, painterly, depth of field, ceiling, posters, television, shelves, red, orange
+isometric view of a small, quiet waiting room on the second floor of the same office, same room shape and camera: back corner at the top center, two walls and open front edges. Back-right wall: two tall windows onto a plain city skyline, two long wooden benches end to end beneath them, low backrests against the wall. Back-left wall: closed steel elevator doors in the back corner with a small blank plate above, a third long bench along the wall, then a slim water cooler and a navy drink vending machine near the front. Right side: a small wooden reception counter turned to face the room, and a low magazine rack further back along the right edge. Front: one potted plant. Open sage-green carpet in the middle. Three salarymen in navy suits dozing upright on the benches. Plain flat dark charcoal background outside the room, empty. calm quiet room, few objects, plain warm walls, generous empty floor, clean minimal isometric pixel art, 2:1 dimetric projection, crisp square pixels, flat colors, simple shapes, clear silhouettes, selective 1-pixel dark outline, restrained palette of warm greige, grey-blue, honey wood, navy and white, soft even light from the top-left --ar 3:2 --v 7 --style raw --stylize 25 --sref <SCENE_URL> --sw 200 --no text, letters, numbers, logo, watermark, clutter, stars, outer space, texture, dithering, gradient, blur, 3d render, photo, painterly, depth of field, ceiling, posters, television, shelves, red, orange
 ```
 
 Accept when:
@@ -544,10 +553,10 @@ Accept when:
 
 ### Lounge carpet
 
-**Export:** `tile_floor_lounge_a.png`, `tile_floor_lounge_b.png` · 64×32 each · cut two diamonds; paint B's faint seam by hand
+**Export:** `tile_floor_lounge_a.png`, `tile_floor_lounge_b.png` · 64×32 each · cut two diamonds as for the office carpet; paint B's faint seam by hand
 
 ```text
-seamless carpet tile texture, plain muted sage green, almost flat, faint square tile seams, seen from straight above, clean minimal pixel art, crisp square pixels, flat colors, restrained palette --tile --ar 1:1 --v 7 --style raw --stylize 25 --sref <LOUNGE_URL> --sw 200 --no text, letters, numbers, logo, watermark, noise, busy pattern, dithering, gradient, blur, 3d render, photo, painterly, depth of field, red, orange
+top-down flat texture of plain muted sage-green carpet tiles, square tiles in a straight grid with faint thin seams, almost one flat color, fills the whole image edge to edge, seen from straight above, simple pixel art, crisp square pixels, flat colors, restrained palette --tile --ar 1:1 --v 7 --style raw --stylize 25 --sref <LOUNGE_URL> --sw 50 --no text, letters, numbers, logo, watermark, room, wall, floor plan, furniture, bench, chair, door, window, plant, person, isometric, perspective, shadow, sky, stars, border, frame, noise, busy pattern, dithering, gradient, blur, 3d render, photo, painterly, depth of field, red, orange
 ```
 
 ### Tall lounge window: day, dusk, night
@@ -647,7 +656,7 @@ Not built: there is no 3F in the code yet. It would open when the 2F benches (ni
 **Export:** reference only → `docs/art/references/ref_floor3f_01_<desc>.png` · same 480×320 framing and 7 × 5 room · upload it as `<READING_URL>`
 
 ```text
-isometric view of a small, quiet reading room on the third floor of the same office, same room shape and camera: back corner at the top center, two walls and open front edges. Honey-wood floor. Back-right wall: two tall windows. Back-left wall: closed steel elevator doors in the back corner, then two tall plain bookshelves. Three deep navy armchairs, each with a small low table, along the walls. A raised tatami platform with three flat cushions at the back right. Two salarymen napping in armchairs. Soft evening light, open floor in the middle. Flat dark background outside the room. calm quiet room, few objects, plain warm walls, generous empty floor, clean minimal isometric pixel art, 2:1 dimetric projection, crisp square pixels, flat colors, simple shapes, clear silhouettes, selective 1-pixel dark outline, restrained palette of warm greige, grey-blue, honey wood, navy and white, soft even light from the top-left --ar 3:2 --v 7 --style raw --stylize 25 --sref <LOUNGE_URL> --sw 200 --no text, letters, numbers, logo, watermark, clutter, texture, dithering, gradient, blur, 3d render, photo, painterly, depth of field, ceiling, posters, lamps, plants, red, orange, green
+isometric view of a small, quiet reading room on the third floor of the same office, same room shape and camera: back corner at the top center, two walls and open front edges. Honey-wood floor. Back-right wall: two tall windows. Back-left wall: closed steel elevator doors in the back corner, then two tall plain bookshelves. Three deep navy armchairs, each with a small low table, along the walls. A raised tatami platform with three flat cushions at the back right. Two salarymen napping in armchairs. Soft evening light, open floor in the middle. Plain flat dark charcoal background outside the room, empty. calm quiet room, few objects, plain warm walls, generous empty floor, clean minimal isometric pixel art, 2:1 dimetric projection, crisp square pixels, flat colors, simple shapes, clear silhouettes, selective 1-pixel dark outline, restrained palette of warm greige, grey-blue, honey wood, navy and white, soft even light from the top-left --ar 3:2 --v 7 --style raw --stylize 25 --sref <LOUNGE_URL> --sw 200 --no text, letters, numbers, logo, watermark, clutter, stars, outer space, texture, dithering, gradient, blur, 3d render, photo, painterly, depth of field, ceiling, posters, lamps, plants, red, orange, green
 ```
 
 Accept when it has the same camera and room size as 2F and the office, and reads warmer and dimmer than 2F while staying clear.
@@ -657,7 +666,7 @@ Accept when it has the same camera and room size as 2F and the office, and reads
 **Export:** `tile_floor_wood_a.png` · 64×32
 
 ```text
-seamless floor texture of honey-wood boards, wide plain boards, almost flat, faint board seams, seen from straight above, clean minimal pixel art, crisp square pixels, flat colors, restrained palette --tile --ar 1:1 --v 7 --style raw --stylize 25 --sref <READING_URL> --sw 200 --no text, letters, numbers, logo, watermark, noise, busy pattern, wood grain, knots, dithering, gradient, blur, 3d render, photo, painterly, depth of field, red, orange, green
+top-down flat texture of plain honey-wood floorboards, wide boards in straight parallel rows with faint thin seams, almost one flat color, fills the whole image edge to edge, seen from straight above, simple pixel art, crisp square pixels, flat colors, restrained palette --tile --ar 1:1 --v 7 --style raw --stylize 25 --sref <READING_URL> --sw 50 --no text, letters, numbers, logo, watermark, room, wall, floor plan, furniture, armchair, table, door, window, plant, person, isometric, perspective, shadow, sky, stars, border, frame, noise, busy pattern, wood grain, knots, dithering, gradient, blur, 3d render, photo, painterly, depth of field, red, orange, green
 ```
 
 ### Tatami floor
@@ -665,7 +674,7 @@ seamless floor texture of honey-wood boards, wide plain boards, almost flat, fai
 **Export:** `tile_floor_tatami_a.png` · 64×32 · the border must line up across neighboring tiles
 
 ```text
-seamless floor texture of tatami mats with a dark cloth border, plain pale straw color, almost flat, seen from straight above, clean minimal pixel art, crisp square pixels, flat colors, restrained palette --tile --ar 1:1 --v 7 --style raw --stylize 25 --sref <READING_URL> --sw 200 --no text, letters, numbers, logo, watermark, noise, busy pattern, dithering, gradient, blur, 3d render, photo, painterly, depth of field, red, orange, green
+top-down flat texture of tatami mats, plain pale straw-colored mats with a thin dark cloth border, laid in a straight grid, almost flat, fills the whole image edge to edge, seen from straight above, simple pixel art, crisp square pixels, flat colors, restrained palette --tile --ar 1:1 --v 7 --style raw --stylize 25 --sref <READING_URL> --sw 50 --no text, letters, numbers, logo, watermark, room, wall, floor plan, furniture, cushion, table, door, window, plant, person, isometric, perspective, shadow, sky, stars, noise, busy pattern, dithering, gradient, blur, 3d render, photo, painterly, depth of field, red, orange, green
 ```
 
 ### Armchair and low table
