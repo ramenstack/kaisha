@@ -919,3 +919,16 @@
   - on exit, passed or failed, reopens that same `Kaisha.app` with `open -g`, with the run's temp `KAISHA_*` variables removed so it uses the real data.
 - **Docs:** the local-verify guide, and `verify.sh --help`.
 - **Verified:** the reopen happens on a failed run too. Kaisha was closed before the tests and reopened from `/Applications` afterwards, with none of the run's `KAISHA_*` variables in its environment.
+
+## 2026-12-01 — Midjourney floor prompts draw a floor, not a room
+- **Asked (Ian):** the office carpet prompt gave a whole office (walls, doors, orange desks, copiers, plants) floating on a starfield. It should be a flat carpet texture.
+- **Cause:**
+  - The prompts page showed the shared style words in a copy box headed "already in every prompt", so they got pasted in front of the carpet prompt.
+  - Those words ("isometric", "2:1 dimetric projection", "clear silhouettes", "selective 1-pixel dark outline", "soft even light"), together with "office" in the carpet prompt, describe a room.
+  - The floor prompts also leaned on the office concept as a style reference at `--sw 200`, and nothing in their `--no` ruled out a room.
+- **Changed (`docs/art/midjourney-prompts.md`):**
+  - The four floor prompts (office carpet, lounge carpet, wood, tatami) ask for a top-down flat texture that fills the frame and no longer say "office". Their `--no` adds room, walls, furniture, isometric, perspective, sky and stars, and their style reference drops to `--sw 50`.
+  - The style words and the negative list are shown as quotes without a copy button, marked "don't add them". "How to use" says to copy a block whole, parameters included, and add nothing.
+  - The Tiles section explains that floors are textures, not rooms, and gives the Aseprite steps from a flat swatch to a 64×32 diamond. The new acceptance check is "a flat texture, no room", with what to do if a room appears.
+  - The office, 2F and 3F concepts ask for a plain dark charcoal background and add `stars, outer space` to `--no`.
+- **Not verified:** the new prompts haven't been run in Midjourney here.
