@@ -30,15 +30,23 @@ final class OnboardingController: NSObject, NSWindowDelegate {
         let view = OnboardingView(
             store: store, onReviewEnhancedMode: { [weak self] in self?.openEnhancedMode() },
             onFinish: { [weak self] in self?.window?.close() })
-        let window = NSWindow(contentViewController: NSHostingController(rootView: view))
+        let hosting = NSHostingController(rootView: view)
+        let window = NSWindow(contentViewController: hosting)
         window.title = "Welcome to Kaisha"
         window.styleMask = [.titled, .closable]
         window.isReleasedWhenClosed = false
         window.delegate = self
+        // Size to the SwiftUI content before centering. Centered first, the window was still empty,
+        // so its corner landed mid-screen and it grew right and up to the menu bar.
+        window.setContentSize(hosting.view.fittingSize)
         window.center()
         self.window = window
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
+        // macOS 14+ may refuse `activate()` while you're working in another app, as when Kaisha is
+        // started in the background (at login, by an updater, by a UI test). The window would then
+        // open behind that app's windows, unseen: show it in front anyway, without taking the keyboard.
+        window.orderFrontRegardless()
     }
 
     func windowWillClose(_ notification: Notification) {

@@ -1027,3 +1027,29 @@
   - The card's call to action says checks count toward your plan.
   - The e2e check starts with checks off whatever your own Settings say.
 - **Not fixed, written down in ADR-0007:** `ProcessRunner` reads a child's whole output before cutting it to size. This predates the change and affects every process Kaisha runs.
+
+## 2026-12-02 — Onboarding UI tests: reliable while Ian works
+- **Asked:** make `testOnboardingRunsOnceAndRecordsCompletion` and `testOnboardingOpensEnhancedModeAndEnablesIt` reliable in the local gate. Both failed in `scripts/verify.sh --job macos` at 14:53 and passed on an immediate re-run.
+- **Cause**, from the failing run's result bundle, its screen recordings and the unified log:
+  - Kaisha is a menu bar app that XCTest launches in the background, and macOS 14+ refuses its `activate()` while you're using another app. The welcome window opened behind Ian's own windows: Firefox on the main display in one test, the Claude app on the left display in the other (he had just clicked it in the Dock).
+  - A UI-test click is a real mouse event. XCTest found another app's window over Next and ran its interruption handlers. Against Firefox that took 8 rounds of 10 s before it clicked anyway. In the other test, its alert handler started pressing buttons in Kaisha's menu bar window and failed with "Failed to get matching snapshot".
+  - Clicks by hand on the welcome window during the run then stepped through onboarding and closed it (`windows: []`).
+  - Not the cause: the notification permission prompt (none appeared), the display the window opened on, or stale snapshots (a symptom).
+  - Also found:
+    - the welcome window was never centered: `center()` ran before SwiftUI sized it, so it opened at x = −961 on a display spanning −1920…0, where centered is −1240;
+    - two sessions' gates ran at once at 15:07–15:12. Both launch the same `com.ianmapa.kaisha` and click the same screen, so each breaks the other's UI tests.
+- **Fixed:**
+  - App: the welcome window is sized before it's centered, and `orderFrontRegardless()` shows it in front even when activation is refused.
+  - UI tests:
+    - `click(_:in:)` brings Kaisha to the front again each round, up to 5 rounds, until the element is hittable, then clicks. It also clicks once Kaisha is in front and the element is only below a scroll view's fold: the click scrolls to it.
+    - An interruption monitor brings Kaisha forward when another app covers a click. It runs before XCTest's own handlers.
+    - Return and Enter in the link test now go to Kaisha, not to whichever app is in front, where the test checked nothing.
+  - `scripts/verify.sh`:
+    - one macOS app-test run at a time on this Mac: a run waits for `/tmp/kaisha-app-tests.lock`, up to 30 min, and clears a lock whose run died;
+    - it closes and reopens every open Kaisha, not only the first.
+- **Verified:**
+  - A scratch harness app (not committed) jumps in front of every screen 1.3, 3.3 and 5.3 s after each Kaisha launch. Before the fix, the Enhanced Mode test failed under it as on 2026-12-02. After, both tests pass.
+  - With the activation in `click` removed, the monitor alone handled each interruption in about 0.2 s.
+  - The lock was checked on its own: it takes a free lock, clears a dead run's lock, waits for a live one and takes it once it's released.
+  - `scripts/verify.sh --job macos` runs three times in a row before merging; the results are in the pull request.
+- **Still open:** clicking Kaisha's own windows or its menu bar icon during a run still breaks the UI tests. The local-verify guide says to leave them alone.

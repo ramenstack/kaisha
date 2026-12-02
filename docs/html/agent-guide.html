@@ -478,7 +478,7 @@ body { min-height: 100vh; }
 <li>Bridge and status line checks (the local gate runs both): <code>scripts/test-bridge-contract.sh &lt;Kaisha.app&gt;/Contents/Helpers/kaisha-bridge</code>, <code>scripts/test-statusline-wrapper.sh &lt;same&gt;</code>; end to end (isolated, Debug build): <code>scripts/e2e-check.sh &lt;Kaisha.app&gt;</code></li>
 <li>Docs: <code>scripts/build-docs.sh</code> (<code>--check</code> in CI); routine in the <code>kaisha-docs</code> skill</li>
 <li>Lint: <code>scripts/lint.sh</code> (SwiftLint + <code>swift format lint</code> over App, AppTests, UITests, Widget, Bridge, Packages)</li>
-<li>Local gate (<code>--job lint|macos|all</code>; refuses a branch behind main): <code>scripts/verify.sh</code>. <code>--job macos</code> is the only place the macOS checks run, and its pass is part of the merge gate (Merge rule). Guide: <code>docs/guides/local-verify.md</code></li>
+<li>Local gate (<code>--job lint|macos|all</code>; refuses a branch behind main; one macOS run at a time on this Mac, others wait on <code>/tmp/kaisha-app-tests.lock</code>): <code>scripts/verify.sh</code>. <code>--job macos</code> is the only place the macOS checks run, and its pass is part of the merge gate (Merge rule). Guide: <code>docs/guides/local-verify.md</code></li>
 <li>Live data check: <code>claude agents --json</code>, <code>ls ~/.claude/sessions/*.json</code></li>
 <li>Live desk/waiting-room check (isolated, Debug build): <code>scripts/desk-zones-check.sh &lt;Kaisha.app&gt; [renders-dir]</code></li>
 <li>Sprites: <code>scripts/check-sprites.sh</code> (art spec checks); placeholder frames: <code>python3 -I -B scripts/sprites/generate_placeholders.py</code></li>

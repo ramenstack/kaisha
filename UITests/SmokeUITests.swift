@@ -15,6 +15,19 @@ final class SmokeUITests: XCTestCase {
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
         try FileManager.default.createDirectory(
             at: claude.appending(path: "sessions"), withIntermediateDirectories: true)
+        // Backstop for `click`: when another app's window covers the element at the moment of the
+        // click, bring Kaisha forward. XCTest's own handlers otherwise spend 10 s a round on it and
+        // then click whatever is on top (Firefox, on 2026-12-02), or press buttons in Kaisha's menu
+        // bar window. XCTest calls monitors on the main thread, from inside the click.
+        addUIInterruptionMonitor(withDescription: "Another app is in front of Kaisha") { _ in
+            guard Thread.isMainThread else { return false }
+            return MainActor.assumeIsolated {
+                let app = XCUIApplication()  // the app under test, whichever launch it came from
+                guard app.state != .runningForeground else { return false }
+                app.activate()
+                return true
+            }
+        }
     }
 
     override func tearDownWithError() throws {
@@ -28,6 +41,33 @@ final class SmokeUITests: XCTestCase {
         return app
     }
 
+    /// A click is a real mouse event at the element's position, so the element must be on top.
+    /// The local check runs on Ian's Mac while he works, and macOS 14+ may refuse to activate an
+    /// app launched in the background meanwhile: Kaisha's windows then sit behind his browser or
+    /// Claude (both onboarding tests failed so on 2026-12-02). Bring Kaisha forward first, and
+    /// again each round: he can click back into his own app at any moment.
+    private func click(
+        _ element: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line
+    ) {
+        XCTAssertTrue(
+            element.waitForExistence(timeout: 10), "\(element) should exist; \(onScreen(app))", file: file, line: line)
+        for _ in 1...5 {
+            app.activate()
+            if waitUntilHittable(element, timeout: 2) { break }
+            // Not hittable with Kaisha in front: it's below a scroll view's fold (Settings' Enable
+            // button), and the click scrolls to it.
+            if app.state == .runningForeground { break }
+        }
+        element.click()  // still covered: the interruption monitor brings Kaisha forward
+    }
+
+    /// Keys go to the frontmost app: bring Kaisha forward, or Return lands in Ian's browser and
+    /// the test checks nothing.
+    private func typeKey(_ key: XCUIKeyboardKey, in app: XCUIApplication) {
+        app.activate()
+        app.typeKey(key, modifierFlags: [])
+    }
+
     nonisolated private var onboardingDone: URL { home.appending(path: "AppSupport/onboarding.json") }
 
     func testOnboardingRunsOnceAndRecordsCompletion() throws {
@@ -37,11 +77,11 @@ final class SmokeUITests: XCTestCase {
         let welcome = app.windows["Welcome to Kaisha"]
         XCTAssertTrue(welcome.waitForExistence(timeout: 15), "onboarding should open on first run")
         XCTAssertTrue(welcome.staticTexts["What Kaisha reads"].waitForExistence(timeout: 5))
-        welcome.buttons["Next"].click()
+        click(welcome.buttons["Next"], in: app)
         XCTAssertTrue(welcome.buttons["Review Enhanced Mode…"].waitForExistence(timeout: 5), onScreen(app))
-        welcome.buttons["Next"].click()
+        click(welcome.buttons["Next"], in: app)
         XCTAssertTrue(welcome.staticTexts["A few preferences"].waitForExistence(timeout: 5))
-        welcome.buttons["Open the Office"].click()
+        click(welcome.buttons["Open the Office"], in: app)
         XCTAssertTrue(welcome.waitForNonExistence(timeout: 5))
         XCTAssertTrue(FileManager.default.fileExists(atPath: onboardingDone.path))
         app.terminate()
@@ -82,10 +122,8 @@ final class SmokeUITests: XCTestCase {
         let app = launch(["KAISHA_PERF_PANEL": "hidden"])
         let welcome = app.windows["Welcome to Kaisha"]
         XCTAssertTrue(welcome.waitForExistence(timeout: 15))
-        welcome.buttons["Next"].click()
-        let review = welcome.buttons["Review Enhanced Mode…"]
-        XCTAssertTrue(review.waitForExistence(timeout: 5) && waitUntilHittable(review), onScreen(app))
-        review.click()
+        click(welcome.buttons["Next"], in: app)
+        click(welcome.buttons["Review Enhanced Mode…"], in: app)
         let enable = app.buttons["Enable Enhanced Mode"]
         XCTAssertTrue(enable.waitForExistence(timeout: 10), "Settings should open on Enhanced Mode; \(onScreen(app))")
         XCTAssertTrue(waitUntilEnabled(enable), "Enable should be available once the change preview loads")
@@ -95,7 +133,7 @@ final class SmokeUITests: XCTestCase {
         let target = app.staticTexts.matching(
             NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", folder, folder))
         XCTAssertTrue(target.firstMatch.waitForExistence(timeout: 5), "Enhanced Mode must target the temp root")
-        enable.click()
+        click(enable, in: app)
         XCTAssertTrue(app.buttons["Disable Enhanced Mode"].waitForExistence(timeout: 10), "Enhanced Mode should be on")
         let settings = try String(contentsOf: claude.appending(path: "settings.json"), encoding: .utf8)
         XCTAssertTrue(settings.contains("kaisha-bridge"), "hooks should be in the temp settings.json")
@@ -122,8 +160,8 @@ final class SmokeUITests: XCTestCase {
         let enable = app.buttons["Enable Enhanced Mode"]
         XCTAssertTrue(enable.waitForExistence(timeout: 10), "The link should open Enhanced Mode; \(onScreen(app))")
         XCTAssertTrue(waitUntilEnabled(enable))
-        app.typeKey(.return, modifierFlags: [])
-        app.typeKey(.enter, modifierFlags: [])
+        typeKey(.return, in: app)
+        typeKey(.enter, in: app)
         XCTAssertFalse(app.buttons["Disable Enhanced Mode"].waitForExistence(timeout: 3), "Return must not enable it")
         XCTAssertFalse(FileManager.default.fileExists(atPath: claude.appending(path: "settings.json").path))
         app.terminate()
