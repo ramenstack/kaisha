@@ -31,14 +31,27 @@ Kaisha backs up `settings.json` first, writes the change atomically, re-reads it
 
 ## If the Time card stays empty
 
-Plan limits come only from Claude Code's **status line**, and only **terminal sessions** run it: `claude` in any terminal, but not the desktop app and not `claude --bg`. The desktop app doesn't: in a live check on 2026-11-28, it never ran the status line while its sessions worked. Hooks still work there, so everything else in Kaisha does too.
+Plan limits come from two places:
+
+- **The status line.** Claude Code sends limits to Kaisha's status line wrapper as a **terminal session** replies: `claude` in any terminal, but not the desktop app and not `claude --bg`. The desktop app never runs the status line (checked 2026-11-28 and 2026-12-02). Hooks still work there, so everything else in Kaisha does too.
+- **Limit checks** ([ADR-0007](../adr/0007-plan-limits-from-a-headless-check.md)), for the desktop app. Turn them on in **Settings → Time card**, or with **Turn On Limit Checks** on the card. Kaisha then sends a small Claude Haiku request of its own and reads the limits from its reply:
+  - at most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes;
+  - never while a terminal session's status line keeps the card fresh;
+  - about 2,600 tokens each, which count toward your plan.
+
+  Checks don't need Enhanced Mode.
 
 | The Time card says | Why | Fix |
 |---|---|---|
-| "…only terminal sessions run, not the Desktop app. Send one message in a terminal session…" | No terminal session is open | Open `claude` in a terminal and send one message. The limits are account-wide, so one terminal session fills the card for every session |
-| "Waiting for a terminal session's next reply…" | A terminal session is open but hasn't replied since Kaisha started | Send it a message. The status line carries limits only after a session's first reply |
-| Still waiting after a reply | The status line carries limits only on Pro, Max and Ultra plans, not with API keys | Nothing to fix. Kaisha can't show limits Claude Code doesn't report |
-| **as of 14:05** above the bars | No status line for 15 minutes | Send a message in a terminal session to refresh it |
+| "…which the Desktop app doesn't run. Kaisha can check them…" with **Turn On Limit Checks** | No source: checks are off, and no terminal session was active in the last hour | Turn on limit checks, or send one message in a terminal session |
+| "Waiting for a terminal session's next reply…" | Checks are off; a terminal session was active in the last hour but hasn't replied since Kaisha started | Send it a message, or turn on limit checks |
+| "Kaisha checks plan limits while a session works…" | Checks are on, but no session has worked since Kaisha started | Open the menu (it asks for a check), or start working in a session |
+| "Couldn't check plan limits: Claude Code isn't logged in…" | The check's `claude` has no login | Run `claude` in a terminal and log in. Kaisha tries again in 15 minutes, backing off to every 4 hours |
+| "Couldn't check plan limits: The reply had no plan limits…" | Limits come only with Pro, Max and Ultra plans, not with API keys | Nothing to fix. Kaisha can't show limits Claude Code doesn't report |
+| "Checked 14:51" under the bars | The reading came from a limit check | Nothing to fix |
+| **as of 14:05** above the bars | No new reading for 15 minutes | Work in a session (checks run while one does) or send a message in a terminal session |
+
+**Diagnostics** shows **Plan-limit checks** with the last check or the reason it failed.
 
 ## Check what's installed
 

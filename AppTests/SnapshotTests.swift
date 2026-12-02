@@ -43,8 +43,8 @@ final class SnapshotTests: XCTestCase {
         let card = TimeCard.make(
             limits: nil, enhancedModeOn: false, now: Self.now, calendar: Self.utc,
             locale: Self.locale)
-        try await Snapshot.assert("time-card-off", size: CGSize(width: 340, height: 90)) {
-            TimeCardView(card: card).padding(10)
+        try await Snapshot.assert("time-card-off", size: CGSize(width: 340, height: 110)) {
+            TimeCardView(card: card, onTurnOnChecks: {}).padding(10)
         }
     }
 
@@ -52,7 +52,29 @@ final class SnapshotTests: XCTestCase {
         let card = TimeCard.make(
             limits: nil, enhancedModeOn: true, terminalSessionOpen: false, now: Self.now, calendar: Self.utc,
             locale: Self.locale)
-        try await Snapshot.assert("time-card-no-terminal", size: CGSize(width: 340, height: 100)) {
+        try await Snapshot.assert("time-card-no-terminal", size: CGSize(width: 340, height: 110)) {
+            TimeCardView(card: card, onTurnOnChecks: {}).padding(10)
+        }
+    }
+
+    /// A reading from a limit check (ADR-0007) says when it was checked.
+    func testTimeCardFromLimitCheck() async throws {
+        var limits = Self.limits
+        limits.source = .check
+        let card = TimeCard.make(
+            limits: limits, enhancedModeOn: false, terminalSessionOpen: false,
+            check: LimitsCheckStatus(enabled: true), now: Self.now, calendar: Self.utc, locale: Self.locale)
+        try await Snapshot.assert("time-card-checked", size: CGSize(width: 340, height: 165)) {
+            TimeCardView(card: card).padding(10)
+        }
+    }
+
+    func testTimeCardCheckFailed() async throws {
+        let card = TimeCard.make(
+            limits: nil, enhancedModeOn: false, terminalSessionOpen: false,
+            check: LimitsCheckStatus(enabled: true, lastError: "Claude Code isn't logged in"), now: Self.now,
+            calendar: Self.utc, locale: Self.locale)
+        try await Snapshot.assert("time-card-check-failed", size: CGSize(width: 340, height: 90)) {
             TimeCardView(card: card).padding(10)
         }
     }

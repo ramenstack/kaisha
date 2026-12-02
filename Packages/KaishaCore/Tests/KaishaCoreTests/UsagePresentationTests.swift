@@ -7,11 +7,13 @@ import Testing
 struct TimeCardTests {
     let posix = Locale(identifier: "en_GB")
 
-    func limits(five: Double?, week: Double?, captured: Date = .t0) -> PlanLimits {
+    func limits(
+        five: Double?, week: Double?, captured: Date = .t0, source: PlanLimits.Source = .statusLine
+    ) -> PlanLimits {
         PlanLimits(
             rootId: "default", capturedAt: captured,
             fiveHour: five.map { .init(usedPercentage: $0, resetsAt: .t0.plus(2 * 3600 + 14 * 60)) },
-            sevenDay: week.map { .init(usedPercentage: $0, resetsAt: .t0.plus(3 * 86400)) })
+            sevenDay: week.map { .init(usedPercentage: $0, resetsAt: .t0.plus(3 * 86400)) }, source: source)
     }
 
     @Test("bars, levels and countdowns")
@@ -50,32 +52,45 @@ struct TimeCardTests {
         #expect(reset.bars.first?.resetText == "reset")
     }
 
-    @Test("without limits: Enhanced Mode call to action, or waiting for data")
+    @Test("without limits: the way to get them, or waiting for data")
     func empty() {
-        #expect(TimeCard.make(limits: nil, enhancedModeOn: false, now: .t0).state == .enhancedModeOff)
+        #expect(TimeCard.make(limits: nil, enhancedModeOn: false, now: .t0).state == .noSource(enhancedModeOn: false))
         #expect(TimeCard.make(limits: nil, enhancedModeOn: true, now: .t0).state == .waitingForData)
     }
 
     enum Reading: Sendable { case none, windowsGone, bars }
+    enum Check: Sendable { case off, on, running, failed }
 
     struct StateCase: Sendable, CustomTestStringConvertible {
         let reading: Reading
         let enhanced: Bool
         let terminal: Bool
+        var check: Check = .off
         let expected: TimeCard.State
-        var testDescription: String { "\(reading), Enhanced \(enhanced), terminal \(terminal) → \(expected)" }
+        var testDescription: String {
+            "\(reading), Enhanced \(enhanced), terminal \(terminal), checks \(check) → \(expected)"
+        }
     }
 
     @Test(
         "which state the card shows",
         arguments: [
-            StateCase(reading: .none, enhanced: false, terminal: false, expected: .enhancedModeOff),
-            StateCase(reading: .none, enhanced: false, terminal: true, expected: .enhancedModeOff),
+            StateCase(reading: .none, enhanced: false, terminal: false, expected: .noSource(enhancedModeOn: false)),
+            StateCase(reading: .none, enhanced: false, terminal: true, expected: .noSource(enhancedModeOn: false)),
             StateCase(reading: .none, enhanced: true, terminal: true, expected: .waitingForData),
-            StateCase(reading: .none, enhanced: true, terminal: false, expected: .noTerminalSession),
-            StateCase(reading: .windowsGone, enhanced: true, terminal: false, expected: .noTerminalSession),
+            StateCase(reading: .none, enhanced: true, terminal: false, expected: .noSource(enhancedModeOn: true)),
+            StateCase(
+                reading: .windowsGone, enhanced: true, terminal: false, expected: .noSource(enhancedModeOn: true)),
             StateCase(reading: .windowsGone, enhanced: true, terminal: true, expected: .waitingForData),
             StateCase(reading: .bars, enhanced: true, terminal: false, expected: .available),
+            // Limit checks (ADR-0007) need neither Enhanced Mode nor a terminal session.
+            StateCase(reading: .none, enhanced: false, terminal: false, check: .on, expected: .waitingForCheck),
+            StateCase(reading: .none, enhanced: true, terminal: true, check: .on, expected: .waitingForCheck),
+            StateCase(reading: .none, enhanced: false, terminal: false, check: .running, expected: .checking),
+            StateCase(reading: .none, enhanced: false, terminal: false, check: .failed, expected: .checkFailed("Busy")),
+            StateCase(reading: .windowsGone, enhanced: false, terminal: false, check: .running, expected: .checking),
+            // An older reading stays on the card when a later check fails.
+            StateCase(reading: .bars, enhanced: false, terminal: false, check: .failed, expected: .available),
         ])
     func state(_ row: StateCase) {
         let reading: PlanLimits? =
@@ -84,10 +99,32 @@ struct TimeCardTests {
             case .windowsGone: limits(five: nil, week: nil)
             case .bars: limits(five: 40, week: 10)
             }
+        let check: LimitsCheckStatus =
+            switch row.check {
+            case .off: LimitsCheckStatus()
+            case .on: LimitsCheckStatus(enabled: true)
+            case .running: LimitsCheckStatus(enabled: true, running: true)
+            case .failed: LimitsCheckStatus(enabled: true, lastError: "Busy")
+            }
         let card = TimeCard.make(
-            limits: reading, enhancedModeOn: row.enhanced, terminalSessionOpen: row.terminal, now: .t0,
+            limits: reading, enhancedModeOn: row.enhanced, terminalSessionOpen: row.terminal, check: check, now: .t0,
             calendar: utc, locale: posix)
         #expect(card.state == row.expected)
+    }
+
+    @Test("a checked reading says when; a running check says so")
+    func footnotes() {
+        let on = LimitsCheckStatus(enabled: true)
+        func footnote(_ reading: PlanLimits, _ check: LimitsCheckStatus = LimitsCheckStatus(enabled: true)) -> String? {
+            TimeCard.make(limits: reading, enhancedModeOn: false, check: check, now: .t0, calendar: utc, locale: posix)
+                .footnote
+        }
+        #expect(footnote(limits(five: 30, week: 10, captured: .t0.plus(-60), source: .check), on) == "Checked 17:25")
+        let stale = limits(five: 30, week: 10, captured: .t0.plus(-20 * 60), source: .check)
+        #expect(footnote(stale) == "From a limit check")
+        #expect(footnote(limits(five: 30, week: 10)) == nil)
+        let running = LimitsCheckStatus(enabled: true, running: true)
+        #expect(footnote(limits(five: 30, week: 10), running) == "Checking plan limits…")
     }
 
     struct HostCase: Sendable, CustomTestStringConvertible {

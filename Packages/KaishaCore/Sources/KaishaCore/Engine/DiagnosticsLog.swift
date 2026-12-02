@@ -2,7 +2,7 @@ import Foundation
 
 /// One event, metadata only (PRD §11 `ActivityEvent`): never content, inputs, paths or names.
 public struct ActivityEvent: Sendable, Equatable, Identifiable {
-    public enum Source: String, Sendable { case registry, agents, hook, statusLine, transcript, github }
+    public enum Source: String, Sendable { case registry, agents, hook, statusLine, transcript, github, limitsCheck }
 
     public let id: Int
     public let at: Date

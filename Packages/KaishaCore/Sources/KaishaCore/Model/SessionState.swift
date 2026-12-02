@@ -94,4 +94,13 @@ public struct SessionState: Sendable, Equatable, Identifiable {
     /// (FR-14). Only interactive terminal sessions do: the desktop app never ran it in a live check
     /// (2026-11-28), and background sessions have no screen to draw it on.
     public var runsStatusLine: Bool { entrypoint == .cli && !isBackground }
+
+    /// Working or needing you now, or idle for less than `window`. A terminal session idle for days
+    /// won't reply soon, so it no longer counts as bringing plan limits; and only active sessions keep
+    /// plan-limit checks going (FR-14).
+    public func isActive(within window: TimeInterval, now: Date) -> Bool {
+        guard !isLeaving else { return false }
+        guard let idle = idleStartedAt else { return true }
+        return now.timeIntervalSince(idle) < window
+    }
 }

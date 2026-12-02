@@ -19,12 +19,17 @@ final class Store {
     /// Whether Kaisha's hooks and status line are installed (drives the time card's call to action).
     private(set) var enhancedModeInstalled = false
 
-    /// The time card for the current snapshot (FR-14). Plan limits come only from terminal sessions'
-    /// status lines, so the card says so when only desktop-app sessions are open.
+    /// The time card for the current snapshot (FR-14). Plan limits come from terminal sessions'
+    /// status lines or from limit checks (ADR-0007); with neither, the card offers the way to get them.
+    /// A terminal session counts only if it was active in the last hour: one idle for days won't reply.
     var timeCard: TimeCard {
-        TimeCard.make(
+        let now = snapshot.generatedAt
+        return TimeCard.make(
             limits: snapshot.limits, enhancedModeOn: enhancedModeInstalled,
-            terminalSessionOpen: snapshot.allSessions.contains(where: \.runsStatusLine), now: snapshot.generatedAt)
+            terminalSessionOpen: snapshot.allSessions.contains {
+                $0.runsStatusLine && $0.isActive(within: LimitsCheckSchedule.activeWindow, now: now)
+            },
+            check: snapshot.health.limitsCheck, now: now)
     }
     /// Name of the simulator timeline being replayed instead of live sessions (FR-30).
     private(set) var simulating: String?
@@ -37,6 +42,8 @@ final class Store {
         /// Hours in the waiting room before a session is removed from it (FR-32); 0 = never.
         static let waitingRoomRemoveHours = "office.waitingRoomRemoveHours"
         static let privacy = "office.toolTargetPrivacy"
+        /// Settings → Time card → "Check plan limits with a small Claude request" (ADR-0007); off by default.
+        static let limitsCheck = "limits.checkEnabled"
     }
 
     @ObservationIgnored private var pipeline: SessionPipeline?
@@ -108,11 +115,26 @@ final class Store {
         let privacy =
             UserDefaults.standard.string(forKey: Keys.privacy).flatMap(ToolTargetPrivacy.init(rawValue:))
             ?? .redacted
+        let limitsCheck = UserDefaults.standard.bool(forKey: Keys.limitsCheck)
         Task {
+            await pipeline.setLimitsCheckEnabled(limitsCheck)
             await pipeline.setPrivacy(privacy)
             await pipeline.setNapThreshold(minutes: minutes)
             await pipeline.setWaitingRoom(hours: waitingHours, removeAfterHours: removeHours)
         }
+    }
+
+    /// Settings → Time card, or the card's own button: plan-limit checks on or off (ADR-0007).
+    func setLimitsCheck(enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: Keys.limitsCheck)
+        guard let pipeline else { return }
+        Task { await pipeline.setLimitsCheckEnabled(enabled) }
+    }
+
+    /// The menu opened: a check if they're on and the reading is older than 5 minutes.
+    func requestLimitsCheck() {
+        guard let pipeline, simulating == nil else { return }
+        Task { await pipeline.requestLimitsCheck() }
     }
 
     /// Today's office report; nil while the simulator runs (it covers live sessions only).
@@ -232,6 +254,12 @@ final class Store {
                 "limits": snapshot.limits.map {
                     "5h \($0.fiveHour?.usedPercentage ?? -1) / 7d \($0.sevenDay?.usedPercentage ?? -1)"
                 } ?? "-",
+                "limitsSource": snapshot.limits?.source.rawValue ?? "-",
+                "limitsCheck": [
+                    "enabled": snapshot.health.limitsCheck.enabled,
+                    "running": snapshot.health.limitsCheck.running,
+                    "lastError": snapshot.health.limitsCheck.lastError ?? "-",
+                ],
                 "usage": [
                     "complete": usage.isComplete,
                     "backlogBytes": snapshot.health.transcriptBacklogBytes,

@@ -1,9 +1,12 @@
 import KaishaCore
 import SwiftUI
 
-/// Plan limits as an office time card (FR-14): 5-hour and weekly bars with reset countdowns.
+/// Plan limits as an office time card (FR-14): 5-hour and weekly bars with reset countdowns, or why
+/// there are none and how to get them (a limit check, ADR-0007, or a terminal session's status line).
 struct TimeCardView: View {
     let card: TimeCard
+    /// Turns plan-limit checks on (the card's own button); nil hides it.
+    var onTurnOnChecks: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -19,34 +22,52 @@ struct TimeCardView: View {
             switch card.state {
             case .available:
                 ForEach(card.bars, id: \.title) { bar in LimitBar(bar: bar) }
-            case .enhancedModeOff:
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Plan limits come from your status line, which needs Enhanced Mode.")
-                        .font(.caption).foregroundStyle(Theme.textMuted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button("Enable Enhanced Mode…") { SettingsRouter.shared.open(.enhanced) }
-                        .font(.caption)
-                        .buttonStyle(.link)
+                if let footnote = card.footnote {
+                    Text(footnote).font(.caption2.monospacedDigit()).foregroundStyle(Theme.textMuted)
                 }
+            case .noSource(let enhancedModeOn):
+                note(
+                    enhancedModeOn
+                        ? "Plan limits come from a terminal session's status line, which the Desktop app "
+                            + "doesn't run. Kaisha can check them with a small Claude request instead."
+                        : "Plan limits come from a terminal session's status line (Enhanced Mode), or from a "
+                            + "small Claude request Kaisha can send for you.")
+                HStack(spacing: 12) {
+                    if let onTurnOnChecks {
+                        Button("Turn On Limit Checks", action: onTurnOnChecks)
+                    }
+                    if !enhancedModeOn {
+                        Button("Enable Enhanced Mode…") { SettingsRouter.shared.open(.enhanced) }
+                    }
+                }
+                .font(.caption)
+                .buttonStyle(.link)
             case .waitingForData:
-                Text(
+                note(
                     "Waiting for a terminal session's next reply. Its status line brings plan limits "
-                        + "(Pro, Max and Ultra plans)."
+                        + "(Pro, Max and Ultra plans).")
+            case .checking:
+                note("Checking plan limits with a small Claude request…")
+            case .waitingForCheck:
+                note("Kaisha checks plan limits while a session works, at most every 15 minutes.")
+            case .checkFailed(let reason):
+                Label(
+                    "Couldn't check plan limits: \(reason). Kaisha tries again later.",
+                    systemImage: "exclamationmark.triangle"
                 )
-                .font(.caption).foregroundStyle(Theme.textMuted)
-                .fixedSize(horizontal: false, vertical: true)
-            case .noTerminalSession:
-                Text(
-                    "Plan limits come from the status line, which only terminal sessions run, not the "
-                        + "Desktop app. Send one message in a terminal session to fill this in."
-                )
-                .font(.caption).foregroundStyle(Theme.textMuted)
+                .font(.caption).foregroundStyle(Theme.warningText)
                 .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 6).fill(Theme.surfaceRaised))
         .overlay(RoundedRectangle(cornerRadius: 6).stroke(Theme.border))
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.caption).foregroundStyle(Theme.textMuted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

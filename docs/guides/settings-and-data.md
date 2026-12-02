@@ -36,6 +36,14 @@ The waiting-room settings are also in the Waiting Room window. See the [waiting 
 
 Updates are signed and notarized, and Kaisha contacts only its update feed. Development builds have no feed, so this section says updates are unavailable.
 
+### Time card
+
+| Setting | What it does |
+|---|---|
+| Check plan limits with a small Claude request | Off by default. For the desktop app, which never runs the status line: Kaisha sends one Claude Haiku request (about 2,600 tokens, counted toward your plan) and reads your 5-hour and weekly limits from its reply. At most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes. Skipped while a terminal session's status line keeps the card fresh. A failed check shows its reason here |
+
+Each check runs `claude -p` from Kaisha's `limits-check` folder with hooks off and nothing saved, so it never appears in the office or on the expense slip. Why and how: [ADR-0007](../adr/0007-plan-limits-from-a-headless-check.md).
+
 ### Alerts
 
 All off by default.
@@ -45,7 +53,7 @@ All off by default.
 | Notify when a session needs you | A notification for a permission prompt or a question |
 | Office sounds | A chime when a session needs you, and a hanko thump when a permission request is answered. **Play chime** and **Play hanko** preview them |
 | Notify when CI fails or changes are requested | For the PR of a session's branch (needs `gh`) |
-| Notify at 80% and 95% of plan limits | For the 5-hour and weekly limits (needs Enhanced Mode) |
+| Notify at 80% and 95% of plan limits | For the 5-hour and weekly limits (needs Enhanced Mode or limit checks) |
 
 With any notification on, a line under the toggles checks that macOS will actually show them:
 
@@ -86,7 +94,8 @@ The app's state:
 | `office-time.json` | Hours per state for the daily report |
 | `onboarding.json` | Whether you've seen the welcome |
 | `enhanced-mode.json` | Enhanced Mode's state |
-| `limits.json` | The latest plan limits from the status line |
+| `limits.json` | The latest plan limits, from the status line or a limit check, and which one |
+| `limits-check/` | The empty working folder of limit checks. Claude Code may also leave an empty `memory` folder for it under `~/.claude/projects/` |
 | `limit-alerts.json` | Which limit alerts have already fired |
 | `backups/` | Copies of your `settings.json` taken before Enhanced Mode changed it |
 
