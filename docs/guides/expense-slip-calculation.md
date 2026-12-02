@@ -66,7 +66,7 @@ The CLI can write the same response to a transcript several times. Kaisha counts
 | Key | `message.id` + `"|"` + `requestId` (an empty `requestId` if it has none) |
 | Scope | One transcript file. The same response in two files counts twice |
 | Memory | The last **128** keys per file, saved as 64-bit FNV-1a hashes |
-| Restarts | The keys are saved in `cursors.json`, so a relaunch doesn't recount. A file's cursor is kept until the file is 60 days old |
+| Restarts | The keys are saved with the totals in `usage.json`, so a relaunch doesn't recount. A file's cursor is kept until the file is 60 days old |
 | Which copy | The first. Later copies are skipped |
 
 Repeated copies of a response sit next to each other in a transcript, so 128 keys is enough.
@@ -151,13 +151,23 @@ Each counted response is added to three totals in the usage ledger.
 - **7 days** is today and the 6 days before it.
 - **Both** add up every Claude root.
 - **Midnight:** the totals are recomputed every 60 seconds, so Today moves to the new day within a minute of midnight.
-- **Model totals** cover the 7 days. They're grouped by the raw model id, so `claude-haiku-4-5` and `claude-haiku-4-5-20251001` are two lines.
+- **Model totals** cover the 7 days. They're grouped by the model's price-table id: the id normalized as in [step 3](#finding-the-price) (points 1–4), without a trailing date. So `claude-haiku-4-5`, `claude-haiku-4-5-20251001` and `us.anthropic.claude-haiku-4-5-v1:0` are one line. The daily totals keep the raw id.
 - **Session totals** cover all retained activity, not just today. A session busy for 3 days shows all 3 days on its line.
-- **Saved** in `usage-ledger.json` and `cursors.json` in Application Support, as JSON with mode 0600 and atomic writes. Kaisha writes them when something changed, at most every 10 seconds, and when it quits.
-- **If one of the two files is missing or broken:**
-  - the last 8 days and all session totals are cleared;
-  - the transcripts are read again.
-- **If both are missing,** Kaisha starts fresh.
+- **Saved** in one file, `usage.json` in Application Support: the totals and each transcript's cursor (where Kaisha stopped reading, and its last 128 keys) together, as JSON with mode 0600 and one atomic write. Kaisha writes it when something changed, at most every 10 seconds, and when it quits.
+- **After a crash** the totals and cursors are the ones saved together. The next launch reads on from those cursors, so whatever was read after the last save is read and counted once, again.
+- **If `usage.json` is missing or broken** (and the [two old files](#upgrading-from-the-two-old-files) aren't there), Kaisha starts fresh: it reads the last 8 days' transcripts again.
+
+### Upgrading from the two old files
+
+Builds before 2026-12-02 saved the totals in `usage-ledger.json` and the cursors in `cursors.json`, one after the other. The first launch of a newer build reads them, writes `usage.json` and deletes them.
+
+If one of the two is missing or broken, Kaisha rescans:
+1. It drops the cursors, so every transcript modified in the last 8 days is read again from its first byte.
+2. It clears the days after the day the 8 days start on, and every session total. The rescan counts them again in full: a response dated on one of those days sits in a file modified since.
+3. It keeps the day the 8 days start on and the days before it. Files modified before the 8 days aren't read again, so only the kept totals hold their responses.
+4. From then on, a response dated on a kept day adds to its session's total but not to the daily totals, which already have it. The ledger saves the first recounted day as `keptBefore`.
+
+With no old ledger there is nothing to keep, so the rescan counts every response it reads.
 
 ### Unpriced models
 
@@ -182,8 +192,9 @@ Sessions with no status line show the transcript estimate. That includes desktop
 | Part | Rule |
 |---|---|
 | **Today**, **7 days** | Cost and tokens from step 4 |
-| Model lines | The first 4 models by 7-day cost, then by tokens when costs tie. An unpriced model can appear, with `$0.00` |
-| Session lines | The first 6 sessions in the office by cost (seated, overflow and the waiting room), among those that have usage |
+| Model lines | The first 4 models by 7-day cost, then by tokens when costs tie, then by id. An unpriced model can appear, with `$0.00` |
+| Session lines | The first 6 sessions in the office by cost (seated, overflow and the waiting room), among those that have usage. Ties go by tokens, then name, then session id |
+| Line ids | Each line carries an id that's unique in its list: the model's id or the session's id. The panel keys its rows on it, so two lines with the same title still draw correctly |
 | Note | Always `API-equivalent estimate`, then `still counting recent transcripts` while Kaisha is catching up, then `N tokens from unpriced models` when the 7 days include any. The parts are joined with ` · ` |
 
 ### Formatting
@@ -191,8 +202,8 @@ Sessions with no status line show the transcript estimate. That includes desktop
 | What | Rule | Examples |
 |---|---|---|
 | Money | Rounded half up to the cent, US dollars, comma thousands. Above $0 but below $0.01 shows as `<$0.01` | `195.484385935` → `$195.48`; `0` → `$0.00`; `1234.5` → `$1,234.50` |
-| Tokens | Under 1,000 as is. Otherwise K, M or B, with no decimals from 100 up and one decimal below that. A trailing `.0` is dropped | `950`, `12.4K`, `304M`, `1.2B`, `2M` |
-| Model names | Drop `claude-` and a date, capitalize the family, then join the version parts with dots | `claude-opus-5-5` → Opus 5.5; `claude-haiku-4-5-20251001` → Haiku 4.5; `unknown` → Unknown |
+| Tokens | Under 1,000 as is. Otherwise K, M or B, with no decimals from 100 up and one decimal below that. A trailing `.0` is dropped. A count that would round to 1000 of one unit moves up to the next | `950`, `12.4K`, `304M`, `1.2B`, `2M`; `999,950` → `1M` |
+| Model names | Normalize the id as for the price lookup, drop `claude-` and a date, capitalize the family, then join the version parts with dots. Old-style ids put the version first, and anything after the version follows it | `claude-opus-5-5` → Opus 5.5; `claude-haiku-4-5-20251001` → Haiku 4.5; `claude-3-5-sonnet-20241022` → Sonnet 3.5; `claude-3-7-sonnet-latest` → Sonnet 3.7 latest; `unknown` → Unknown |
 
 ## 7. Catching up
 
@@ -251,14 +262,18 @@ The test fixture `transcripts/recent-1.jsonl` (Opus 5.5, no cache breakdown) cou
 These are how the code behaves today:
 - **Copies across files count twice.** If the same response is in two transcript files (a copied or resumed session), each file counts it once, so it counts twice in all.
 - **Truncated files:** a rewritten file is read again from the start, and only its last 128 responses are recognised, so older ones can be counted again.
-- **Rescans:** after a rescan (one usage file lost), responses dated more than 8 days ago that sit in recently modified files are added to days that weren't cleared, so they count twice.
-- **Saving:** the ledger is written before the cursors. A crash between the two writes would count the responses since the last save twice.
+- **Transcripts resumed after 60 days:** a file's cursor is dropped 60 days after its last change. If the session is resumed later, the file is read from the start and its older responses are added again to their days. Those days are 60 to 400 days back, so the slip, which shows 7 days, doesn't change; the session's own line is rebuilt from the file, so it's right.
+- **Kept days after a rescan:** a response dated on a kept day counts toward its session but never toward the daily totals, even if no file had counted it before (a transcript Kaisha had never seen). This only happens when upgrading from the two old files with one of them lost.
 - **Future dates:** a response dated in the future counts on that future day.
 - **Huge counts:** token counts have no upper limit, and a count near the 64-bit limit would stop the app.
-- **Ties:** model lines with the same cost and tokens come out in no fixed order.
-- **Duplicate names:** two raw ids with the same display name, such as `claude-haiku-4-5` and `claude-haiku-4-5-20251001`, both read "Haiku 4.5". The list then has two rows with one title, which SwiftUI can draw wrongly.
-- **Old-style ids** read oddly: `claude-3-5-sonnet-20241022` shows as "3 5.sonnet".
-- **Rounding at the boundary:** 999,950 tokens shows as `1000K`, not `1M`.
+
+Fixed on 2026-12-02 (each has a regression test in `UsageSavingTests.swift` or `UsagePresentationTests.swift`):
+- **Rescans** counted responses dated before the 8 days twice, and could drop part of the first day. The rescan now clears only the days it recounts in full, and keeps the rest out of reach ([Upgrading from the two old files](#upgrading-from-the-two-old-files)).
+- **Saving** wrote the ledger before the cursors, so a crash between the two writes counted the last few seconds twice. Both are now one file, written at once.
+- **Ties:** model lines with the same cost and tokens came out in no fixed order. They now go by id.
+- **Duplicate names:** `claude-haiku-4-5` and `claude-haiku-4-5-20251001` were two lines, both "Haiku 4.5", and the panel keyed rows on the title. They're one line now, and rows key on a unique id.
+- **Old-style ids** read "3 5.sonnet"; now "Sonnet 3.5".
+- **Rounding at the boundary:** 999,950 tokens read `1000K`; now `1M`.
 
 ## 10. Where it lives in the code
 
@@ -267,15 +282,15 @@ These are how the code behaves today:
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift` | Parses a transcript line: which lines count, the usage fields, the cache-write split, fast mode, the dedup key |
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptReader.swift` | A file's cursor and its last 128 keys |
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptTailer.swift`, `TranscriptTailer+Types.swift` | Finds the files, the 8-day window, the 2 MB/s budget, what's read first, rewritten files |
-| `Packages/KaishaCore/Sources/KaishaCore/Engine/PriceTable.swift` | Normalizing ids, the lookup, the formula, loading and checking your own table |
+| `Packages/KaishaCore/Sources/KaishaCore/Engine/PriceTable.swift` | Normalizing ids, the id model lines group by (`canonicalId`), the lookup, the formula, loading and checking your own table |
 | `App/Resources/PriceTable.json` | The bundled prices |
-| `Packages/KaishaCore/Sources/KaishaCore/Engine/UsageLedger.swift` | Daily and session totals, Today and 7 days, retention, the status line cost |
-| `Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift` | Loading, saving and rescanning the ledger and cursors |
+| `Packages/KaishaCore/Sources/KaishaCore/Engine/UsageLedger.swift` | Daily and session totals, Today and 7 days, model lines and their order, retention, a rescan's kept days, the status line cost |
+| `Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift` | Loading and saving the ledger and cursors in `usage.json`, upgrading from the two old files, rescanning |
 | `Packages/KaishaCore/Sources/KaishaCore/Model/Usage.swift` | Token counts, totals, unpriced tokens, `displayCostUSD` |
 | `Packages/KaishaCore/Sources/KaishaCore/Model/IngestEvent.swift` | Reads `cost.total_cost_usd` from the status line |
 | `Packages/KaishaCore/Sources/KaishaCore/Presentation/UsagePresentation.swift` | `ExpenseSlip.make`: the lines, the note and the formatting |
 | `App/Usage/ExpenseSlipView.swift` | The panel in the menu |
 | `Packages/KaishaCore/Sources/KaishaCore/Report/OfficeReport.swift` | The daily report's cost: 4 decimals in the CSV, 2 in Markdown |
-| `Packages/KaishaCore/Tests/KaishaCoreTests/UsageTests.swift`, `UsagePresentationTests.swift`, `TranscriptTests.swift` | The tests that pin these rules |
+| `Packages/KaishaCore/Tests/KaishaCoreTests/UsageTests.swift`, `UsageSavingTests.swift`, `UsagePresentationTests.swift`, `TranscriptTests.swift` | The tests that pin these rules |
 
 Requirement: PRD **FR-15**.

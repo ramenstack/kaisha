@@ -545,8 +545,7 @@ body { min-height: 100vh; }
 <thead><tr><th>File</th><th>Holds</th></tr></thead>
 <tbody>
 <tr><td><code>desks.json</code></td><td>Which session sits at which desk</td></tr>
-<tr><td><code>usage-ledger.json</code></td><td>Token counts for the expense slip (8 days)</td></tr>
-<tr><td><code>cursors.json</code></td><td>How far Kaisha has read each transcript</td></tr>
+<tr><td><code>usage.json</code></td><td>Token counts and costs for the expense slip (daily totals for 400 days, sessions for 8), and how far Kaisha has read each transcript. Builds before 2026-12-02 kept these in <code>usage-ledger.json</code> and <code>cursors.json</code>; the first launch of a newer build replaces them</td></tr>
 <tr><td><code>office-time.json</code></td><td>Hours per state for the daily report</td></tr>
 <tr><td><code>onboarding.json</code></td><td>Whether you've seen the welcome</td></tr>
 <tr><td><code>enhanced-mode.json</code></td><td>Enhanced Mode's state</td></tr>

@@ -631,7 +631,7 @@ kaisha/
 ## 11. Data Model
 
 Storage:
-- `~/Library/Application Support/Kaisha/`: `desks.json`, `usage-ledger.json`, `cursors.json`, `office-time.json`, `onboarding.json`, `enhanced-mode.json`, `limits.json`, `limit-alerts.json` and `backups/` (plus `debug-state.json` in Debug builds).
+- `~/Library/Application Support/Kaisha/`: `desks.json`, `usage.json` (the usage ledger and transcript cursors, saved together), `office-time.json`, `onboarding.json`, `enhanced-mode.json`, `limits.json`, `limit-alerts.json` and `backups/` (plus `debug-state.json` in Debug builds).
 - `~/.kaisha/`: `bin/`, `run/ingest.sock` and `original-statusline`.
 - The App Group container: `snapshot.json`.
 - UserDefaults for settings (there is no `config.json`): `office.*` keys (nap threshold, waiting-room hours, tool-target privacy, aliases, desk pins), `panel.*` keys, `alerts.*` keys, `limitAlertsEnabled` and `updates.beta`.
@@ -646,12 +646,12 @@ Usage and limit records carry `rootId`, the local equivalent of tenant scoping. 
 | `DeskAssignment` (persisted, `desks.json`) | `sessionId`, `deskIndex: Int`, `pinned: Bool`, `assignedAt: Date`, `lastSeenAt: Date` | Unique `sessionId`; unique `deskIndex` among live | Internal (aliases and pins are settings) |
 | `ActivityEvent` (in-memory ring, 200) | `id: UUID`, `rootId`, `sessionId`, `source: enum`, `kind: String`, `toolName: String?`, `at: Date` | Per session | Internal (no content) |
 | `UsageSnapshot` (persisted, `limits.json`, latest per root) | `rootId`, `capturedAt: Date`, `fiveHour: {usedPct: Double, resetsAt: Date}`, `sevenDay: {usedPct, resetsAt}` | Latest wins | Internal |
-| `DailyUsage` (persisted, `usage-ledger.json`, 400 days) | `rootId`, `date: String (YYYY-MM-DD)`, `model: String`, `inputTokens, outputTokens, cacheCreationTokens, cacheReadTokens: Int64`, `estCostUSD: Decimal` | Unique `(rootId, date, model)` | Internal |
-| `TranscriptCursor` (persisted, `cursors.json`) | `path: String`, `inode: UInt64`, `offset: UInt64`, `recentMessageKeys: [String]` (≤ 512, for dedup) | Unique `path` | Sensitive-internal (path) |
+| `DailyUsage` (persisted, `usage.json`, 400 days) | `rootId`, `date: String (YYYY-MM-DD)`, `model: String`, `inputTokens, outputTokens, cacheCreationTokens, cacheReadTokens: Int64`, `estCostUSD: Decimal` | Unique `(rootId, date, model)` | Internal |
+| `TranscriptCursor` (persisted, `usage.json`, with the ledger) | `path: String`, `inode: UInt64`, `offset: UInt64`, `recentMessageKeys: [String]` (≤ 128 64-bit FNV-1a hashes, for dedup) | Unique `path` | Sensitive-internal (path) |
 | `PRStatus` | `number: Int`, `url: URL`, `title: String`, `state`, `isDraft`, `ci: pending\|passing\|failing\|none`, `review: required\|approved\|changesRequested\|none`, `checkedAt: Date` | Session 1→0..1 | **Sensitive** (title) |
 | `Settings` (UserDefaults) | `office.napMinutes`, `office.waitingRoomHours`, `office.waitingRoomRemoveHours`, `office.toolTargetPrivacy: off\|redacted\|full`, `office.aliases`, `office.deskPins`; `panel.scale`, `panel.opacity`, `panel.alwaysOnTop`, `panel.clickThrough` (AppKit saves the frame); `alerts.notifyNeedsYou`, `alerts.notifyPR`, `alerts.sound`, `limitAlertsEnabled`; `updates.beta` | One per user | Sensitive (aliases) |
 | `EnhancedModeState` (`enhanced-mode.json`; the command also in `~/.kaisha/original-statusline` for the wrapper) | `installedAt: Date`, `originalStatusLine: String?` (the user's `statusLine` object as JSON), `lastBackup: String?` | Present only while Enhanced Mode is on | Sensitive-internal (original command) |
-| `SessionDayUsage` (persisted in `usage-ledger.json`, 8 days) | `sessionId`, `date: String (YYYY-MM-DD)`, tokens and `estCostUSD` | Unique `(sessionId, date)`; feeds the daily office report | Internal (no content) |
+| `SessionDayUsage` (persisted in `usage.json`, 8 days) | `sessionId`, `date: String (YYYY-MM-DD)`, tokens and `estCostUSD` | Unique `(sessionId, date)`; feeds the daily office report | Internal (no content) |
 | `OfficeTimeDay` (persisted, `office-time.json`, 35 days) | `date`, `sessionId`, `name (≤ 80)`, `project (≤ 80)`, `gitBranch?`, `firstSeen`, `lastSeen`, seconds per bucket (working, needsYou, waitingOnPR, idle, blocked) | Unique `(date, sessionId)`; observed only while Kaisha runs | Internal (labels, no content) |
 | `WidgetSnapshot` (App Group) | `schema: 1`, `generatedAt`, `needsYou: Int`, `desks: [{deskIndex, label (≤14), activityCode, since}]`, `usage: {fiveHourPct, fiveHourResetsAt, sevenDayPct, sevenDayResetsAt, todayCostUSD}` | — | Sensitive (labels); **no paths, no targets** |
 

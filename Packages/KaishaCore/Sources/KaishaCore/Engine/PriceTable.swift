@@ -56,11 +56,14 @@ public struct PriceTable: Sendable, Equatable {
         let id = Self.normalize(model)
         if let exact = models[id] { return exact }
         // Only a trailing date suffix may be dropped, so an unknown `claude-opus-5-7` never borrows `claude-opus-5`.
-        if let dash = id.lastIndex(of: "-") {
-            let suffix = id[id.index(after: dash)...]
-            if suffix.count == 8, suffix.allSatisfy(\.isASCIIDigit) { return models[String(id[..<dash])] }
-        }
-        return nil
+        let undated = Self.dropDate(id)
+        return undated == id ? nil : models[undated]
+    }
+
+    /// The id a model is grouped under: normalized, without a trailing date, so `claude-haiku-4-5` and
+    /// `claude-haiku-4-5-20251001` are one model.
+    public static func canonicalId(_ model: String) -> String {
+        dropDate(normalize(model))
     }
 
     /// Estimated cost in USD, or nil when the model is unknown.
@@ -83,6 +86,13 @@ public struct PriceTable: Sendable, Equatable {
         if let at = id.firstIndex(where: { $0 == "@" || $0 == ":" }) { id = String(id[..<at]) }
         if let version = id.range(of: #"-v\d+$"#, options: .regularExpression) { id.removeSubrange(version) }
         return id
+    }
+
+    /// Drops a trailing `-` + 8-digit date (`-20251001`); anything else is left as is.
+    private static func dropDate(_ id: String) -> String {
+        guard let dash = id.lastIndex(of: "-") else { return id }
+        let suffix = id[id.index(after: dash)...]
+        return suffix.count == 8 && suffix.allSatisfy(\.isASCIIDigit) ? String(id[..<dash]) : id
     }
 }
 

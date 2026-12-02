@@ -19,6 +19,9 @@ public struct UsageLedger: Sendable, Equatable {
     public private(set) var days: [DayKey: UsageTotals] = [:]
     public private(set) var sessions: [String: SessionUsage] = [:]
     public private(set) var sessionDays: [SessionDayKey: UsageTotals] = [:]
+    /// Set by a rescan (`resetWindow`): the days before this one (`YYYY-MM-DD`) were kept, so a response
+    /// dated on them was already counted and only adds to its session's all-time total.
+    public private(set) var keptBefore: String?
 
     public static let retentionDays = 400
     public static let sessionRetention: TimeInterval = 8 * 24 * 3600
@@ -29,9 +32,11 @@ public struct UsageLedger: Sendable, Equatable {
     public mutating func apply(_ delta: UsageDelta, prices: PriceTable, calendar: Calendar) {
         let cost = prices.cost(of: delta.tokens, model: delta.model, fast: delta.isFast)
         let key = DayKey(rootId: delta.rootId, date: Self.dayString(delta.at, calendar: calendar), model: delta.model)
-        days[key, default: .zero].add(delta.tokens, cost: cost)
-        sessionDays[SessionDayKey(sessionId: delta.sessionId, date: key.date), default: .zero]
-            .add(delta.tokens, cost: cost)
+        if keptBefore.map({ key.date >= $0 }) ?? true {
+            days[key, default: .zero].add(delta.tokens, cost: cost)
+            sessionDays[SessionDayKey(sessionId: delta.sessionId, date: key.date), default: .zero]
+                .add(delta.tokens, cost: cost)
+        }
 
         var session = sessions[delta.sessionId] ?? SessionUsage(lastSeenAt: delta.at)
         session.totals.add(delta.tokens, cost: cost)
@@ -59,11 +64,18 @@ public struct UsageLedger: Sendable, Equatable {
         var byModel: [String: UsageTotals] = [:]
         for (key, totals) in days where week.contains(key.date) {
             summary.last7Days.add(totals)
-            byModel[key.model, default: .zero].add(totals)
+            // One line per model however the transcripts spell it (with or without a date, provider prefix).
+            byModel[PriceTable.canonicalId(key.model), default: .zero].add(totals)
             if key.date == today { summary.today.add(totals) }
         }
         summary.byModel = byModel.map { UsageSummary.ModelUsage(model: $0.key, totals: $0.value) }
-            .sorted { ($0.totals.costUSD, $0.totals.tokens.total) > ($1.totals.costUSD, $1.totals.tokens.total) }
+            .sorted { lhs, rhs in
+                if lhs.totals.costUSD != rhs.totals.costUSD { return lhs.totals.costUSD > rhs.totals.costUSD }
+                if lhs.totals.tokens.total != rhs.totals.tokens.total {
+                    return lhs.totals.tokens.total > rhs.totals.tokens.total
+                }
+                return lhs.model < rhs.model
+            }
         return summary
     }
 
@@ -90,12 +102,18 @@ public struct UsageLedger: Sendable, Equatable {
         sessions = sessions.filter { now.timeIntervalSince($0.value.lastSeenAt) <= Self.sessionRetention }
     }
 
-    /// Forgets everything that a transcript rescan will recount (used when cursors were lost).
+    /// Forgets what a transcript rescan will recount (used when cursors were lost). The rescan reads
+    /// every file modified since `start` from its first byte, so every day after `start`'s day is
+    /// recounted in full: those days are cleared. `start`'s day and the days before it are kept, and
+    /// from now on responses dated on them don't add to them again (`keptBefore`). Session totals are
+    /// cleared and rebuilt from the rescan.
     public mutating func resetWindow(since start: Date, calendar: Calendar) {
-        let cutoff = Self.dayString(start, calendar: calendar)
+        let firstRecounted = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: start)) ?? start
+        let cutoff = Self.dayString(firstRecounted, calendar: calendar)
         days = days.filter { $0.key.date < cutoff }
         sessionDays = sessionDays.filter { $0.key.date < cutoff }
         sessions = [:]
+        keptBefore = max(keptBefore ?? cutoff, cutoff)
     }
 
     public static func dayString(_ date: Date, calendar: Calendar) -> String {
@@ -123,7 +141,7 @@ extension UsageLedger: Codable {
         var totals: UsageTotals
     }
 
-    private enum CodingKeys: String, CodingKey { case schema, days, sessions, sessionDays }
+    private enum CodingKeys: String, CodingKey { case schema, days, sessions, sessionDays, keptBefore }
 
     public init(from decoder: any Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -148,6 +166,7 @@ extension UsageLedger: Codable {
                 merged.add(rhs)
                 return merged
             })
+        keptBefore = try container.decodeIfPresent(String.self, forKey: .keptBefore)
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -164,5 +183,6 @@ extension UsageLedger: Codable {
         }
         .sorted { ($0.date, $0.sessionId) < ($1.date, $1.sessionId) }
         try container.encode(sessionRows, forKey: .sessionDays)
+        try container.encodeIfPresent(keptBefore, forKey: .keptBefore)
     }
 }
