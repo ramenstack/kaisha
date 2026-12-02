@@ -146,9 +146,86 @@ struct ExpenseSlipTests {
         let slip = ExpenseSlip.make(usage: summary, sessions: [session])
         #expect(slip.today == .init(title: "Today", cost: "$4.00", tokens: "2M"))
         #expect(slip.models.first?.title == "Opus 5.5")
-        #expect(slip.sessions == [.init(title: "Alpha", cost: "$4.00", tokens: "2M")])
+        #expect(slip.sessions == [.init(id: "s-aaaaaa01", title: "Alpha", cost: "$4.00", tokens: "2M")])
         #expect(
             slip.note == "API-equivalent estimate · still counting recent transcripts · 1M tokens from unpriced models")
+    }
+
+    @Test(
+        "token counts round to the nearest unit and roll over at 1000",
+        arguments: [
+            (950, "950"), (1000, "1K"), (12_400, "12.4K"), (999_499, "999K"), (999_950, "1M"), (1_000_000, "1M"),
+            (2_000_000, "2M"), (304_355_484, "304M"), (999_950_000, "1B"), (1_200_000_000, "1.2B"),
+            (1_500_000_000_000, "1500B"),
+        ] as [(Int64, String)])
+    func tokenRounding(value: Int64, expected: String) {
+        #expect(ExpenseSlip.tokens(value) == expected)
+    }
+
+    @Test(
+        "model names, current and old-style ids",
+        arguments: [
+            ("claude-opus-5-5", "Opus 5.5"), ("claude-haiku-4-5-20251001", "Haiku 4.5"), ("claude-fable-5", "Fable 5"),
+            ("unknown", "Unknown"), ("mystery-1", "Mystery 1"), ("CLAUDE-SONNET-5-5", "Sonnet 5.5"),
+            ("claude-opus-4-5@20251101", "Opus 4.5"), ("claude-3-5-sonnet-20241022", "Sonnet 3.5"),
+            ("claude-3-opus-20240229", "Opus 3"), ("claude-3-7-sonnet-latest", "Sonnet 3.7 latest"),
+            ("us.anthropic.claude-3-5-haiku-20241022-v1:0", "Haiku 3.5"), ("claude-2.1", "Claude 2.1"),
+        ])
+    func modelNames(id: String, expected: String) {
+        #expect(ExpenseSlip.modelName(id) == expected)
+    }
+
+    @Test("one line per model, however the transcripts spell its id")
+    func oneLinePerModel() throws {
+        var ledger = UsageLedger()
+        let prices = try PriceTable.shipped()
+        for (key, model) in [
+            ("a", "claude-haiku-4-5"), ("b", "claude-haiku-4-5-20251001"), ("c", "us.anthropic.claude-haiku-4-5-v1:0"),
+        ] {
+            ledger.apply(delta(key, model: model), prices: prices, calendar: utc)
+        }
+        let summary = ledger.summary(now: .t0, calendar: utc, isComplete: true)
+        #expect(summary.byModel.map(\.model) == ["claude-haiku-4-5"])
+        #expect(summary.byModel.first?.totals.tokens.input == 3_000_000)
+        #expect(summary.byModel.first?.totals.costUSD == 3)
+        let slip = ExpenseSlip.make(usage: summary, sessions: [])
+        #expect(slip.models == [.init(id: "claude-haiku-4-5", title: "Haiku 4.5", cost: "$3.00", tokens: "3M")])
+    }
+
+    @Test(
+        "model lines with the same cost and tokens come out by id, in any insertion order",
+        arguments: [
+            ["claude-sonnet-4-6", "claude-sonnet-4-5", "mystery-b", "mystery-a"],
+            ["mystery-a", "claude-sonnet-4-5", "mystery-b", "claude-sonnet-4-6"],
+            ["mystery-b", "claude-sonnet-4-6", "mystery-a", "claude-sonnet-4-5"],
+        ])
+    func modelTies(insertionOrder: [String]) throws {
+        var ledger = UsageLedger()
+        let prices = try PriceTable.shipped()
+        for model in insertionOrder { ledger.apply(delta(model, model: model), prices: prices, calendar: utc) }
+        let summary = ledger.summary(now: .t0, calendar: utc, isComplete: true)
+        // Sonnet 4.5 and 4.6 cost the same ($3 a million input); the unpriced pair ties at $0.
+        #expect(summary.byModel.map(\.model) == ["claude-sonnet-4-5", "claude-sonnet-4-6", "mystery-a", "mystery-b"])
+    }
+
+    @Test("session lines have unique ids even when names repeat, and ties come out by name, then id")
+    func sessionLines() throws {
+        var ledger = UsageLedger()
+        let prices = try PriceTable.shipped()
+        let ids = ["s-cccccc03", "s-aaaaaa01", "s-bbbbbb02", "s-dddddd04"]
+        for id in ids { ledger.apply(delta(id, session: id), prices: prices, calendar: utc) }
+        let summary = ledger.summary(now: .t0, calendar: utc, isComplete: true)
+        let names = ["s-aaaaaa01": "Same", "s-bbbbbb02": "Same", "s-cccccc03": "Alpha", "s-dddddd04": "Same"]
+        let sessions = ids.map { id in
+            var session = SessionState(
+                id: id, rootId: "default", name: names[id] ?? "", cwd: "/p", entrypoint: .cli, activity: .idle,
+                now: .t0)
+            session.usage = summary.bySession[id]
+            return session
+        }
+        let slip = ExpenseSlip.make(usage: summary, sessions: sessions)
+        #expect(slip.sessions.map(\.id) == ["s-cccccc03", "s-aaaaaa01", "s-bbbbbb02", "s-dddddd04"])
+        #expect(Set(slip.sessions.map(\.id)).count == slip.sessions.count)
     }
 }
 

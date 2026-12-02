@@ -21,11 +21,11 @@ struct ExpenseSlipView: View {
             }
             if !slip.models.isEmpty {
                 Divider()
-                ForEach(slip.models, id: \.title) { line in row(line) }
+                ForEach(slip.models) { line in row(line) }
             }
             if showsSessions, !slip.sessions.isEmpty {
                 Divider()
-                ForEach(slip.sessions, id: \.title) { line in row(line) }
+                ForEach(slip.sessions) { line in row(line) }
             }
             Text(slip.note).font(.caption2).foregroundStyle(Theme.textMuted)
         }

@@ -81,8 +81,7 @@ The app's state:
 | File | Holds |
 |---|---|
 | `desks.json` | Which session sits at which desk |
-| `usage-ledger.json` | Token counts for the expense slip (8 days) |
-| `cursors.json` | How far Kaisha has read each transcript |
+| `usage.json` | Token counts and costs for the expense slip (daily totals for 400 days, sessions for 8), and how far Kaisha has read each transcript. Builds before 2026-12-02 kept these in `usage-ledger.json` and `cursors.json`; the first launch of a newer build replaces them |
 | `office-time.json` | Hours per state for the daily report |
 | `onboarding.json` | Whether you've seen the welcome |
 | `enhanced-mode.json` | Enhanced Mode's state |

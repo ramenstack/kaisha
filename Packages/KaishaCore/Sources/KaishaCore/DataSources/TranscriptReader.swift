@@ -8,7 +8,7 @@ public struct TranscriptCursor: Codable, Sendable, Equatable {
     public var recentMessageKeys: [String]
 
     /// Repeated records of one response are adjacent, so a short window suffices; it also keeps
-    /// `cursors.json` small enough to rewrite every few seconds.
+    /// `usage.json` small enough to rewrite every few seconds.
     public static let maxKeys = 128
 
     public init(inode: UInt64, offset: UInt64 = 0, recentMessageKeys: [String] = []) {

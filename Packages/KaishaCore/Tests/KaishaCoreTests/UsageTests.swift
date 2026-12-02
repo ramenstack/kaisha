@@ -176,34 +176,23 @@ struct UsageEngineTests {
         return batch
     }
 
-    @Test("persists ledger and cursors together (0600) and reloads them")
+    @Test("persists ledger and cursors together in one file (0600) and reloads them")
     func persistence() async throws {
         let temp = try TempDirectory()
         let engine = UsageEngine(appSupport: temp.url, prices: try PriceTable.shipped(), calendar: utc, now: .t0)
         await engine.apply(batch([delta("a")], cursor: ("/t.jsonl", TranscriptCursor(inode: 1, offset: 42))), now: .t0)
         await engine.flush(now: .t0, force: true)
 
-        let attributes = try FileManager.default.attributesOfItem(
-            atPath: temp.url.appending(path: "usage-ledger.json").path)
+        let attributes = try FileManager.default.attributesOfItem(atPath: temp.url.appending(path: "usage.json").path)
         #expect((attributes[.posixPermissions] as? NSNumber)?.intValue == 0o600)
+        for legacy in ["usage-ledger.json", "cursors.json"] {
+            #expect(!FileManager.default.fileExists(atPath: temp.url.appending(path: legacy).path))
+        }
 
         let reloaded = UsageEngine(appSupport: temp.url, prices: try PriceTable.shipped(), calendar: utc, now: .t0)
         #expect(reloaded.initialCursors["/t.jsonl"]?.offset == 42)
         let summary = await reloaded.summary(now: .t0)
         #expect(summary.today.costUSD == 4)
         #expect(summary.isComplete == false)  // until the tailer reports again
-    }
-
-    @Test("lost cursors trigger a rescan of the window instead of double counting")
-    func resync() async throws {
-        let temp = try TempDirectory()
-        let engine = UsageEngine(appSupport: temp.url, prices: try PriceTable.shipped(), calendar: utc, now: .t0)
-        await engine.apply(batch([delta("a")], cursor: ("/t.jsonl", TranscriptCursor(inode: 1, offset: 42))), now: .t0)
-        await engine.flush(now: .t0, force: true)
-        try FileManager.default.removeItem(at: temp.url.appending(path: "cursors.json"))
-
-        let reloaded = UsageEngine(appSupport: temp.url, prices: try PriceTable.shipped(), calendar: utc, now: .t0)
-        #expect(reloaded.initialCursors.isEmpty)
-        #expect(await reloaded.summary(now: .t0).today.tokens.isZero)
     }
 }

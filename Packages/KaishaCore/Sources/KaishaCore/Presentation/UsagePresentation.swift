@@ -82,10 +82,20 @@ public struct TimeCard: Sendable, Equatable {
 
 /// Everything the expense slip shows (FR-15): tokens and API-equivalent cost.
 public struct ExpenseSlip: Sendable, Equatable {
-    public struct Line: Sendable, Equatable {
+    public struct Line: Sendable, Equatable, Identifiable {
+        /// Unique within its list: the model id for a model line, the session id for a session line.
+        /// Titles can repeat (two sessions with one name), so lists key on this.
+        public var id: String
         public var title: String
         public var cost: String
         public var tokens: String
+
+        public init(id: String? = nil, title: String, cost: String, tokens: String) {
+            self.id = id ?? title
+            self.title = title
+            self.cost = cost
+            self.tokens = tokens
+        }
     }
 
     public var today: Line
@@ -103,15 +113,26 @@ public struct ExpenseSlip: Sendable, Equatable {
         -> ExpenseSlip
     {
         let models = usage.byModel.prefix(maxModels).map {
-            Line(title: modelName($0.model), cost: money($0.totals.costUSD), tokens: tokens($0.totals.tokens.total))
+            Line(
+                id: $0.model, title: modelName($0.model), cost: money($0.totals.costUSD),
+                tokens: tokens($0.totals.tokens.total))
         }
         let sessionLines =
             sessions
             .compactMap { session in session.usage.map { (session, $0) } }
-            .sorted { $0.1.displayCostUSD > $1.1.displayCostUSD }
+            .sorted { lhs, rhs in
+                let (left, right) = (lhs.1, rhs.1)
+                if left.displayCostUSD != right.displayCostUSD { return left.displayCostUSD > right.displayCostUSD }
+                if left.totals.tokens.total != right.totals.tokens.total {
+                    return left.totals.tokens.total > right.totals.tokens.total
+                }
+                return (lhs.0.name, lhs.0.id) < (rhs.0.name, rhs.0.id)
+            }
             .prefix(maxSessions)
             .map { session, usage in
-                Line(title: session.name, cost: money(usage.displayCostUSD), tokens: tokens(usage.totals.tokens.total))
+                Line(
+                    id: session.id, title: session.name, cost: money(usage.displayCostUSD),
+                    tokens: tokens(usage.totals.tokens.total))
             }
         var notes = ["API-equivalent estimate"]
         if !usage.isComplete { notes.append("still counting recent transcripts") }
@@ -134,29 +155,47 @@ public struct ExpenseSlip: Sendable, Equatable {
         return rounded.formatted(.currency(code: "USD").locale(Locale(identifier: "en_US")))
     }
 
-    /// 950 → "950", 12_400 → "12.4K", 304_355_484 → "304M", 1_200_000_000 → "1.2B".
+    /// 950 → "950", 12_400 → "12.4K", 304_355_484 → "304M", 1_200_000_000 → "1.2B". A value that
+    /// rounds up to 1000 of one unit moves to the next: 999_950 → "1M", not "1000K".
     public static func tokens(_ value: Int64) -> String {
-        let number = Double(value)
-        func scaled(_ divisor: Double, _ suffix: String) -> String {
-            let amount = number / divisor
+        guard value >= 1000 else { return "\(value)" }
+        let units: [(divisor: Double, suffix: String)] = [(1e3, "K"), (1e6, "M"), (1e9, "B")]
+        func scaled(_ index: Int) -> String {
+            let amount = Double(value) / units[index].divisor
             return (amount >= 100 ? String(format: "%.0f", amount) : String(format: "%.1f", amount))
-                .replacingOccurrences(of: ".0", with: "") + suffix
+                .replacingOccurrences(of: ".0", with: "")
         }
-        switch value {
-        case ..<1000: return "\(value)"
-        case ..<1_000_000: return scaled(1000, "K")
-        case ..<1_000_000_000: return scaled(1_000_000, "M")
-        default: return scaled(1_000_000_000, "B")
+        var index = value < 1_000_000 ? 0 : value < 1_000_000_000 ? 1 : 2
+        var text = scaled(index)
+        if text == "1000", index < units.count - 1 {
+            index += 1
+            text = scaled(index)
         }
+        return text + units[index].suffix
     }
 
-    /// `claude-opus-5-5` → "Opus 5.5", `claude-haiku-4-5-20251001` → "Haiku 4.5".
+    /// `claude-opus-5-5` → "Opus 5.5", `claude-haiku-4-5-20251001` → "Haiku 4.5", and old-style ids,
+    /// version first: `claude-3-5-sonnet-20241022` → "Sonnet 3.5".
     public static func modelName(_ id: String) -> String {
-        var parts = PriceTable.normalize(id).split(separator: "-").map(String.init)
+        func isVersion(_ part: String) -> Bool {
+            !part.isEmpty && part.allSatisfy { $0.isASCII && ($0.isNumber || $0 == ".") }
+        }
+        var parts = PriceTable.canonicalId(id).split(separator: "-").map(String.init)
         if parts.first == "claude" { parts.removeFirst() }
-        if let last = parts.last, last.count == 8, last.allSatisfy(\.isNumber) { parts.removeLast() }
-        guard let family = parts.first, !family.isEmpty else { return id }
-        let version = parts.dropFirst().joined(separator: ".")
-        return family.prefix(1).uppercased() + family.dropFirst() + (version.isEmpty ? "" : " \(version)")
+        // Old style puts the version before the family (`3-5-sonnet`); current style after (`opus-5-5`).
+        var version = Array(parts.prefix(while: isVersion))
+        parts.removeFirst(version.count)
+        guard let family = parts.first, !family.isEmpty else {
+            return version.isEmpty ? id : "Claude " + version.joined(separator: ".")
+        }
+        parts.removeFirst()
+        if version.isEmpty {
+            version = Array(parts.prefix(while: isVersion))
+            parts.removeFirst(version.count)
+        }
+        let words =
+            [family.prefix(1).uppercased() + family.dropFirst()]
+            + (version.isEmpty ? [] : [version.joined(separator: ".")]) + parts
+        return words.joined(separator: " ")
     }
 }
