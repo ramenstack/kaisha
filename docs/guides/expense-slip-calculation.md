@@ -43,9 +43,11 @@ Assistant lines in sidechains and subagent files count: subagents spend tokens t
 | `usage.cache_creation.ephemeral_1h_input_tokens` | The 1-hour part of the cache writes |
 | `usage.cache_read_input_tokens` | Cache reads |
 | `usage.speed` = `"fast"` | Fast mode |
-| `timestamp` (ISO 8601, with or without fractions of a second) | When it happened. Without one, the file's modification time |
+| `timestamp` (ISO 8601, with or without fractions of a second) | When it happened, but never later than the file's last modification. Without one, the file's modification time |
 
 - A missing or non-number count is 0, and a negative count becomes 0.
+- **Each count is capped** at 1,000,000,000 per response (`TranscriptRecord.maxTokenCount`). A real response stays far below it: a context window is about a million tokens. A number too big for 64 bits is 0, like any other count that isn't a 64-bit number.
+- **The date is never later than the file's last modification.** A line can't be written after it, so a timestamp from a clock set ahead counts on the day the file was written, not on a future day. The office's live info (the prompt-cache countdown, the in-flight tool) still uses the line's own timestamp.
 - **The cache-write split:**
 
   ```text
@@ -146,10 +148,11 @@ Each counted response is added to three totals in the usage ledger.
 | Session by day | Session + local day | 8 days |
 | Session, all time | Session | Until the session has been quiet for 8 days |
 
-- **The day** comes from the response's own timestamp, in the Mac's time zone: `Calendar.current`, read when Kaisha starts. If you change time zones, the new one applies after a relaunch.
+- **The day** comes from the response's own timestamp (or its file's last modification, if that is earlier: see [Which fields](#which-fields)), in the Mac's time zone: `Calendar.current`, read when Kaisha starts. If you change time zones, the new one applies after a relaunch.
 - **Today** is the current local day.
 - **7 days** is today and the 6 days before it.
 - **Both** add up every Claude root.
+- **Sums stop at the 64-bit limit** (about 9.2 × 10^18 tokens) instead of overflowing, so even a `usage.json` edited by hand can't stop the app.
 - **Midnight:** the totals are recomputed every 60 seconds, so Today moves to the new day within a minute of midnight.
 - **Model totals** cover the 7 days. They're grouped by the model's price-table id: the id normalized as in [step 3](#finding-the-price) (points 1–4), without a trailing date. So `claude-haiku-4-5`, `claude-haiku-4-5-20251001` and `us.anthropic.claude-haiku-4-5-v1:0` are one line. The daily totals keep the raw id.
 - **Session totals** cover all retained activity, not just today. A session busy for 3 days shows all 3 days on its line.
@@ -264,33 +267,33 @@ These are how the code behaves today:
 - **Truncated files:** a rewritten file is read again from the start, and only its last 128 responses are recognised, so older ones can be counted again.
 - **Transcripts resumed after 60 days:** a file's cursor is dropped 60 days after its last change. If the session is resumed later, the file is read from the start and its older responses are added again to their days. Those days are 60 to 400 days back, so the slip, which shows 7 days, doesn't change; the session's own line is rebuilt from the file, so it's right.
 - **Kept days after a rescan:** a response dated on a kept day counts toward its session but never toward the daily totals, even if no file had counted it before (a transcript Kaisha had never seen). This only happens when upgrading from the two old files with one of them lost.
-- **Future dates:** a response dated in the future counts on that future day.
-- **Huge counts:** token counts have no upper limit, and a count near the 64-bit limit would stop the app.
 
-Fixed on 2026-12-02 (each has a regression test in `UsageSavingTests.swift` or `UsagePresentationTests.swift`):
+Fixed on 2026-12-02 (each has a regression test in `UsageSavingTests.swift`, `UsagePresentationTests.swift` or `UsageLimitsTests.swift`):
 - **Rescans** counted responses dated before the 8 days twice, and could drop part of the first day. The rescan now clears only the days it recounts in full, and keeps the rest out of reach ([Upgrading from the two old files](#upgrading-from-the-two-old-files)).
 - **Saving** wrote the ledger before the cursors, so a crash between the two writes counted the last few seconds twice. Both are now one file, written at once.
 - **Ties:** model lines with the same cost and tokens came out in no fixed order. They now go by id.
 - **Duplicate names:** `claude-haiku-4-5` and `claude-haiku-4-5-20251001` were two lines, both "Haiku 4.5", and the panel keyed rows on the title. They're one line now, and rows key on a unique id.
 - **Old-style ids** read "3 5.sonnet"; now "Sonnet 3.5".
 - **Rounding at the boundary:** 999,950 tokens read `1000K`; now `1M`.
+- **Future dates:** a response dated in the future counted on that future day. It now counts no later than its file's last modification ([Which fields](#which-fields)).
+- **Huge counts:** a count near the 64-bit limit overflowed and stopped the app. The cursor is saved only after a batch is applied, so it would have stopped again on every launch. Each count is now capped at 1,000,000,000 per response, and sums stop at the 64-bit limit.
 
 ## 10. Where it lives in the code
 
 | File | What it does |
 |---|---|
-| `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift` | Parses a transcript line: which lines count, the usage fields, the cache-write split, fast mode, the dedup key |
+| `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift` | Parses a transcript line: which lines count, the usage fields and their cap, the cache-write split, fast mode, the dedup key |
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptReader.swift` | A file's cursor and its last 128 keys |
-| `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptTailer.swift`, `TranscriptTailer+Types.swift` | Finds the files, the 8-day window, the 2 MB/s budget, what's read first, rewritten files |
+| `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptTailer.swift`, `TranscriptTailer+Types.swift` | Finds the files, the 8-day window, the 2 MB/s budget, what's read first, rewritten files, the latest date a response counts on (`responseDate`) |
 | `Packages/KaishaCore/Sources/KaishaCore/Engine/PriceTable.swift` | Normalizing ids, the id model lines group by (`canonicalId`), the lookup, the formula, loading and checking your own table |
 | `App/Resources/PriceTable.json` | The bundled prices |
 | `Packages/KaishaCore/Sources/KaishaCore/Engine/UsageLedger.swift` | Daily and session totals, Today and 7 days, model lines and their order, retention, a rescan's kept days, the status line cost |
 | `Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift` | Loading and saving the ledger and cursors in `usage.json`, upgrading from the two old files, rescanning |
-| `Packages/KaishaCore/Sources/KaishaCore/Model/Usage.swift` | Token counts, totals, unpriced tokens, `displayCostUSD` |
+| `Packages/KaishaCore/Sources/KaishaCore/Model/Usage.swift` | Token counts, totals, unpriced tokens, sums that stop at the 64-bit limit, `displayCostUSD` |
 | `Packages/KaishaCore/Sources/KaishaCore/Model/IngestEvent.swift` | Reads `cost.total_cost_usd` from the status line |
 | `Packages/KaishaCore/Sources/KaishaCore/Presentation/UsagePresentation.swift` | `ExpenseSlip.make`: the lines, the note and the formatting |
 | `App/Usage/ExpenseSlipView.swift` | The panel in the menu |
 | `Packages/KaishaCore/Sources/KaishaCore/Report/OfficeReport.swift` | The daily report's cost: 4 decimals in the CSV, 2 in Markdown |
-| `Packages/KaishaCore/Tests/KaishaCoreTests/UsageTests.swift`, `UsageSavingTests.swift`, `UsagePresentationTests.swift`, `TranscriptTests.swift` | The tests that pin these rules |
+| `Packages/KaishaCore/Tests/KaishaCoreTests/UsageTests.swift`, `UsageSavingTests.swift`, `UsagePresentationTests.swift`, `UsageLimitsTests.swift`, `TranscriptTests.swift` | The tests that pin these rules |
 
 Requirement: PRD **FR-15**.

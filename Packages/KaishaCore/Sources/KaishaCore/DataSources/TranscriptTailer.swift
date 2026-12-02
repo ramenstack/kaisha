@@ -271,8 +271,8 @@ public actor TranscriptTailer {
                 batch.deltas.append(
                     UsageDelta(
                         rootId: file.rootId, sessionId: sessionId, messageKey: key, model: record.model ?? "unknown",
-                        at: record.at ?? stat.modifiedAt, isSidechain: record.isSidechain || !file.isMain,
-                        isFast: record.isFast, tokens: usage))
+                        at: Self.responseDate(record.at, modifiedAt: stat.modifiedAt),
+                        isSidechain: record.isSidechain || !file.isMain, isFast: record.isFast, tokens: usage))
             }
             if updatesInfo, let id = file.sessionIdHint, trackers[id] != nil {
                 trackers[id]?.apply(record)
@@ -284,5 +284,14 @@ public actor TranscriptTailer {
         batch.cursors[path] = cursor
         if updatesInfo { file.infoOffset = chunk.newOffset }
         return max(chunk.bytesRead, 1)
+    }
+
+    /// The date a response counts on: its own timestamp, but never later than the file's last change,
+    /// since no line is written after that (a timestamp from a clock set ahead would land on a future
+    /// day). Without a timestamp, the file's date. Only usage uses this; live info keeps the raw dates.
+    static func responseDate(_ recorded: Date?, modifiedAt: Date) -> Date {
+        guard let recorded else { return modifiedAt }
+        // An unreadable modification date (`.distantPast`) can't bound anything.
+        return modifiedAt == .distantPast ? recorded : min(recorded, modifiedAt)
     }
 }
