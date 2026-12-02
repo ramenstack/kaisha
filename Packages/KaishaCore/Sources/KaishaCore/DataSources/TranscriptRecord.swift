@@ -23,6 +23,10 @@ public struct TranscriptRecord: Sendable, Equatable {
     public var toolUses: [ToolUse]
     public var toolResultIds: [String]
 
+    /// The most any one usage field of one response can count. Real responses stay far below it (a
+    /// context window is about a million tokens); it keeps a corrupt line from overflowing the totals.
+    public static let maxTokenCount: Int64 = 1_000_000_000
+
     /// Parses one JSONL line; nil when it isn't a JSON object. Unknown fields are ignored.
     public static func parse(_ line: Data) -> TranscriptRecord? {
         guard let raw = try? JSONDecoder().decode(RawLine.self, from: line) else { return nil }
@@ -162,7 +166,9 @@ private struct RawUsage: Decodable {
 
     init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        func count(_ key: CodingKeys) -> Int64 { max(0, (try? c.decodeIfPresent(Int64.self, forKey: key)) ?? 0) }
+        func count(_ key: CodingKeys) -> Int64 {
+            min(TranscriptRecord.maxTokenCount, max(0, (try? c.decodeIfPresent(Int64.self, forKey: key)) ?? 0))
+        }
         input = count(.input)
         output = count(.output)
         cacheCreation = count(.cacheCreation)

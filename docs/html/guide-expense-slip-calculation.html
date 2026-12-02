@@ -506,11 +506,13 @@ body { min-height: 100vh; }
 <tr><td><code>usage.cache_creation.ephemeral_1h_input_tokens</code></td><td>The 1-hour part of the cache writes</td></tr>
 <tr><td><code>usage.cache_read_input_tokens</code></td><td>Cache reads</td></tr>
 <tr><td><code>usage.speed</code> = <code>&quot;fast&quot;</code></td><td>Fast mode</td></tr>
-<tr><td><code>timestamp</code> (ISO 8601, with or without fractions of a second)</td><td>When it happened. Without one, the file's modification time</td></tr>
+<tr><td><code>timestamp</code> (ISO 8601, with or without fractions of a second)</td><td>When it happened, but never later than the file's last modification. Without one, the file's modification time</td></tr>
 </tbody>
 </table></div>
 <ul>
 <li>A missing or non-number count is 0, and a negative count becomes 0.</li>
+<li><strong>Each count is capped</strong> at 1,000,000,000 per response (<code>TranscriptRecord.maxTokenCount</code>). A real response stays far below it: a context window is about a million tokens. A number too big for 64 bits is 0, like any other count that isn't a 64-bit number.</li>
+<li><strong>The date is never later than the file's last modification.</strong> A line can't be written after it, so a timestamp from a clock set ahead counts on the day the file was written, not on a future day. The office's live info (the prompt-cache countdown, the in-flight tool) still uses the line's own timestamp.</li>
 <li><p><strong>The cache-write split:</strong></p>
 <div class="code"><div class="kd-code__head"><span>text</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-text">1-hour writes = min(ephemeral_1h_input_tokens, cache_creation_input_tokens)   (0 when missing)
 5-minute writes = cache_creation_input_tokens − 1-hour writes</code></pre></div>
@@ -599,10 +601,11 @@ fast mode:  cost × fastMultiplier   (1 when the model has none)</code></pre></d
 </tbody>
 </table></div>
 <ul>
-<li><strong>The day</strong> comes from the response's own timestamp, in the Mac's time zone: <code>Calendar.current</code>, read when Kaisha starts. If you change time zones, the new one applies after a relaunch.</li>
+<li><strong>The day</strong> comes from the response's own timestamp (or its file's last modification, if that is earlier: see <a href="#which-fields">Which fields</a>), in the Mac's time zone: <code>Calendar.current</code>, read when Kaisha starts. If you change time zones, the new one applies after a relaunch.</li>
 <li><strong>Today</strong> is the current local day.</li>
 <li><strong>7 days</strong> is today and the 6 days before it.</li>
 <li><strong>Both</strong> add up every Claude root.</li>
+<li><strong>Sums stop at the 64-bit limit</strong> (about 9.2 × 10^18 tokens) instead of overflowing, so even a <code>usage.json</code> edited by hand can't stop the app.</li>
 <li><strong>Midnight:</strong> the totals are recomputed every 60 seconds, so Today moves to the new day within a minute of midnight.</li>
 <li><strong>Model totals</strong> cover the 7 days. They're grouped by the model's price-table id: the id normalized as in <a href="#finding-the-price">step 3</a> (points 1–4), without a trailing date. So <code>claude-haiku-4-5</code>, <code>claude-haiku-4-5-20251001</code> and <code>us.anthropic.claude-haiku-4-5-v1:0</code> are one line. The daily totals keep the raw id.</li>
 <li><strong>Session totals</strong> cover all retained activity, not just today. A session busy for 3 days shows all 3 days on its line.</li>
@@ -704,10 +707,8 @@ API-equivalent estimate · still counting recent transcripts · 1M tokens from u
 <li><strong>Truncated files:</strong> a rewritten file is read again from the start, and only its last 128 responses are recognised, so older ones can be counted again.</li>
 <li><strong>Transcripts resumed after 60 days:</strong> a file's cursor is dropped 60 days after its last change. If the session is resumed later, the file is read from the start and its older responses are added again to their days. Those days are 60 to 400 days back, so the slip, which shows 7 days, doesn't change; the session's own line is rebuilt from the file, so it's right.</li>
 <li><strong>Kept days after a rescan:</strong> a response dated on a kept day counts toward its session but never toward the daily totals, even if no file had counted it before (a transcript Kaisha had never seen). This only happens when upgrading from the two old files with one of them lost.</li>
-<li><strong>Future dates:</strong> a response dated in the future counts on that future day.</li>
-<li><strong>Huge counts:</strong> token counts have no upper limit, and a count near the 64-bit limit would stop the app.</li>
 </ul>
-<p>Fixed on 2026-12-02 (each has a regression test in <code>UsageSavingTests.swift</code> or <code>UsagePresentationTests.swift</code>):</p>
+<p>Fixed on 2026-12-02 (each has a regression test in <code>UsageSavingTests.swift</code>, <code>UsagePresentationTests.swift</code> or <code>UsageLimitsTests.swift</code>):</p>
 <ul>
 <li><strong>Rescans</strong> counted responses dated before the 8 days twice, and could drop part of the first day. The rescan now clears only the days it recounts in full, and keeps the rest out of reach (<a href="#upgrading-from-the-two-old-files">Upgrading from the two old files</a>).</li>
 <li><strong>Saving</strong> wrote the ledger before the cursors, so a crash between the two writes counted the last few seconds twice. Both are now one file, written at once.</li>
@@ -715,24 +716,26 @@ API-equivalent estimate · still counting recent transcripts · 1M tokens from u
 <li><strong>Duplicate names:</strong> <code>claude-haiku-4-5</code> and <code>claude-haiku-4-5-20251001</code> were two lines, both "Haiku 4.5", and the panel keyed rows on the title. They're one line now, and rows key on a unique id.</li>
 <li><strong>Old-style ids</strong> read "3 5.sonnet"; now "Sonnet 3.5".</li>
 <li><strong>Rounding at the boundary:</strong> 999,950 tokens read <code>1000K</code>; now <code>1M</code>.</li>
+<li><strong>Future dates:</strong> a response dated in the future counted on that future day. It now counts no later than its file's last modification (<a href="#which-fields">Which fields</a>).</li>
+<li><strong>Huge counts:</strong> a count near the 64-bit limit overflowed and stopped the app. The cursor is saved only after a batch is applied, so it would have stopped again on every launch. Each count is now capped at 1,000,000,000 per response, and sums stop at the 64-bit limit.</li>
 </ul>
 <h2 id="10-where-it-lives-in-the-code">10. Where it lives in the code<a class="anchor" href="#10-where-it-lives-in-the-code" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
 <thead><tr><th>File</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift</code></td><td>Parses a transcript line: which lines count, the usage fields, the cache-write split, fast mode, the dedup key</td></tr>
+<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift</code></td><td>Parses a transcript line: which lines count, the usage fields and their cap, the cache-write split, fast mode, the dedup key</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptReader.swift</code></td><td>A file's cursor and its last 128 keys</td></tr>
-<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptTailer.swift</code>, <code>TranscriptTailer+Types.swift</code></td><td>Finds the files, the 8-day window, the 2 MB/s budget, what's read first, rewritten files</td></tr>
+<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptTailer.swift</code>, <code>TranscriptTailer+Types.swift</code></td><td>Finds the files, the 8-day window, the 2 MB/s budget, what's read first, rewritten files, the latest date a response counts on (<code>responseDate</code>)</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/PriceTable.swift</code></td><td>Normalizing ids, the id model lines group by (<code>canonicalId</code>), the lookup, the formula, loading and checking your own table</td></tr>
 <tr><td><code>App/Resources/PriceTable.json</code></td><td>The bundled prices</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/UsageLedger.swift</code></td><td>Daily and session totals, Today and 7 days, model lines and their order, retention, a rescan's kept days, the status line cost</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift</code></td><td>Loading and saving the ledger and cursors in <code>usage.json</code>, upgrading from the two old files, rescanning</td></tr>
-<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Model/Usage.swift</code></td><td>Token counts, totals, unpriced tokens, <code>displayCostUSD</code></td></tr>
+<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Model/Usage.swift</code></td><td>Token counts, totals, unpriced tokens, sums that stop at the 64-bit limit, <code>displayCostUSD</code></td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Model/IngestEvent.swift</code></td><td>Reads <code>cost.total_cost_usd</code> from the status line</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Presentation/UsagePresentation.swift</code></td><td><code>ExpenseSlip.make</code>: the lines, the note and the formatting</td></tr>
 <tr><td><code>App/Usage/ExpenseSlipView.swift</code></td><td>The panel in the menu</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Report/OfficeReport.swift</code></td><td>The daily report's cost: 4 decimals in the CSV, 2 in Markdown</td></tr>
-<tr><td><code>Packages/KaishaCore/Tests/KaishaCoreTests/UsageTests.swift</code>, <code>UsageSavingTests.swift</code>, <code>UsagePresentationTests.swift</code>, <code>TranscriptTests.swift</code></td><td>The tests that pin these rules</td></tr>
+<tr><td><code>Packages/KaishaCore/Tests/KaishaCoreTests/UsageTests.swift</code>, <code>UsageSavingTests.swift</code>, <code>UsagePresentationTests.swift</code>, <code>UsageLimitsTests.swift</code>, <code>TranscriptTests.swift</code></td><td>The tests that pin these rules</td></tr>
 </tbody>
 </table></div>
 <p>Requirement: PRD <strong>FR-15</strong>.</p>

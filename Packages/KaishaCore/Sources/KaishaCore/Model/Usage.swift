@@ -21,15 +21,18 @@ public struct TokenCounts: Codable, Sendable, Equatable, Hashable {
 
     public static let zero = TokenCounts()
 
-    public var cacheWrite: Int64 { cacheWrite5m + cacheWrite1h }
-    public var total: Int64 { input + output + cacheWrite + cacheRead }
+    // Sums saturate instead of trapping: parsing caps each response's counts, but totals loaded from
+    // `usage.json` are not capped, and a trap here would repeat on every launch.
+    public var cacheWrite: Int64 { cacheWrite5m.saturatingAdd(cacheWrite1h) }
+    public var total: Int64 { input.saturatingAdd(output).saturatingAdd(cacheWrite).saturatingAdd(cacheRead) }
     public var isZero: Bool { total == 0 }
 
     public static func + (lhs: TokenCounts, rhs: TokenCounts) -> TokenCounts {
         TokenCounts(
-            input: lhs.input + rhs.input, output: lhs.output + rhs.output,
-            cacheWrite5m: lhs.cacheWrite5m + rhs.cacheWrite5m, cacheWrite1h: lhs.cacheWrite1h + rhs.cacheWrite1h,
-            cacheRead: lhs.cacheRead + rhs.cacheRead)
+            input: lhs.input.saturatingAdd(rhs.input), output: lhs.output.saturatingAdd(rhs.output),
+            cacheWrite5m: lhs.cacheWrite5m.saturatingAdd(rhs.cacheWrite5m),
+            cacheWrite1h: lhs.cacheWrite1h.saturatingAdd(rhs.cacheWrite1h),
+            cacheRead: lhs.cacheRead.saturatingAdd(rhs.cacheRead))
     }
 
     public static func += (lhs: inout TokenCounts, rhs: TokenCounts) { lhs = lhs + rhs }
@@ -81,13 +84,21 @@ public struct UsageTotals: Codable, Sendable, Equatable {
 
     public mutating func add(_ tokens: TokenCounts, cost: Decimal?) {
         self.tokens += tokens
-        if let cost { costUSD += cost } else { unpricedTokens += tokens.total }
+        if let cost { costUSD += cost } else { unpricedTokens = unpricedTokens.saturatingAdd(tokens.total) }
     }
 
     public mutating func add(_ other: UsageTotals) {
         tokens += other.tokens
         costUSD += other.costUSD
-        unpricedTokens += other.unpricedTokens
+        unpricedTokens = unpricedTokens.saturatingAdd(other.unpricedTokens)
+    }
+}
+
+extension Int64 {
+    /// `self + other`, pinned to `Int64.max` (or `.min`) instead of trapping on overflow.
+    func saturatingAdd(_ other: Int64) -> Int64 {
+        let (sum, overflow) = addingReportingOverflow(other)
+        return overflow ? (other > 0 ? .max : .min) : sum
     }
 }
 
