@@ -116,6 +116,16 @@ public struct StatusLineSnapshot: Sendable, Equatable {
             self.usedPercentage = usedPercentage
             self.resetsAt = resetsAt
         }
+
+        /// Unix epoch seconds (milliseconds tolerated). Anything not finite, not positive or past 2100
+        /// is dropped: a huge value would later trap converting the countdown to `Int`, on every launch
+        /// once saved in `limits.json`.
+        public static func resetDate(epoch value: Double) -> Date? {
+            guard value.isFinite, value > 0 else { return nil }
+            let seconds = value > 10_000_000_000 ? value / 1000 : value
+            guard seconds < 4_102_444_800 else { return nil }
+            return Date(timeIntervalSince1970: seconds)
+        }
     }
 
     public var sessionId: String
@@ -160,8 +170,8 @@ public struct StatusLineSnapshot: Sendable, Equatable {
     private static func limit(_ value: JSONValue?) -> Limit? {
         guard let value, let used = value["used_percentage"]?.double else { return nil }
         var resets: Date?
-        if let number = value["resets_at"]?.double, number > 0 {
-            resets = Date(timeIntervalSince1970: number > 10_000_000_000 ? number / 1000 : number)
+        if let number = value["resets_at"]?.double {
+            resets = Limit.resetDate(epoch: number)
         } else if let string = value["resets_at"]?.string {
             resets = TranscriptRecord.parseDate(string)
         }

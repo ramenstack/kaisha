@@ -68,10 +68,10 @@ struct DeskRow: View {
     }
 }
 
-/// Shown instead of empty bars when no plan limits arrived (they need Enhanced Mode).
+/// Shown instead of empty bars when no plan limits arrived (from a status line or a limit check).
 struct LimitsUnavailableNote: View {
     var body: some View {
-        Text("Plan limits need Enhanced Mode").font(.caption2).foregroundStyle(.secondary)
+        Text("No plan limits yet").font(.caption2).foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

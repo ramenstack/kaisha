@@ -1,6 +1,6 @@
 # ADR-0004: Plan limits only from the status line; never read Claude credentials
 
-- **Status:** Accepted
+- **Status:** Accepted; amended by [ADR-0007](0007-plan-limits-from-a-headless-check.md) (2026-12-02), which adds Kaisha's own headless request as a second source of plan limits
 - **Date:** 2026-11-16
 
 ## Context

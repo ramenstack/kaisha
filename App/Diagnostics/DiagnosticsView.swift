@@ -33,32 +33,7 @@ struct DiagnosticsView: View {
         let health = diagnostics.health
         return VStack(alignment: .leading, spacing: 0) {
             Form {
-                Section("Sources") {
-                    source(
-                        "Session registry", ok: health.registryLastScan != nil && health.missingRoots.isEmpty,
-                        detail: "last scan \(ago(health.registryLastScan))"
-                            + (health.missingRoots.isEmpty ? "" : " · \(health.missingRoots.count) root(s) missing"))
-                    source(
-                        "Agents CLI", ok: health.claudeCLIPath != nil && health.agentsLastError == nil,
-                        detail: health.claudeCLIPath == nil
-                            ? "claude not found" : "last OK \(ago(health.agentsLastSuccess))")
-                    source(
-                        "Transcripts", ok: health.transcriptsLastRead != nil,
-                        detail: "last read \(ago(health.transcriptsLastRead))"
-                            + (health.transcriptBacklogBytes > 0
-                                ? " · catching up \(health.transcriptBacklogBytes / 1_000_000) MB" : ""))
-                    source(
-                        "Hooks (Enhanced)", ok: health.ingestListening && health.hooksLastEvent != nil,
-                        detail: health.ingestListening
-                            ? "listening · last event \(ago(health.hooksLastEvent))" : "not listening",
-                        neutral: health.hooksLastEvent == nil)
-                    source(
-                        "Status line (Enhanced)", ok: health.statusLineLastEvent != nil,
-                        detail: "last \(ago(health.statusLineLastEvent))", neutral: health.statusLineLastEvent == nil)
-                    source(
-                        "GitHub CLI", ok: health.github == .ok, detail: github(health.github),
-                        neutral: health.github == .notChecked)
-                }
+                sources(health)
                 Section("Time to notice (hook → office)") {
                     NoticeHistogram(buckets: diagnostics.log.noticeBuckets)
                 }
@@ -103,6 +78,47 @@ struct DiagnosticsView: View {
             Label(title, systemImage: symbol).foregroundStyle(color == Theme.textMuted ? Theme.textPrimary : color)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// Each data source and its last activity.
+    private func sources(_ health: SourceHealth) -> some View {
+        Section("Sources") {
+            source(
+                "Session registry", ok: health.registryLastScan != nil && health.missingRoots.isEmpty,
+                detail: "last scan \(ago(health.registryLastScan))"
+                    + (health.missingRoots.isEmpty ? "" : " · \(health.missingRoots.count) root(s) missing"))
+            source(
+                "Agents CLI", ok: health.claudeCLIPath != nil && health.agentsLastError == nil,
+                detail: health.claudeCLIPath == nil
+                    ? "claude not found" : "last OK \(ago(health.agentsLastSuccess))")
+            source(
+                "Transcripts", ok: health.transcriptsLastRead != nil,
+                detail: "last read \(ago(health.transcriptsLastRead))"
+                    + (health.transcriptBacklogBytes > 0
+                        ? " · catching up \(health.transcriptBacklogBytes / 1_000_000) MB" : ""))
+            source(
+                "Hooks (Enhanced)", ok: health.ingestListening && health.hooksLastEvent != nil,
+                detail: health.ingestListening
+                    ? "listening · last event \(ago(health.hooksLastEvent))" : "not listening",
+                neutral: health.hooksLastEvent == nil)
+            source(
+                "Status line (Enhanced)", ok: health.statusLineLastEvent != nil,
+                detail: "last \(ago(health.statusLineLastEvent))", neutral: health.statusLineLastEvent == nil)
+            source(
+                "Plan-limit checks", ok: health.limitsCheck.enabled && health.limitsCheck.lastError == nil,
+                detail: limitsCheck(health.limitsCheck), neutral: !health.limitsCheck.enabled)
+            source(
+                "GitHub CLI", ok: health.github == .ok, detail: github(health.github),
+                neutral: health.github == .notChecked)
+        }
+    }
+
+    /// ADR-0007: off, running, the last failure, or when the last one ran.
+    private func limitsCheck(_ status: LimitsCheckStatus) -> String {
+        guard status.enabled else { return "off" }
+        if status.running { return "checking…" }
+        if let error = status.lastError { return "failed: \(error)" }
+        return status.lastAttempt == nil ? "on · none yet" : "last \(ago(status.lastAttempt))"
     }
 
     private func github(_ health: PRWatcher.Health) -> String {

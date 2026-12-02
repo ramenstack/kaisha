@@ -13,6 +13,9 @@ public actor SessionPipeline {
     var prCandidates: [PRWatcher.Candidate] = []
     let limitsStore: PlanLimitsStore
     var limits: [String: PlanLimits]
+    /// Plan-limit checks for sessions that don't run the status line (ADR-0007); nil without a root.
+    let limitsChecker: PlanLimitsChecker?
+    var limitsSchedule = LimitsCheckSchedule()
     var privacy: ToolTargetPrivacy = .redacted
     /// Quiet time before the waiting room (FR-32); nil turns it off.
     var waitingRoomAfter = WaitingRoom.threshold(hours: WaitingRoom.defaultHours)
@@ -75,6 +78,7 @@ public actor SessionPipeline {
         }
         self.limitsStore = PlanLimitsStore(appSupport: paths.appSupport)
         self.limits = limitsStore.load()
+        self.limitsChecker = Self.makeLimitsChecker(paths: paths, cli: cli, environment: environment, runner: runner)
         self.homePath = paths.homeDirectory.path
         self.deskStore = DeskStore(appSupport: paths.appSupport)
         self.timeStore = OfficeTimeStore(appSupport: paths.appSupport)
@@ -126,6 +130,7 @@ public actor SessionPipeline {
             Task(priority: .utility) { [weak self] in
                 for await batch in transcriptBatches { await self?.handleTranscripts(batch) }
             })
+        startLimitsChecks()
         tasks.append(
             Task { [weak self] in
                 while !Task.isCancelled {
@@ -156,7 +161,7 @@ public actor SessionPipeline {
         let now = Date()
         health.registryLastScan = now
         health.missingRoots = scans.filter { !$0.rootExists }.map(\.rootId)
-        reducer.applyRegistry(scans, now: now)
+        reducer.applyRegistry(withoutLimitsChecks(scans), now: now)
         diagnosticsLog.record(.registry, kind: "scan \(scans.reduce(0) { $0 + $1.entries.count })", at: now)
         await updateLiveTranscripts()
         await poller.trigger()
@@ -170,7 +175,7 @@ public actor SessionPipeline {
             diagnosticsLog.record(.agents, kind: "poll \(snapshot.entries.count)", at: now)
             health.agentsLastSuccess = now
             health.agentsLastError = nil
-            reducer.applyAgents(snapshot, now: now)
+            reducer.applyAgents(withoutLimitsChecks(snapshot), now: now)
         case .unavailable(_, let reason):
             health.agentsLastError = reason
         }
