@@ -528,7 +528,7 @@ body { min-height: 100vh; }
 <tr><td>Key</td><td><code>message.id</code> + <code>&quot;|&quot;</code> + <code>requestId</code> (an empty <code>requestId</code> if it has none)</td></tr>
 <tr><td>Scope</td><td>One transcript file. The same response in two files counts twice</td></tr>
 <tr><td>Memory</td><td>The last <strong>128</strong> keys per file, saved as 64-bit FNV-1a hashes</td></tr>
-<tr><td>Restarts</td><td>The keys are saved in <code>cursors.json</code>, so a relaunch doesn't recount. A file's cursor is kept until the file is 60 days old</td></tr>
+<tr><td>Restarts</td><td>The keys are saved with the totals in <code>usage.json</code>, so a relaunch doesn't recount. A file's cursor is kept until the file is 60 days old</td></tr>
 <tr><td>Which copy</td><td>The first. Later copies are skipped</td></tr>
 </tbody>
 </table></div>
@@ -604,16 +604,22 @@ fast mode:  cost × fastMultiplier   (1 when the model has none)</code></pre></d
 <li><strong>7 days</strong> is today and the 6 days before it.</li>
 <li><strong>Both</strong> add up every Claude root.</li>
 <li><strong>Midnight:</strong> the totals are recomputed every 60 seconds, so Today moves to the new day within a minute of midnight.</li>
-<li><strong>Model totals</strong> cover the 7 days. They're grouped by the raw model id, so <code>claude-haiku-4-5</code> and <code>claude-haiku-4-5-20251001</code> are two lines.</li>
+<li><strong>Model totals</strong> cover the 7 days. They're grouped by the model's price-table id: the id normalized as in <a href="#finding-the-price">step 3</a> (points 1–4), without a trailing date. So <code>claude-haiku-4-5</code>, <code>claude-haiku-4-5-20251001</code> and <code>us.anthropic.claude-haiku-4-5-v1:0</code> are one line. The daily totals keep the raw id.</li>
 <li><strong>Session totals</strong> cover all retained activity, not just today. A session busy for 3 days shows all 3 days on its line.</li>
-<li><strong>Saved</strong> in <code>usage-ledger.json</code> and <code>cursors.json</code> in Application Support, as JSON with mode 0600 and atomic writes. Kaisha writes them when something changed, at most every 10 seconds, and when it quits.</li>
-<li><strong>If one of the two files is missing or broken:</strong>
-<ul>
-<li>the last 8 days and all session totals are cleared;</li>
-<li>the transcripts are read again.</li>
-</ul></li>
-<li><strong>If both are missing,</strong> Kaisha starts fresh.</li>
+<li><strong>Saved</strong> in one file, <code>usage.json</code> in Application Support: the totals and each transcript's cursor (where Kaisha stopped reading, and its last 128 keys) together, as JSON with mode 0600 and one atomic write. Kaisha writes it when something changed, at most every 10 seconds, and when it quits.</li>
+<li><strong>After a crash</strong> the totals and cursors are the ones saved together. The next launch reads on from those cursors, so whatever was read after the last save is read and counted once, again.</li>
+<li><strong>If <code>usage.json</code> is missing or broken</strong> (and the <a href="#upgrading-from-the-two-old-files">two old files</a> aren't there), Kaisha starts fresh: it reads the last 8 days' transcripts again.</li>
 </ul>
+<h3 id="upgrading-from-the-two-old-files">Upgrading from the two old files<a class="anchor" href="#upgrading-from-the-two-old-files" aria-label="Link to this section">#</a></h3>
+<p>Builds before 2026-12-02 saved the totals in <code>usage-ledger.json</code> and the cursors in <code>cursors.json</code>, one after the other. The first launch of a newer build reads them, writes <code>usage.json</code> and deletes them.</p>
+<p>If one of the two is missing or broken, Kaisha rescans:</p>
+<ol>
+<li>It drops the cursors, so every transcript modified in the last 8 days is read again from its first byte.</li>
+<li>It clears the days after the day the 8 days start on, and every session total. The rescan counts them again in full: a response dated on one of those days sits in a file modified since.</li>
+<li>It keeps the day the 8 days start on and the days before it. Files modified before the 8 days aren't read again, so only the kept totals hold their responses.</li>
+<li>From then on, a response dated on a kept day adds to its session's total but not to the daily totals, which already have it. The ledger saves the first recounted day as <code>keptBefore</code>.</li>
+</ol>
+<p>With no old ledger there is nothing to keep, so the rescan counts every response it reads.</p>
 <h3 id="unpriced-models">Unpriced models<a class="anchor" href="#unpriced-models" aria-label="Link to this section">#</a></h3>
 <p>A response from a model with no price adds its tokens to the totals and to an unpriced-token count, but adds no cost.</p>
 <h2 id="5-session-lines-and-enhanced-mode">5. Session lines and Enhanced Mode<a class="anchor" href="#5-session-lines-and-enhanced-mode" aria-label="Link to this section">#</a></h2>
@@ -633,8 +639,9 @@ fast mode:  cost × fastMultiplier   (1 when the model has none)</code></pre></d
 <thead><tr><th>Part</th><th>Rule</th></tr></thead>
 <tbody>
 <tr><td><strong>Today</strong>, <strong>7 days</strong></td><td>Cost and tokens from step 4</td></tr>
-<tr><td>Model lines</td><td>The first 4 models by 7-day cost, then by tokens when costs tie. An unpriced model can appear, with <code>$0.00</code></td></tr>
-<tr><td>Session lines</td><td>The first 6 sessions in the office by cost (seated, overflow and the waiting room), among those that have usage</td></tr>
+<tr><td>Model lines</td><td>The first 4 models by 7-day cost, then by tokens when costs tie, then by id. An unpriced model can appear, with <code>$0.00</code></td></tr>
+<tr><td>Session lines</td><td>The first 6 sessions in the office by cost (seated, overflow and the waiting room), among those that have usage. Ties go by tokens, then name, then session id</td></tr>
+<tr><td>Line ids</td><td>Each line carries an id that's unique in its list: the model's id or the session's id. The panel keys its rows on it, so two lines with the same title still draw correctly</td></tr>
 <tr><td>Note</td><td>Always <code>API-equivalent estimate</code>, then <code>still counting recent transcripts</code> while Kaisha is catching up, then <code>N tokens from unpriced models</code> when the 7 days include any. The parts are joined with <code>·</code></td></tr>
 </tbody>
 </table></div>
@@ -643,8 +650,8 @@ fast mode:  cost × fastMultiplier   (1 when the model has none)</code></pre></d
 <thead><tr><th>What</th><th>Rule</th><th>Examples</th></tr></thead>
 <tbody>
 <tr><td>Money</td><td>Rounded half up to the cent, US dollars, comma thousands. Above $0 but below $0.01 shows as <code>&lt;$0.01</code></td><td><code>195.484385935</code> → <code>$195.48</code>; <code>0</code> → <code>$0.00</code>; <code>1234.5</code> → <code>$1,234.50</code></td></tr>
-<tr><td>Tokens</td><td>Under 1,000 as is. Otherwise K, M or B, with no decimals from 100 up and one decimal below that. A trailing <code>.0</code> is dropped</td><td><code>950</code>, <code>12.4K</code>, <code>304M</code>, <code>1.2B</code>, <code>2M</code></td></tr>
-<tr><td>Model names</td><td>Drop <code>claude-</code> and a date, capitalize the family, then join the version parts with dots</td><td><code>claude-opus-5-5</code> → Opus 5.5; <code>claude-haiku-4-5-20251001</code> → Haiku 4.5; <code>unknown</code> → Unknown</td></tr>
+<tr><td>Tokens</td><td>Under 1,000 as is. Otherwise K, M or B, with no decimals from 100 up and one decimal below that. A trailing <code>.0</code> is dropped. A count that would round to 1000 of one unit moves up to the next</td><td><code>950</code>, <code>12.4K</code>, <code>304M</code>, <code>1.2B</code>, <code>2M</code>; <code>999,950</code> → <code>1M</code></td></tr>
+<tr><td>Model names</td><td>Normalize the id as for the price lookup, drop <code>claude-</code> and a date, capitalize the family, then join the version parts with dots. Old-style ids put the version first, and anything after the version follows it</td><td><code>claude-opus-5-5</code> → Opus 5.5; <code>claude-haiku-4-5-20251001</code> → Haiku 4.5; <code>claude-3-5-sonnet-20241022</code> → Sonnet 3.5; <code>claude-3-7-sonnet-latest</code> → Sonnet 3.7 latest; <code>unknown</code> → Unknown</td></tr>
 </tbody>
 </table></div>
 <h2 id="7-catching-up">7. Catching up<a class="anchor" href="#7-catching-up" aria-label="Link to this section">#</a></h2>
@@ -695,14 +702,19 @@ API-equivalent estimate · still counting recent transcripts · 1M tokens from u
 <ul>
 <li><strong>Copies across files count twice.</strong> If the same response is in two transcript files (a copied or resumed session), each file counts it once, so it counts twice in all.</li>
 <li><strong>Truncated files:</strong> a rewritten file is read again from the start, and only its last 128 responses are recognised, so older ones can be counted again.</li>
-<li><strong>Rescans:</strong> after a rescan (one usage file lost), responses dated more than 8 days ago that sit in recently modified files are added to days that weren't cleared, so they count twice.</li>
-<li><strong>Saving:</strong> the ledger is written before the cursors. A crash between the two writes would count the responses since the last save twice.</li>
+<li><strong>Transcripts resumed after 60 days:</strong> a file's cursor is dropped 60 days after its last change. If the session is resumed later, the file is read from the start and its older responses are added again to their days. Those days are 60 to 400 days back, so the slip, which shows 7 days, doesn't change; the session's own line is rebuilt from the file, so it's right.</li>
+<li><strong>Kept days after a rescan:</strong> a response dated on a kept day counts toward its session but never toward the daily totals, even if no file had counted it before (a transcript Kaisha had never seen). This only happens when upgrading from the two old files with one of them lost.</li>
 <li><strong>Future dates:</strong> a response dated in the future counts on that future day.</li>
 <li><strong>Huge counts:</strong> token counts have no upper limit, and a count near the 64-bit limit would stop the app.</li>
-<li><strong>Ties:</strong> model lines with the same cost and tokens come out in no fixed order.</li>
-<li><strong>Duplicate names:</strong> two raw ids with the same display name, such as <code>claude-haiku-4-5</code> and <code>claude-haiku-4-5-20251001</code>, both read "Haiku 4.5". The list then has two rows with one title, which SwiftUI can draw wrongly.</li>
-<li><strong>Old-style ids</strong> read oddly: <code>claude-3-5-sonnet-20241022</code> shows as "3 5.sonnet".</li>
-<li><strong>Rounding at the boundary:</strong> 999,950 tokens shows as <code>1000K</code>, not <code>1M</code>.</li>
+</ul>
+<p>Fixed on 2026-12-02 (each has a regression test in <code>UsageSavingTests.swift</code> or <code>UsagePresentationTests.swift</code>):</p>
+<ul>
+<li><strong>Rescans</strong> counted responses dated before the 8 days twice, and could drop part of the first day. The rescan now clears only the days it recounts in full, and keeps the rest out of reach (<a href="#upgrading-from-the-two-old-files">Upgrading from the two old files</a>).</li>
+<li><strong>Saving</strong> wrote the ledger before the cursors, so a crash between the two writes counted the last few seconds twice. Both are now one file, written at once.</li>
+<li><strong>Ties:</strong> model lines with the same cost and tokens came out in no fixed order. They now go by id.</li>
+<li><strong>Duplicate names:</strong> <code>claude-haiku-4-5</code> and <code>claude-haiku-4-5-20251001</code> were two lines, both "Haiku 4.5", and the panel keyed rows on the title. They're one line now, and rows key on a unique id.</li>
+<li><strong>Old-style ids</strong> read "3 5.sonnet"; now "Sonnet 3.5".</li>
+<li><strong>Rounding at the boundary:</strong> 999,950 tokens read <code>1000K</code>; now <code>1M</code>.</li>
 </ul>
 <h2 id="10-where-it-lives-in-the-code">10. Where it lives in the code<a class="anchor" href="#10-where-it-lives-in-the-code" aria-label="Link to this section">#</a></h2>
 <div class="table"><table>
@@ -711,22 +723,22 @@ API-equivalent estimate · still counting recent transcripts · 1M tokens from u
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift</code></td><td>Parses a transcript line: which lines count, the usage fields, the cache-write split, fast mode, the dedup key</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptReader.swift</code></td><td>A file's cursor and its last 128 keys</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptTailer.swift</code>, <code>TranscriptTailer+Types.swift</code></td><td>Finds the files, the 8-day window, the 2 MB/s budget, what's read first, rewritten files</td></tr>
-<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/PriceTable.swift</code></td><td>Normalizing ids, the lookup, the formula, loading and checking your own table</td></tr>
+<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/PriceTable.swift</code></td><td>Normalizing ids, the id model lines group by (<code>canonicalId</code>), the lookup, the formula, loading and checking your own table</td></tr>
 <tr><td><code>App/Resources/PriceTable.json</code></td><td>The bundled prices</td></tr>
-<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/UsageLedger.swift</code></td><td>Daily and session totals, Today and 7 days, retention, the status line cost</td></tr>
-<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift</code></td><td>Loading, saving and rescanning the ledger and cursors</td></tr>
+<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/UsageLedger.swift</code></td><td>Daily and session totals, Today and 7 days, model lines and their order, retention, a rescan's kept days, the status line cost</td></tr>
+<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift</code></td><td>Loading and saving the ledger and cursors in <code>usage.json</code>, upgrading from the two old files, rescanning</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Model/Usage.swift</code></td><td>Token counts, totals, unpriced tokens, <code>displayCostUSD</code></td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Model/IngestEvent.swift</code></td><td>Reads <code>cost.total_cost_usd</code> from the status line</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Presentation/UsagePresentation.swift</code></td><td><code>ExpenseSlip.make</code>: the lines, the note and the formatting</td></tr>
 <tr><td><code>App/Usage/ExpenseSlipView.swift</code></td><td>The panel in the menu</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Report/OfficeReport.swift</code></td><td>The daily report's cost: 4 decimals in the CSV, 2 in Markdown</td></tr>
-<tr><td><code>Packages/KaishaCore/Tests/KaishaCoreTests/UsageTests.swift</code>, <code>UsagePresentationTests.swift</code>, <code>TranscriptTests.swift</code></td><td>The tests that pin these rules</td></tr>
+<tr><td><code>Packages/KaishaCore/Tests/KaishaCoreTests/UsageTests.swift</code>, <code>UsageSavingTests.swift</code>, <code>UsagePresentationTests.swift</code>, <code>TranscriptTests.swift</code></td><td>The tests that pin these rules</td></tr>
 </tbody>
 </table></div>
 <p>Requirement: PRD <strong>FR-15</strong>.</p>
 </article>
 </main>
-<aside class="kd-outline" aria-label="On this page"><p class="ma-group__label">On this page</p><a class="toc-2" href="#1-what-is-read">1. What is read</a><a class="toc-3" href="#which-transcripts">Which transcripts</a><a class="toc-3" href="#which-lines">Which lines</a><a class="toc-3" href="#which-fields">Which fields</a><a class="toc-2" href="#2-each-response-is-counted-once">2. Each response is counted once</a><a class="toc-2" href="#3-each-response-is-priced">3. Each response is priced</a><a class="toc-3" href="#finding-the-price">Finding the price</a><a class="toc-3" href="#the-formula">The formula</a><a class="toc-3" href="#the-price-table">The price table</a><a class="toc-3" href="#your-own-prices">Your own prices</a><a class="toc-2" href="#4-its-added-up">4. It&#x27;s added up</a><a class="toc-3" href="#unpriced-models">Unpriced models</a><a class="toc-2" href="#5-session-lines-and-enhanced-mode">5. Session lines and Enhanced Mode</a><a class="toc-2" href="#6-the-slip">6. The slip</a><a class="toc-3" href="#formatting">Formatting</a><a class="toc-2" href="#7-catching-up">7. Catching up</a><a class="toc-2" href="#8-worked-examples">8. Worked examples</a><a class="toc-3" href="#a-mixed-day">A mixed day</a><a class="toc-3" href="#an-unpriced-model">An unpriced model</a><a class="toc-3" href="#a-real-transcript">A real transcript</a><a class="toc-2" href="#9-known-limits">9. Known limits</a><a class="toc-2" href="#10-where-it-lives-in-the-code">10. Where it lives in the code</a></aside>
+<aside class="kd-outline" aria-label="On this page"><p class="ma-group__label">On this page</p><a class="toc-2" href="#1-what-is-read">1. What is read</a><a class="toc-3" href="#which-transcripts">Which transcripts</a><a class="toc-3" href="#which-lines">Which lines</a><a class="toc-3" href="#which-fields">Which fields</a><a class="toc-2" href="#2-each-response-is-counted-once">2. Each response is counted once</a><a class="toc-2" href="#3-each-response-is-priced">3. Each response is priced</a><a class="toc-3" href="#finding-the-price">Finding the price</a><a class="toc-3" href="#the-formula">The formula</a><a class="toc-3" href="#the-price-table">The price table</a><a class="toc-3" href="#your-own-prices">Your own prices</a><a class="toc-2" href="#4-its-added-up">4. It&#x27;s added up</a><a class="toc-3" href="#upgrading-from-the-two-old-files">Upgrading from the two old files</a><a class="toc-3" href="#unpriced-models">Unpriced models</a><a class="toc-2" href="#5-session-lines-and-enhanced-mode">5. Session lines and Enhanced Mode</a><a class="toc-2" href="#6-the-slip">6. The slip</a><a class="toc-3" href="#formatting">Formatting</a><a class="toc-2" href="#7-catching-up">7. Catching up</a><a class="toc-2" href="#8-worked-examples">8. Worked examples</a><a class="toc-3" href="#a-mixed-day">A mixed day</a><a class="toc-3" href="#an-unpriced-model">An unpriced model</a><a class="toc-3" href="#a-real-transcript">A real transcript</a><a class="toc-2" href="#9-known-limits">9. Known limits</a><a class="toc-2" href="#10-where-it-lives-in-the-code">10. Where it lives in the code</a></aside>
 </div>
 <footer class="ma-statusbar kd-statusbar"><span><span class="ma-code-cell"><b>KD</b> <span>#06</span></span></span><span><code>docs/guides/expense-slip-calculation.md</code></span><span>Generated by <code>scripts/build-docs.sh</code></span></footer>
 </div>

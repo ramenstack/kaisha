@@ -115,7 +115,8 @@ public struct SessionUsage: Codable, Sendable, Equatable {
 public struct UsageSummary: Sendable, Equatable {
     public var today: UsageTotals
     public var last7Days: UsageTotals
-    /// Last-7-day totals per model, largest cost first.
+    /// Last-7-day totals per model (`PriceTable.canonicalId`), largest cost first, then most tokens,
+    /// then by id.
     public var byModel: [ModelUsage]
     /// Per-session usage keyed by session id.
     public var bySession: [String: SessionUsage]

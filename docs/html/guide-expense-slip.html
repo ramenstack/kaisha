@@ -476,7 +476,7 @@ body { min-height: 100vh; }
 <thead><tr><th>Part</th><th>What it shows</th></tr></thead>
 <tbody>
 <tr><td><strong>Today</strong> and <strong>7 days</strong></td><td>Estimated cost (large) and total tokens (small) for each window</td></tr>
-<tr><td>Model lines</td><td>Up to 4 models, largest 7-day cost first</td></tr>
+<tr><td>Model lines</td><td>Up to 4 models, largest 7-day cost first. One line per model, however the transcripts spell its id (<code>claude-haiku-4-5</code> and <code>claude-haiku-4-5-20251001</code> are one line)</td></tr>
 <tr><td>Session lines</td><td>Up to 6 sessions in the office (the waiting room included), largest cost first. A line covers all of a session's retained days, not just today</td></tr>
 <tr><td>Note</td><td>Always "API-equivalent estimate", plus "still counting recent transcripts" or "N tokens from unpriced models" (over the 7 days) when they apply</td></tr>
 </tbody>
@@ -567,8 +567,8 @@ fast mode: cost × fastMultiplier (2 for the models that have one)</code></pre><
 <h2 id="display-rules">Display rules<a class="anchor" href="#display-rules" aria-label="Link to this section">#</a></h2>
 <ul>
 <li>Money rounds to the cent. Anything above $0 and under $0.01 shows as <code>&lt;$0.01</code>.</li>
-<li>Tokens: <code>950</code>, <code>12.4K</code>, <code>304M</code>, <code>1.2B</code>.</li>
-<li>Model ids become names: <code>claude-opus-5-5</code> → Opus 5.5, <code>claude-haiku-4-5-20251001</code> → Haiku 4.5.</li>
+<li>Tokens: <code>950</code>, <code>12.4K</code>, <code>304M</code>, <code>1.2B</code>. A count that would round to <code>1000K</code> shows as <code>1M</code>.</li>
+<li>Model ids become names: <code>claude-opus-5-5</code> → Opus 5.5, <code>claude-haiku-4-5-20251001</code> → Haiku 4.5, and old-style <code>claude-3-5-sonnet-20241022</code> → Sonnet 3.5.</li>
 <li>On first launch the 7-day history fills in over a few minutes (Kaisha reads transcripts at 2 MB/s, at low priority). The note says "still counting recent transcripts" until it has caught up.</li>
 </ul>
 <h2 id="change-the-prices">Change the prices<a class="anchor" href="#change-the-prices" aria-label="Link to this section">#</a></h2>
@@ -589,7 +589,7 @@ fast mode: cost × fastMultiplier (2 for the models that have one)</code></pre><
 <tr><td><code>App/Resources/PriceTable.json</code></td><td>The bundled prices</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift</code></td><td>Reads <code>usage</code> and builds the dedup key</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptReader.swift</code>, <code>TranscriptTailer.swift</code></td><td>A file's last 128 keys; which files are read, how fast and in what order</td></tr>
-<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift</code></td><td>Saves and reloads the ledger and the read positions</td></tr>
+<tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift</code></td><td>Saves the ledger and the read positions together in <code>usage.json</code>, and reloads them</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptSessionTracker.swift</code></td><td>Finds when the prompt cache was last refreshed, and its TTL</td></tr>
 <tr><td><code>Packages/KaishaCore/Sources/KaishaCore/Presentation/CacheCountdown.swift</code></td><td>The countdown's text, level and when it next changes</td></tr>
 <tr><td><code>App/Cards/PromptCacheLine.swift</code></td><td>The line on the session card</td></tr>

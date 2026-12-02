@@ -12,7 +12,7 @@ It has four parts, top to bottom:
 | Part | What it shows |
 |---|---|
 | **Today** and **7 days** | Estimated cost (large) and total tokens (small) for each window |
-| Model lines | Up to 4 models, largest 7-day cost first |
+| Model lines | Up to 4 models, largest 7-day cost first. One line per model, however the transcripts spell its id (`claude-haiku-4-5` and `claude-haiku-4-5-20251001` are one line) |
 | Session lines | Up to 6 sessions in the office (the waiting room included), largest cost first. A line covers all of a session's retained days, not just today |
 | Note | Always "API-equivalent estimate", plus "still counting recent transcripts" or "N tokens from unpriced models" (over the 7 days) when they apply |
 
@@ -117,8 +117,8 @@ A reply in flight refreshes the cache before its first line reaches the transcri
 ## Display rules
 
 - Money rounds to the cent. Anything above $0 and under $0.01 shows as `<$0.01`.
-- Tokens: `950`, `12.4K`, `304M`, `1.2B`.
-- Model ids become names: `claude-opus-5-5` → Opus 5.5, `claude-haiku-4-5-20251001` → Haiku 4.5.
+- Tokens: `950`, `12.4K`, `304M`, `1.2B`. A count that would round to `1000K` shows as `1M`.
+- Model ids become names: `claude-opus-5-5` → Opus 5.5, `claude-haiku-4-5-20251001` → Haiku 4.5, and old-style `claude-3-5-sonnet-20241022` → Sonnet 3.5.
 - On first launch the 7-day history fills in over a few minutes (Kaisha reads transcripts at 2 MB/s, at low priority). The note says "still counting recent transcripts" until it has caught up.
 
 ## Change the prices
@@ -140,7 +140,7 @@ A file that doesn't parse, or isn't `"version": 1`, is ignored, and Kaisha uses 
 | `App/Resources/PriceTable.json` | The bundled prices |
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptRecord.swift` | Reads `usage` and builds the dedup key |
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptReader.swift`, `TranscriptTailer.swift` | A file's last 128 keys; which files are read, how fast and in what order |
-| `Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift` | Saves and reloads the ledger and the read positions |
+| `Packages/KaishaCore/Sources/KaishaCore/Engine/UsageEngine.swift` | Saves the ledger and the read positions together in `usage.json`, and reloads them |
 | `Packages/KaishaCore/Sources/KaishaCore/DataSources/TranscriptSessionTracker.swift` | Finds when the prompt cache was last refreshed, and its TTL |
 | `Packages/KaishaCore/Sources/KaishaCore/Presentation/CacheCountdown.swift` | The countdown's text, level and when it next changes |
 | `App/Cards/PromptCacheLine.swift` | The line on the session card |
