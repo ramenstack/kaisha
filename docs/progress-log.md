@@ -1062,3 +1062,14 @@
 - **Tests:** `UsageLimitsTests` (new): a table of counts from 0 to `Int64.max` per field, a count past 64 bits, a transcript of `Int64.max` lines tailed and totalled, a table of saturating sums, totals at the limit, a table of timestamps before, at and after the file's modification (each case also checks that the line's own date parsed), a future-dated response counting today, and the unreadable-date fallback. With the cap and the date clamp taken out, the capped, end-to-end, after-modification, 3-days-ahead and counts-today cases fail. `swift test --package-path Packages/KaishaCore`: 281 tests pass.
 - **Docs:** the calculation guide (the field table, the cap, the date rule, sums, known limits, the code table).
 - **Still open** (section 9): the same response in two files counts twice; a truncated file can recount older responses; a transcript resumed more than 60 days after its last change is read again (only days 60–400 back change); kept days after a rescan.
+
+## 2026-12-02 — Time card: the reset time with the time left
+- **Asked:** show the time each limit resets as well as how long until then, in hours, minutes and so on.
+- **Before:** each bar showed one or the other: "resets in 2h 39m" within a day, "resets Fri 2:00 AM" further out.
+- **Built:** `TimeCard.countdown` now gives both, in the user's own time style: "resets 11:10 PM · in 2h 39m", "resets Fri 2:00 AM · in 1d 5h 30m".
+  - **When** (`TimeCard.reset(at:)`): the time alone today, with the weekday later this week, with the date a week or more away (so a weekly reset on today's weekday next week isn't mistaken for today).
+  - **Time left** (`TimeCard.duration(seconds:)`): days, hours and minutes, rounded down, at least a minute.
+  - **Notifications** at 80% and 95% now read "You've used 83% of your 5-hour limit. It resets at 11:10 PM, in 2h 39m." Before, they ended in a lowercase "resets in 2h 14m".
+  - VoiceOver reads the bar with a comma for the dot.
+- **Tests:** `TimeCardTests` (a table across today, midnight, later this week, the seventh day and beyond; a 12-hour locale; a reset decades away) and a notification body test. The `time-card` and `time-card-checked` snapshots are re-recorded.
+- **Docs:** README, PRD FR-14, FR-16 and J5; the expense slip guide no longer says the Time card needs Enhanced Mode.

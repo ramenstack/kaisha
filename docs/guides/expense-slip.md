@@ -96,7 +96,7 @@ The slip shows **Today $3.36 · 2.9M tokens**, and the model line reads **Opus 5
 
 ## What "API-equivalent" means
 
-It is what the same tokens would cost at API list prices. It is not your bill: on a Pro or Max plan you pay a flat subscription. Read the slip as the value of the work your agents did. Your plan's real limits are on the **Time card**, which needs Enhanced Mode.
+It is what the same tokens would cost at API list prices. It is not your bill: on a Pro or Max plan you pay a flat subscription. Read the slip as the value of the work your agents did. Your plan's real limits are on the **Time card**, from a terminal session's status line (Enhanced Mode) or from limit checks.
 
 ## Prompt cache countdown
 

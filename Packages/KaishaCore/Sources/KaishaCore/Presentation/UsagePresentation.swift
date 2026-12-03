@@ -1,6 +1,7 @@
 import Foundation
 
-/// Everything the time card shows (FR-14): plan-limit bars with reset countdowns, or why there are none.
+/// Everything the time card shows (FR-14): plan-limit bars with when each resets and how long until
+/// then, or why there are none.
 public struct TimeCard: Sendable, Equatable {
     public enum Level: Sendable, Equatable { case normal, warning, critical }
 
@@ -84,16 +85,37 @@ public struct TimeCard: Sendable, Equatable {
             level: level)
     }
 
-    /// "resets in 42 min", "resets in 3h 12m", or "resets Thu 09:00".
+    /// When the window resets and how long until then: "resets 19:40 · in 2h 14m",
+    /// "resets Thu 17:26 · in 3d 0h 0m".
     static func countdown(to date: Date, now: Date, calendar: Calendar, locale: Locale) -> String {
+        let reset = reset(at: date, now: now, calendar: calendar, locale: locale)
+        return "resets \(reset.when) · in \(reset.within)"
+    }
+
+    /// `when`: the clock time alone today, with the weekday later this week, with the date a week or
+    /// more away ("19:40", "Thu 17:26", "9 Dec 10:00", in the user's own time style). `within`: the
+    /// time left in days, hours and minutes (`duration(seconds:)`).
+    static func reset(at date: Date, now: Date, calendar: Calendar, locale: Locale) -> (when: String, within: String) {
         let interval = date.timeIntervalSince(now)
         let seconds = interval.isFinite ? Int(max(-1e9, min(1e9, interval))) : 0
-        if seconds < 3600 { return "resets in \(max(1, seconds / 60)) min" }
-        if seconds < 24 * 3600 { return "resets in \(seconds / 3600)h \((seconds % 3600) / 60)m" }
+        let time = clock(date, calendar: calendar, locale: locale)
+        let days =
+            calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date))
+            .day ?? 0
+        guard days != 0 else { return (time, duration(seconds: seconds)) }
         var style = Date.FormatStyle(date: .omitted, time: .omitted, locale: locale, calendar: calendar)
-            .weekday(.abbreviated)
+        style = (1..<7).contains(days) ? style.weekday(.abbreviated) : style.day().month(.abbreviated)
         style.timeZone = calendar.timeZone
-        return "resets \(date.formatted(style)) \(clock(date, calendar: calendar, locale: locale))"
+        return ("\(date.formatted(style)) \(time)", duration(seconds: seconds))
+    }
+
+    /// "42m", "2h 14m", "1d 5h 30m"; whole minutes, rounded down, and at least one.
+    static func duration(seconds: Int) -> String {
+        let minutes = max(1, seconds / 60)
+        let (days, hours, rest) = (minutes / 1440, (minutes % 1440) / 60, minutes % 60)
+        if days > 0 { return "\(days)d \(hours)h \(rest)m" }
+        if hours > 0 { return "\(hours)h \(rest)m" }
+        return "\(rest)m"
     }
 
     /// The user's own short time style (12- or 24-hour per locale).
