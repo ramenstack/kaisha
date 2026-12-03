@@ -526,7 +526,7 @@ body { min-height: 100vh; }
 <p><code>ci-ok</code> waits up to 3 minutes for the status. If it finished first, run steps 2 and 4, then re-run it: <code>gh run rerun &lt;run-id&gt; --failed</code>. Every new push needs a new local pass for its head commit.</p>
 <h2 id="one-time-setup-on-a-mac">One-time setup on a Mac<a class="anchor" href="#one-time-setup-on-a-mac" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>macOS Automation Mode</strong> for the UI smoke tests: <code>automationmodetool enable-automationmode-without-authentication</code> (asks for an admin password) lets Xcode turn it on for each UI test run. <code>automationmodetool</code> then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge.</li>
+<li><strong>macOS Automation Mode</strong> for the UI smoke tests: <code>automationmodetool enable-automationmode-without-authentication</code> (asks for an admin password) lets Xcode turn it on for each UI test run. <code>automationmodetool</code> then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge. The trade-off: any process on that Mac can then switch UI automation on without a password. To undo it: <code>automationmodetool disable-automationmode-without-authentication</code>.</li>
 <li><strong>The <code>lean-ci</code> skill</strong> runs <code>scripts/verify.sh --job macos</code> for this repo, and its <code>local-attest.sh</code> posts only for repositories Ian has opted in.</li>
 </ul>
 <h2 id="limits">Limits<a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>

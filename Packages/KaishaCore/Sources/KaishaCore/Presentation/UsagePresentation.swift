@@ -192,7 +192,7 @@ public struct ExpenseSlip: Sendable, Equatable {
             models: Array(models), sessions: Array(sessionLines), note: notes.joined(separator: " · "))
     }
 
-    /// `$195.48`; tiny non-zero amounts show as `<$0.01`.
+    /// `$123.45`; tiny non-zero amounts show as `<$0.01`.
     public static func money(_ value: Decimal) -> String {
         if value > 0, value < Decimal(string: "0.01") ?? 0 { return "<$0.01" }
         var rounded = Decimal()
@@ -201,7 +201,7 @@ public struct ExpenseSlip: Sendable, Equatable {
         return rounded.formatted(.currency(code: "USD").locale(Locale(identifier: "en_US")))
     }
 
-    /// 950 → "950", 12_400 → "12.4K", 304_355_484 → "304M", 1_200_000_000 → "1.2B". A value that
+    /// 950 → "950", 12_400 → "12.4K", 312_345_678 → "312M", 1_200_000_000 → "1.2B". A value that
     /// rounds up to 1000 of one unit moves to the next: 999_950 → "1M", not "1000K".
     public static func tokens(_ value: Int64) -> String {
         guard value >= 1000 else { return "\(value)" }

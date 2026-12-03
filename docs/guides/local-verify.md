@@ -66,7 +66,7 @@ scripts/verify.sh               # both
 
 ## One-time setup on a Mac
 
-- **macOS Automation Mode** for the UI smoke tests: `automationmodetool enable-automationmode-without-authentication` (asks for an admin password) lets Xcode turn it on for each UI test run. `automationmodetool` then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge.
+- **macOS Automation Mode** for the UI smoke tests: `automationmodetool enable-automationmode-without-authentication` (asks for an admin password) lets Xcode turn it on for each UI test run. `automationmodetool` then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge. The trade-off: any process on that Mac can then switch UI automation on without a password. To undo it: `automationmodetool disable-automationmode-without-authentication`.
 - **The `lean-ci` skill** runs `scripts/verify.sh --job macos` for this repo, and its `local-attest.sh` posts only for repositories Ian has opted in.
 
 ## Limits

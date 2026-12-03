@@ -172,7 +172,7 @@
 - **Models in Core** (`Presentation/UsagePresentation.swift`), so the formatting is unit-tested:
   - **`TimeCard`:** 5-hour and weekly bars, warning at 80% and critical at 95%, reset countdowns ("resets in 2h 14m", or a weekday and time in the user's own 12/24-hour style), "as of HH:mm" when older than 15 min, and "reset" once a window has passed.
   - **Time card states:** Enhanced Mode off (call to action) or waiting for the first reading.
-  - **`ExpenseSlip`:** today, 7 days, the top 4 models and live sessions by cost, with "API-equivalent estimate" plus "still counting" and unpriced-model notes. Money is `$12.34` or `<$0.01`; tokens are `304M`; model names are "Opus 5.5" / "Haiku 4.5".
+  - **`ExpenseSlip`:** today, 7 days, the top 4 models and live sessions by cost, with "API-equivalent estimate" plus "still counting" and unpriced-model notes. Money is `$12.34` or `<$0.01`; tokens are `312M`; model names are "Opus 5.5" / "Haiku 4.5".
 - **`LimitThresholds`:** 80% and 95% fire at most once per limit window (keyed by reset time); jumping past both announces only 95. State persists (`limit-alerts.json`).
 - **App:**
   - `TimeCardView` and `ExpenseSlipView` sit in the menu bar dropdown. Glyph + color for warning/critical (never color alone); VoiceOver labels per bar.
@@ -1076,8 +1076,9 @@
   - the agent guide (`CLAUDE.md`): the tracker's address, a private design-system link, Actions prices and budget, and this Mac's Automation Mode setting;
   - this log: other projects' names, the tracker's address and ticket numbers, Actions spend, cost figures from real usage, and the private link;
   - the local-verify guide: the opt-in details of Ian's CI tooling, and a generic one-time setup in place of this Mac's;
-  - `.claude/settings.json`: a deny rule for a personal folder outside the repo (Ian's own settings already cover it);
   - the docs skill and `scripts/docs/design.py`: the private design-system link;
   - the PRD: a personal notes inbox named in FR-9; a test's home folder is now `/Users/fixture`; the art references README no longer says Kaisha is for sale.
+- **Kept on purpose:** the deny rule for a personal folder in `.claude/settings.json`. No other settings file has it, so it stays until Ian adds it to his user settings.
+- **Also tightened (security review):** `.mcp.json` is git-ignored; the tracker bullet pins the connector to `https://mcp.atlassian.com/v2/mcp`, bans allow rules for its tools in any settings file, and needs Ian's OK for every kind of write; the docs skill checks it has the right design-system artifact; the local-verify guide says what the Automation Mode setting trades away and how to undo it; the expense slip examples use synthetic figures.
 - **Kept:** the PRD, ADRs, plan, this log, the compliance roadmap and `.claude/`: nothing private is left in them, and skills and sessions read them at fixed paths. The copyright name stays in `LICENSE`, `TRADEMARKS.md` and the app.
 - **Not fixable in files:** the old commits and pull requests go public with the repository and hold the earlier wording (and, in `09e6e90`, a Python bytecode file with a local home path). Rewriting history wouldn't hide them, because GitHub keeps every pull request's commits; a fresh repository would. Ian decides before going public.
