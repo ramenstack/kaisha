@@ -47,9 +47,13 @@ public struct LimitThresholds: Codable, Sendable, Equatable {
         }
     }
 
-    public func notificationBody(for crossing: Crossing, now: Date) -> String {
+    /// "You've used 83% of your 5-hour limit. It resets at 19:40, in 2h 14m."
+    public func notificationBody(
+        for crossing: Crossing, now: Date, calendar: Calendar = .current, locale: Locale = .current
+    ) -> String {
         let reset = crossing.resetsAt.map {
-            " " + TimeCard.countdown(to: $0, now: now, calendar: .current, locale: .current)
+            let reset = TimeCard.reset(at: $0, now: now, calendar: calendar, locale: locale)
+            return " It resets at \(reset.when), in \(reset.within)."
         }
         return "You've used \(Int(crossing.usedPercentage.rounded()))% of your \(crossing.window) limit."
             + (reset ?? "")

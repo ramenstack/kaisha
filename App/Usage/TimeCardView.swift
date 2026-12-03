@@ -102,7 +102,9 @@ private struct LimitBar: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(bar.title) limit \(bar.percentText) used, \(bar.resetText ?? "")")
+        .accessibilityLabel(
+            "\(bar.title) limit \(bar.percentText) used, "
+                + (bar.resetText ?? "").replacingOccurrences(of: " · ", with: ", "))
     }
 
     private var color: Color {

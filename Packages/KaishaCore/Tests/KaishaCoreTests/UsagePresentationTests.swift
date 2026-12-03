@@ -25,9 +25,9 @@ struct TimeCardTests {
         #expect(card.bars.map(\.title) == ["5-hour", "Weekly"])
         #expect(card.bars[0].percentText == "83%")
         #expect(card.bars[0].level == .warning)
-        #expect(card.bars[0].resetText == "resets in 2h 14m")
+        #expect(card.bars[0].resetText == "resets 19:40 · in 2h 14m")
         #expect(card.bars[1].level == .normal)
-        #expect(card.bars[1].resetText == "resets Thu 17:26")
+        #expect(card.bars[1].resetText == "resets Thu 17:26 · in 3d 0h 0m")
     }
 
     @Test("95% and over is critical; minutes under an hour")
@@ -36,7 +36,45 @@ struct TimeCardTests {
         reading.fiveHour?.resetsAt = .t0.plus(42 * 60 + 5)
         let card = TimeCard.make(limits: reading, enhancedModeOn: true, now: .t0, calendar: utc, locale: posix)
         #expect(card.bars.first?.level == .critical)
-        #expect(card.bars.first?.resetText == "resets in 42 min")
+        #expect(card.bars.first?.resetText == "resets 18:08 · in 42m")
+    }
+
+    struct ResetCase: Sendable, CustomTestStringConvertible {
+        var after: TimeInterval
+        var expected: String
+        var testDescription: String { expected }
+    }
+
+    // `.t0` is Monday 17:26:40 UTC.
+    @Test(
+        "reset time and time left: today, later this week, a week or more away",
+        arguments: [
+            ResetCase(after: 20, expected: "resets 17:27 · in 1m"),
+            ResetCase(after: 59 * 60 + 59, expected: "resets 18:26 · in 59m"),
+            ResetCase(after: 3600, expected: "resets 18:26 · in 1h 0m"),
+            ResetCase(after: 6 * 3600 + 33 * 60, expected: "resets 23:59 · in 6h 33m"),
+            ResetCase(after: 6 * 3600 + 34 * 60, expected: "resets Tue 0:00 · in 6h 34m"),
+            ResetCase(after: 86400 + 5 * 3600 + 30 * 60, expected: "resets Tue 22:56 · in 1d 5h 30m"),
+            ResetCase(after: 6 * 86400 + 6 * 3600, expected: "resets Sun 23:26 · in 6d 6h 0m"),
+            ResetCase(after: 6 * 86400 + 7 * 3600, expected: "resets 23 Nov 0:26 · in 6d 7h 0m"),
+            ResetCase(after: 9 * 86400, expected: "resets 25 Nov 17:26 · in 9d 0h 0m"),
+        ])
+    func resetText(_ reset: ResetCase) {
+        #expect(TimeCard.countdown(to: .t0.plus(reset.after), now: .t0, calendar: utc, locale: posix) == reset.expected)
+    }
+
+    @Test("12-hour locales get their own time style")
+    func twelveHour() {
+        let english = Locale(identifier: "en_US")
+        #expect(
+            TimeCard.countdown(to: .t0.plus(2 * 3600 + 14 * 60), now: .t0, calendar: utc, locale: english)
+                == "resets 7:40\u{202F}PM · in 2h 14m")
+    }
+
+    @Test("a reset decades away can't trap")
+    func farFuture() {
+        let text = TimeCard.countdown(to: .t0.plus(2e9), now: .t0, calendar: utc, locale: posix)
+        #expect(text.hasSuffix("· in 11574d 1h 46m"))
     }
 
     @Test("stale readings say 'as of'; reset windows show no fraction")
@@ -298,5 +336,20 @@ struct LimitThresholdTests {
         _ = thresholds.evaluate(reading(90), now: .t0)
         var reloaded = try JSONDecoder().decode(LimitThresholds.self, from: try JSONEncoder().encode(thresholds))
         #expect(reloaded.evaluate(reading(91), now: .t0).isEmpty)
+    }
+
+    @Test("the notification says when the window resets and how long until then")
+    func notificationBody() {
+        var thresholds = LimitThresholds()
+        let crossing = thresholds.evaluate(reading(83, resets: .t0.plus(2 * 3600 + 14 * 60)), now: .t0)[0]
+        let locale = Locale(identifier: "en_GB")
+        #expect(
+            thresholds.notificationBody(for: crossing, now: .t0, calendar: utc, locale: locale)
+                == "You've used 83% of your 5-hour limit. It resets at 19:40, in 2h 14m.")
+        var unknown = crossing
+        unknown.resetsAt = nil
+        #expect(
+            thresholds.notificationBody(for: unknown, now: .t0, calendar: utc, locale: locale)
+                == "You've used 83% of your 5-hour limit.")
     }
 }
