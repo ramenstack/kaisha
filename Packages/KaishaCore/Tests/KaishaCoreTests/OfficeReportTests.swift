@@ -243,7 +243,7 @@ struct OnboardingTests {
 
     @Test("what Kaisha reads names the real locations, ~-abbreviated")
     func sources() {
-        let home = URL(fileURLWithPath: "/Users/ian")
+        let home = URL(fileURLWithPath: "/Users/fixture")
         let paths = Paths.resolve(environment: [:], homeDirectory: home)
         let sources = Onboarding.sources(paths: paths)
         #expect(

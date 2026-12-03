@@ -476,10 +476,10 @@ body { min-height: 100vh; }
 <thead><tr><th>Piece</th><th>Where</th><th>What it does</th></tr></thead>
 <tbody>
 <tr><td><code>scripts/verify.sh</code></td><td>This repo</td><td>Runs the macOS checks (<code>--job macos</code>) or the same checks as CI's lint (<code>--job lint</code>). Refuses unless the branch contains the latest <code>main</code></td></tr>
-<tr><td><code>local-check.sh</code></td><td>Ian's <code>lean-ci</code> skill</td><td>Runs <code>scripts/verify.sh --job macos</code> (through <code>repos/ramenstack__kaisha.sh</code>) and records a pass for that exact commit, on a clean tree</td></tr>
-<tr><td><code>local-attest.sh</code></td><td>Ian's <code>lean-ci</code> skill</td><td>Posts the recorded pass to GitHub as a <code>local/check</code> commit status. Kaisha is opted in (<code>attest-allowed</code>, 2026-11-30)</td></tr>
+<tr><td><code>local-check.sh</code></td><td>Ian's <code>lean-ci</code> skill (outside the repo)</td><td>Runs <code>scripts/verify.sh --job macos</code> and records a pass for that exact commit, on a clean tree</td></tr>
+<tr><td><code>local-attest.sh</code></td><td>Ian's <code>lean-ci</code> skill (outside the repo)</td><td>Posts the recorded pass to GitHub as a <code>local/check</code> commit status</td></tr>
 <tr><td><code>ci.yml</code> → <code>ci-ok</code></td><td>GitHub</td><td>Green when lint passed and, for code changes, the head commit has a successful <code>local/check</code> from <code>ramenstack</code>. Waits up to 3 minutes for the status</td></tr>
-<tr><td><code>merge-when-green.sh</code></td><td>Ian's <code>ship-it</code> skill</td><td>Merges once nothing is failing or pending, at exactly the tested commit</td></tr>
+<tr><td><code>merge-when-green.sh</code></td><td>Ian's <code>ship-it</code> skill (outside the repo)</td><td>Merges once nothing is failing or pending, at exactly the tested commit</td></tr>
 </tbody>
 </table></div>
 <h2 id="what-counts-as-a-code-change">What counts as a code change<a class="anchor" href="#what-counts-as-a-code-change" aria-label="Link to this section">#</a></h2>
@@ -524,15 +524,11 @@ body { min-height: 100vh; }
 <li><code>~/.claude/skills/ship-it/merge-when-green.sh &lt;number&gt;</code></li>
 </ol>
 <p><code>ci-ok</code> waits up to 3 minutes for the status. If it finished first, run steps 2 and 4, then re-run it: <code>gh run rerun &lt;run-id&gt; --failed</code>. Every new push needs a new local pass for its head commit.</p>
-<h2 id="one-time-setup">One-time setup<a class="anchor" href="#one-time-setup" aria-label="Link to this section">#</a></h2>
-<div class="table"><table>
-<thead><tr><th>#</th><th>Step</th><th>Status</th></tr></thead>
-<tbody>
-<tr><td>1</td><td>Let Xcode turn on macOS Automation Mode for the UI smoke tests without a password: <code>automationmodetool enable-automationmode-without-authentication</code> (asks for Ian's). <code>automationmodetool</code> then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge</td><td>Done 2026-11-30 (Ian)</td></tr>
-<tr><td>2</td><td>Opt the repo in to <code>local-attest.sh</code>: <code>ramenstack/kaisha</code> in <code>~/.claude/skills/lean-ci/attest-allowed</code></td><td>Done 2026-11-30</td></tr>
-<tr><td>3</td><td>Point <code>local-check.sh</code> at the repo's gate: <code>repos/ramenstack__kaisha.sh</code> runs <code>scripts/verify.sh --job macos</code></td><td>Done 2026-11-30</td></tr>
-</tbody>
-</table></div>
+<h2 id="one-time-setup-on-a-mac">One-time setup on a Mac<a class="anchor" href="#one-time-setup-on-a-mac" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>macOS Automation Mode</strong> for the UI smoke tests: <code>automationmodetool enable-automationmode-without-authentication</code> (asks for an admin password) lets Xcode turn it on for each UI test run. <code>automationmodetool</code> then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge.</li>
+<li><strong>The <code>lean-ci</code> skill</strong> runs <code>scripts/verify.sh --job macos</code> for this repo, and its <code>local-attest.sh</code> posts only for repositories Ian has opted in.</li>
+</ul>
 <h2 id="limits">Limits<a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>A commit status is a claim</strong> posted with Ian's GitHub token. <code>ci-ok</code> accepts only one posted by <code>ramenstack</code>, but GitHub's Free plan can't require checks on a private repo, so the guarantee comes from these scripts and the Merge rule, not from GitHub.</li>
@@ -542,7 +538,7 @@ body { min-height: 100vh; }
 </ul>
 </article>
 </main>
-<aside class="kd-outline" aria-label="On this page"><p class="ma-group__label">On this page</p><a class="toc-2" href="#the-pieces">The pieces</a><a class="toc-2" href="#what-counts-as-a-code-change">What counts as a code change</a><a class="toc-2" href="#run-the-checks">Run the checks</a><a class="toc-2" href="#each-code-pull-request">Each code pull request</a><a class="toc-2" href="#one-time-setup">One-time setup</a><a class="toc-2" href="#limits">Limits</a></aside>
+<aside class="kd-outline" aria-label="On this page"><p class="ma-group__label">On this page</p><a class="toc-2" href="#the-pieces">The pieces</a><a class="toc-2" href="#what-counts-as-a-code-change">What counts as a code change</a><a class="toc-2" href="#run-the-checks">Run the checks</a><a class="toc-2" href="#each-code-pull-request">Each code pull request</a><a class="toc-2" href="#one-time-setup-on-a-mac">One-time setup on a Mac</a><a class="toc-2" href="#limits">Limits</a></aside>
 </div>
 <footer class="ma-statusbar kd-statusbar"><span><span class="ma-code-cell"><b>KD</b> <span>#11</span></span></span><span><code>docs/guides/local-verify.md</code></span><span>Generated by <code>scripts/build-docs.sh</code></span></footer>
 </div>

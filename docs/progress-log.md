@@ -73,7 +73,7 @@
 ## 2026-11-16 — Spike follow-ups (with Ian)
 - **S1 (done):**
   - **How I found it:** Claude.app's bundled code has a `claude://code/...` handler. `claude://code/continue?session=<id>` accepts ids matching `^local_[A-Za-z0-9-]{1,64}$`, and every desktop session's registry file carries exactly such an id as `hostSessionId`.
-  - **Result:** Ian ran `open "claude://code/continue?session=<IBCF-APP hostSessionId>"`, and the app opened **exactly that session**. FR-23 now uses this for desktop sessions, with app activation as the fallback.
+  - **Result:** Ian ran `open "claude://code/continue?session=<a desktop session's hostSessionId>"`, and the app opened **exactly that session**. FR-23 now uses this for desktop sessions, with app activation as the fallback.
   - **Other routes seen:** `claude://code/needs-input` (the "Sessions Waiting for You" view) and `claude://code/session_<bridgeId>` (bridge sessions).
   - **Caveat:** these routes are undocumented. That's logged as a PRD risk, with validation and a fallback.
 - **S2 (docs answered; live check deferred to Phase 1):**
@@ -118,7 +118,7 @@
   2. Utility-QoS sleeps stretched ticks, so the scan ran at ~0.8 MB/s. The budget is now time-based.
   3. 512 raw dedup keys per file made `cursors.json` ~4 MB. Keys are now 64-bit FNV hashes, capped at 128 per file (live data showed a response's repeated records are always adjacent, and no response repeats across files).
 - **Fixture capture:** `scripts/capture-fixtures.sh` now keeps the usage `cache_creation` TTL breakdown and `speed`.
-- **Live cross-check (after the first full scan):** Kaisha's totals matched an independent recomputation of the raw transcripts exactly: today 304,355,484 tokens / $195.4844, last 7 days 789,425,294 tokens / $559.6811. Shipped in PR #5.
+- **Live cross-check (after the first full scan):** Kaisha's totals matched an independent recomputation of the raw transcripts exactly, for today and for the last 7 days. Shipped in PR #5.
 
 ## 2026-11-16 — Phase 1 · B: Enhanced Mode
 - **IPC (KaishaCore/IPC):**
@@ -166,13 +166,13 @@
 - **State:** an idle or napping session with an open PR shows `waitingOnPR`. Its label carries the badge ("· CI failing", "· changes requested", "· approved, CI passing"…), and `PRStatus.needsAttention` flags failing CI or requested changes for alerts (section E).
 - **Office:** the ringi-sho bubble shows "PR ✓" (green), "PR ✗" (red), "PR .." (amber) or red for changes requested. Fixed while verifying: salarymen redrew only when the activity *kind* changed, so a CI update on the same PR never showed. The scene now keys redraws on PR CI/attention and the helper count.
 - **Tests:** 155 passing (10 new). Uses a fake `gh` on PATH with an explicit path, so tests never run the real one. Covers lookup → view, the 10 s global cap, idle-only 60 s refresh, merge, status line seeding, missing and unauthenticated `gh`, unsafe branches, CI rollup mapping and the waiting/merge/bow transitions.
-- **Live check (real sessions, read-only `gh`):** IBCF-APP showed "Waiting on PR #5 · approved, CI passing", and the office rendered a green "PR ✓". The ingest socket is live at `~/.kaisha/run/ingest.sock` (directory `0700`, socket `0600`), and nothing is sent to it until Enhanced Mode is enabled.
+- **Live check (real sessions, read-only `gh`):** a real session showed "Waiting on PR #5 · approved, CI passing", and the office rendered a green "PR ✓". The ingest socket is live at `~/.kaisha/run/ingest.sock` (directory `0700`, socket `0600`), and nothing is sent to it until Enhanced Mode is enabled.
 
 ## 2026-11-16 — Phase 1 · D: Usage UI
 - **Models in Core** (`Presentation/UsagePresentation.swift`), so the formatting is unit-tested:
   - **`TimeCard`:** 5-hour and weekly bars, warning at 80% and critical at 95%, reset countdowns ("resets in 2h 14m", or a weekday and time in the user's own 12/24-hour style), "as of HH:mm" when older than 15 min, and "reset" once a window has passed.
   - **Time card states:** Enhanced Mode off (call to action) or waiting for the first reading.
-  - **`ExpenseSlip`:** today, 7 days, the top 4 models and live sessions by cost, with "API-equivalent estimate" plus "still counting" and unpriced-model notes. Money is `$195.48` or `<$0.01`; tokens are `304M`; model names are "Opus 5.5" / "Haiku 4.5".
+  - **`ExpenseSlip`:** today, 7 days, the top 4 models and live sessions by cost, with "API-equivalent estimate" plus "still counting" and unpriced-model notes. Money is `$12.34` or `<$0.01`; tokens are `304M`; model names are "Opus 5.5" / "Haiku 4.5".
 - **`LimitThresholds`:** 80% and 95% fire at most once per limit window (keyed by reset time); jumping past both announces only 95. State persists (`limit-alerts.json`).
 - **App:**
   - `TimeCardView` and `ExpenseSlipView` sit in the menu bar dropdown. Glyph + color for warning/critical (never color alone); VoiceOver labels per bar.
@@ -180,7 +180,7 @@
   - The time card knows whether Enhanced Mode is installed (`Store.enhancedModeInstalled`, refreshed after Enable/Disable).
 - **Deviation from the plan:** "snapshot tests" are model snapshot tests in Core plus a light/dark visual review through the Debug gallery. There's no app UI test target yet, and macOS CI minutes are costly. Image snapshots stay a Phase 1.1 item ("Complete snapshot + XCUITest smoke suites").
 - **Tests:** 164 passing (9 new).
-- **Live check:** the menu showed today $208.29 / 7 days $572.49 by model (Fable 5.2, Opus 5.5, Haiku 5.5) and by session, plus the time card's Enhanced Mode call to action (limits need the status line).
+- **Live check:** the menu showed today's and the last 7 days' cost by model (Fable 5.2, Opus 5.5, Haiku 5.5) and by session, plus the time card's Enhanced Mode call to action (limits need the status line).
 
 ## 2026-11-16 — Phase 1 · E: Office & interaction
 - **`AnimationCatalog` (Core):** every activity maps to its art-spec clip: name, SW/NE facing, frame count, 10 fps, loop or once (bow), place (desk, bucho, copier, filing, shredder, time clock, elevator) and overlay (alert, question, thinking, Zzz, sweat, clock, PR CI badge, ×N helpers).
@@ -356,7 +356,7 @@
   - Small refactor: `LaunchAtLogin` is shared by Settings and onboarding.
 - **Decisions:**
   - Hours per state are observed time, not reconstructed: Kaisha can't know what happened while it was closed, and the report says so. Tokens and cost come from transcripts, so they cover the whole day.
-  - The PRD's optional "export to the SecondBrain inbox" is left for later. Export writes to a folder you choose, which can be the inbox.
+  - The PRD's optional "export to a notes inbox" is left for later. Export writes to a folder you choose, which can be the inbox.
   - No sound for "turn done" or typing: two quiet cues keep the office calm. Sounds are off by default, as before.
 - **Verified:**
   - Tests: 15 new Core tests (time ledger, report CSV/Markdown/escaping, per-day usage incl. old-ledger decoding, sound cues and throttling, onboarding state and sources), 213 in total, all passing. 3 sound tests: format, duration, loudness, silent start/end, no DC offset.
@@ -555,11 +555,11 @@
 - **Verified:**
   - Core: 231 tests green (17 new: id validator table, which sessions get a command, finished and leaving sessions, the stale id cleared, registry vs agents `kind`, error-line cleaning, `stop` against the session's root with and without `CLAUDE_CONFIG_DIR`, exit codes, timeout, guards, SIGKILL after the grace period, and an end-to-end pipeline run where only the background session is stopped, a changed command is refused, and the session then leaves). Every test uses a fake `claude`, never the real CLI.
   - App builds with no warnings; lint clean.
-  - Live read-only run (new Debug build, real `~/.claude` read-only, isolated `KAISHA_HOME`, fake `gh`): the stuck Budgeteer agent showed as "Background", and the Terminal and Desktop sessions were unchanged. Nothing was stopped.
+  - Live read-only run (new Debug build, real `~/.claude` read-only, isolated `KAISHA_HOME`, fake `gh`): a stuck background agent showed as "Background", and the Terminal and Desktop sessions were unchanged. Nothing was stopped.
   - Local snapshot suite: the same 4 pixel diffs on a clean `main` worktree (office 3.69%, time card 3.85% / 0.75% / 0.83%), so they predate this change; local macOS rendering has drifted since the baselines were recorded. CI is the gate.
-- **Needs Ian:** right-click the "?" Budgeteer salaryman → **Close Session…** → **Close Session** to stop it (relaunch the Debug build first; the running copy is older). That run is also the first real `claude stop` from Kaisha; tell me if the alert shows an error.
+- **Needs Ian:** right-click the "?" background salaryman → **Close Session…** → **Close Session** to stop it (relaunch the Debug build first; the running copy is older). That run is also the first real `claude stop` from Kaisha; tell me if the alert shows an error.
 
-## 2026-11-27 — Enhanced Mode wouldn't turn on; expense slip guide; Almanac docs; Jira
+## 2026-11-27 — Enhanced Mode wouldn't turn on; expense slip guide; Almanac docs; work tracking
 - **What:** Ian couldn't turn Enhanced Mode on.
   - **Cause:** the Settings `TabView` is bound to `SettingsRouter.tab`, but only the General tab had a tag (since #10). An untagged tab can't be selected through the binding, so clicking **Enhanced Mode** stayed on General and the Enable button was unreachable. Onboarding's **Review Enhanced Mode…** and `kaisha://settings/enhanced` also opened Settings with `showSettingsWindow:`, which macOS 14+ ignores for a SwiftUI `Settings` scene, and the time card's **Enable Enhanced Mode…** opened the General tab.
   - **Ruled out:** Ian's `settings.json` is strict JSON with a command status line and well-formed hooks, and there's no managed policy. The real installer, run on a copy of it in a temp sandbox, previewed (+157 / −1 lines), installed, validated and backed up cleanly. Nothing touched the real `~/.claude`.
@@ -578,16 +578,10 @@
   - The README and the docs home highlight both guides.
   - **Almanac:** the HTML docs now use Ian's Almanac design system. `scripts/docs/almanac.css` is a verbatim copy of its `docs.css` (the tokens match the live system), and `style.css` maps the converter's output to Almanac components: sidebar TOC, numeral masthead on the index, inverse badge and meta stack under each H1, ink-bar H2s, al-code blocks with **Copy command**, checklist boxes, Note callouts and the end mark. The Midjourney guide embeds the same CSS. The converter and its tests are unchanged.
 - **Menu bar → session window** (asked for mid-task): each row in the menu's session list is now a full-width button, highlighted on hover, that goes to the session's window. It's the same `OfficeInteraction.focus` as clicking a salaryman: a Terminal/iTerm2 tab, a tmux pane, or the Claude desktop app, and for a background session it copies `claude attach <id>`. The row's right-click menu gains **Go to Session**. Focus feedback ("…copied", "brought the terminal forward") now also shows in the menu, because the office panel may be hidden. No UI test: simulated sessions have fake terminals, so a click would send Apple Events on the CI runner. The isolated Debug gallery render shows the new rows.
-- **Jira:**
-  - Board **KAN** at kaisha.atlassian.net. The current Atlassian connection grants only the IBCF site and uses Atlassian's deprecated V1 endpoint, so it can't reach KAN.
-  - Added a project connector, `jira-kaisha` (`.mcp.json`, Atlassian remote MCP v2), so Kaisha's site is authorized separately from IBCF's.
-  - **Filled 2026-11-27** once Ian authorized the kaisha site (the existing Atlassian connection now grants that site only, so IBCF's Jira is no longer reachable through it):
-    - Five epics: KAN-4 Phase 0, KAN-5 Phase 1, KAN-6 Phase 1.1 (all Done), KAN-7 Phase 2 (In Progress), KAN-8 Needs Ian (To Do).
-    - 45 tasks, KAN-9 to KAN-53: 21 Done, each with its PR links, and 24 To Do (10 under Needs Ian, 14 for Phase 2). Labels: `phase-0`, `phase-1`, `phase-1.1`, `phase-2`, `needs-ian`, `fix`, `docs`.
-    - Jira's starter samples KAN-1 to KAN-3 are left for Ian to delete.
+- **Work tracking:** the phases and tasks are also on Ian's Jira board (five epics, one per phase plus "Needs Ian", and 45 tasks with their PR links), reached through an Atlassian MCP connector. Since 2026-12-03 the connector lives in Ian's own Claude Code config, not in the repo.
 - **Security review** (security-reviewer agent):
   - **Fixed, Medium (blocking):** now that `kaisha://settings/enhanced` really opens the Enhanced Mode pane in front, Return could have enabled it from a link (Enable was the default button). Enable and Repair now need a pointer click. A UI test opens the link, presses Return and Enter, and asserts nothing was written.
-  - **Fixed, Medium:** `jira-kaisha` content is untrusted data. CLAUDE.md now says nothing local goes into Jira or Confluence, writes need Ian's OK each time, there are no `mcp__jira-kaisha__*` allow rules, and `.mcp.json` changes get a review.
+  - **Fixed, Medium:** issue-tracker content is untrusted data. CLAUDE.md now says nothing local goes into the tracker, writes need Ian's OK each time, and no tracker tools are allow-listed.
   - **Fixed, Lows:**
     - `kaisha://settings` links within 2 s of the last one are ignored.
     - On-screen errors no longer show raw paths or NSError text; the raw error goes to the private log.
@@ -602,7 +596,7 @@
   - Local snapshot suite: the same pixel drift as on 2026-11-26 on a clean `main` (time card 3.85% / 0.75% / 0.83%), so this change adds no new diff. CI is the gate.
 - **Needs Ian:**
   1. Relaunch the new Debug build. Then **Settings… → Enhanced Mode → Enable Enhanced Mode**, and restart running sessions.
-  2. ~~Authorize Jira~~ Done; the board is filled. Delete the KAN-1 to KAN-3 samples if you don't want them. To use the IBCF board through the connector again, re-authorize it for the IBCF site.
+  2. ~~Authorize Jira~~ Done; the board is filled.
 
 ## 2026-11-27 — "Enhanced Mode doesn't work": the running build was old; rebuild script and docs map
 - **What:** Ian reported Enhanced Mode still didn't work after #23 merged.
@@ -681,15 +675,15 @@
 - **Not verified:** a screenshot of the window itself. `screencapture` needs Screen Recording, which the shell doesn't have.
 
 ## 2026-11-27 — GitHub Actions ran out; skip the macOS rerun after a merge
-- **What:** CI stopped starting jobs ("recent account payments have failed or your spending limit needs to be increased"). The repo had used the whole $12 of included Actions compute for November (GitHub Free, private repo):
-  - macOS `core-tests-and-build`: 183 min, $11.35 (126 min on pull requests, 57 min rerun on main after merges);
-  - Linux jobs: 190 min, $1.14; Dependabot is free.
+- **What:** CI stopped starting jobs: the account's included Actions compute for November was used up (GitHub Free, private repo):
+  - macOS `core-tests-and-build`: 183 min (126 min on pull requests, 57 min rerun on main after merges);
+  - Linux jobs: 190 min; Dependabot is free.
 - **Change:** on a push to main, the `changes` job now looks up the merged PR the commit came from. If that PR head's tree is identical to main's and its `ci-ok` passed, the macOS job is skipped, because that exact code was already tested.
   - Any lookup failure, a different tree (main moved before the merge) or a head that wasn't green falls through to the usual path filter.
   - The job gains read-only `pull-requests` and `checks` permissions for the lookups.
-  - Saves about $3.50 a month at November's pace (the 18 macOS reruns on main).
+  - Saves the 18 macOS reruns on main a month, at November's pace.
 - **Verified:** ran the new step locally against real data. All of the last 12 merges to main are recognized as already tested, and the initial commit (no PR) falls through. With a shimmed `git` or `gh`, the macOS job still runs on a code change when the tree differs, the PR head isn't green, or the GitHub API fails. Pull request runs are unchanged.
-- **Not verified:** the change on GitHub itself, because Actions is blocked. The PR waits until Ian adds a payment method and an Actions budget, or until the included compute resets at 00:00 UTC on 2026-12-01.
+- **Not verified:** the change on GitHub itself, because Actions is blocked. The PR waits until Actions runs again: the included compute resets at 00:00 UTC on 2026-12-01.
 
 ## 2026-11-28 — Free and open source: no billing, open-source licenses
 - **Decision (Ian):** Kaisha will be free and, in time, open source. No license activation, trial or pricing; donations maybe later. Recorded in ADR-0006. The Lemon Squeezy plan was already in doubt: Lemon Squeezy is folding into Stripe Managed Payments.
@@ -727,7 +721,7 @@
 - **Docs:** the Enhanced Mode guide gains "If the Time card stays empty"; PRD FR-14 notes that only terminal sessions run the status line.
 
 ## 2026-11-28 — #30 and #31 merged before CI could run (Ian's call)
-- **Why:** GitHub Actions stays blocked for billing until 2026-12-01. Ian chose to merge #30 (open-source licenses) and #31 (Time Card) after a full local check, rather than wait. #29 (the CI change itself) waits for real CI.
+- **Why:** GitHub Actions stays blocked until its minutes reset on 2026-12-01. Ian chose to merge #30 (open-source licenses) and #31 (Time Card) after a full local check, rather than wait. #29 (the CI change itself) waits for real CI.
 - **How:**
   - Built main + #30 + #31 on a local branch, keeping both progress-log entries in date order.
   - Ran every CI step on it: the lint job (gitleaks 8.30.1, SwiftLint 0.65.1 `--strict`, docs, sprites, sounds, contrast, perf audit logic, appcast tool, Semgrep `p/default` with the local 1.166.0 against CI's 1.185.0) and the macOS job (core tests `--parallel`, a clean unsigned build, app tests, bridge contract, status line wrapper). Also ran the live end-to-end and desk-zones checks. All passed.
@@ -740,7 +734,7 @@
 - **Answer:** yes, through Ian's `lean-ci` skill: `local-check.sh` records a pass for the exact commit, `local-attest.sh` posts it as a `local/check` status, and `merge-when-green.sh` merges on it. What it needs is in the new guide `docs/guides/local-verify.md`:
   - Ian turns on Automation Mode once, for the UI smoke tests;
   - Ian adds the repo to the skill's `attest-allowed`;
-  - the failed checks a billing block leaves must not stop the merge: `merge-when-green.sh --local-pass` (added 2026-11-29) lets a `local/check` pass stand in for checks GitHub never started;
+  - the failed checks a blocked Actions run leaves must not stop the merge: `merge-when-green.sh --local-pass` (added 2026-11-29) lets a `local/check` pass stand in for checks GitHub never started;
   - the merge rule accepts `local/check`.
   Both change the gate, so using a local pass is Ian's call, and the merge rule changes in its own pull request.
 - **Built:** `scripts/verify.sh` runs both CI jobs with the commands and tool pins from `ci.yml` (`--job lint|macos|all`).
@@ -825,7 +819,7 @@
 - **Ask (Ian):** "update all of the documentation and organize them. Create a skill for this along side using the minimal app ii design system. Refactor the midjourney artwork prompts to have waiting room and new office. Clean and minimalistic style."
 - **Base:** this branch carries PR #33 (prompt-cache countdown) and PR #34 (the re-laid-out office) merged in, so the docs describe the code as it will be once both land.
 - **Docs site in Minimal App II:**
-  - **Design files:** `scripts/docs/minimal-app/` holds verbatim copies of the design system's `tokens.json`, `bundle.css` and `bundle.js` (claude.ai artifact BF1zZg15cn9sDFRkWBah94). `scripts/docs/design.py` turns the tokens into CSS variables: dark by default, light under `data-theme="light"` or from the system setting, light for print. It also draws the system's icons from `bundle.js`.
+  - **Design files:** `scripts/docs/minimal-app/` holds verbatim copies of the design system's `tokens.json`, `bundle.css` and `bundle.js`. `scripts/docs/design.py` turns the tokens into CSS variables: dark by default, light under `data-theme="light"` or from the system setting, light for print. It also draws the system's icons from `bundle.js`.
   - **Layout:** the site layer `style.css` uses `--ma-*` tokens only. Almanac (`almanac.css`) is removed.
   - **Pages:** each reads like a library app:
     - a sidebar of documents by section, with a filter and the current page as an inset pill;
@@ -869,9 +863,9 @@
 - **Art:** `docs/art/midjourney-prompts.md` replaces the hand-made `midjourney-guide.html`, so every doc is now Markdown. Its prompts and the prompt guide's style block cover the new office (the L of two islands) and the waiting room in a clean, minimal style, inside the locked spec.
 
 ## 2026-11-30 — The macOS checks run on this Mac, not on GitHub
-- **Asked (Ian):** take Kaisha's macOS 3-core Actions job off GitHub, because it was eating the $18 Actions budget, and make the CI lean.
+- **Asked (Ian):** take Kaisha's macOS 3-core Actions job off GitHub, because it used most of the account's Actions minutes, and make the CI lean.
 - **Why:** lean-ci's `audit.sh` for December, a few hours in:
-  - three runs of the macOS job billed 170 of Kaisha's 201 minutes (22 real minutes at $0.062);
+  - three runs of the macOS job billed 170 of Kaisha's 201 minutes (22 real minutes at the 10× macOS rate);
   - re-running CI on `main` after merges billed 17 more;
   - in November the macOS job was 1,530 of Kaisha's 1,726 billed minutes.
 - **CI (`ci.yml`):**
@@ -896,10 +890,10 @@
     - lint failed: red;
     - a manual run: lint only;
     - code PRs #32 to #35 with no `local/check`: red, naming the commit. #35 counts as code because it edited doc comments in three Swift files;
-    - Bugdeteer #23, whose head has a real `local/check` from `ramenstack`: green;
+    - a pull request in another repo whose head has a real `local/check` from `ramenstack`: green;
     - the same status with a different expected owner: red.
   - Both workflow files parse as YAML.
-- **Automation Mode:** Ian ran `automationmodetool enable-automationmode-without-authentication`. It doesn't switch Automation Mode on; it lets Xcode switch it on for UI tests without a password. `automationmodetool` then reports "disabled" with "DOES NOT REQUIRE user authentication". `verify.sh` had checked only for "enabled", so it now accepts either state.
+- **Automation Mode:** `automationmodetool enable-automationmode-without-authentication` doesn't switch Automation Mode on; it lets Xcode switch it on for UI tests. `automationmodetool` then reports "disabled" with "DOES NOT REQUIRE user authentication". `verify.sh` had checked only for "enabled", so it now accepts either state.
 - **UI test runner killed before connecting:** with Automation Mode allowed, the UI smoke tests still failed: "Test crashed with signal kill before establishing connection".
   - The cause: Xcode makes `KaishaUITests-Runner.app` from Apple's `XCTRunner` and rewrites its `Info.plist`. With `CODE_SIGNING_ALLOWED=NO`, nothing signs it again, so `codesign --verify` fails ("code has no resources but signature indicates they must be present"), and this Mac kills it. GitHub's runners let it run.
   - The fix: the macOS job now builds the test products (`build-for-testing`), signs the runner and its test bundle ad hoc, then runs `test-without-building`. The app, widget and bridge stay unsigned.
@@ -1073,3 +1067,17 @@
   - VoiceOver reads the bar with a comma for the dot.
 - **Tests:** `TimeCardTests` (a table across today, midnight, later this week, the seventh day and beyond; a 12-hour locale; a reset decades away) and a notification body test. The `time-card` and `time-card-checked` snapshots are re-recorded.
 - **Docs:** README, PRD FR-14, FR-16 and J5; the expense slip guide no longer says the Time card needs Enhanced Mode.
+
+## 2026-12-03 — Nothing private in the files that go public
+- **Asked (Ian):** review every file in the repo and clean up anything that doesn't need to be public, before the repository goes public (ADR-0006).
+- **Reviewed:** all 446 tracked files, and gitleaks over the full history (45 commits) and the working tree: no secrets. The test fixtures are redacted (`/Users/fixture`, fake tokens).
+- **Removed:** `.mcp.json`, the project's Jira connector. It now lives in Ian's own Claude Code config, so his sessions keep it; the agent guide says a tracker connector is never committed.
+- **Scrubbed:**
+  - the agent guide (`CLAUDE.md`): the tracker's address, a private design-system link, Actions prices and budget, and this Mac's Automation Mode setting;
+  - this log: other projects' names, the tracker's address and ticket numbers, Actions spend, cost figures from real usage, and the private link;
+  - the local-verify guide: the opt-in details of Ian's CI tooling, and a generic one-time setup in place of this Mac's;
+  - `.claude/settings.json`: a deny rule for a personal folder outside the repo (Ian's own settings already cover it);
+  - the docs skill and `scripts/docs/design.py`: the private design-system link;
+  - the PRD: a personal notes inbox named in FR-9; a test's home folder is now `/Users/fixture`; the art references README no longer says Kaisha is for sale.
+- **Kept:** the PRD, ADRs, plan, this log, the compliance roadmap and `.claude/`: nothing private is left in them, and skills and sessions read them at fixed paths. The copyright name stays in `LICENSE`, `TRADEMARKS.md` and the app.
+- **Not fixable in files:** the old commits and pull requests go public with the repository and hold the earlier wording (and, in `09e6e90`, a Python bytecode file with a local home path). Rewriting history wouldn't hide them, because GitHub keeps every pull request's commits; a fresh repository would. Ian decides before going public.

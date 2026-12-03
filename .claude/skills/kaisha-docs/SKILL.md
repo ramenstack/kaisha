@@ -81,7 +81,7 @@ Open `docs/html/index.html` and two or three changed pages in the browser pane. 
 
 ## 6. The design system: Minimal App II
 
-Source: the claude.ai Design System artifact https://claude.ai/artifact/BF1zZg15cn9sDFRkWBah94. `scripts/docs/minimal-app/` holds verbatim copies of its `project/tokens.json`, `project/components/bundle.css` and `project/components/bundle.js`.
+Source: Ian's "Minimal App II" Design System artifact (find it with `list_artifacts`, type "Design System"). `scripts/docs/minimal-app/` holds verbatim copies of its `project/tokens.json`, `project/components/bundle.css` and `project/components/bundle.js`.
 
 - **Refresh, never edit:** read those three paths with the Artifact tool's `read` action and copy them over unchanged. Then rebuild and look at the pages again.
 - **`scripts/docs/design.py`:**

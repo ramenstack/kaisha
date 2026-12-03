@@ -12,10 +12,10 @@ Docs-only pull requests need only the lint.
 | Piece | Where | What it does |
 |---|---|---|
 | `scripts/verify.sh` | This repo | Runs the macOS checks (`--job macos`) or the same checks as CI's lint (`--job lint`). Refuses unless the branch contains the latest `main` |
-| `local-check.sh` | Ian's `lean-ci` skill | Runs `scripts/verify.sh --job macos` (through `repos/ramenstack__kaisha.sh`) and records a pass for that exact commit, on a clean tree |
-| `local-attest.sh` | Ian's `lean-ci` skill | Posts the recorded pass to GitHub as a `local/check` commit status. Kaisha is opted in (`attest-allowed`, 2026-11-30) |
+| `local-check.sh` | Ian's `lean-ci` skill (outside the repo) | Runs `scripts/verify.sh --job macos` and records a pass for that exact commit, on a clean tree |
+| `local-attest.sh` | Ian's `lean-ci` skill (outside the repo) | Posts the recorded pass to GitHub as a `local/check` commit status |
 | `ci.yml` → `ci-ok` | GitHub | Green when lint passed and, for code changes, the head commit has a successful `local/check` from `ramenstack`. Waits up to 3 minutes for the status |
-| `merge-when-green.sh` | Ian's `ship-it` skill | Merges once nothing is failing or pending, at exactly the tested commit |
+| `merge-when-green.sh` | Ian's `ship-it` skill (outside the repo) | Merges once nothing is failing or pending, at exactly the tested commit |
 
 ## What counts as a code change
 
@@ -64,13 +64,10 @@ scripts/verify.sh               # both
 
 `ci-ok` waits up to 3 minutes for the status. If it finished first, run steps 2 and 4, then re-run it: `gh run rerun <run-id> --failed`. Every new push needs a new local pass for its head commit.
 
-## One-time setup
+## One-time setup on a Mac
 
-| # | Step | Status |
-|---|---|---|
-| 1 | Let Xcode turn on macOS Automation Mode for the UI smoke tests without a password: `automationmodetool enable-automationmode-without-authentication` (asks for Ian's). `automationmodetool` then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge | Done 2026-11-30 (Ian) |
-| 2 | Opt the repo in to `local-attest.sh`: `ramenstack/kaisha` in `~/.claude/skills/lean-ci/attest-allowed` | Done 2026-11-30 |
-| 3 | Point `local-check.sh` at the repo's gate: `repos/ramenstack__kaisha.sh` runs `scripts/verify.sh --job macos` | Done 2026-11-30 |
+- **macOS Automation Mode** for the UI smoke tests: `automationmodetool enable-automationmode-without-authentication` (asks for an admin password) lets Xcode turn it on for each UI test run. `automationmodetool` then says "DOES NOT REQUIRE user authentication". Without it, the macOS job stops at that step instead of hanging, and no code pull request can merge.
+- **The `lean-ci` skill** runs `scripts/verify.sh --job macos` for this repo, and its `local-attest.sh` posts only for repositories Ian has opted in.
 
 ## Limits
 

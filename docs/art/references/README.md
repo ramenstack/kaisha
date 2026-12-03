@@ -32,7 +32,7 @@ Examples: `ref_palette_01_warm-office.png`, `ref_character_02_proportions.png`, 
 
 ## Provenance log
 
-Add a row for every reference you add **and** every generated image you keep. Kaisha is planned for sale, so usage rights must be clear before an asset ships.
+Add a row for every reference you add **and** every generated image you keep. Kaisha's art ships under CC BY 4.0 (ADR-0006), so usage rights must allow open licensing before an asset ships.
 
 | Date | File | Source (URL / tool / "own photo") | License / usage rights | Reference for (what to borrow) | Prompt ID (§ in guide) | Tool + plan | Seed |
 |---|---|---|---|---|---|---|---|

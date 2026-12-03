@@ -36,8 +36,7 @@
       "Bash(git push -f*)",
       "Read(~/.claude/sessions/*.key)",
       "Edit(~/.claude/settings.json)",
-      "Write(~/.claude/settings.json)",
-      "Read(~/SecondBrain/Private/**)"
+      "Write(~/.claude/settings.json)"
     ]
   },
   "hooks": {
