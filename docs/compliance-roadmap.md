@@ -23,7 +23,7 @@
 | Third-party notices | DONE (file) / TODO (app) | `THIRD_PARTY_NOTICES.md` (Sparkle MIT with BSD-2-Clause, MIT and zlib parts; Swift Argument Parser Apache-2.0). Ship it in the app bundle with an Acknowledgements view in About before the first public release |
 | Contributions | DONE | `CONTRIBUTING.md`: same licenses in and out, DCO sign-off, no CLA |
 | Art & font provenance | TODO | Provenance log in `docs/art/references/README.md`; confirm each image tool's terms allow open licensing; DotGothic16 OFL file and notice when the font is added |
-| Public repository | TODO (Ian) | gitleaks over the full history, then make it public and turn on private vulnerability reporting |
+| Public repository | IN PROGRESS | Done 2026-12-03: gitleaks over the full history (clean) and private details out of the tracked files. Left (Ian): the old commits and pull requests go public with the repository and still hold the earlier wording, so choose between publishing them as they are and a fresh repository; then make it public and turn on private vulnerability reporting |
 | EULA, sales tax / VAT, Merchant of Record | N/A | Free: the MIT and CC BY licenses are the terms |
 
 ## Apple platform
@@ -47,7 +47,7 @@
 | Incident response runbook | TODO (Phase 2) | Triage, patch release, user notice |
 
 ## Before going public (in order)
-1. gitleaks over the full git history; nothing personal in tracked files
+1. ~~gitleaks over the full git history; nothing personal in tracked files~~ Done 2026-12-03. Still to decide: publish the old commits and pull requests as they are, or start a fresh repository
 2. Make the repository public; turn on private vulnerability reporting
 3. Apple Developer enrollment → signed + notarized DMG on a clean account
 4. Licenses and notices in the app bundle (About → Acknowledgements) + privacy statement

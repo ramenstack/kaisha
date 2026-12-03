@@ -245,7 +245,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 6. Japanese localization (String Catalog from day one).
 7. Global hotkey to toggle the panel.
 8. Day/dusk/night skyline following the local clock; seasonal decorations (sakura, tanabata, year-end). *(Skyline shipped in Phase 1.1; seasonal decorations remain.)*
-9. Daily "office report" (sessions, hours, tokens, cost) exported as CSV/Markdown, optionally to the SecondBrain inbox. *(CSV + Markdown export shipped in Phase 1.1; the SecondBrain option remains.)*
+9. Daily "office report" (sessions, hours, tokens, cost) exported as CSV/Markdown, optionally to a notes inbox. *(CSV + Markdown export shipped in Phase 1.1; the notes-inbox option remains.)*
 10. Sound pack (hanko thump, typing, chime). *(Hanko thump and chime shipped in Phase 1.1, off by default; typing remains.)*
 11. ~~Licensing and a 14-day trial (Lemon Squeezy).~~ **Dropped 2026-11-28:** Kaisha is free and open source (ADR-0006). Donations may come later, as a link only.
 12. Homebrew cask.

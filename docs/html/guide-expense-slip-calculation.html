@@ -652,8 +652,8 @@ fast mode:  cost × fastMultiplier   (1 when the model has none)</code></pre></d
 <div class="table"><table>
 <thead><tr><th>What</th><th>Rule</th><th>Examples</th></tr></thead>
 <tbody>
-<tr><td>Money</td><td>Rounded half up to the cent, US dollars, comma thousands. Above $0 but below $0.01 shows as <code>&lt;$0.01</code></td><td><code>195.484385935</code> → <code>$195.48</code>; <code>0</code> → <code>$0.00</code>; <code>1234.5</code> → <code>$1,234.50</code></td></tr>
-<tr><td>Tokens</td><td>Under 1,000 as is. Otherwise K, M or B, with no decimals from 100 up and one decimal below that. A trailing <code>.0</code> is dropped. A count that would round to 1000 of one unit moves up to the next</td><td><code>950</code>, <code>12.4K</code>, <code>304M</code>, <code>1.2B</code>, <code>2M</code>; <code>999,950</code> → <code>1M</code></td></tr>
+<tr><td>Money</td><td>Rounded half up to the cent, US dollars, comma thousands. Above $0 but below $0.01 shows as <code>&lt;$0.01</code></td><td><code>123.454385935</code> → <code>$123.45</code>; <code>0</code> → <code>$0.00</code>; <code>1234.5</code> → <code>$1,234.50</code></td></tr>
+<tr><td>Tokens</td><td>Under 1,000 as is. Otherwise K, M or B, with no decimals from 100 up and one decimal below that. A trailing <code>.0</code> is dropped. A count that would round to 1000 of one unit moves up to the next</td><td><code>950</code>, <code>12.4K</code>, <code>312M</code>, <code>1.2B</code>, <code>2M</code>; <code>999,950</code> → <code>1M</code></td></tr>
 <tr><td>Model names</td><td>Normalize the id as for the price lookup, drop <code>claude-</code> and a date, capitalize the family, then join the version parts with dots. Old-style ids put the version first, and anything after the version follows it</td><td><code>claude-opus-5-5</code> → Opus 5.5; <code>claude-haiku-4-5-20251001</code> → Haiku 4.5; <code>claude-3-5-sonnet-20241022</code> → Sonnet 3.5; <code>claude-3-7-sonnet-latest</code> → Sonnet 3.7 latest; <code>unknown</code> → Unknown</td></tr>
 </tbody>
 </table></div>

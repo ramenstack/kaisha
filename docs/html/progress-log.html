@@ -571,7 +571,7 @@ body { min-height: 100vh; }
 <li><strong>S1 (done):</strong>
 <ul>
 <li><strong>How I found it:</strong> Claude.app's bundled code has a <code>claude://code/...</code> handler. <code>claude://code/continue?session=&lt;id&gt;</code> accepts ids matching <code>^local_[A-Za-z0-9-]{1,64}$</code>, and every desktop session's registry file carries exactly such an id as <code>hostSessionId</code>.</li>
-<li><strong>Result:</strong> Ian ran <code>open &quot;claude://code/continue?session=&lt;IBCF-APP hostSessionId&gt;&quot;</code>, and the app opened <strong>exactly that session</strong>. FR-23 now uses this for desktop sessions, with app activation as the fallback.</li>
+<li><strong>Result:</strong> Ian ran <code>open &quot;claude://code/continue?session=&lt;a desktop session&#x27;s hostSessionId&gt;&quot;</code>, and the app opened <strong>exactly that session</strong>. FR-23 now uses this for desktop sessions, with app activation as the fallback.</li>
 <li><strong>Other routes seen:</strong> <code>claude://code/needs-input</code> (the "Sessions Waiting for You" view) and <code>claude://code/session_&lt;bridgeId&gt;</code> (bridge sessions).</li>
 <li><strong>Caveat:</strong> these routes are undocumented. That's logged as a PRD risk, with validation and a fallback.</li>
 </ul></li>
@@ -633,7 +633,7 @@ body { min-height: 100vh; }
 <li>512 raw dedup keys per file made <code>cursors.json</code> ~4 MB. Keys are now 64-bit FNV hashes, capped at 128 per file (live data showed a response's repeated records are always adjacent, and no response repeats across files).</li>
 </ol></li>
 <li><strong>Fixture capture:</strong> <code>scripts/capture-fixtures.sh</code> now keeps the usage <code>cache_creation</code> TTL breakdown and <code>speed</code>.</li>
-<li><strong>Live cross-check (after the first full scan):</strong> Kaisha's totals matched an independent recomputation of the raw transcripts exactly: today 304,355,484 tokens / $195.4844, last 7 days 789,425,294 tokens / $559.6811. Shipped in PR #5.</li>
+<li><strong>Live cross-check (after the first full scan):</strong> Kaisha's totals matched an independent recomputation of the raw transcripts exactly, for today and for the last 7 days. Shipped in PR #5.</li>
 </ul>
 <h2 id="2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode<a class="anchor" href="#2026-11-16--phase-1--b-enhanced-mode" aria-label="Link to this section">#</a></h2>
 <ul>
@@ -699,7 +699,7 @@ body { min-height: 100vh; }
 <li><strong>State:</strong> an idle or napping session with an open PR shows <code>waitingOnPR</code>. Its label carries the badge ("· CI failing", "· changes requested", "· approved, CI passing"…), and <code>PRStatus.needsAttention</code> flags failing CI or requested changes for alerts (section E).</li>
 <li><strong>Office:</strong> the ringi-sho bubble shows "PR ✓" (green), "PR ✗" (red), "PR .." (amber) or red for changes requested. Fixed while verifying: salarymen redrew only when the activity <em>kind</em> changed, so a CI update on the same PR never showed. The scene now keys redraws on PR CI/attention and the helper count.</li>
 <li><strong>Tests:</strong> 155 passing (10 new). Uses a fake <code>gh</code> on PATH with an explicit path, so tests never run the real one. Covers lookup → view, the 10 s global cap, idle-only 60 s refresh, merge, status line seeding, missing and unauthenticated <code>gh</code>, unsafe branches, CI rollup mapping and the waiting/merge/bow transitions.</li>
-<li><strong>Live check (real sessions, read-only <code>gh</code>):</strong> IBCF-APP showed "Waiting on PR #5 · approved, CI passing", and the office rendered a green "PR ✓". The ingest socket is live at <code>~/.kaisha/run/ingest.sock</code> (directory <code>0700</code>, socket <code>0600</code>), and nothing is sent to it until Enhanced Mode is enabled.</li>
+<li><strong>Live check (real sessions, read-only <code>gh</code>):</strong> a real session showed "Waiting on PR #5 · approved, CI passing", and the office rendered a green "PR ✓". The ingest socket is live at <code>~/.kaisha/run/ingest.sock</code> (directory <code>0700</code>, socket <code>0600</code>), and nothing is sent to it until Enhanced Mode is enabled.</li>
 </ul>
 <h2 id="2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI<a class="anchor" href="#2026-11-16--phase-1--d-usage-ui" aria-label="Link to this section">#</a></h2>
 <ul>
@@ -707,7 +707,7 @@ body { min-height: 100vh; }
 <ul>
 <li><strong><code>TimeCard</code>:</strong> 5-hour and weekly bars, warning at 80% and critical at 95%, reset countdowns ("resets in 2h 14m", or a weekday and time in the user's own 12/24-hour style), "as of HH:mm" when older than 15 min, and "reset" once a window has passed.</li>
 <li><strong>Time card states:</strong> Enhanced Mode off (call to action) or waiting for the first reading.</li>
-<li><strong><code>ExpenseSlip</code>:</strong> today, 7 days, the top 4 models and live sessions by cost, with "API-equivalent estimate" plus "still counting" and unpriced-model notes. Money is <code>$195.48</code> or <code>&lt;$0.01</code>; tokens are <code>304M</code>; model names are "Opus 5.5" / "Haiku 4.5".</li>
+<li><strong><code>ExpenseSlip</code>:</strong> today, 7 days, the top 4 models and live sessions by cost, with "API-equivalent estimate" plus "still counting" and unpriced-model notes. Money is <code>$12.34</code> or <code>&lt;$0.01</code>; tokens are <code>312M</code>; model names are "Opus 5.5" / "Haiku 4.5".</li>
 </ul></li>
 <li><strong><code>LimitThresholds</code>:</strong> 80% and 95% fire at most once per limit window (keyed by reset time); jumping past both announces only 95. State persists (<code>limit-alerts.json</code>).</li>
 <li><strong>App:</strong>
@@ -718,7 +718,7 @@ body { min-height: 100vh; }
 </ul></li>
 <li><strong>Deviation from the plan:</strong> "snapshot tests" are model snapshot tests in Core plus a light/dark visual review through the Debug gallery. There's no app UI test target yet, and macOS CI minutes are costly. Image snapshots stay a Phase 1.1 item ("Complete snapshot + XCUITest smoke suites").</li>
 <li><strong>Tests:</strong> 164 passing (9 new).</li>
-<li><strong>Live check:</strong> the menu showed today $208.29 / 7 days $572.49 by model (Fable 5.2, Opus 5.5, Haiku 5.5) and by session, plus the time card's Enhanced Mode call to action (limits need the status line).</li>
+<li><strong>Live check:</strong> the menu showed today's and the last 7 days' cost by model (Fable 5.2, Opus 5.5, Haiku 5.5) and by session, plus the time card's Enhanced Mode call to action (limits need the status line).</li>
 </ul>
 <h2 id="2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction<a class="anchor" href="#2026-11-16--phase-1--e-office--interaction" aria-label="Link to this section">#</a></h2>
 <ul>
@@ -964,7 +964,7 @@ body { min-height: 100vh; }
 <li><strong>Decisions:</strong>
 <ul>
 <li>Hours per state are observed time, not reconstructed: Kaisha can't know what happened while it was closed, and the report says so. Tokens and cost come from transcripts, so they cover the whole day.</li>
-<li>The PRD's optional "export to the SecondBrain inbox" is left for later. Export writes to a folder you choose, which can be the inbox.</li>
+<li>The PRD's optional "export to a notes inbox" is left for later. Export writes to a folder you choose, which can be the inbox.</li>
 <li>No sound for "turn done" or typing: two quiet cues keep the office calm. Sounds are off by default, as before.</li>
 </ul></li>
 <li><strong>Verified:</strong>
@@ -1247,12 +1247,12 @@ body { min-height: 100vh; }
 <ul>
 <li>Core: 231 tests green (17 new: id validator table, which sessions get a command, finished and leaving sessions, the stale id cleared, registry vs agents <code>kind</code>, error-line cleaning, <code>stop</code> against the session's root with and without <code>CLAUDE_CONFIG_DIR</code>, exit codes, timeout, guards, SIGKILL after the grace period, and an end-to-end pipeline run where only the background session is stopped, a changed command is refused, and the session then leaves). Every test uses a fake <code>claude</code>, never the real CLI.</li>
 <li>App builds with no warnings; lint clean.</li>
-<li>Live read-only run (new Debug build, real <code>~/.claude</code> read-only, isolated <code>KAISHA_HOME</code>, fake <code>gh</code>): the stuck Budgeteer agent showed as "Background", and the Terminal and Desktop sessions were unchanged. Nothing was stopped.</li>
+<li>Live read-only run (new Debug build, real <code>~/.claude</code> read-only, isolated <code>KAISHA_HOME</code>, fake <code>gh</code>): a stuck background agent showed as "Background", and the Terminal and Desktop sessions were unchanged. Nothing was stopped.</li>
 <li>Local snapshot suite: the same 4 pixel diffs on a clean <code>main</code> worktree (office 3.69%, time card 3.85% / 0.75% / 0.83%), so they predate this change; local macOS rendering has drifted since the baselines were recorded. CI is the gate.</li>
 </ul></li>
-<li><strong>Needs Ian:</strong> right-click the "?" Budgeteer salaryman → <strong>Close Session…</strong> → <strong>Close Session</strong> to stop it (relaunch the Debug build first; the running copy is older). That run is also the first real <code>claude stop</code> from Kaisha; tell me if the alert shows an error.</li>
+<li><strong>Needs Ian:</strong> right-click the "?" background salaryman → <strong>Close Session…</strong> → <strong>Close Session</strong> to stop it (relaunch the Debug build first; the running copy is older). That run is also the first real <code>claude stop</code> from Kaisha; tell me if the alert shows an error.</li>
 </ul>
-<h2 id="2026-11-27--enhanced-mode-wouldnt-turn-on-expense-slip-guide-almanac-docs-jira">2026-11-27 — Enhanced Mode wouldn't turn on; expense slip guide; Almanac docs; Jira<a class="anchor" href="#2026-11-27--enhanced-mode-wouldnt-turn-on-expense-slip-guide-almanac-docs-jira" aria-label="Link to this section">#</a></h2>
+<h2 id="2026-11-27--enhanced-mode-wouldnt-turn-on-expense-slip-guide-almanac-docs-work-tracking">2026-11-27 — Enhanced Mode wouldn't turn on; expense slip guide; Almanac docs; work tracking<a class="anchor" href="#2026-11-27--enhanced-mode-wouldnt-turn-on-expense-slip-guide-almanac-docs-work-tracking" aria-label="Link to this section">#</a></h2>
 <ul>
 <li><strong>What:</strong> Ian couldn't turn Enhanced Mode on.
 <ul>
@@ -1280,21 +1280,11 @@ body { min-height: 100vh; }
 <li><strong>Almanac:</strong> the HTML docs now use Ian's Almanac design system. <code>scripts/docs/almanac.css</code> is a verbatim copy of its <code>docs.css</code> (the tokens match the live system), and <code>style.css</code> maps the converter's output to Almanac components: sidebar TOC, numeral masthead on the index, inverse badge and meta stack under each H1, ink-bar H2s, al-code blocks with <strong>Copy command</strong>, checklist boxes, Note callouts and the end mark. The Midjourney guide embeds the same CSS. The converter and its tests are unchanged.</li>
 </ul></li>
 <li><strong>Menu bar → session window</strong> (asked for mid-task): each row in the menu's session list is now a full-width button, highlighted on hover, that goes to the session's window. It's the same <code>OfficeInteraction.focus</code> as clicking a salaryman: a Terminal/iTerm2 tab, a tmux pane, or the Claude desktop app, and for a background session it copies <code>claude attach &lt;id&gt;</code>. The row's right-click menu gains <strong>Go to Session</strong>. Focus feedback ("…copied", "brought the terminal forward") now also shows in the menu, because the office panel may be hidden. No UI test: simulated sessions have fake terminals, so a click would send Apple Events on the CI runner. The isolated Debug gallery render shows the new rows.</li>
-<li><strong>Jira:</strong>
-<ul>
-<li>Board <strong>KAN</strong> at kaisha.atlassian.net. The current Atlassian connection grants only the IBCF site and uses Atlassian's deprecated V1 endpoint, so it can't reach KAN.</li>
-<li>Added a project connector, <code>jira-kaisha</code> (<code>.mcp.json</code>, Atlassian remote MCP v2), so Kaisha's site is authorized separately from IBCF's.</li>
-<li><strong>Filled 2026-11-27</strong> once Ian authorized the kaisha site (the existing Atlassian connection now grants that site only, so IBCF's Jira is no longer reachable through it):
-<ul>
-<li>Five epics: KAN-4 Phase 0, KAN-5 Phase 1, KAN-6 Phase 1.1 (all Done), KAN-7 Phase 2 (In Progress), KAN-8 Needs Ian (To Do).</li>
-<li>45 tasks, KAN-9 to KAN-53: 21 Done, each with its PR links, and 24 To Do (10 under Needs Ian, 14 for Phase 2). Labels: <code>phase-0</code>, <code>phase-1</code>, <code>phase-1.1</code>, <code>phase-2</code>, <code>needs-ian</code>, <code>fix</code>, <code>docs</code>.</li>
-<li>Jira's starter samples KAN-1 to KAN-3 are left for Ian to delete.</li>
-</ul></li>
-</ul></li>
+<li><strong>Work tracking:</strong> the phases and tasks are also on Ian's Jira board (five epics, one per phase plus "Needs Ian", and 45 tasks with their PR links), reached through an Atlassian MCP connector. Since 2026-12-03 the connector lives in Ian's own Claude Code config, not in the repo.</li>
 <li><strong>Security review</strong> (security-reviewer agent):
 <ul>
 <li><strong>Fixed, Medium (blocking):</strong> now that <code>kaisha://settings/enhanced</code> really opens the Enhanced Mode pane in front, Return could have enabled it from a link (Enable was the default button). Enable and Repair now need a pointer click. A UI test opens the link, presses Return and Enter, and asserts nothing was written.</li>
-<li><strong>Fixed, Medium:</strong> <code>jira-kaisha</code> content is untrusted data. CLAUDE.md now says nothing local goes into Jira or Confluence, writes need Ian's OK each time, there are no <code>mcp__jira-kaisha__*</code> allow rules, and <code>.mcp.json</code> changes get a review.</li>
+<li><strong>Fixed, Medium:</strong> issue-tracker content is untrusted data. CLAUDE.md now says nothing local goes into the tracker, writes need Ian's OK each time, and no tracker tools are allow-listed.</li>
 <li><strong>Fixed, Lows:</strong>
 <ul>
 <li><code>kaisha://settings</code> links within 2 s of the last one are ignored.</li>
@@ -1315,7 +1305,7 @@ body { min-height: 100vh; }
 <li><strong>Needs Ian:</strong>
 <ol>
 <li>Relaunch the new Debug build. Then <strong>Settings… → Enhanced Mode → Enable Enhanced Mode</strong>, and restart running sessions.</li>
-<li><del>Authorize Jira</del> Done; the board is filled. Delete the KAN-1 to KAN-3 samples if you don't want them. To use the IBCF board through the connector again, re-authorize it for the IBCF site.</li>
+<li><del>Authorize Jira</del> Done; the board is filled.</li>
 </ol></li>
 </ul>
 <h2 id="2026-11-27--enhanced-mode-doesnt-work-the-running-build-was-old-rebuild-script-and-docs-map">2026-11-27 — "Enhanced Mode doesn't work": the running build was old; rebuild script and docs map<a class="anchor" href="#2026-11-27--enhanced-mode-doesnt-work-the-running-build-was-old-rebuild-script-and-docs-map" aria-label="Link to this section">#</a></h2>
@@ -1430,19 +1420,19 @@ body { min-height: 100vh; }
 </ul>
 <h2 id="2026-11-27--github-actions-ran-out-skip-the-macos-rerun-after-a-merge">2026-11-27 — GitHub Actions ran out; skip the macOS rerun after a merge<a class="anchor" href="#2026-11-27--github-actions-ran-out-skip-the-macos-rerun-after-a-merge" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>What:</strong> CI stopped starting jobs ("recent account payments have failed or your spending limit needs to be increased"). The repo had used the whole $12 of included Actions compute for November (GitHub Free, private repo):
+<li><strong>What:</strong> CI stopped starting jobs: the account's included Actions compute for November was used up (GitHub Free, private repo):
 <ul>
-<li>macOS <code>core-tests-and-build</code>: 183 min, $11.35 (126 min on pull requests, 57 min rerun on main after merges);</li>
-<li>Linux jobs: 190 min, $1.14; Dependabot is free.</li>
+<li>macOS <code>core-tests-and-build</code>: 183 min (126 min on pull requests, 57 min rerun on main after merges);</li>
+<li>Linux jobs: 190 min; Dependabot is free.</li>
 </ul></li>
 <li><strong>Change:</strong> on a push to main, the <code>changes</code> job now looks up the merged PR the commit came from. If that PR head's tree is identical to main's and its <code>ci-ok</code> passed, the macOS job is skipped, because that exact code was already tested.
 <ul>
 <li>Any lookup failure, a different tree (main moved before the merge) or a head that wasn't green falls through to the usual path filter.</li>
 <li>The job gains read-only <code>pull-requests</code> and <code>checks</code> permissions for the lookups.</li>
-<li>Saves about $3.50 a month at November's pace (the 18 macOS reruns on main).</li>
+<li>Saves the 18 macOS reruns on main a month, at November's pace.</li>
 </ul></li>
 <li><strong>Verified:</strong> ran the new step locally against real data. All of the last 12 merges to main are recognized as already tested, and the initial commit (no PR) falls through. With a shimmed <code>git</code> or <code>gh</code>, the macOS job still runs on a code change when the tree differs, the PR head isn't green, or the GitHub API fails. Pull request runs are unchanged.</li>
-<li><strong>Not verified:</strong> the change on GitHub itself, because Actions is blocked. The PR waits until Ian adds a payment method and an Actions budget, or until the included compute resets at 00:00 UTC on 2026-12-01.</li>
+<li><strong>Not verified:</strong> the change on GitHub itself, because Actions is blocked. The PR waits until Actions runs again: the included compute resets at 00:00 UTC on 2026-12-01.</li>
 </ul>
 <h2 id="2026-11-28--free-and-open-source-no-billing-open-source-licenses">2026-11-28 — Free and open source: no billing, open-source licenses<a class="anchor" href="#2026-11-28--free-and-open-source-no-billing-open-source-licenses" aria-label="Link to this section">#</a></h2>
 <ul>
@@ -1493,7 +1483,7 @@ body { min-height: 100vh; }
 </ul>
 <h2 id="2026-11-28--30-and-31-merged-before-ci-could-run-ians-call">2026-11-28 — #30 and #31 merged before CI could run (Ian's call)<a class="anchor" href="#2026-11-28--30-and-31-merged-before-ci-could-run-ians-call" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>Why:</strong> GitHub Actions stays blocked for billing until 2026-12-01. Ian chose to merge #30 (open-source licenses) and #31 (Time Card) after a full local check, rather than wait. #29 (the CI change itself) waits for real CI.</li>
+<li><strong>Why:</strong> GitHub Actions stays blocked until its minutes reset on 2026-12-01. Ian chose to merge #30 (open-source licenses) and #31 (Time Card) after a full local check, rather than wait. #29 (the CI change itself) waits for real CI.</li>
 <li><strong>How:</strong>
 <ul>
 <li>Built main + #30 + #31 on a local branch, keeping both progress-log entries in date order.</li>
@@ -1510,7 +1500,7 @@ body { min-height: 100vh; }
 <ul>
 <li>Ian turns on Automation Mode once, for the UI smoke tests;</li>
 <li>Ian adds the repo to the skill's <code>attest-allowed</code>;</li>
-<li>the failed checks a billing block leaves must not stop the merge: <code>merge-when-green.sh --local-pass</code> (added 2026-11-29) lets a <code>local/check</code> pass stand in for checks GitHub never started;</li>
+<li>the failed checks a blocked Actions run leaves must not stop the merge: <code>merge-when-green.sh --local-pass</code> (added 2026-11-29) lets a <code>local/check</code> pass stand in for checks GitHub never started;</li>
 <li>the merge rule accepts <code>local/check</code>.
 Both change the gate, so using a local pass is Ian's call, and the merge rule changes in its own pull request.</li>
 </ul></li>
@@ -1627,7 +1617,7 @@ Both change the gate, so using a local pass is Ian's call, and the merge rule ch
 <li><strong>Base:</strong> this branch carries PR #33 (prompt-cache countdown) and PR #34 (the re-laid-out office) merged in, so the docs describe the code as it will be once both land.</li>
 <li><strong>Docs site in Minimal App II:</strong>
 <ul>
-<li><strong>Design files:</strong> <code>scripts/docs/minimal-app/</code> holds verbatim copies of the design system's <code>tokens.json</code>, <code>bundle.css</code> and <code>bundle.js</code> (claude.ai artifact BF1zZg15cn9sDFRkWBah94). <code>scripts/docs/design.py</code> turns the tokens into CSS variables: dark by default, light under <code>data-theme=&quot;light&quot;</code> or from the system setting, light for print. It also draws the system's icons from <code>bundle.js</code>.</li>
+<li><strong>Design files:</strong> <code>scripts/docs/minimal-app/</code> holds verbatim copies of the design system's <code>tokens.json</code>, <code>bundle.css</code> and <code>bundle.js</code>. <code>scripts/docs/design.py</code> turns the tokens into CSS variables: dark by default, light under <code>data-theme=&quot;light&quot;</code> or from the system setting, light for print. It also draws the system's icons from <code>bundle.js</code>.</li>
 <li><strong>Layout:</strong> the site layer <code>style.css</code> uses <code>--ma-*</code> tokens only. Almanac (<code>almanac.css</code>) is removed.</li>
 <li><strong>Pages:</strong> each reads like a library app:
 <ul>
@@ -1689,10 +1679,10 @@ Both change the gate, so using a local pass is Ian's call, and the merge rule ch
 </ul>
 <h2 id="2026-11-30--the-macos-checks-run-on-this-mac-not-on-github">2026-11-30 — The macOS checks run on this Mac, not on GitHub<a class="anchor" href="#2026-11-30--the-macos-checks-run-on-this-mac-not-on-github" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>Asked (Ian):</strong> take Kaisha's macOS 3-core Actions job off GitHub, because it was eating the $18 Actions budget, and make the CI lean.</li>
+<li><strong>Asked (Ian):</strong> take Kaisha's macOS 3-core Actions job off GitHub, because it used most of the account's Actions minutes, and make the CI lean.</li>
 <li><strong>Why:</strong> lean-ci's <code>audit.sh</code> for December, a few hours in:
 <ul>
-<li>three runs of the macOS job billed 170 of Kaisha's 201 minutes (22 real minutes at $0.062);</li>
+<li>three runs of the macOS job billed 170 of Kaisha's 201 minutes (22 real minutes at the 10× macOS rate);</li>
 <li>re-running CI on <code>main</code> after merges billed 17 more;</li>
 <li>in November the macOS job was 1,530 of Kaisha's 1,726 billed minutes.</li>
 </ul></li>
@@ -1728,12 +1718,12 @@ Both change the gate, so using a local pass is Ian's call, and the merge rule ch
 <li>lint failed: red;</li>
 <li>a manual run: lint only;</li>
 <li>code PRs #32 to #35 with no <code>local/check</code>: red, naming the commit. #35 counts as code because it edited doc comments in three Swift files;</li>
-<li>Bugdeteer #23, whose head has a real <code>local/check</code> from <code>ramenstack</code>: green;</li>
+<li>a pull request in another repo whose head has a real <code>local/check</code> from <code>ramenstack</code>: green;</li>
 <li>the same status with a different expected owner: red.</li>
 </ul></li>
 <li>Both workflow files parse as YAML.</li>
 </ul></li>
-<li><strong>Automation Mode:</strong> Ian ran <code>automationmodetool enable-automationmode-without-authentication</code>. It doesn't switch Automation Mode on; it lets Xcode switch it on for UI tests without a password. <code>automationmodetool</code> then reports "disabled" with "DOES NOT REQUIRE user authentication". <code>verify.sh</code> had checked only for "enabled", so it now accepts either state.</li>
+<li><strong>Automation Mode:</strong> <code>automationmodetool enable-automationmode-without-authentication</code> doesn't switch Automation Mode on; it lets Xcode switch it on for UI tests. <code>automationmodetool</code> then reports "disabled" with "DOES NOT REQUIRE user authentication". <code>verify.sh</code> had checked only for "enabled", so it now accepts either state.</li>
 <li><strong>UI test runner killed before connecting:</strong> with Automation Mode allowed, the UI smoke tests still failed: "Test crashed with signal kill before establishing connection".
 <ul>
 <li>The cause: Xcode makes <code>KaishaUITests-Runner.app</code> from Apple's <code>XCTRunner</code> and rewrites its <code>Info.plist</code>. With <code>CODE_SIGNING_ALLOWED=NO</code>, nothing signs it again, so <code>codesign --verify</code> fails ("code has no resources but signature indicates they must be present"), and this Mac kills it. GitHub's runners let it run.</li>
@@ -1976,9 +1966,27 @@ The click landed on the panel. The other onboarding test already hides that pane
 <li><strong>Tests:</strong> <code>TimeCardTests</code> (a table across today, midnight, later this week, the seventh day and beyond; a 12-hour locale; a reset decades away) and a notification body test. The <code>time-card</code> and <code>time-card-checked</code> snapshots are re-recorded.</li>
 <li><strong>Docs:</strong> README, PRD FR-14, FR-16 and J5; the expense slip guide no longer says the Time card needs Enhanced Mode.</li>
 </ul>
+<h2 id="2026-12-03--nothing-private-in-the-files-that-go-public">2026-12-03 — Nothing private in the files that go public<a class="anchor" href="#2026-12-03--nothing-private-in-the-files-that-go-public" aria-label="Link to this section">#</a></h2>
+<ul>
+<li><strong>Asked (Ian):</strong> review every file in the repo and clean up anything that doesn't need to be public, before the repository goes public (ADR-0006).</li>
+<li><strong>Reviewed:</strong> all 446 tracked files, and gitleaks over the full history (45 commits) and the working tree: no secrets. The test fixtures are redacted (<code>/Users/fixture</code>, fake tokens).</li>
+<li><strong>Removed:</strong> <code>.mcp.json</code>, the project's Jira connector. It now lives in Ian's own Claude Code config, so his sessions keep it; the agent guide says a tracker connector is never committed.</li>
+<li><strong>Scrubbed:</strong>
+<ul>
+<li>the agent guide (<code>CLAUDE.md</code>): the tracker's address, a private design-system link, Actions prices and budget, and this Mac's Automation Mode setting;</li>
+<li>this log: other projects' names, the tracker's address and ticket numbers, Actions spend, cost figures from real usage, and the private link;</li>
+<li>the local-verify guide: the opt-in details of Ian's CI tooling, and a generic one-time setup in place of this Mac's;</li>
+<li>the docs skill and <code>scripts/docs/design.py</code>: the private design-system link;</li>
+<li>the PRD: a personal notes inbox named in FR-9; a test's home folder is now <code>/Users/fixture</code>; the art references README no longer says Kaisha is for sale.</li>
+</ul></li>
+<li><strong>Kept on purpose:</strong> the deny rule for a personal folder in <code>.claude/settings.json</code>. No other settings file has it, so it stays until Ian adds it to his user settings.</li>
+<li><strong>Also tightened (security review):</strong> <code>.mcp.json</code> is git-ignored; the tracker bullet pins the connector to <code>https://mcp.atlassian.com/v2/mcp</code>, bans allow rules for its tools in any settings file, and needs Ian's OK for every kind of write; the docs skill checks it has the right design-system artifact; the local-verify guide says what the Automation Mode setting trades away and how to undo it; the expense slip examples use synthetic figures.</li>
+<li><strong>Kept:</strong> the PRD, ADRs, plan, this log, the compliance roadmap and <code>.claude/</code>: nothing private is left in them, and skills and sessions read them at fixed paths. The copyright name stays in <code>LICENSE</code>, <code>TRADEMARKS.md</code> and the app.</li>
+<li><strong>Not fixable in files:</strong> the old commits and pull requests go public with the repository and hold the earlier wording (and, in <code>09e6e90</code>, a Python bytecode file with a local home path). Rewriting history wouldn't hide them, because GitHub keeps every pull request's commits; a fresh repository would. Ian decides before going public.</li>
+</ul>
 </article>
 </main>
-<aside class="kd-outline" aria-label="On this page"><p class="ma-group__label">On this page</p><a class="toc-2" href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a><a class="toc-2" href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a><a class="toc-3" href="#needs-ian">Needs Ian</a><a class="toc-2" href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a><a class="toc-2" href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a><a class="toc-2" href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a><a class="toc-2" href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a><a class="toc-2" href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a><a class="toc-2" href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a><a class="toc-2" href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a><a class="toc-2" href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a><a class="toc-2" href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a><a class="toc-2" href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a><a class="toc-2" href="#2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline</a><a class="toc-2" href="#2026-11-17--phase-11--b-onboarding-sounds-office-report">2026-11-17 — Phase 1.1 · B: Onboarding, sounds, office report</a><a class="toc-2" href="#2026-11-17--phase-11--c-performance-accessibility-test-suites">2026-11-17 — Phase 1.1 · C: Performance, accessibility, test suites</a><a class="toc-2" href="#2026-11-17--phase-11--d-release-pipeline-and-sparkle">2026-11-17 — Phase 1.1 · D: Release pipeline and Sparkle</a><a class="toc-2" href="#2026-11-17--phase-11--verification">2026-11-17 — Phase 1.1 · Verification</a><a class="toc-2" href="#2026-11-23--github-account-renamed-to-ramenstack">2026-11-23 — GitHub account renamed to ramenstack</a><a class="toc-2" href="#2026-11-26--close-session-for-background-sessions">2026-11-26 — Close Session for background sessions</a><a class="toc-2" href="#2026-11-27--enhanced-mode-wouldnt-turn-on-expense-slip-guide-almanac-docs-jira">2026-11-27 — Enhanced Mode wouldn&#x27;t turn on; expense slip guide; Almanac docs; Jira</a><a class="toc-2" href="#2026-11-27--enhanced-mode-doesnt-work-the-running-build-was-old-rebuild-script-and-docs-map">2026-11-27 — &quot;Enhanced Mode doesn&#x27;t work&quot;: the running build was old; rebuild script and docs map</a><a class="toc-2" href="#2026-11-27--waiting-room-待合室-for-sessions-quiet-12-h">2026-11-27 — Waiting room (待合室) for sessions quiet 12 h+</a><a class="toc-2" href="#2026-11-27--waiting-room-window-removal-after-48-h-desks-by-activity-floor-art">2026-11-27 — Waiting Room window, removal after 48 h, desks by activity, floor art</a><a class="toc-2" href="#2026-11-27--desks-by-activity-and-the-waiting-room-checked-live">2026-11-27 — Desks by activity and the waiting room, checked live</a><a class="toc-2" href="#2026-11-27--github-actions-ran-out-skip-the-macos-rerun-after-a-merge">2026-11-27 — GitHub Actions ran out; skip the macOS rerun after a merge</a><a class="toc-2" href="#2026-11-28--free-and-open-source-no-billing-open-source-licenses">2026-11-28 — Free and open source: no billing, open-source licenses</a><a class="toc-2" href="#2026-11-28--time-card-why-it-stays-empty-end-to-end-check-and-snapshots-fixed">2026-11-28 — Time Card: why it stays empty; end-to-end check and snapshots fixed</a><a class="toc-2" href="#2026-11-28--30-and-31-merged-before-ci-could-run-ians-call">2026-11-28 — #30 and #31 merged before CI could run (Ian&#x27;s call)</a><a class="toc-2" href="#2026-11-28--a-local-gate-every-ci-check-on-this-mac">2026-11-28 — A local gate: every CI check on this Mac</a><a class="toc-2" href="#2026-11-29--prompt-cache-countdown-on-the-session-card">2026-11-29 — Prompt-cache countdown on the session card</a><a class="toc-2" href="#2026-11-29--no-sprite-covers-another-office-and-waiting-room-re-laid-out">2026-11-29 — No sprite covers another: office and waiting room re-laid out</a><a class="toc-2" href="#2026-11-29--walks-follow-the-aisles-nobody-walks-through-a-desk-or-a-person">2026-11-29 — Walks follow the aisles: nobody walks through a desk or a person</a><a class="toc-2" href="#2026-11-30--docs-refreshed-reorganized-and-moved-to-minimal-app-ii">2026-11-30 — Docs refreshed, reorganized and moved to Minimal App II</a><a class="toc-2" href="#2026-11-30--the-macos-checks-run-on-this-mac-not-on-github">2026-11-30 — The macOS checks run on this Mac, not on GitHub</a><a class="toc-2" href="#2026-11-30--the-local-check-closes-your-kaisha-for-the-ui-tests-and-reopens-it">2026-11-30 — The local check closes your Kaisha for the UI tests and reopens it</a><a class="toc-2" href="#2026-12-01--midjourney-floor-prompts-draw-a-floor-not-a-room">2026-12-01 — Midjourney floor prompts draw a floor, not a room</a><a class="toc-2" href="#2026-12-02--needs-you-notifications-reach-you-the-expense-slips-calculation-written-up">2026-12-02 — Needs-you notifications reach you; the expense slip&#x27;s calculation written up</a><a class="toc-2" href="#2026-12-02--expense-slip-the-known-limits-fixed">2026-12-02 — Expense slip: the known limits fixed</a><a class="toc-2" href="#2026-12-02--the-time-card-works-for-desktop-app-sessions-limit-checks">2026-12-02 — The Time card works for desktop-app sessions: limit checks</a><a class="toc-2" href="#2026-12-02--onboarding-ui-tests-reliable-while-ian-works">2026-12-02 — Onboarding UI tests: reliable while Ian works</a><a class="toc-2" href="#2026-12-02--expense-slip-huge-counts-and-future-dates">2026-12-02 — Expense slip: huge counts and future dates</a><a class="toc-2" href="#2026-12-02--time-card-the-reset-time-with-the-time-left">2026-12-02 — Time card: the reset time with the time left</a></aside>
+<aside class="kd-outline" aria-label="On this page"><p class="ma-group__label">On this page</p><a class="toc-2" href="#2026-11-16--prd-and-repo">2026-11-16 — PRD and repo</a><a class="toc-2" href="#2026-11-16--phase-0-foundation">2026-11-16 — Phase 0: Foundation</a><a class="toc-3" href="#needs-ian">Needs Ian</a><a class="toc-2" href="#2026-11-16--spike-follow-ups-with-ian">2026-11-16 — Spike follow-ups (with Ian)</a><a class="toc-2" href="#2026-11-16--merge-rule-ci-must-pass-before-merge">2026-11-16 — Merge rule: CI must pass before merge</a><a class="toc-2" href="#2026-11-16--phase-1--a-transcripts--usage">2026-11-16 — Phase 1 · A: Transcripts &amp; usage</a><a class="toc-2" href="#2026-11-16--phase-1--b-enhanced-mode">2026-11-16 — Phase 1 · B: Enhanced Mode</a><a class="toc-2" href="#2026-11-16--phase-1--c-waiting-on-pr">2026-11-16 — Phase 1 · C: Waiting on PR</a><a class="toc-2" href="#2026-11-16--phase-1--d-usage-ui">2026-11-16 — Phase 1 · D: Usage UI</a><a class="toc-2" href="#2026-11-16--phase-1--e-office--interaction">2026-11-16 — Phase 1 · E: Office &amp; interaction</a><a class="toc-2" href="#2026-11-16--phase-1--f-widget">2026-11-16 — Phase 1 · F: Widget</a><a class="toc-2" href="#2026-11-16--phase-1--g-settings-diagnostics-simulator-exit-check">2026-11-16 — Phase 1 · G: Settings, diagnostics, simulator, exit check</a><a class="toc-2" href="#2026-11-17--docs-as-html">2026-11-17 — Docs as HTML</a><a class="toc-2" href="#2026-11-17--phase-11--a-art-pipeline">2026-11-17 — Phase 1.1 · A: Art pipeline</a><a class="toc-2" href="#2026-11-17--phase-11--b-onboarding-sounds-office-report">2026-11-17 — Phase 1.1 · B: Onboarding, sounds, office report</a><a class="toc-2" href="#2026-11-17--phase-11--c-performance-accessibility-test-suites">2026-11-17 — Phase 1.1 · C: Performance, accessibility, test suites</a><a class="toc-2" href="#2026-11-17--phase-11--d-release-pipeline-and-sparkle">2026-11-17 — Phase 1.1 · D: Release pipeline and Sparkle</a><a class="toc-2" href="#2026-11-17--phase-11--verification">2026-11-17 — Phase 1.1 · Verification</a><a class="toc-2" href="#2026-11-23--github-account-renamed-to-ramenstack">2026-11-23 — GitHub account renamed to ramenstack</a><a class="toc-2" href="#2026-11-26--close-session-for-background-sessions">2026-11-26 — Close Session for background sessions</a><a class="toc-2" href="#2026-11-27--enhanced-mode-wouldnt-turn-on-expense-slip-guide-almanac-docs-work-tracking">2026-11-27 — Enhanced Mode wouldn&#x27;t turn on; expense slip guide; Almanac docs; work tracking</a><a class="toc-2" href="#2026-11-27--enhanced-mode-doesnt-work-the-running-build-was-old-rebuild-script-and-docs-map">2026-11-27 — &quot;Enhanced Mode doesn&#x27;t work&quot;: the running build was old; rebuild script and docs map</a><a class="toc-2" href="#2026-11-27--waiting-room-待合室-for-sessions-quiet-12-h">2026-11-27 — Waiting room (待合室) for sessions quiet 12 h+</a><a class="toc-2" href="#2026-11-27--waiting-room-window-removal-after-48-h-desks-by-activity-floor-art">2026-11-27 — Waiting Room window, removal after 48 h, desks by activity, floor art</a><a class="toc-2" href="#2026-11-27--desks-by-activity-and-the-waiting-room-checked-live">2026-11-27 — Desks by activity and the waiting room, checked live</a><a class="toc-2" href="#2026-11-27--github-actions-ran-out-skip-the-macos-rerun-after-a-merge">2026-11-27 — GitHub Actions ran out; skip the macOS rerun after a merge</a><a class="toc-2" href="#2026-11-28--free-and-open-source-no-billing-open-source-licenses">2026-11-28 — Free and open source: no billing, open-source licenses</a><a class="toc-2" href="#2026-11-28--time-card-why-it-stays-empty-end-to-end-check-and-snapshots-fixed">2026-11-28 — Time Card: why it stays empty; end-to-end check and snapshots fixed</a><a class="toc-2" href="#2026-11-28--30-and-31-merged-before-ci-could-run-ians-call">2026-11-28 — #30 and #31 merged before CI could run (Ian&#x27;s call)</a><a class="toc-2" href="#2026-11-28--a-local-gate-every-ci-check-on-this-mac">2026-11-28 — A local gate: every CI check on this Mac</a><a class="toc-2" href="#2026-11-29--prompt-cache-countdown-on-the-session-card">2026-11-29 — Prompt-cache countdown on the session card</a><a class="toc-2" href="#2026-11-29--no-sprite-covers-another-office-and-waiting-room-re-laid-out">2026-11-29 — No sprite covers another: office and waiting room re-laid out</a><a class="toc-2" href="#2026-11-29--walks-follow-the-aisles-nobody-walks-through-a-desk-or-a-person">2026-11-29 — Walks follow the aisles: nobody walks through a desk or a person</a><a class="toc-2" href="#2026-11-30--docs-refreshed-reorganized-and-moved-to-minimal-app-ii">2026-11-30 — Docs refreshed, reorganized and moved to Minimal App II</a><a class="toc-2" href="#2026-11-30--the-macos-checks-run-on-this-mac-not-on-github">2026-11-30 — The macOS checks run on this Mac, not on GitHub</a><a class="toc-2" href="#2026-11-30--the-local-check-closes-your-kaisha-for-the-ui-tests-and-reopens-it">2026-11-30 — The local check closes your Kaisha for the UI tests and reopens it</a><a class="toc-2" href="#2026-12-01--midjourney-floor-prompts-draw-a-floor-not-a-room">2026-12-01 — Midjourney floor prompts draw a floor, not a room</a><a class="toc-2" href="#2026-12-02--needs-you-notifications-reach-you-the-expense-slips-calculation-written-up">2026-12-02 — Needs-you notifications reach you; the expense slip&#x27;s calculation written up</a><a class="toc-2" href="#2026-12-02--expense-slip-the-known-limits-fixed">2026-12-02 — Expense slip: the known limits fixed</a><a class="toc-2" href="#2026-12-02--the-time-card-works-for-desktop-app-sessions-limit-checks">2026-12-02 — The Time card works for desktop-app sessions: limit checks</a><a class="toc-2" href="#2026-12-02--onboarding-ui-tests-reliable-while-ian-works">2026-12-02 — Onboarding UI tests: reliable while Ian works</a><a class="toc-2" href="#2026-12-02--expense-slip-huge-counts-and-future-dates">2026-12-02 — Expense slip: huge counts and future dates</a><a class="toc-2" href="#2026-12-02--time-card-the-reset-time-with-the-time-left">2026-12-02 — Time card: the reset time with the time left</a><a class="toc-2" href="#2026-12-03--nothing-private-in-the-files-that-go-public">2026-12-03 — Nothing private in the files that go public</a></aside>
 </div>
 <footer class="ma-statusbar kd-statusbar"><span><span class="ma-code-cell"><b>KD</b> <span>#25</span></span></span><span><code>docs/progress-log.md</code></span><span>Generated by <code>scripts/build-docs.sh</code></span></footer>
 </div>

@@ -30,8 +30,9 @@ sparkle_private_key*
 config.json
 !config.example.json
 
-# Claude Code local settings
+# Claude Code local settings; MCP connectors live in each user's own config
 .claude/settings.local.json
+.mcp.json
 
 # Local signing config (team id) and loop state
 Config/Local.xcconfig

@@ -204,8 +204,8 @@ Sessions with no status line show the transcript estimate. That includes desktop
 
 | What | Rule | Examples |
 |---|---|---|
-| Money | Rounded half up to the cent, US dollars, comma thousands. Above $0 but below $0.01 shows as `<$0.01` | `195.484385935` → `$195.48`; `0` → `$0.00`; `1234.5` → `$1,234.50` |
-| Tokens | Under 1,000 as is. Otherwise K, M or B, with no decimals from 100 up and one decimal below that. A trailing `.0` is dropped. A count that would round to 1000 of one unit moves up to the next | `950`, `12.4K`, `304M`, `1.2B`, `2M`; `999,950` → `1M` |
+| Money | Rounded half up to the cent, US dollars, comma thousands. Above $0 but below $0.01 shows as `<$0.01` | `123.454385935` → `$123.45`; `0` → `$0.00`; `1234.5` → `$1,234.50` |
+| Tokens | Under 1,000 as is. Otherwise K, M or B, with no decimals from 100 up and one decimal below that. A trailing `.0` is dropped. A count that would round to 1000 of one unit moves up to the next | `950`, `12.4K`, `312M`, `1.2B`, `2M`; `999,950` → `1M` |
 | Model names | Normalize the id as for the price lookup, drop `claude-` and a date, capitalize the family, then join the version parts with dots. Old-style ids put the version first, and anything after the version follows it | `claude-opus-5-5` → Opus 5.5; `claude-haiku-4-5-20251001` → Haiku 4.5; `claude-3-5-sonnet-20241022` → Sonnet 3.5; `claude-3-7-sonnet-latest` → Sonnet 3.7 latest; `unknown` → Unknown |
 
 ## 7. Catching up

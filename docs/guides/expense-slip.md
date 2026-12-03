@@ -117,7 +117,7 @@ A reply in flight refreshes the cache before its first line reaches the transcri
 ## Display rules
 
 - Money rounds to the cent. Anything above $0 and under $0.01 shows as `<$0.01`.
-- Tokens: `950`, `12.4K`, `304M`, `1.2B`. A count that would round to `1000K` shows as `1M`.
+- Tokens: `950`, `12.4K`, `312M`, `1.2B`. A count that would round to `1000K` shows as `1M`.
 - Model ids become names: `claude-opus-5-5` → Opus 5.5, `claude-haiku-4-5-20251001` → Haiku 4.5, and old-style `claude-3-5-sonnet-20241022` → Sonnet 3.5.
 - On first launch the 7-day history fills in over a few minutes (Kaisha reads transcripts at 2 MB/s, at low priority). The note says "still counting recent transcripts" until it has caught up.
 

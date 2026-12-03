@@ -195,12 +195,12 @@ struct TimeCardTests {
 struct ExpenseSlipTests {
     @Test("formats money, tokens and model names")
     func formatting() {
-        #expect(ExpenseSlip.money(Decimal(string: "195.484385935") ?? 0) == "$195.48")
+        #expect(ExpenseSlip.money(Decimal(string: "123.454385935") ?? 0) == "$123.45")
         #expect(ExpenseSlip.money(Decimal(string: "0.004") ?? 0) == "<$0.01")
         #expect(ExpenseSlip.money(0) == "$0.00")
         #expect(ExpenseSlip.tokens(950) == "950")
         #expect(ExpenseSlip.tokens(12_400) == "12.4K")
-        #expect(ExpenseSlip.tokens(304_355_484) == "304M")
+        #expect(ExpenseSlip.tokens(312_345_678) == "312M")
         #expect(ExpenseSlip.tokens(1_200_000_000) == "1.2B")
         #expect(ExpenseSlip.modelName("claude-opus-5-5") == "Opus 5.5")
         #expect(ExpenseSlip.modelName("claude-haiku-4-5-20251001") == "Haiku 4.5")
@@ -230,7 +230,7 @@ struct ExpenseSlipTests {
         "token counts round to the nearest unit and roll over at 1000",
         arguments: [
             (950, "950"), (1000, "1K"), (12_400, "12.4K"), (999_499, "999K"), (999_950, "1M"), (1_000_000, "1M"),
-            (2_000_000, "2M"), (304_355_484, "304M"), (999_950_000, "1B"), (1_200_000_000, "1.2B"),
+            (2_000_000, "2M"), (312_345_678, "312M"), (999_950_000, "1B"), (1_200_000_000, "1.2B"),
             (1_500_000_000_000, "1500B"),
         ] as [(Int64, String)])
     func tokenRounding(value: Int64, expected: String) {

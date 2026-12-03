@@ -1,8 +1,8 @@
 """Minimal App II for the docs site: CSS variables from tokens.json, icons from bundle.js.
 
 scripts/docs/minimal-app/ holds verbatim copies of the design system's tokens.json, bundle.css and
-bundle.js (https://claude.ai/artifact/BF1zZg15cn9sDFRkWBah94, project/). Refresh them from there;
-never hand-edit them. This module turns them into what a static page needs:
+bundle.js (its project/ folder). Refresh them from the design system's source; never hand-edit
+them. This module turns them into what a static page needs:
 
 - tokens_css(): every token as a CSS variable. Dark is the default (`:root`), light applies
   under `[data-theme="light"]`, and with no choice made the reader's system setting picks.

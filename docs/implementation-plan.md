@@ -133,7 +133,7 @@
 - [x] ✓ completed 2026-11-30 Docs refreshed and reorganized into eight sections with a new office guide; the docs site moved to Ian's Minimal App II design system; the `kaisha-docs` skill keeps them current; Midjourney prompts rewritten as Markdown for the new office and the waiting room, in a clean, minimal style (requested by Ian)
 - [ ] Privacy statement ("Kaisha collects nothing"; what Sparkle and `gh` send) in the README, the site and the About window
 - [ ] Ship `LICENSE` and `THIRD_PARTY_NOTICES.md` in the app bundle, with an Acknowledgements view in About (required before the first public release)
-- [ ] [MANUAL] Make the repository public: run gitleaks over the full history first, then turn on private vulnerability reporting (PRD Open Question 9)
+- [ ] [MANUAL] Make the repository public: run gitleaks over the full history first, then turn on private vulnerability reporting (PRD Open Question 9). *2026-12-03: gitleaks over the full history is clean, and private details are out of the tracked files. Left for Ian: whether the old commits and pull requests go public as they are, or the code moves to a fresh repository.*
 - [ ] [MANUAL] Optional, later: donations (GitHub Sponsors or similar), as a link in the README and About only
 - [ ] Landing page + demo GIF/video from the simulator
 - [ ] Homebrew cask
