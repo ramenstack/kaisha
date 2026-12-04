@@ -531,7 +531,7 @@ body { min-height: 100vh; }
 </ul>
 <h2 id="limits">Limits<a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>A commit status is a claim</strong> posted with Ian's GitHub token. <code>ci-ok</code> accepts only one posted by <code>ramenstack</code>, but <code>main</code> requires no check yet, so the guarantee comes from these scripts and the Merge rule, not from GitHub. Now that the repo is public, <code>ci-ok</code> can become a required check.</li>
+<li><strong>A commit status is a claim</strong> posted with Ian's GitHub token. <code>ci-ok</code> accepts only one posted by <code>ramenstack</code>, and since 2026-12-04 a ruleset on <code>main</code> requires <code>ci-ok</code> (from GitHub Actions, no bypass), so GitHub itself refuses a merge without it.</li>
 <li><strong>The checks run on this Mac's macOS and Xcode</strong> (snapshot references exist for <code>macos-27</code>). An older macOS isn't covered any more; GitHub's runner was macOS 26 and only rendered the snapshots.</li>
 <li><strong>When GitHub Actions is blocked</strong> (an outage), the lint never starts. <code>merge-when-green.sh --local-pass</code> lets a <code>local/check</code> pass stand in for checks whose jobs never started, but the local pass covers only the macOS checks: run <code>scripts/verify.sh --job lint</code> too. Using it is Ian's call.</li>
 <li><strong>Releases</strong> still build, sign and notarize on a GitHub macOS runner (<code>release.yml</code>), only for a version tag and only after Ian approves the <code>release</code> environment. The unsigned dry run is local: <code>scripts/release.sh --unsigned</code>.</li>

@@ -511,7 +511,7 @@ body { min-height: 100vh; }
 <li>Before <code>gh pr merge</code>, run <code>gh pr checks &lt;n&gt; --watch --fail-fast</code> and merge only if it exits 0. Pending, failing, cancelled, or missing checks = do not merge.</li>
 <li>A new push restarts CI — wait again, even for docs-only commits, and run the local check again for the new head commit.</li>
 <li>If CI or the local check fails: fix on the same branch and push; never merge red, never bypass, never "fix it in a follow-up".</li>
-<li>GitHub doesn't enforce this yet: <code>main</code> requires no check. The repo is public since 2026-12-04, so <code>ci-ok</code> can now be a required status check on <code>main</code>; turning it on is Ian's call.</li>
+<li>GitHub enforces it since 2026-12-04: the ruleset <code>main: ci-ok required</code> makes <code>ci-ok</code> from GitHub Actions a required check on <code>main</code>, with no bypass, so GitHub refuses a merge without it, even Ian's. Changing or removing the ruleset is Ian's call. release-please's PR starts no CI by itself: see <code>docs/guides/releasing.md</code>.</li>
 </ul>
 <h2 id="conventions">Conventions<a class="anchor" href="#conventions" aria-label="Link to this section">#</a></h2>
 <ul>

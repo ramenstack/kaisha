@@ -480,7 +480,11 @@ body { min-height: 100vh; }
 <li>To install a DMG on your own Mac, use <code>scripts/release.sh --local</code> instead. It signs with your Apple Development team from <code>Config/Local.xcconfig</code>, as <code>scripts/rebuild-and-run.sh</code> does, and checks that the signature names the bundle ID. An unsigned app can't show notifications (macOS refuses them) or share the widget's App Group. Neither build is notarized; don't publish either.</li>
 </ul></li>
 <li><strong>Release PR:</strong> Actions → <strong>release-please</strong> → Run workflow. It opens a pull request with <code>CHANGELOG.md</code> and the new version in <code>project.yml</code>.</li>
-<li><strong>Merge that PR.</strong> release-please then starts <code>release.yml</code> on the new tag.</li>
+<li><strong>Merge that PR.</strong> release-please then starts <code>release.yml</code> on the new tag.
+<ul>
+<li>release-please opens the PR with the Actions token, which starts no CI, and <code>main</code> requires <code>ci-ok</code>. Close and reopen the PR to run CI.</li>
+<li>It changes <code>project.yml</code>, so it's a code PR: check out its branch, run the local check and attest it (Merge rule in <code>CLAUDE.md</code>), then merge it with <code>merge-when-green.sh</code>.</li>
+</ul></li>
 <li><strong>Approve the <code>release</code> run.</strong> The environment waits for Ian. The job then:
 <ul>
 <li>signs with Developer ID;</li>
