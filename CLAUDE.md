@@ -43,7 +43,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Before `gh pr merge`, run `gh pr checks <n> --watch --fail-fast` and merge only if it exits 0. Pending, failing, cancelled, or missing checks = do not merge.
 - A new push restarts CI — wait again, even for docs-only commits, and run the local check again for the new head commit.
 - If CI or the local check fails: fix on the same branch and push; never merge red, never bypass, never "fix it in a follow-up".
-- GitHub can't enforce this on this private repo (Free plan); once on GitHub Pro (or public), make `ci-ok` a required status check on `main`.
+- GitHub doesn't enforce this yet: `main` requires no check. The repo is public since 2026-12-04, so `ci-ok` can now be a required status check on `main`; turning it on is Ian's call.
 
 ## Conventions
 - Conventional Commits; branch → PR → squash-merge; never commit to `main`.
@@ -64,7 +64,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - macOS 15+ prompts for App Group access unless the group id is team-ID-prefixed and signed correctly.
 - WidgetKit reload budgets are limited: the widget shows "as of"; the panel and menu are primary.
 - macOS refuses every notification from an unsigned build: its signature names "Kaisha", not the bundle ID (`usernotificationsd`: "addRequest not allowed"). Install signed builds (`scripts/rebuild-and-run.sh`, `scripts/release.sh --local`). Settings → Alerts shows the delivery state (`NotificationStatus`), and Kaisha logs it (`subsystem com.ianmapa.kaisha`, category `ui`). In zsh, run `/usr/bin/log`: plain `log` is a shell builtin.
-- A macOS runner costs 10× a Linux one on a private repo, so no workflow uses one except the signed release (`release.yml`: version tags only, after Ian approves the `release` environment). Never add one. CI runs only on pull requests to `main` (no re-run on a push to main), with cancel-in-progress. When GitHub Actions can't run (minutes used up), nothing merges until it can.
+- No workflow uses a macOS runner except the signed release (`release.yml`: version tags only, after Ian approves the `release` environment). Never add one. The macOS checks moved to this Mac on 2026-11-30, when the repo was private and a macOS runner cost 10× a Linux one; public repos get standard runners free, macOS included, so whether to move them back is Ian's call. CI runs only on pull requests to `main` (no re-run on a push to main), with cancel-in-progress. When GitHub Actions can't run (an outage), nothing merges until it can.
 - The local macOS check needs macOS Automation Mode for the UI smoke tests (setup: `docs/guides/local-verify.md`); Xcode turns it on for each UI test run. Without it, `scripts/verify.sh --job macos` stops before the tests, and no code PR can merge.
 - Office layout: any change to `OfficeLayout` must keep the four office geometry suites green, and update the window zone hardcoded in `scripts/desk-zones-check.sh` (`WINDOW = {0, …, 5}`), the office guide and the art prompts (`kaisha-docs` skill).
 - Art: placeholder-first. Final sprites must follow `docs/art/prompt-guide.md` naming and sizes so `AnimationCatalog` picks them up with no code changes. Drop them into `App/Resources/Sprites/Characters.atlas/` over the generated placeholders. Hair, suit and tie must use only the `swap-*` palette keys (`palette-swap.json`).

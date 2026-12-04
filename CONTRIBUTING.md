@@ -1,6 +1,6 @@
 # Contributing to Kaisha
 
-Kaisha is free and open source. The repository opens to outside contributions when it goes public. Until then, this page is the policy those contributions will follow.
+Kaisha is free and open source, and its repository is public. Outside contributions follow this page.
 
 ## Licenses
 

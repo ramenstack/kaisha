@@ -465,7 +465,7 @@ body { min-height: 100vh; }
 <article class="kd-doc">
 <h1 id="merge-on-a-local-pass">Merge on a local pass<a class="anchor" href="#merge-on-a-local-pass" aria-label="Link to this section">#</a></h1>
 <p class="kd-docmeta"><span><span class="ma-code-cell"><b>KD</b> <span>#11</span></span></span><span>Guides</span><span><code>docs/guides/local-verify.md</code></span></p>
-<p>GitHub bills macOS runners at 10× on this private repo, so Kaisha's macOS checks don't run on GitHub. GitHub CI runs only the Linux lint. The macOS checks run on this Mac, and their pass is posted to the pull request as a <code>local/check</code> commit status. <code>ci-ok</code>, the one check a merge waits for, needs both:</p>
+<p>Kaisha's macOS checks don't run on GitHub. They moved to this Mac on 2026-11-30, when the repo was private and GitHub billed macOS runners at 10×; the repo is public since 2026-12-04, where standard runners are free, so moving them back is Ian's call. GitHub CI runs only the Linux lint. The macOS checks run on this Mac, and their pass is posted to the pull request as a <code>local/check</code> commit status. <code>ci-ok</code>, the one check a merge waits for, needs both:</p>
 <ul>
 <li>lint passed on GitHub;</li>
 <li>for a pull request that changes code, a successful <code>local/check</code> on its head commit, posted by <code>ramenstack</code>.</li>
@@ -531,9 +531,9 @@ body { min-height: 100vh; }
 </ul>
 <h2 id="limits">Limits<a class="anchor" href="#limits" aria-label="Link to this section">#</a></h2>
 <ul>
-<li><strong>A commit status is a claim</strong> posted with Ian's GitHub token. <code>ci-ok</code> accepts only one posted by <code>ramenstack</code>, but GitHub's Free plan can't require checks on a private repo, so the guarantee comes from these scripts and the Merge rule, not from GitHub.</li>
+<li><strong>A commit status is a claim</strong> posted with Ian's GitHub token. <code>ci-ok</code> accepts only one posted by <code>ramenstack</code>, but <code>main</code> requires no check yet, so the guarantee comes from these scripts and the Merge rule, not from GitHub. Now that the repo is public, <code>ci-ok</code> can become a required check.</li>
 <li><strong>The checks run on this Mac's macOS and Xcode</strong> (snapshot references exist for <code>macos-27</code>). An older macOS isn't covered any more; GitHub's runner was macOS 26 and only rendered the snapshots.</li>
-<li><strong>When GitHub Actions is blocked</strong> (no minutes left, an outage), the lint never starts. <code>merge-when-green.sh --local-pass</code> lets a <code>local/check</code> pass stand in for checks whose jobs never started, but the local pass covers only the macOS checks: run <code>scripts/verify.sh --job lint</code> too. Using it is Ian's call.</li>
+<li><strong>When GitHub Actions is blocked</strong> (an outage), the lint never starts. <code>merge-when-green.sh --local-pass</code> lets a <code>local/check</code> pass stand in for checks whose jobs never started, but the local pass covers only the macOS checks: run <code>scripts/verify.sh --job lint</code> too. Using it is Ian's call.</li>
 <li><strong>Releases</strong> still build, sign and notarize on a GitHub macOS runner (<code>release.yml</code>), only for a version tag and only after Ian approves the <code>release</code> environment. The unsigned dry run is local: <code>scripts/release.sh --unsigned</code>.</li>
 </ul>
 </article>

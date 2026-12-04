@@ -30,7 +30,7 @@ Two things changed:
 
 ## Consequences
 - **No billing.** The PRD, plan and compliance roadmap no longer mention a store, pricing, an EULA, sales tax or a Merchant of Record. A short privacy statement ("Kaisha collects nothing") replaces the EULA and privacy policy pair.
-- **The code is ready to go public.** The repository stays private until Ian makes it public, after a scan of the full git history for secrets. Public repositories get GitHub Actions minutes free, macOS runners included.
+- **The code is ready to go public.** The repository stays private until Ian makes it public, after a scan of the full git history for secrets (made public 2026-12-04). Public repositories get GitHub Actions minutes free, macOS runners included.
 - **MIT can't be taken back.** A version published under MIT stays MIT for whoever has it. Ian is the only copyright holder, so he can change the license for future versions until outside contributions arrive.
 - **Signing still matters.** A free app still needs a Developer ID and notarization to install cleanly through Gatekeeper and Homebrew. PRD Open Question 6, the $99 a year Apple Developer Program, stays open.
 - These are the standard license texts, not legal advice.
