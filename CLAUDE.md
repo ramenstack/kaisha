@@ -43,7 +43,7 @@ Kaisha (会社) is a native macOS menu bar app + floating SpriteKit office panel
 - Before `gh pr merge`, run `gh pr checks <n> --watch --fail-fast` and merge only if it exits 0. Pending, failing, cancelled, or missing checks = do not merge.
 - A new push restarts CI — wait again, even for docs-only commits, and run the local check again for the new head commit.
 - If CI or the local check fails: fix on the same branch and push; never merge red, never bypass, never "fix it in a follow-up".
-- GitHub doesn't enforce this yet: `main` requires no check. The repo is public since 2026-12-04, so `ci-ok` can now be a required status check on `main`; turning it on is Ian's call.
+- GitHub enforces it since 2026-12-04: the ruleset `main: ci-ok required` makes `ci-ok` from GitHub Actions a required check on `main`, with no bypass, so GitHub refuses a merge without it, even Ian's. Changing or removing the ruleset is Ian's call. release-please's PR starts no CI by itself: see `docs/guides/releasing.md`.
 
 ## Conventions
 - Conventional Commits; branch → PR → squash-merge; never commit to `main`.

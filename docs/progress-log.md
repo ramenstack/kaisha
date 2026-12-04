@@ -1118,3 +1118,18 @@
   Neither is used yet. The macOS checks still run on this Mac, and `main` requires no check; both are Ian's call.
 - **Not yet:** private vulnerability reporting, which `CONTRIBUTING.md` already points to.
 - **Docs:** `CLAUDE.md`, the PRD (repo row, CI, branch protection, appcast host, cost control, Open Question 9), ADR-0006, `CONTRIBUTING.md`, the compliance roadmap, the plan, and the local-verify and releasing guides. The comments in `ci.yml`, `release.yml` and `scripts/verify.sh` still give the private-repo reason; they change with the decision on the macOS checks, which is a code change.
+
+## 2026-12-04 — Private vulnerability reporting, and `ci-ok` required on main
+- **Asked (Ian):** turn on both public-repo settings.
+- **Private vulnerability reporting:** on. The Security tab's **Report a vulnerability** now works, as `CONTRIBUTING.md` says.
+- **Required check:** the ruleset `main: ci-ok required` applies to the default branch.
+  - It requires the `ci-ok` check from GitHub Actions (app 15368), so a commit status named `ci-ok` doesn't count.
+  - It has no bypass: GitHub refuses a merge without a green `ci-ok`, even Ian's.
+  - It doesn't require the branch to be up to date: `scripts/verify.sh` and the Merge rule already handle that.
+  - Nothing else changed: force push, linear history and reviews aren't covered.
+- **Checked before:**
+  - `ci.yml` runs on every pull request to `main`, with no path filter, so docs-only PRs get `ci-ok` too;
+  - no workflow pushes to `main`;
+  - `merge-when-green.sh` merges with `gh pr merge --match-head-commit`, never `--admin`.
+- **One catch:** release-please opens its PR with the Actions token, which starts no CI. Close and reopen that PR to run CI. It changes `project.yml`, so the local check applies too (releasing guide).
+- **Docs:** `CLAUDE.md` (Merge rule), the PRD (required check, branch protection), the compliance roadmap, the plan (the public-repo item is done), and the local-verify and releasing guides.

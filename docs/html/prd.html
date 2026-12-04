@@ -1361,11 +1361,11 @@ While any notification is on, Settings → Alerts says when macOS won't show the
 <ul>
 <li>aim for ≤ 400 changed lines;</li>
 <li>use the template (summary, change type, testing, screenshots/GIF for UI, security considerations, breaking-change flag, rollback plan);</li>
-<li>required checks: <code>lint</code>, <code>core-tests</code>, <code>app-build</code>;</li>
+<li>required check: <code>ci-ok</code> (it needs <code>lint</code> and, for a code change, the <code>local/check</code> status from Ian's Mac);</li>
 <li><code>CODEOWNERS</code>: <code>* @ramenstack</code>;</li>
 <li>self-merge allowed (solo).</li>
 </ul></li>
-<li><strong>Branch protection:</strong> available since the repo went public (2026-12-04), not on yet. Until Ian turns it on, the ship-it flow (tests green → PR → merge) is the control. Enable: required status checks (<code>ci-ok</code>), linear history, no force push, and dismissal of stale approvals.</li>
+<li><strong>Branch protection:</strong> on since 2026-12-04, as the ruleset <code>main: ci-ok required</code>. It requires the <code>ci-ok</code> check from GitHub Actions on <code>main</code>, with no bypass, so GitHub refuses a merge without it, even the owner's. Not on yet: linear history, no force push, and dismissal of stale approvals.</li>
 <li><strong>Releases:</strong>
 <ul>
 <li>release-please opens a release PR from Conventional Commits; merging it tags <code>vX.Y.Z</code>.</li>

@@ -71,7 +71,7 @@ scripts/verify.sh               # both
 
 ## Limits
 
-- **A commit status is a claim** posted with Ian's GitHub token. `ci-ok` accepts only one posted by `ramenstack`, but `main` requires no check yet, so the guarantee comes from these scripts and the Merge rule, not from GitHub. Now that the repo is public, `ci-ok` can become a required check.
+- **A commit status is a claim** posted with Ian's GitHub token. `ci-ok` accepts only one posted by `ramenstack`, and since 2026-12-04 a ruleset on `main` requires `ci-ok` (from GitHub Actions, no bypass), so GitHub itself refuses a merge without it.
 - **The checks run on this Mac's macOS and Xcode** (snapshot references exist for `macos-27`). An older macOS isn't covered any more; GitHub's runner was macOS 26 and only rendered the snapshots.
 - **When GitHub Actions is blocked** (an outage), the lint never starts. `merge-when-green.sh --local-pass` lets a `local/check` pass stand in for checks whose jobs never started, but the local pass covers only the macOS checks: run `scripts/verify.sh --job lint` too. Using it is Ian's call.
 - **Releases** still build, sign and notarize on a GitHub macOS runner (`release.yml`), only for a version tag and only after Ian approves the `release` environment. The unsigned dry run is local: `scripts/release.sh --unsigned`.

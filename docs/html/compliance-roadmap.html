@@ -490,7 +490,7 @@ body { min-height: 100vh; }
 <tr><td>Third-party notices</td><td>DONE (file) / TODO (app)</td><td><code>THIRD_PARTY_NOTICES.md</code> (Sparkle MIT with BSD-2-Clause, MIT and zlib parts; Swift Argument Parser Apache-2.0). Ship it in the app bundle with an Acknowledgements view in About before the first public release</td></tr>
 <tr><td>Contributions</td><td>DONE</td><td><code>CONTRIBUTING.md</code>: same licenses in and out, DCO sign-off, no CLA</td></tr>
 <tr><td>Art &amp; font provenance</td><td>TODO</td><td>Provenance log in <code>docs/art/references/README.md</code>; confirm each image tool's terms allow open licensing; DotGothic16 OFL file and notice when the font is added</td></tr>
-<tr><td>Public repository</td><td>DONE (repo) / TODO (reporting)</td><td>Public since 2026-12-04, with its history as is: gitleaks over the full history is clean, and the old commits and pull requests keep the wording the 2026-12-03 cleanup took out of the tracked files. Left: turn on private vulnerability reporting, which <code>CONTRIBUTING.md</code> points to</td></tr>
+<tr><td>Public repository</td><td>DONE</td><td>Public since 2026-12-04, with its history as is: gitleaks over the full history is clean, and the old commits and pull requests keep the wording the 2026-12-03 cleanup took out of the tracked files. Private vulnerability reporting is on (2026-12-04), as <code>CONTRIBUTING.md</code> says, and <code>main</code> requires <code>ci-ok</code></td></tr>
 <tr><td>EULA, sales tax / VAT, Merchant of Record</td><td>N/A</td><td>Free: the MIT and CC BY licenses are the terms</td></tr>
 </tbody>
 </table></div>
@@ -512,14 +512,14 @@ body { min-height: 100vh; }
 <tr><td>Dependency scanning</td><td>DONE</td><td>Dependabot (SPM + Actions)</td></tr>
 <tr><td>SAST + secrets scanning</td><td>DONE</td><td>Semgrep in CI; gitleaks in CI and pre-commit</td></tr>
 <tr><td>Signed updates</td><td>READY</td><td>Sparkle EdDSA: <code>scripts/release.sh</code> signs and verifies the appcast (<code>scripts/release/appcast.py</code>), run by <code>release.yml</code>; needs Ian's Sparkle keys</td></tr>
-<tr><td>Vulnerability SLAs</td><td>READY</td><td>PRD §13.9; private reporting in <code>CONTRIBUTING.md</code></td></tr>
+<tr><td>Vulnerability SLAs</td><td>READY</td><td>PRD §13.9; private reporting through the Security tab (on since 2026-12-04), described in <code>CONTRIBUTING.md</code></td></tr>
 <tr><td>Incident response runbook</td><td>TODO (Phase 2)</td><td>Triage, patch release, user notice</td></tr>
 </tbody>
 </table></div>
 <h2 id="before-going-public-in-order">Before going public (in order)<a class="anchor" href="#before-going-public-in-order" aria-label="Link to this section">#</a></h2>
 <ol>
 <li><del>gitleaks over the full git history; nothing personal in tracked files</del> Done 2026-12-03; the old commits and pull requests went public as they are</li>
-<li><del>Make the repository public</del> Done 2026-12-04; turn on private vulnerability reporting</li>
+<li><del>Make the repository public; turn on private vulnerability reporting</del> Done 2026-12-04</li>
 <li>Apple Developer enrollment → signed + notarized DMG on a clean account</li>
 <li>Licenses and notices in the app bundle (About → Acknowledgements) + privacy statement</li>
 <li>"Reset Kaisha" local data deletion</li>

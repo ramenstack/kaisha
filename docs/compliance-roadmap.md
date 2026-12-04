@@ -23,7 +23,7 @@
 | Third-party notices | DONE (file) / TODO (app) | `THIRD_PARTY_NOTICES.md` (Sparkle MIT with BSD-2-Clause, MIT and zlib parts; Swift Argument Parser Apache-2.0). Ship it in the app bundle with an Acknowledgements view in About before the first public release |
 | Contributions | DONE | `CONTRIBUTING.md`: same licenses in and out, DCO sign-off, no CLA |
 | Art & font provenance | TODO | Provenance log in `docs/art/references/README.md`; confirm each image tool's terms allow open licensing; DotGothic16 OFL file and notice when the font is added |
-| Public repository | DONE (repo) / TODO (reporting) | Public since 2026-12-04, with its history as is: gitleaks over the full history is clean, and the old commits and pull requests keep the wording the 2026-12-03 cleanup took out of the tracked files. Left: turn on private vulnerability reporting, which `CONTRIBUTING.md` points to |
+| Public repository | DONE | Public since 2026-12-04, with its history as is: gitleaks over the full history is clean, and the old commits and pull requests keep the wording the 2026-12-03 cleanup took out of the tracked files. Private vulnerability reporting is on (2026-12-04), as `CONTRIBUTING.md` says, and `main` requires `ci-ok` |
 | EULA, sales tax / VAT, Merchant of Record | N/A | Free: the MIT and CC BY licenses are the terms |
 
 ## Apple platform
@@ -43,12 +43,12 @@
 | Dependency scanning | DONE | Dependabot (SPM + Actions) |
 | SAST + secrets scanning | DONE | Semgrep in CI; gitleaks in CI and pre-commit |
 | Signed updates | READY | Sparkle EdDSA: `scripts/release.sh` signs and verifies the appcast (`scripts/release/appcast.py`), run by `release.yml`; needs Ian's Sparkle keys |
-| Vulnerability SLAs | READY | PRD §13.9; private reporting in `CONTRIBUTING.md` |
+| Vulnerability SLAs | READY | PRD §13.9; private reporting through the Security tab (on since 2026-12-04), described in `CONTRIBUTING.md` |
 | Incident response runbook | TODO (Phase 2) | Triage, patch release, user notice |
 
 ## Before going public (in order)
 1. ~~gitleaks over the full git history; nothing personal in tracked files~~ Done 2026-12-03; the old commits and pull requests went public as they are
-2. ~~Make the repository public~~ Done 2026-12-04; turn on private vulnerability reporting
+2. ~~Make the repository public; turn on private vulnerability reporting~~ Done 2026-12-04
 3. Apple Developer enrollment → signed + notarized DMG on a clean account
 4. Licenses and notices in the app bundle (About → Acknowledgements) + privacy statement
 5. "Reset Kaisha" local data deletion

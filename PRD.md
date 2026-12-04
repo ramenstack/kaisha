@@ -836,10 +836,10 @@ Deny-by-default capabilities:
 - **PR rules:**
   - aim for ≤ 400 changed lines;
   - use the template (summary, change type, testing, screenshots/GIF for UI, security considerations, breaking-change flag, rollback plan);
-  - required checks: `lint`, `core-tests`, `app-build`;
+  - required check: `ci-ok` (it needs `lint` and, for a code change, the `local/check` status from Ian's Mac);
   - `CODEOWNERS`: `* @ramenstack`;
   - self-merge allowed (solo).
-- **Branch protection:** available since the repo went public (2026-12-04), not on yet. Until Ian turns it on, the ship-it flow (tests green → PR → merge) is the control. Enable: required status checks (`ci-ok`), linear history, no force push, and dismissal of stale approvals.
+- **Branch protection:** on since 2026-12-04, as the ruleset `main: ci-ok required`. It requires the `ci-ok` check from GitHub Actions on `main`, with no bypass, so GitHub refuses a merge without it, even the owner's. Not on yet: linear history, no force push, and dismissal of stale approvals.
 - **Releases:**
   - release-please opens a release PR from Conventional Commits; merging it tags `vX.Y.Z`.
   - `release.yml` then archives, signs, notarizes, staples, builds the DMG, generates the Sparkle appcast, and publishes a GitHub Release.
