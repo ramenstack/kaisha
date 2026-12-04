@@ -1082,3 +1082,24 @@
 - **Also tightened (security review):** `.mcp.json` is git-ignored; the tracker bullet pins the connector to `https://mcp.atlassian.com/v2/mcp`, bans allow rules for its tools in any settings file, and needs Ian's OK for every kind of write; the docs skill checks it has the right design-system artifact; the local-verify guide says what the Automation Mode setting trades away and how to undo it; the expense slip examples use synthetic figures.
 - **Kept:** the PRD, ADRs, plan, this log, the compliance roadmap and `.claude/`: nothing private is left in them, and skills and sessions read them at fixed paths. The copyright name stays in `LICENSE`, `TRADEMARKS.md` and the app.
 - **Not fixable in files:** the old commits and pull requests go public with the repository and hold the earlier wording (and, in `09e6e90`, a Python bytecode file with a local home path). Rewriting history wouldn't hide them, because GitHub keeps every pull request's commits; a fresh repository would. Ian decides before going public.
+
+## 2026-12-03 — Time card: a refresh button
+- **Asked (Ian):** a manual refresh on the Time card, approved as a mini-PRD: re-read every local source at once, and with limit checks on, run one only if the 15-minute minimum has passed; otherwise say when the next one is allowed.
+- **What a refresh can re-read:** status line limits arrive only as frames that terminal sessions push as they reply, so there is no file to read again. The card also worked its countdowns out from the last published snapshot, which could be minutes old while sessions were quiet. Only a limit check fetches new numbers on demand.
+- **Built:**
+  - **Core** (`LimitsCheckSchedule.refreshCheck`): off, running, now, or not before a time. It uses the 15-minute minimum after the last attempt and after the freshest reading, and the back-off after failures, whether or not a session works. It is never looser than the automatic schedule, and stricter than opening the menu (5 minutes).
+  - **Pipeline** (`SessionPipeline.refreshLimits`): rescans the session registry, asks `claude agents` for a poll unless one ran within its 10-second interval (`AgentsPoller.refresh`), re-adds the usage totals, then runs a check only when allowed. When it's too soon it records `LimitsCheckStatus.nextCheckAt`. It always publishes, so the countdowns start from the press. `runLimitsCheck` never starts a second check while one runs.
+  - **App:** a refresh button (↻) at the top right of the card, labelled "Refresh plan limits" for VoiceOver and on hover, and disabled while a check runs. It also checks again whether Enhanced Mode is installed, and does nothing while the simulator replays. The card says "Next limit check after 15:06" (or "Checked 14:51 · next check after 15:06") until then. No keyboard shortcut: the menu has none, and a lone one would be hard to find.
+  - **Unchanged:** the checker itself, so a test root, an app hosting XCTest or a dev run still can't send a real request without the `KAISHA_LIMITS_CHECK_BIN` stand-in.
+- **Tests:** `LimitsCheckScheduleTests` gains a table of refresh decisions and three simulations of pressing every 10 seconds for 2 hours:
+  - checks that succeed run at 0, 15, 30 … 120 minutes;
+  - checks that fail keep the back-off (0, 15, 45, 105);
+  - with the menu opening every minute or 5 and status lines arriving, a refresh never checks within 15 minutes of another check or a reading.
+
+  `PipelineLimitsCheckTests` adds:
+  - 50 presses in a row send one request, then presses every 10 seconds for 2 hours send at most one per quarter hour;
+  - a refresh publishes even when only the time changed, and a refused one carries the next check's time;
+  - 5 hours of presses from a test root or an XCTest host send nothing.
+
+  `TimeCardTests` covers the footnote. Loosening the rule to 5 minutes makes the simulations fail. The six Time card snapshots are re-recorded with the button, `time-card-too-soon` is new, and `swift test --package-path Packages/KaishaCore` passes.
+- **Docs:** README, PRD FR-14, ADR-0007 (when checks run), the Enhanced Mode guide (what refresh does and the new card message), the settings guide and `CLAUDE.md`.

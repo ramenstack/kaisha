@@ -137,6 +137,15 @@ final class Store {
         Task { await pipeline.requestLimitsCheck() }
     }
 
+    /// The Time Card's refresh button: Enhanced Mode's state and the local sources re-read now, and a
+    /// limit check only if 15 minutes have passed since the last one or the freshest reading
+    /// (`SessionPipeline.refreshLimits`). Nothing runs while the simulator replays.
+    func refreshTimeCard() {
+        guard let pipeline, simulating == nil else { return }
+        refreshEnhancedMode()
+        Task { await pipeline.refreshLimits() }
+    }
+
     /// Today's office report; nil while the simulator runs (it covers live sessions only).
     func officeReport() async -> OfficeReport? {
         guard let pipeline, simulating == nil else { return nil }

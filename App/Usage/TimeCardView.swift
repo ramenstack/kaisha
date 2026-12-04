@@ -7,6 +7,8 @@ struct TimeCardView: View {
     let card: TimeCard
     /// Turns plan-limit checks on (the card's own button); nil hides it.
     var onTurnOnChecks: (() -> Void)?
+    /// The refresh button (`Store.refreshTimeCard`); nil hides it.
+    var onRefresh: (() -> Void)?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -17,6 +19,17 @@ struct TimeCardView: View {
                 Spacer()
                 if let asOf = card.asOf {
                     Text(asOf).font(.caption2.monospacedDigit()).foregroundStyle(Theme.warningText)
+                }
+                if let onRefresh {
+                    Button(action: onRefresh) {
+                        Image(systemName: "arrow.clockwise").font(.caption)
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(Theme.textMuted)
+                    .disabled(card.isChecking)
+                    .help("Refresh plan limits")
+                    .accessibilityLabel("Refresh plan limits")
+                    .accessibilityHint("Re-reads them now. A limit check runs at most every 15 minutes.")
                 }
             }
             switch card.state {
@@ -58,6 +71,9 @@ struct TimeCardView: View {
                 )
                 .font(.caption).foregroundStyle(Theme.warningText)
                 .fixedSize(horizontal: false, vertical: true)
+            }
+            if card.state != .available, let footnote = card.footnote {
+                Text(footnote).font(.caption2.monospacedDigit()).foregroundStyle(Theme.textMuted)
             }
         }
         .padding(10)

@@ -80,6 +80,13 @@ public actor AgentsPoller {
         }
     }
 
+    /// A manual refresh (the Time Card's button): a poll soon, unless one ran within the normal interval,
+    /// so pressing it repeatedly never polls faster than the loop does.
+    public func refresh() {
+        if let lastPoll, ContinuousClock.now - lastPoll < normalInterval { return }
+        trigger()
+    }
+
     public func setRelaxed(_ enabled: Bool) {
         relaxed = enabled
     }

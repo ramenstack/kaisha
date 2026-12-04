@@ -40,7 +40,7 @@ Updates are signed and notarized, and Kaisha contacts only its update feed. Deve
 
 | Setting | What it does |
 |---|---|
-| Check plan limits with a small Claude request | Off by default. For the desktop app, which never runs the status line: Kaisha sends one Claude Haiku request in safe mode (about 1,000 tokens, counted toward your plan, carrying none of your `CLAUDE.md` files, skills or plugins) and reads your 5-hour and weekly limits from its reply. At most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes. Skipped while a terminal session's status line keeps the card fresh. A failed check shows its reason here |
+| Check plan limits with a small Claude request | Off by default. For the desktop app, which never runs the status line: Kaisha sends one Claude Haiku request in safe mode (about 1,000 tokens, counted toward your plan, carrying none of your `CLAUDE.md` files, skills or plugins) and reads your 5-hour and weekly limits from its reply. At most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes. The card's refresh button (↻) runs one only if 15 minutes have passed since the last check and reading; sooner, it says when the next may run. Skipped while a terminal session's status line keeps the card fresh. A failed check shows its reason here |
 
 Each check runs `claude -p` in safe mode from Kaisha's `limits-check` folder, with hooks off and nothing saved, so it never appears in the office or on the expense slip. Why and how: [ADR-0007](../adr/0007-plan-limits-from-a-headless-check.md).
 

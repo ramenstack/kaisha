@@ -502,6 +502,7 @@ body { min-height: 100vh; }
 <li><p><strong>Limit checks</strong> (<a href="adr-0007.html">ADR-0007</a>), for the desktop app. Turn them on in <strong>Settings → Time card</strong>, or with <strong>Turn On Limit Checks</strong> on the card. Kaisha then sends a small Claude Haiku request of its own and reads the limits from its reply:</p>
 <ul>
 <li>at most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes;</li>
+<li>when you press refresh (↻) at the top right of the card, if 15 minutes have passed since the last check and the freshest reading. Pressing it sooner sends nothing: the card says when the next check may run;</li>
 <li>never while a terminal session's status line keeps the card fresh;</li>
 <li>about 1,000 tokens each, which count toward your plan. The request runs in Claude Code's safe mode, so none of your <code>CLAUDE.md</code> files, skills or plugins go with it.</li>
 </ul>
@@ -512,13 +513,15 @@ body { min-height: 100vh; }
 <tbody>
 <tr><td>"…which the Desktop app doesn't run. Kaisha can check them…" with <strong>Turn On Limit Checks</strong></td><td>No source: checks are off, and no terminal session was active in the last hour</td><td>Turn on limit checks, or send one message in a terminal session</td></tr>
 <tr><td>"Waiting for a terminal session's next reply…"</td><td>Checks are off; a terminal session was active in the last hour but hasn't replied since Kaisha started</td><td>Send it a message, or turn on limit checks</td></tr>
-<tr><td>"Kaisha checks plan limits while a session works…"</td><td>Checks are on, but no session has worked since Kaisha started</td><td>Open the menu (it asks for a check), or start working in a session</td></tr>
+<tr><td>"Kaisha checks plan limits while a session works…"</td><td>Checks are on, but no session has worked since Kaisha started</td><td>Press refresh (↻) on the card, open the menu, or start working in a session</td></tr>
 <tr><td>"Couldn't check plan limits: Claude Code isn't logged in…"</td><td>The check's <code>claude</code> has no login</td><td>Run <code>claude</code> in a terminal and log in. Kaisha tries again in 15 minutes, backing off to every 4 hours</td></tr>
 <tr><td>"Couldn't check plan limits: The reply had no plan limits…"</td><td>Limits come only with Pro, Max and Ultra plans, not with API keys</td><td>Nothing to fix. Kaisha can't show limits Claude Code doesn't report</td></tr>
 <tr><td>"Checked 14:51" under the bars</td><td>The reading came from a limit check</td><td>Nothing to fix</td></tr>
-<tr><td><strong>as of 14:05</strong> above the bars</td><td>No new reading for 15 minutes</td><td>Work in a session (checks run while one does) or send a message in a terminal session</td></tr>
+<tr><td>"Next limit check after 15:06"</td><td>You pressed refresh within 15 minutes of the last check or reading, or during the back-off after a failure</td><td>Nothing to fix. Press it again after that time, or let Kaisha check on its own</td></tr>
+<tr><td><strong>as of 14:05</strong> above the bars</td><td>No new reading for 15 minutes</td><td>Press refresh (↻) with limit checks on, work in a session (checks run while one does) or send a message in a terminal session</td></tr>
 </tbody>
 </table></div>
+<p>With checks off, refresh sends nothing. It re-reads Kaisha's local sources (the session files, <code>claude agents</code>, whether Enhanced Mode is installed) and works the reset countdowns out from that moment. A status line reading can't be fetched: terminal sessions send one only as they reply.</p>
 <p><strong>Diagnostics</strong> shows <strong>Plan-limit checks</strong> with the last check or the reason it failed.</p>
 <h2 id="check-whats-installed">Check what's installed<a class="anchor" href="#check-whats-installed" aria-label="Link to this section">#</a></h2>
 <div class="code"><div class="kd-code__head"><span>bash</span><button type="button" class="ma-btn ma-btn--ghost ma-btn--sm kd-copy" hidden>Copy</button></div><pre><code class="language-bash">~/.kaisha/bin/kaisha-bridge doctor</code></pre></div>

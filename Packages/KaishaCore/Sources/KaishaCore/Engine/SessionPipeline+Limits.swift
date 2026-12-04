@@ -18,15 +18,60 @@ extension SessionPipeline {
         await checkLimitsIfDue(requested: true)
     }
 
+    /// The Time Card's refresh button. Re-reads the local sources now (the session registry, `claude agents`
+    /// unless it ran within its interval, the usage totals), then runs a limit check only if
+    /// `LimitsCheckSchedule.refreshCheck` allows one: never within 15 minutes of the last attempt or the
+    /// freshest reading, however often it's pressed. When it's too soon, the card says when the next
+    /// check may run. Always publishes, so the card works out its countdowns from now.
+    @discardableResult
+    public func refreshLimits() async -> LimitsCheckSchedule.RefreshCheck {
+        await refreshLimits(now: Date())
+    }
+
+    /// `now`: when the button was pressed (tests press it at later times without waiting).
+    @discardableResult
+    func refreshLimits(now: Date) async -> LimitsCheckSchedule.RefreshCheck {
+        await registry.rescan()
+        await poller.refresh()
+        await refreshUsageSummary(now: now)
+        let decision: LimitsCheckSchedule.RefreshCheck =
+            if let limitsChecker {
+                limitsSchedule.refreshCheck(now: now, latest: limits[limitsChecker.rootId])
+            } else {
+                .off
+            }
+        diagnosticsLog.record(.limitsCheck, kind: "refresh", at: now)
+        switch decision {
+        case .now:
+            await runLimitsCheck(now: now)
+        case .notBefore(let date):
+            limitsSchedule.refreshRefused(until: date)
+            health.limitsCheck = limitsSchedule.status
+        case .off, .running:
+            break
+        }
+        // After a check, which can take a minute, the card's countdowns start from when it ended.
+        await publish(now: max(now, Date()), force: true)
+        return decision
+    }
+
     func checkLimitsIfDue(requested: Bool) async {
         guard let limitsChecker else { return }
         let now = Date()
-        let rootId = limitsChecker.rootId
         let active = reducer.sessions.values.contains {
             $0.isActive(within: LimitsCheckSchedule.activeWindow, now: now) && !isLimitsCheck(cwd: $0.cwd)
         }
-        guard limitsSchedule.shouldCheck(now: now, latest: limits[rootId], sessionActive: active, requested: requested)
+        guard
+            limitsSchedule.shouldCheck(
+                now: now, latest: limits[limitsChecker.rootId], sessionActive: active, requested: requested)
         else { return }
+        await runLimitsCheck(now: now)
+    }
+
+    /// One check, now: callers have asked `LimitsCheckSchedule` first. Never two at once, should calls interleave.
+    func runLimitsCheck(now: Date) async {
+        guard let limitsChecker, !limitsSchedule.status.running else { return }
+        let rootId = limitsChecker.rootId
         limitsSchedule.begin(now: now)
         health.limitsCheck = limitsSchedule.status
         await publish(now: now)

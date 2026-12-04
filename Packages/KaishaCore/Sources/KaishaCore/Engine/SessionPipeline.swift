@@ -225,7 +225,8 @@ public actor SessionPipeline {
         await tailer.setLiveSessions(Array(live))
     }
 
-    func publish(now: Date) async {
+    /// `force`: yield even if nothing but the time changed (a refresh, so the card's countdowns are current).
+    func publish(now: Date, force: Bool = false) async {
         await poller.setFastMode(reducer.needsYouCount > 0)
 
         let ordered = reducer.orderedSessions
@@ -267,7 +268,7 @@ public actor SessionPipeline {
             usage: usageSummary,
             limits: limits[ClaudeRoot.defaultId] ?? limits.values.max { $0.capturedAt < $1.capturedAt },
             generatedAt: now)
-        guard snapshot.withoutTimestamp != lastSnapshot?.withoutTimestamp else { return }
+        guard force || snapshot.withoutTimestamp != lastSnapshot?.withoutTimestamp else { return }
         lastSnapshot = snapshot
         continuation?.yield(snapshot)
     }
