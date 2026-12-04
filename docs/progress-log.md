@@ -1133,3 +1133,18 @@
   - `merge-when-green.sh` merges with `gh pr merge --match-head-commit`, never `--admin`.
 - **One catch:** release-please opens its PR with the Actions token, which starts no CI. Close and reopen that PR to run CI. It changes `project.yml`, so the local check applies too (releasing guide).
 - **Docs:** `CLAUDE.md` (Merge rule), the PRD (required check, branch protection), the compliance roadmap, the plan (the public-repo item is done), and the local-verify and releasing guides.
+
+## 2026-12-04 — The macOS checks run on GitHub again
+- **Asked (Ian):** now that the repo is public, move the macOS checks back from his Mac to GitHub Actions. Approved as a mini-PRD.
+- **Runner: `xcode-27`.**
+  - It's GitHub's only image on macOS 27 (27.0.1, with Xcode 27.0 to 27.2; generally available since 2026-11-23). Snapshot references exist only for `macos-27`, so only this image compares them; `macos-latest` is macOS 26.7.2 and would only render them, as it did before 2026-12-01.
+  - It's a standard runner, free on a public repo. `xcode-27-xlarge` is billed: not used.
+  - The job selects the newest released Xcode (27.2, as on Ian's Mac), skipping betas.
+- **`ci.yml`:**
+  - `changes` lists the pull request's files (the same code paths as before); a manual or dispatched run counts as code.
+  - `macos` runs `scripts/verify.sh --job macos`, the same script as on the Mac, for code changes only, in parallel with `lint`.
+  - `ci-ok` keeps its name, as the ruleset `main: ci-ok required` needs. It's green when `changes` and `lint` passed and, for code, `macos` passed. It no longer reads a `local/check` status.
+- **`scripts/verify.sh`:** in GitHub Actions it skips the "contains `origin/main`" check (a pull request run already tests the merge with `main`) and doesn't stop at the Automation Mode check. On the Mac nothing changed.
+- **release-please:** its PR is opened or updated with the Actions token, which starts no CI. `release-please.yml` now dispatches `ci.yml` on the PR's branch (the Actions token may start a `workflow_dispatch`, as it already does for `release.yml`), so `ci-ok` lands on the PR's head commit. Not run yet: it runs on the next release PR; closing and reopening the PR still works as a fallback.
+- **`local/check` is out of the gate.** lean-ci's `local-check.sh` and `local-attest.sh` drop out of Kaisha's flow: with the ruleset's no-bypass rule, a local pass can't stand in for `ci-ok` even in an outage. `scripts/verify.sh --job macos` stays, recommended before a push.
+- **Docs:** `CLAUDE.md` (Merge rule, commands, gotchas), the local-verify guide (now "The macOS checks"), the releasing guide, PRD §8, §14, §15 and the risk table, README, CONTRIBUTING, the PR template, the `kaisha-docs` skill, and the comments in `ci.yml`, `release.yml`, `release-please.yml` and `verify.sh`.

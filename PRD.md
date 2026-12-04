@@ -312,7 +312,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 | SAST | Semgrep CE | 1.185.0 | Free on private repos (CodeQL needs paid GHAS on private repos) |
 | Packaging | `xcodebuild archive` + `xcrun notarytool` + create-dmg | Xcode 27.2 / 1.3.0 | Developer ID–signed, notarized, stapled DMG |
 | Release | release-please-action | v5.0.0 | Changelog and semver from Conventional Commits |
-| CI | GitHub Actions (`ubuntu-latest` for lint) + the local gate on Ian's Mac for build/test (`scripts/verify.sh --job macos`, attested as `local/check`) | — | Moved to the Mac while the repo was private (macOS minutes cost 10×); public repos get standard runners free, so moving them back is open. No macOS runner except the signed release |
+| CI | GitHub Actions (`ubuntu-latest` for lint, `xcode-27` for build/test: `scripts/verify.sh --job macos`) | — | Back on GitHub since the repo went public (standard runners are free); from 2026-11-30 to 2026-12-04 the macOS checks ran on Ian's Mac. `xcode-27` is the only image on macOS 27, which the snapshot references need |
 | Agent tooling | XcodeBuildMCP | 2.7.1 | Lets Claude Code build, test and run the macOS app |
 | Pixel font | DotGothic16 (OFL) | — | Commercial-OK, Japanese glyphs |
 | Storage | JSON files (no database) | — | Tiny data; easy to inspect; no migration tooling needed in v1 |
@@ -836,7 +836,7 @@ Deny-by-default capabilities:
 - **PR rules:**
   - aim for ≤ 400 changed lines;
   - use the template (summary, change type, testing, screenshots/GIF for UI, security considerations, breaking-change flag, rollback plan);
-  - required check: `ci-ok` (it needs `lint` and, for a code change, the `local/check` status from Ian's Mac);
+  - required check: `ci-ok` (it needs `lint` and, for a code change, the `macos` job);
   - `CODEOWNERS`: `* @ramenstack`;
   - self-merge allowed (solo).
 - **Branch protection:** on since 2026-12-04, as the ruleset `main: ci-ok required`. It requires the `ci-ok` check from GitHub Actions on `main`, with no bypass, so GitHub refuses a merge without it, even the owner's. Not on yet: linear history, no force push, and dismissal of stale approvals.
@@ -853,23 +853,24 @@ Deny-by-default capabilities:
 | 1. Secrets scan | ubuntu | ✅ | gitleaks 8.30.1 |
 | 2. Lint + format check | ubuntu | ✅ | SwiftLint 0.65.1 (container), `swift format lint` |
 | 3. SAST | ubuntu | ✅ | Semgrep 1.185.0 (`p/default`) |
-| 4. Core unit tests | Ian's Mac (local gate) | ✅ for code changes | `swift test --package-path Packages/KaishaCore` |
-| 5. App build + UI smoke | Ian's Mac (local gate) | ✅ for code changes | `xcodegen generate` → `xcodebuild build test` (unsigned) |
-| 6. Snapshot tests | Ian's Mac (local gate) | ✅ for code changes | `AppTests/SnapshotSupport.swift` (in-repo, no library) |
+| 4. Core unit tests | `xcode-27` | ✅ for code changes | `swift test --package-path Packages/KaishaCore` |
+| 5. App build + UI smoke | `xcode-27` | ✅ for code changes | `xcodegen generate` → `xcodebuild build test` (unsigned) |
+| 6. Snapshot tests | `xcode-27` | ✅ for code changes | `AppTests/SnapshotSupport.swift` (in-repo, no library) |
 | 7. Performance budget | local (Release build) | Before a release | `scripts/perf/audit.py`; CI runs only its logic tests (`scripts/perf/test_audit.py`) |
 | 8. Package (tags only) | macos-26 | ✅ for release | archive → sign → notarize → staple → DMG → appcast |
 | 9. Publish | ubuntu | Manual approval (env `release`) | GitHub Release + appcast upload |
 
 - **Environments:** `dev` (local Debug), `beta` (Sparkle beta channel, v1.1), `release` (stable channel; manual approval).
 - **As built (Phase 1.1):**
-  - release-please runs by hand; when its PR merges it dispatches `release.yml` on the new tag.
+  - release-please runs by hand. Its PR is opened with the Actions token, which starts no CI, so it dispatches `ci.yml` on the PR's branch; when the PR merges it dispatches `release.yml` on the new tag.
   - `scripts/release.sh` does the packaging; `scripts/release/appcast.py` signs the appcast with OpenSSL ed25519, so Sparkle's own tools aren't needed.
   - The appcast and DMGs must be served from a public HTTPS host. The repository is public since 2026-12-04, so its GitHub Releases can be that host; see the progress log.
-- **Cost control:** stages 4–6 run on Ian's Mac, not GitHub (since 2026-11-30, when the repo was private and macOS minutes cost 10×; public repos get standard runners free, so moving them back is open):
-  - `scripts/verify.sh --job macos` runs them through lean-ci's `local-check.sh`, and `local-attest.sh` posts the pass as a `local/check` commit status;
-  - `ci-ok` requires that status, from the repo owner, on the head commit of any pull request that changes code;
+- **macOS checks:** stages 4–6 run in `ci.yml`'s `macos` job, `scripts/verify.sh --job macos` on an `xcode-27` runner, for every pull request that changes code:
+  - standard runners are free on the public repo. From 2026-11-30 to 2026-12-04, while it was private and macOS minutes cost 10×, these stages ran on Ian's Mac and gated merges as a `local/check` status;
+  - `xcode-27` runs macOS 27, which the snapshot references (`macos-27`) need; `macos-latest` (macOS 26) would only render them. Never use the billed `-xlarge` label;
+  - `ci-ok` requires `lint` and, for a code change, `macos`;
   - CI runs only on pull requests to `main` (no re-run after a merge), with `concurrency: cancel-in-progress`;
-  - the only macOS runner left is stage 8, on a version tag after approval. The unsigned dry run is local (`scripts/release.sh --unsigned`).
+  - `scripts/verify.sh` runs the same checks on Ian's Mac before a push. The unsigned release dry run is local (`scripts/release.sh --unsigned`).
   - Guide: `docs/guides/local-verify.md`.
 - **No long-lived cloud credentials:** there is no cloud. Signing secrets are scoped to the `release` environment.
 
@@ -882,14 +883,20 @@ on:
   workflow_dispatch:
 concurrency: { group: ci-${{ github.event.pull_request.number || github.ref }}, cancel-in-progress: true }
 jobs:
+  changes: # ubuntu: does the pull request change code? (a manual or dispatched run: yes)
+    runs-on: ubuntu-latest
   lint: # ubuntu: gitleaks, SwiftLint, docs, sprites, sounds, contrast, perf logic, appcast, Semgrep
     runs-on: ubuntu-latest
-  ci-ok: # the one required check
+  macos: # core tests, unsigned build, snapshot + UI smoke tests, bridge contract, status line wrapper
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: xcode-27
+    # newest released Xcode → brew install xcodegen → scripts/verify.sh --job macos
+  ci-ok: # the one required check (ruleset "main: ci-ok required"): keep the name
     if: always()
-    needs: [lint]
+    needs: [changes, lint, macos]
     runs-on: ubuntu-latest
-    # green when lint passed and, if the PR changes code, its head commit has a successful
-    # `local/check` status posted by the repo owner (the macOS checks, run on Ian's Mac)
+    # green when lint passed and, if the PR changes code, macos passed
 ```
 (Third-party actions are pinned by commit SHA.)
 
@@ -1002,7 +1009,7 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 | Click-to-focus unreliable across terminals | Medium | Low | Tiered focusers; graceful fallback (copy session id) | Ian |
 | Undocumented desktop deep-link route changes | Medium | Low | Validate `hostSessionId` against `^local_[A-Za-z0-9-]{1,64}$`; fall back to activating Claude.app; re-check the route on each Claude desktop update | Ian |
 | Platform competition (Anthropic or editor extensions ship similar views) | Medium | High (for sales) | Differentiate on a native ambient widget, usage + PR in one place, Japanese office charm, multi-agent adapters (v2) | Ian |
-| Private-repo macOS CI cost | High | Low | Linux lint only on GitHub; the macOS checks run on Ian's Mac and gate merges as `local/check`; no CI re-run after a merge; cancel-in-progress; local performance tests | Ian |
+| macOS CI cost | Low | Low | The repo is public, so standard runners are free; the macOS job runs only for code changes, on a standard label (`xcode-27`, never `-xlarge`); no CI re-run after a merge; cancel-in-progress; local performance tests | Ian |
 
 ## 20. Roadmap & Milestones
 

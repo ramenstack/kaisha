@@ -60,7 +60,7 @@ Browse every doc as HTML: open [`docs/html/index.html`](docs/html/index.html). T
 | Guides | [`docs/guides/settings-and-data.md`](docs/guides/settings-and-data.md) | Every setting, every file Kaisha keeps, and how to start fresh |
 | Guides | [`docs/guides/rebuild-and-run.md`](docs/guides/rebuild-and-run.md) | **Rebuild from main and relaunch Kaisha** (`scripts/rebuild-and-run.sh`) |
 | Guides | [`docs/guides/releasing.md`](docs/guides/releasing.md) | How a signed release runs, and the one-time setup |
-| Guides | [`docs/guides/local-verify.md`](docs/guides/local-verify.md) | The macOS checks run on this Mac, not GitHub; every code PR merges on their local pass |
+| Guides | [`docs/guides/local-verify.md`](docs/guides/local-verify.md) | The macOS checks: on GitHub for every code PR, and the same script on your Mac before pushing |
 | Product | [`PRD.md`](PRD.md) | Product requirements: architecture, state model, security, roadmap |
 | Art and design | [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md) | Art style bible, locked spec and prompts for every sprite, tile, prop and UI screen |
 | Art and design | [`docs/art/midjourney-prompts.md`](docs/art/midjourney-prompts.md) | The same prompts adapted for Midjourney, with copy buttons and a checklist in the site |
@@ -137,7 +137,7 @@ scripts/test-bridge-contract.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/test-statusline-wrapper.sh <Kaisha.app>/Contents/Helpers/kaisha-bridge
 scripts/e2e-check.sh <Debug Kaisha.app>                # isolated end-to-end check (fake session, real bridge)
 scripts/desk-zones-check.sh <Debug Kaisha.app> [dir]   # isolated live check: desks by activity, waiting room
-scripts/verify.sh [--job lint|macos]                    # local gate: macOS checks + CI's lint (docs/guides/local-verify.md)
+scripts/verify.sh [--job lint|macos]                    # CI's checks on your Mac: macOS checks + lint (docs/guides/local-verify.md)
 ```
 
 Dev and test runs never touch the real `~/.claude`. Set `KAISHA_HOME` and `KAISHA_CLAUDE_ROOT` to temp dirs. Debug-build helpers:
@@ -153,7 +153,7 @@ Quality gates:
 - `python3 -I -B scripts/perf/audit.py --app <Release Kaisha.app>` measures every PRD §7 budget. It runs 16 fake sessions at 50 hook events/s through the real bridge, then a typical office and a hidden panel, fully isolated.
 - `python3 -I -B scripts/a11y/contrast.py` checks every design-token pairing against WCAG 2.2 AA.
 - The `KaishaTests` suite covers SwiftUI surfaces and the office scene in light and dark (snapshots), plus the office checks: no sprite covers another, and walks follow the aisles frame by frame (`OfficeLayoutOverlapTests`, `OfficeOverlapTests`, `OfficeAisleTests`, `OfficeWalkTests`).
-- The `KaishaUITests` smoke suite covers onboarding and the office's VoiceOver labels; it runs in the local gate (`scripts/verify.sh --job macos`), which needs macOS Automation Mode.
+- The `KaishaUITests` smoke suite covers onboarding and the office's VoiceOver labels; it runs in CI's macOS job and in `scripts/verify.sh --job macos`, which on your Mac needs macOS Automation Mode.
 
 Art: `scripts/check-sprites.sh` validates `App/Resources/Sprites` against [`docs/art/prompt-guide.md`](docs/art/prompt-guide.md), and `python3 -I -B scripts/sprites/generate_placeholders.py` regenerates the placeholder frames. It never overwrites final art. `python3 -I -B scripts/sounds/synthesize.py` regenerates the office sounds in `App/Resources/Sounds/`.
 
