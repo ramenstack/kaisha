@@ -34,7 +34,8 @@ Kaisha may read plan limits from its own headless request, as well as from the s
 - **When** (`LimitsCheckSchedule`):
   - only when no reading, from either source, is newer than 15 minutes (5 when you open the menu);
   - on its own, only while a session is working or was in the last hour;
-  - at most every 15 minutes on its own (opening the menu can add one every 5 minutes), backing off after failures to a 4-hour maximum.
+  - at most every 15 minutes on its own (opening the menu can add one every 5 minutes), backing off after failures to a 4-hour maximum;
+  - from the Time Card's refresh button (added 2026-12-03), only when 15 minutes have passed since the last attempt and the freshest reading, and any back-off allows it, with or without a session working. Pressing it sooner never sends one: the card says when the next may run (`LimitsCheckSchedule.refreshCheck`).
 
   A terminal session's status line keeps the card fresh for free, so with one active, checks don't run.
 - **Both windows come from `unifiedWindows`.** If it disappears, Kaisha falls back to the documented top-level window and shows one bar.

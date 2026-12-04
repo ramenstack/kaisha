@@ -501,7 +501,7 @@ body { min-height: 100vh; }
 <div class="table"><table>
 <thead><tr><th>Setting</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td>Check plan limits with a small Claude request</td><td>Off by default. For the desktop app, which never runs the status line: Kaisha sends one Claude Haiku request in safe mode (about 1,000 tokens, counted toward your plan, carrying none of your <code>CLAUDE.md</code> files, skills or plugins) and reads your 5-hour and weekly limits from its reply. At most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes. Skipped while a terminal session's status line keeps the card fresh. A failed check shows its reason here</td></tr>
+<tr><td>Check plan limits with a small Claude request</td><td>Off by default. For the desktop app, which never runs the status line: Kaisha sends one Claude Haiku request in safe mode (about 1,000 tokens, counted toward your plan, carrying none of your <code>CLAUDE.md</code> files, skills or plugins) and reads your 5-hour and weekly limits from its reply. At most every 15 minutes while a session works, and when you open the menu if the reading is older than 5 minutes. The card's refresh button (↻) runs one only if 15 minutes have passed since the last check and reading; sooner, it says when the next may run. Skipped while a terminal session's status line keeps the card fresh. A failed check shows its reason here</td></tr>
 </tbody>
 </table></div>
 <p>Each check runs <code>claude -p</code> in safe mode from Kaisha's <code>limits-check</code> folder, with hooks off and nothing saved, so it never appears in the office or on the expense slip. Why and how: <a href="adr-0007.html">ADR-0007</a>.</p>

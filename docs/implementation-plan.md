@@ -118,6 +118,7 @@
 - [x] ✓ completed 2026-12-02 Notifications that reach you: Settings → Alerts shows whether macOS delivers them (permission, an unsigned build, the last error) with the fix and a test notification; permission is asked at launch; `scripts/release.sh --local` makes a team-signed DMG for this Mac
 - [x] ✓ completed 2026-12-02 A Time card for desktop-app users: opt-in limit checks (a small headless Haiku request, ADR-0007) as a second source of plan limits, with honest card states, a Settings toggle and a Diagnostics line
 - [x] ✓ completed 2026-12-02 The Time card says when each limit resets as well as how long until then ("resets 11:10 PM · in 2h 39m", "resets Fri 2:00 AM · in 1d 5h 30m"), and so do limit notifications (requested by Ian)
+- [x] ✓ completed 2026-12-03 A refresh button on the Time card: re-reads the local sources now, and runs a limit check only if 15 minutes have passed since the last check and reading; sooner, the card says when the next may run (requested by Ian)
 - [~] MANUAL: Install the notarized DMG on a clean macOS user account; verify Gatekeeper, App Group, Enhanced Mode, uninstall — steps in `docs/guides/releasing.md`
 
 ### Phase 2 — Scale / Open source

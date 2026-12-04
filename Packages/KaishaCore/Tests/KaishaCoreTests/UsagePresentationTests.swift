@@ -165,6 +165,29 @@ struct TimeCardTests {
         #expect(footnote(limits(five: 30, week: 10), running) == "Checking plan limits…")
     }
 
+    @Test("a refresh that came too soon says when the next check may run, until then")
+    func nextCheck() {
+        func card(_ reading: PlanLimits?, _ check: LimitsCheckStatus, now: Date = .t0) -> TimeCard {
+            TimeCard.make(limits: reading, enhancedModeOn: false, check: check, now: now, calendar: utc, locale: posix)
+        }
+        let refused = LimitsCheckStatus(enabled: true, lastAttempt: .t0.plus(-60), nextCheckAt: .t0.plus(14 * 60))
+        let checked = limits(five: 30, week: 10, captured: .t0.plus(-60), source: .check)
+        #expect(card(checked, refused).footnote == "Checked 17:25 · next check after 17:40")
+        #expect(card(limits(five: 30, week: 10), refused).footnote == "Next limit check after 17:40")
+        // An empty card says it under its note.
+        let failed = LimitsCheckStatus(enabled: true, lastError: "Busy", nextCheckAt: .t0.plus(14 * 60))
+        let empty = card(nil, failed)
+        #expect(empty.state == .checkFailed("Busy"))
+        #expect(empty.footnote == "Next limit check after 17:40")
+        // Once that time comes, or while a check runs, it's gone.
+        #expect(card(checked, refused, now: .t0.plus(14 * 60)).footnote == "Checked 17:25")
+        var running = refused
+        running.running = true
+        #expect(card(checked, running).footnote == "Checking plan limits…")
+        #expect(card(checked, running).isChecking)
+        #expect(!card(checked, refused).isChecking)
+    }
+
     struct HostCase: Sendable, CustomTestStringConvertible {
         let entrypoint: String?
         let kind: String?

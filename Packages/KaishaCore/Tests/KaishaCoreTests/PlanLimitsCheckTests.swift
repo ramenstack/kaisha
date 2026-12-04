@@ -338,6 +338,144 @@ struct LimitsCheckScheduleTests {
         #expect(schedule.status.lastError == nil)
         #expect(schedule.shouldCheck(now: .t0.plus(60), latest: nil, sessionActive: true, requested: true))
     }
+
+    struct RefreshCase: Sendable, CustomTestStringConvertible {
+        let name: String
+        var enabled = true
+        var running = false
+        var readingAge: Double?
+        var source: PlanLimits.Source = .check
+        var lastAttemptAge: Double?
+        var failures = 0
+        /// Minutes from now; nil for "now".
+        let expected: Double?
+        var expectOff = false
+        var expectRunning = false
+        var testDescription: String { name }
+    }
+
+    @Test(
+        "what a refresh may do",
+        arguments: [
+            RefreshCase(name: "checks off: re-read only", enabled: false, expected: nil, expectOff: true),
+            RefreshCase(name: "one is running", running: true, expected: nil, expectRunning: true),
+            RefreshCase(name: "nothing read or tried yet, every session quiet: check now", expected: nil),
+            RefreshCase(name: "a 10-minute-old reading: 5 minutes more", readingAge: 10, expected: 5),
+            RefreshCase(
+                name: "a 2-minute-old status line: 13 minutes more", readingAge: 2, source: .statusLine, expected: 13),
+            RefreshCase(name: "a 16-minute-old reading: check now", readingAge: 16, lastAttemptAge: 16, expected: nil),
+            RefreshCase(
+                name: "a check 10 minutes ago that read nothing: 5 more", lastAttemptAge: 10, expected: 5),
+            RefreshCase(
+                name: "a check the menu ran 6 minutes ago: 9 more, not the menu's 5", readingAge: 6, lastAttemptAge: 6,
+                expected: 9),
+            RefreshCase(
+                name: "after three failures: the hour's back-off", lastAttemptAge: 50, failures: 3, expected: 10),
+        ])
+    func refresh(_ row: RefreshCase) {
+        var schedule = LimitsCheckSchedule(enabled: row.enabled)
+        if let age = row.lastAttemptAge {
+            for _ in 0..<max(1, row.failures) {
+                schedule.begin(now: .t0.plus(-age * 60))
+                schedule.finish(error: row.failures > 0 ? "x" : nil)
+            }
+        }
+        if row.running { schedule.begin(now: .t0.plus(-60)) }
+        let latest = row.readingAge.map { reading(ageMinutes: $0, source: row.source) }
+        let decision = schedule.refreshCheck(now: .t0, latest: latest)
+        if row.expectOff {
+            #expect(decision == .off)
+        } else if row.expectRunning {
+            #expect(decision == .running)
+        } else if let minutes = row.expected {
+            #expect(decision == .notBefore(.t0.plus(minutes * 60)))
+        } else {
+            #expect(decision == .now)
+        }
+        // A refresh never allows what the automatic schedule wouldn't, apart from needing a working session.
+        if decision == .now {
+            #expect(schedule.shouldCheck(now: .t0, latest: latest, sessionActive: true, requested: false))
+        }
+    }
+
+    /// A check the simulation started: when, whether a refresh started it, how old the freshest reading was.
+    struct CheckStart {
+        let at: Date
+        let byRefresh: Bool
+        let readingAge: TimeInterval?
+    }
+
+    /// Presses refresh every 10 seconds for 2 hours. `menuEvery`: the menu also opens that often (its own
+    /// 5-minute rule); `statusLineEvery`: a terminal session's status line brings a reading that often.
+    /// Returns each check's start, whether a refresh started it, and how old the freshest reading was then.
+    func pressRepeatedly(
+        checksFail: Bool, menuEvery: Int? = nil, statusLineEvery: Int? = nil
+    ) -> [CheckStart] {
+        var schedule = LimitsCheckSchedule(enabled: true)
+        var latest: PlanLimits?
+        var started: [CheckStart] = []
+        func run(_ now: Date, byRefresh: Bool) {
+            started.append(
+                CheckStart(
+                    at: now, byRefresh: byRefresh, readingAge: latest.map { now.timeIntervalSince($0.capturedAt) }))
+            schedule.begin(now: now)
+            #expect(schedule.status.nextCheckAt == nil)
+            schedule.finish(error: checksFail ? "x" : nil)
+            if !checksFail {
+                latest = PlanLimits(
+                    rootId: "default", capturedAt: now, fiveHour: .init(usedPercentage: 10, resetsAt: nil),
+                    sevenDay: nil, source: .check)
+            }
+        }
+        for second in stride(from: 0, through: 2 * 3600, by: 10) {
+            let now = Date.t0.plus(Double(second))
+            if let every = statusLineEvery, second > 0, second % every == 0 {
+                latest = PlanLimits(
+                    rootId: "default", capturedAt: now, fiveHour: .init(usedPercentage: 10, resetsAt: nil),
+                    sevenDay: nil, source: .statusLine)
+            }
+            if let every = menuEvery, second % every == 0,
+                schedule.shouldCheck(now: now, latest: latest, sessionActive: false, requested: true)
+            {
+                run(now, byRefresh: false)
+            }
+            switch schedule.refreshCheck(now: now, latest: latest) {
+            case .now:
+                run(now, byRefresh: true)
+            case .notBefore(let next):
+                #expect(next > now)
+                schedule.refreshRefused(until: next)
+                #expect(schedule.status.nextCheckAt == next)
+            case .off, .running:
+                Issue.record("checks are on and none is running")
+            }
+        }
+        return started
+    }
+
+    @Test("pressing refresh every 10 seconds for 2 hours: one check per quarter hour, no more")
+    func refreshPressedOften() {
+        let started = pressRepeatedly(checksFail: false)
+        #expect(started.map { $0.at.timeIntervalSince(.t0) / 60 } == [0, 15, 30, 45, 60, 75, 90, 105, 120])
+    }
+
+    @Test("pressing refresh while checks keep failing: the back-off still holds")
+    func refreshPressedWhileFailing() {
+        let started = pressRepeatedly(checksFail: true)
+        // 15 minutes, then 30, then an hour; the next (2 h later) is past the 2 hours.
+        #expect(started.map { $0.at.timeIntervalSince(.t0) / 60 } == [0, 15, 45, 105])
+    }
+
+    @Test(
+        "with the menu opening and status lines arriving, a refresh never checks within 15 minutes of anything",
+        arguments: [(300, nil), (300, 20 * 60), (60, 7 * 60), (nil, 25 * 60)] as [(Int?, Int?)])
+    func refreshAmongOthers(menuEvery: Int?, statusLineEvery: Int?) {
+        let started = pressRepeatedly(checksFail: false, menuEvery: menuEvery, statusLineEvery: statusLineEvery)
+        for (index, check) in started.enumerated() where check.byRefresh {
+            if index > 0 { #expect(check.at.timeIntervalSince(started[index - 1].at) >= 15 * 60) }
+            if let age = check.readingAge { #expect(age >= 15 * 60) }
+        }
+    }
 }
 
 @Suite("Plan limits storage")
@@ -478,5 +616,119 @@ struct PipelineLimitsCheckTests {
                 paths: paths, cli: URL(fileURLWithPath: "/usr/local/bin/claude"), environment: [:],
                 runner: CannedRunner()))
         #expect(await checker.check(now: .t0) == .failed("Checks run only for your standard Claude folder"))
+    }
+
+    /// A pipeline over a temp root, its runner, and the folder (kept alive while the test runs).
+    struct RefreshRig {
+        let pipeline: SessionPipeline
+        let runner: CannedRunner
+        let temp: ShortTempDirectory
+    }
+
+    func refreshPipeline(
+        root: String = "c", environment: [String: String] = ["KAISHA_LIMITS_CHECK_BIN": "/stand-in/claude"]
+    ) throws -> RefreshRig {
+        let temp = try ShortTempDirectory()
+        let claude = temp.url.appending(path: root)
+        try FileManager.default.createDirectory(
+            at: claude.appending(path: "sessions"), withIntermediateDirectories: true)
+        let paths = Paths(
+            kaishaHome: temp.url.appending(path: "k"), appSupport: temp.url.appending(path: "a"),
+            claudeRoots: [ClaudeRoot.make(path: claude, isDefault: true)], homeDirectory: temp.url)
+        let runner = CannedRunner(stdout: try LimitsCheckFixture.stream())
+        let pipeline = SessionPipeline(
+            paths: paths, environment: environment.merging(["PATH": "/nonexistent"]) { first, _ in first },
+            runner: runner, liveness: FakeLiveness(alive: []), enableIngest: false, prConfig: nil)
+        return RefreshRig(pipeline: pipeline, runner: runner, temp: temp)
+    }
+
+    @Test("pressing refresh again and again sends one check per 15 minutes at most", .timeLimit(.minutes(1)))
+    func refreshKeepsTheCap() async throws {
+        let rig = try refreshPipeline()
+        let (pipeline, runner) = (rig.pipeline, rig.runner)
+        defer { withExtendedLifetime(rig) {} }
+        func checks() -> Int { runner.calls.filter { $0.arguments.first == "-p" }.count }
+
+        // Checks off: a refresh re-reads, and never checks.
+        #expect(await pipeline.refreshLimits() == .off)
+        #expect(checks() == 0)
+
+        await pipeline.setLimitsCheckEnabled(true)
+        #expect(checks() == 1)
+        let start = Date()
+        // Fifty presses in a row: still one, and each says the next is about 15 minutes away.
+        for _ in 0..<50 {
+            guard case .notBefore(let next) = await pipeline.refreshLimits() else {
+                Issue.record("a refresh checked again within 15 minutes")
+                return
+            }
+            #expect(next.timeIntervalSince(start) > 14 * 60)
+        }
+        #expect(checks() == 1)
+
+        // Pressing every 10 seconds for the next 2 hours: a check at each quarter hour at most.
+        var started = [start]
+        for step in 1...720 {
+            let now = start.plus(Double(step) * 10)
+            if await pipeline.refreshLimits(now: now) == .now { started.append(now) }
+        }
+        #expect(checks() == started.count)
+        #expect((8...9).contains(started.count))
+        for (earlier, later) in zip(started, started.dropFirst()) {
+            #expect(later.timeIntervalSince(earlier) >= 15 * 60 - 1)
+        }
+        await pipeline.stop()
+    }
+
+    @Test("a refresh publishes at once, and a refused one says when the next check may run", .timeLimit(.minutes(1)))
+    func refreshPublishes() async throws {
+        let rig = try refreshPipeline()
+        let pipeline = rig.pipeline
+        defer { withExtendedLifetime(rig) {} }
+        let stream = await pipeline.snapshots()
+        var iterator = stream.makeAsyncIterator()
+        await pipeline.setLimitsCheckEnabled(true)
+        var filled: OfficeSnapshot?
+        while filled == nil, let snapshot = await iterator.next() {
+            if snapshot.limits != nil, !snapshot.health.limitsCheck.running { filled = snapshot }
+        }
+        let first = try #require(filled)
+
+        guard case .notBefore(let next) = await pipeline.refreshLimits() else {
+            Issue.record("a refresh checked again within 15 minutes")
+            return
+        }
+        var refused: OfficeSnapshot?
+        while refused == nil, let snapshot = await iterator.next() {
+            if snapshot.health.limitsCheck.nextCheckAt != nil { refused = snapshot }
+        }
+        let refusal = try #require(refused)
+        #expect(refusal.health.limitsCheck.nextCheckAt == next)
+        #expect(refusal.generatedAt >= first.generatedAt)
+        #expect(refusal.limits == first.limits)
+
+        // Pressing again changes nothing but the time, and still publishes: the card's countdowns start then.
+        await pipeline.refreshLimits()
+        let again = try #require(await iterator.next())
+        #expect(again.generatedAt >= refusal.generatedAt)
+        await pipeline.stop()
+    }
+
+    @Test(
+        "a refresh never sends a real request from a test root or an app hosting XCTest",
+        arguments: [
+            ("c", [:]),
+            (".claude", ["XCTestConfigurationFilePath": "/tmp/x.xctestconfiguration"]),
+        ] as [(String, [String: String])])
+    func refreshNeedsStandIn(root: String, environment: [String: String]) async throws {
+        let rig = try refreshPipeline(root: root, environment: environment)
+        let (pipeline, runner) = (rig.pipeline, rig.runner)
+        defer { withExtendedLifetime(rig) {} }
+        await pipeline.setLimitsCheckEnabled(true)
+        // Every minute for 5 hours, well past every back-off step.
+        let start = Date()
+        for step in 0..<300 { await pipeline.refreshLimits(now: start.plus(Double(step) * 60)) }
+        #expect(runner.calls.filter { $0.arguments.first == "-p" }.isEmpty)
+        await pipeline.stop()
     }
 }

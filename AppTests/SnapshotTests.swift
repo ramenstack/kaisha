@@ -35,7 +35,7 @@ final class SnapshotTests: XCTestCase {
             limits: Self.limits, enhancedModeOn: true, now: Self.now, calendar: Self.utc,
             locale: Self.locale)
         try await Snapshot.assert("time-card", size: CGSize(width: 340, height: 150)) {
-            TimeCardView(card: card).padding(10)
+            TimeCardView(card: card, onRefresh: {}).padding(10)
         }
     }
 
@@ -44,7 +44,7 @@ final class SnapshotTests: XCTestCase {
             limits: nil, enhancedModeOn: false, now: Self.now, calendar: Self.utc,
             locale: Self.locale)
         try await Snapshot.assert("time-card-off", size: CGSize(width: 340, height: 110)) {
-            TimeCardView(card: card, onTurnOnChecks: {}).padding(10)
+            TimeCardView(card: card, onTurnOnChecks: {}, onRefresh: {}).padding(10)
         }
     }
 
@@ -53,7 +53,7 @@ final class SnapshotTests: XCTestCase {
             limits: nil, enhancedModeOn: true, terminalSessionOpen: false, now: Self.now, calendar: Self.utc,
             locale: Self.locale)
         try await Snapshot.assert("time-card-no-terminal", size: CGSize(width: 340, height: 110)) {
-            TimeCardView(card: card, onTurnOnChecks: {}).padding(10)
+            TimeCardView(card: card, onTurnOnChecks: {}, onRefresh: {}).padding(10)
         }
     }
 
@@ -65,7 +65,22 @@ final class SnapshotTests: XCTestCase {
             limits: limits, enhancedModeOn: false, terminalSessionOpen: false,
             check: LimitsCheckStatus(enabled: true), now: Self.now, calendar: Self.utc, locale: Self.locale)
         try await Snapshot.assert("time-card-checked", size: CGSize(width: 340, height: 165)) {
-            TimeCardView(card: card).padding(10)
+            TimeCardView(card: card, onRefresh: {}).padding(10)
+        }
+    }
+
+    /// A refresh within 15 minutes of the last check says when the next one may run.
+    func testTimeCardRefreshTooSoon() async throws {
+        var limits = Self.limits
+        limits.source = .check
+        limits.capturedAt = Self.now.addingTimeInterval(-60)
+        let check = LimitsCheckStatus(
+            enabled: true, lastAttempt: limits.capturedAt, nextCheckAt: Self.now.addingTimeInterval(14 * 60))
+        let card = TimeCard.make(
+            limits: limits, enhancedModeOn: false, terminalSessionOpen: false, check: check, now: Self.now,
+            calendar: Self.utc, locale: Self.locale)
+        try await Snapshot.assert("time-card-too-soon", size: CGSize(width: 340, height: 165)) {
+            TimeCardView(card: card, onRefresh: {}).padding(10)
         }
     }
 
@@ -75,7 +90,7 @@ final class SnapshotTests: XCTestCase {
             check: LimitsCheckStatus(enabled: true, lastError: "Claude Code isn't logged in"), now: Self.now,
             calendar: Self.utc, locale: Self.locale)
         try await Snapshot.assert("time-card-check-failed", size: CGSize(width: 340, height: 90)) {
-            TimeCardView(card: card).padding(10)
+            TimeCardView(card: card, onRefresh: {}).padding(10)
         }
     }
 

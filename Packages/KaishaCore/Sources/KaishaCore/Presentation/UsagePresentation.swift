@@ -34,8 +34,12 @@ public struct TimeCard: Sendable, Equatable {
     public var bars: [Bar]
     /// "as of 14:05" when the reading is older than 15 min.
     public var asOf: String?
-    /// Under the bars when the reading came from a limit check ("Checked 14:51"), or while one runs.
+    /// Under the bars when the reading came from a limit check ("Checked 14:51"), or while one runs; after
+    /// a refresh that came too soon, when the next check may run ("next check after 15:06"), also under
+    /// an empty card's note.
     public var footnote: String?
+    /// A limit check is running: the refresh button waits for it.
+    public var isChecking = false
 
     /// `terminalSessionOpen`: a session that runs the status line (`SessionState.runsStatusLine`) was
     /// active in the last hour. `check`: plan-limit checks (ADR-0007).
@@ -45,11 +49,17 @@ public struct TimeCard: Sendable, Equatable {
         locale: Locale = .current
     ) -> TimeCard {
         let empty = emptyState(enhancedModeOn: enhancedModeOn, terminalSessionOpen: terminalSessionOpen, check: check)
-        guard let limits else { return TimeCard(state: empty, bars: [], asOf: nil) }
+        // After a refresh that came too soon, until then (a check clears it when it starts).
+        let next = check.nextCheckAt.flatMap { $0 > now && !check.running ? $0 : nil }
+            .map { clock($0, calendar: calendar, locale: locale) }
+        let emptyCard = TimeCard(
+            state: empty, bars: [], asOf: nil, footnote: next.map { "Next limit check after " + $0 },
+            isChecking: check.running)
+        guard let limits else { return emptyCard }
         var bars: [Bar] = []
         if let five = limits.fiveHour { bars.append(bar("5-hour", five, now: now, calendar: calendar, locale: locale)) }
         if let week = limits.sevenDay { bars.append(bar("Weekly", week, now: now, calendar: calendar, locale: locale)) }
-        guard !bars.isEmpty else { return TimeCard(state: empty, bars: [], asOf: nil) }
+        guard !bars.isEmpty else { return emptyCard }
         let stale = limits.isStale(now: now)
         let asOf = stale ? "as of " + clock(limits.capturedAt, calendar: calendar, locale: locale) : nil
         var footnote: String?
@@ -59,7 +69,10 @@ public struct TimeCard: Sendable, Equatable {
             footnote =
                 stale ? "From a limit check" : "Checked " + clock(limits.capturedAt, calendar: calendar, locale: locale)
         }
-        return TimeCard(state: .available, bars: bars, asOf: asOf, footnote: footnote)
+        if let next {
+            footnote = footnote.map { "\($0) · next check after \(next)" } ?? "Next limit check after " + next
+        }
+        return TimeCard(state: .available, bars: bars, asOf: asOf, footnote: footnote, isChecking: check.running)
     }
 
     static func emptyState(enhancedModeOn: Bool, terminalSessionOpen: Bool, check: LimitsCheckStatus) -> State {
