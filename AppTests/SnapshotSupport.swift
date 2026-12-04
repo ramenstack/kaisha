@@ -13,6 +13,8 @@ import XCTest
 /// - References are per macOS major version, because text rendering differs between releases.
 ///   On a version without references (e.g. a CI runner) the render is still checked (right size,
 ///   not blank) and the comparison is skipped with a note.
+/// - Renders are sRGB whatever the main display is (a Display P3 screen, an external monitor or a
+///   CI runner's virtual display), so one set of references fits every Mac on that version.
 @MainActor
 enum Snapshot {
     static let record = ProcessInfo.processInfo.environment["KAISHA_RECORD_SNAPSHOTS"] == "1"
@@ -85,9 +87,23 @@ enum Snapshot {
         window.contentView = host
         try await Task.sleep(for: .milliseconds(400))
         host.layoutSubtreeIfNeeded()
-        let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+        let rep = try sRGBBitmap(size: size)
         host.cacheDisplay(in: host.bounds, to: rep)
         window.orderOut(nil)
+        return rep
+    }
+
+    /// An empty sRGB bitmap, 1 pixel per point. `bitmapImageRepForCachingDisplay` would use the
+    /// display's colour space instead, so the same view gave different pixels on a Display P3
+    /// screen and on an external monitor.
+    private static func sRGBBitmap(size: CGSize) throws -> NSBitmapImageRep {
+        let rep = try XCTUnwrap(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height),
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0
+            )?.retagging(with: .sRGB), "couldn't make an sRGB bitmap")
+        rep.size = size
         return rep
     }
 
