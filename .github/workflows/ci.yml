@@ -1,18 +1,22 @@
 name: ci
 
-# GitHub runs only the cheap Linux checks. The macOS checks (core tests, unsigned build, app
-# snapshot + UI smoke tests, bridge contract, status line wrapper) run on Ian's Mac:
-# `scripts/verify.sh --job macos`, through lean-ci's local-check.sh, then local-attest.sh posts a
-# `local/check` commit status. macOS runners bill at 10x on this private repo, so none runs here.
+# Every pull request to main runs the Linux `lint` and, when it changes code, the macOS checks on a
+# GitHub-hosted `xcode-27` runner: `scripts/verify.sh --job macos`, the same script you can run on
+# your Mac (core tests, unsigned build, app snapshot + UI smoke tests, bridge contract, status line
+# wrapper). `xcode-27` runs macOS 27, the only GitHub image with snapshot references
+# (AppTests/__Snapshots__/macos-27); `macos-latest` (macOS 26) would only render them. Standard
+# runners are free on this public repo.
 #
-# `ci-ok` is the single required check. It is green only when lint passed and, for a pull request
-# that changes code, its head commit carries a successful `local/check` posted by the repo owner.
+# `ci-ok` is the single required check: the ruleset "main: ci-ok required" asks for a check of that
+# exact name from GitHub Actions, so keep the name. It is green only when lint passed and, for a
+# pull request that changes code, the macOS job passed. A manual run, or release-please starting one
+# on its PR branch (a PR it opens with GITHUB_TOKEN starts no CI by itself), runs every job.
 # No run on a push to main: the pull request already checked the tree that merges. Stacked pull
 # requests run once they target main.
 on:
   pull_request:
     branches: [main]
-  workflow_dispatch: # lint main by hand when it needs a second look
+  workflow_dispatch: # by hand, or by release-please for its own PR branch
 
 concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
@@ -22,6 +26,37 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read # the pull request's changed files
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - name: Does it change code?
+        id: files
+        env:
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+          GH_TOKEN: ${{ github.token }}
+          # Paths the macOS checks exercise (keep in step with CLAUDE.md "Merge rule").
+          CODE: '^(App|AppTests|UITests|Widget|Bridge|Packages|Config|Simulator)/|^scripts/(test-|verify\.sh$)|^project\.yml$|^\.swiftlint\.yml$|^\.github/workflows/'
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            echo "Not a pull request: every check runs."
+            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" -q '.[].filename')" \
+            || { echo "::error::couldn't list the pull request's files"; exit 1; }
+          if grep -qE "$CODE" <<< "$files"; then
+            echo "Code changed: the macOS checks run."
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No code changed: the macOS checks are not needed."
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -50,47 +85,51 @@ jobs:
       - name: Semgrep 1.185.0
         run: pipx run semgrep==1.185.0 scan --config p/default --metrics=off --error --quiet
 
+  macos:
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select the newest released Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | grep -E '/Xcode_[0-9.]+\.app$' | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode"
+          xcodebuild -version
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: macOS checks (scripts/verify.sh --job macos)
+        run: scripts/verify.sh --job macos
+      - name: App test failures
+        if: failure()
+        run: |
+          for bundle in build/AppTests-*.xcresult; do
+            [ -e "$bundle" ] || continue
+            xcrun xcresulttool get test-results summary --path "$bundle" --compact || true
+          done
+
   ci-ok:
     if: always()
-    needs: [lint]
+    needs: [changes, lint, macos]
     runs-on: ubuntu-latest
-    timeout-minutes: 6
-    permissions:
-      contents: read
-      pull-requests: read # the pull request's changed files
-      statuses: read # the local/check status on its head commit
+    timeout-minutes: 2
     steps:
-      - name: Lint passed, and code changes passed the macOS checks on Ian's Mac
+      - name: Lint passed, and code changes passed the macOS checks
         env:
+          CHANGES: ${{ needs.changes.result }}
+          CODE: ${{ needs.changes.outputs.code }}
           LINT: ${{ needs.lint.result }}
-          EVENT: ${{ github.event_name }}
-          PR: ${{ github.event.pull_request.number }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          OWNER: ${{ github.repository_owner }}
-          GH_TOKEN: ${{ github.token }}
-          # Paths the macOS checks exercise (keep in step with CLAUDE.md "Merge rule").
-          CODE: '^(App|AppTests|UITests|Widget|Bridge|Packages|Config|Simulator)/|^scripts/(test-|verify\.sh$)|^project\.yml$|^\.swiftlint\.yml$|^\.github/workflows/'
+          MACOS: ${{ needs.macos.result }}
         run: |
-          echo "lint: $LINT"
+          echo "changes: $CHANGES (code: ${CODE:-unknown}), lint: $LINT, macos: $MACOS"
+          [ "$CHANGES" = success ] || { echo "::error::couldn't tell whether code changed ($CHANGES)"; exit 1; }
           [ "$LINT" = success ] || { echo "::error::lint did not pass ($LINT)"; exit 1; }
-          if [ "$EVENT" != pull_request ]; then
-            echo "Not a pull request: lint only."; exit 0
+          if [ "$CODE" = true ]; then
+            [ "$MACOS" = success ] || { echo "::error::the macOS checks did not pass ($MACOS)"; exit 1; }
+            echo "Lint and the macOS checks passed."
+          else
+            echo "Lint passed; no code changed, so the macOS checks were not needed."
           fi
-          files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" -q '.[].filename')" \
-            || { echo "::error::couldn't list the pull request's files"; exit 1; }
-          if ! grep -qE "$CODE" <<< "$files"; then
-            echo "No code changed: the macOS checks are not needed."; exit 0
-          fi
-          # local-attest.sh posts the status seconds after the push, so wait a few minutes for it.
-          status=""
-          for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            status="$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses?per_page=100" \
-              -q '[.[] | select(.context == "local/check")][0] | "\(.state) \(.creator.login)"' || true)"
-            if [ "$status" = "success $OWNER" ]; then
-              echo "local/check passed on ${HEAD_SHA:0:7}, posted by $OWNER."; exit 0
-            fi
-            [ "$attempt" = 12 ] || sleep 15
-          done
-          echo "::error::Code changed, and ${HEAD_SHA:0:7} has no successful local/check from $OWNER (latest: ${status:-none})."
-          echo "On the Mac: lean-ci's local-check.sh, then local-attest.sh, then re-run this job."
-          exit 1

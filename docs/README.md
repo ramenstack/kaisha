@@ -9,7 +9,7 @@ The site's sidebar groups the docs into these sections, in this order.
 | Section | Docs | What they're for |
 |---|---|---|
 | Start here | [README](../README.md), this map | What Kaisha is, setup, using it, development; where things are |
-| Guides | [The office](guides/office.md), [Waiting room](guides/waiting-room.md), [Expense slip](guides/expense-slip.md), [How the expense slip is calculated](guides/expense-slip-calculation.md), [Enhanced Mode](guides/enhanced-mode.md), [Settings and data](guides/settings-and-data.md), [Rebuild and relaunch](guides/rebuild-and-run.md), [Releasing](guides/releasing.md), [Merge on a local pass](guides/local-verify.md) | One task or feature per guide |
+| Guides | [The office](guides/office.md), [Waiting room](guides/waiting-room.md), [Expense slip](guides/expense-slip.md), [How the expense slip is calculated](guides/expense-slip-calculation.md), [Enhanced Mode](guides/enhanced-mode.md), [Settings and data](guides/settings-and-data.md), [Rebuild and relaunch](guides/rebuild-and-run.md), [Releasing](guides/releasing.md), [The macOS checks](guides/local-verify.md) | One task or feature per guide |
 | Product | [PRD](../PRD.md) | Requirements, architecture, state model, security, roadmap. The source of truth for decisions |
 | Art and design | [Art prompt guide](art/prompt-guide.md), [Midjourney prompts](art/midjourney-prompts.md), [Art references](art/references/README.md), [App design profile](../.claude/design-profile.md) | The art spec and its prompts, and the app UI's look |
 | Decisions | [`adr/`](adr/) | Architecture decision records, `NNNN-short-title.md` |

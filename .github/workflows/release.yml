@@ -3,9 +3,8 @@ name: release
 # Builds, signs, notarizes and publishes a Kaisha release (PRD §15). Runs ONLY for a version tag
 # (vX.Y.Z — release-please dispatches it when its release PR merges) or by hand on a tag
 # (workflow_dispatch). Signing secrets reach a run only on a vX.Y.Z tag, through the `release`
-# environment (required reviewer: Ian, tag rule v*), so no macOS minute is spent before Ian
-# approves. A run from a branch does nothing: the unsigned dry run is local
-# (`scripts/release.sh --unsigned`), since macOS runners bill at 10x on this private repo.
+# environment (required reviewer: Ian, tag rule v*), so nothing is built before Ian approves.
+# A run from a branch does nothing: the unsigned dry run is local (`scripts/release.sh --unsigned`).
 on:
   push:
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]

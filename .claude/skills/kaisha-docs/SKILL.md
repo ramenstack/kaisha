@@ -104,5 +104,5 @@ Source: Ian's "Minimal App II" Design System artifact (find it with `list_artifa
 ## 7. Ship
 
 - Put the Markdown, `docs/html/`, the progress-log entry and any plan tick in the same commit as the change they describe.
-- Follow Ian's ship-it flow: branch, commit, PR, and merge only on a green `ci-ok` (see `CLAUDE.md` Merge rule; a docs-only change needs only the lint, a code change also the `local/check` pass from this Mac).
+- Follow Ian's ship-it flow: branch, commit, PR, and merge only on a green `ci-ok` (see `CLAUDE.md` Merge rule; a docs-only change needs only the lint, a code change also CI's `macos` job).
 - No Claude attribution anywhere in git or GitHub.

@@ -1,8 +1,7 @@
 #!/bin/bash
-# Kaisha's local gate, on this Mac. GitHub CI (.github/workflows/ci.yml) runs only the Linux
-# lint; the macOS checks run here and nowhere else (macOS runners bill at 10x on this private
-# repo). For a pull request that changes code, `ci-ok` needs this job's pass posted as `local/check`:
-#   local-check.sh (runs --job macos) → local-attest.sh (posts `local/check`) → merge-when-green.sh
+# Kaisha's checks, on your Mac or in CI. GitHub CI (.github/workflows/ci.yml) runs `--job macos`
+# on an `xcode-27` runner for every pull request that changes code, and the same checks as
+# `--job lint` on Linux; `ci-ok` needs both. Run it here before pushing to catch failures early.
 #
 # Usage: scripts/verify.sh [--job lint|macos|all]      (default: all)
 #   lint   the same checks as CI's `lint` job: gitleaks, SwiftLint, docs, sprites, sounds,
@@ -17,20 +16,21 @@
 # The lint job uses the tool versions CI pins (read from ci.yml): a different gitleaks or SwiftLint
 # fails the run; a different Semgrep is reported. Keep the lint job in step with ci.yml.
 #
-# Refuses to run unless HEAD contains origin/main, so a pass covers main's latest changes too
-# (GitHub CI tests a pull request merged with main): merge main into the branch first.
+# On your Mac it refuses to run unless HEAD contains origin/main, so a pass covers main's latest
+# changes too (GitHub CI tests a pull request merged with main): merge main into the branch first.
+# In GitHub Actions (GITHUB_ACTIONS=true) it tests the checkout as it is.
 #
 # The UI smoke tests need macOS Automation Mode. Allow Xcode to turn it on without a password,
 # once (it asks for yours):
 #   automationmodetool enable-automationmode-without-authentication
-# Without that, the macos job stops before the tests instead of hanging.
+# Without that, the macos job stops before the tests instead of hanging. GitHub's runners allow it.
 set -uo pipefail
 
 job="all"
 while [ $# -gt 0 ]; do
     case "$1" in
         --job) job="${2:-}"; shift 2 ;;
-        -h|--help) sed -n 2,25p "$0"; exit 0 ;;
+        -h|--help) sed -n 2,26p "$0"; exit 0 ;;
         *) echo "verify: unknown argument $1 (see --help)" >&2; exit 2 ;;
     esac
 done
@@ -45,13 +45,20 @@ SWIFTLINT_PIN="$(pin 'swiftlint:[0-9.]*' '^swiftlint:')"
 SEMGREP_PIN="$(pin 'semgrep==[0-9.]*' '^semgrep==')"
 notes=()
 
+ON_CI=""
+[ "${GITHUB_ACTIONS:-}" = true ] && ON_CI=1
+
 # --- The tree under test must include main's latest changes ---------------------------------
-git fetch -q origin main 2>/dev/null || notes+=("couldn't fetch origin; compared with the last fetched main")
-if ! git merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
-    echo "verify: refused. HEAD ($(git rev-parse --short HEAD)) doesn't contain origin/main ($(git rev-parse --short origin/main))."
-    echo "  CI tests a pull request merged with main. Merge main into this branch, then run again:"
-    echo "  git merge origin/main"
-    exit 2
+# Not in GitHub Actions: a pull request run already tests the PR merged with main, and a run
+# started on a branch (release-please's) tests that branch as it is.
+if [ -z "$ON_CI" ]; then
+    git fetch -q origin main 2>/dev/null || notes+=("couldn't fetch origin; compared with the last fetched main")
+    if ! git merge-base --is-ancestor origin/main HEAD 2>/dev/null; then
+        echo "verify: refused. HEAD ($(git rev-parse --short HEAD)) doesn't contain origin/main ($(git rev-parse --short origin/main))."
+        echo "  CI tests a pull request merged with main. Merge main into this branch, then run again:"
+        echo "  git merge origin/main"
+        exit 2
+    fi
 fi
 
 step() { # step NAME COMMAND...: runs one step, stops the run on failure (like a CI job)
@@ -106,6 +113,11 @@ automation_mode() { # on now, or Xcode may turn it on for the UI tests without a
     status="$(automationmodetool 2>/dev/null)"
     if grep -q "Automation Mode is enabled" <<< "$status" \
         || grep -q "DOES NOT REQUIRE user authentication" <<< "$status"; then return 0; fi
+    if [ -n "$ON_CI" ]; then # GitHub's runners set up UI testing their own way
+        echo "   automationmodetool: ${status:-no answer}"
+        echo "   GitHub Actions runner: going on; the UI smoke tests show whether they can run"
+        return 0
+    fi
     echo "   The UI smoke tests need macOS Automation Mode, which needs a password to turn on."
     echo "   Allow it without one, once (asks for your password):"
     echo "     automationmodetool enable-automationmode-without-authentication"
@@ -225,7 +237,11 @@ macos_job() {
     step "Status line wrapper is byte-identical" scripts/test-statusline-wrapper.sh "$bridge"
 }
 
-echo "verify: job $job at $(git rev-parse --short HEAD) (contains origin/main $(git rev-parse --short origin/main))"
+if [ -n "$ON_CI" ]; then
+    echo "verify: job $job at $(git rev-parse --short HEAD) (GitHub Actions)"
+else
+    echo "verify: job $job at $(git rev-parse --short HEAD) (contains origin/main $(git rev-parse --short origin/main))"
+fi
 started=$(date +%s)
 case "$job" in
     lint) lint_job ;;
