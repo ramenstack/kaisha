@@ -81,6 +81,7 @@ Every new push runs CI again.
 ## Limits
 
 - **Snapshots compare on two macOS releases.** Your Mac (27.2) and the runner (27.0.1 in December 2026) are both macOS 27, so both compare against the same references, within the tolerance in `AppTests/SnapshotSupport.swift`. Record references on your Mac. When GitHub's image moves to a new macOS major, its snapshots only render until references exist for that major.
+- **Snapshots follow the display's colour profile.** The render uses the main display's colour space, so on a Mac whose main display isn't the one the references were recorded on, saturated colours can come out a few levels off and fail the light snapshots (the Time card, the prompt-cache line). CI isn't affected.
 - **A green `ci-ok` covers `main` as it was when CI ran.** The ruleset doesn't require the branch to be up to date, so if `main` moved since, merge it into the branch and let CI run again before merging.
 - **When GitHub Actions can't run** (an outage), nothing merges: the ruleset requires `ci-ok` with no bypass, so a local pass can't stand in for it.
 - **Releases** build, sign and notarize on a GitHub macOS runner (`release.yml`), only for a version tag and only after Ian approves the `release` environment. The unsigned dry run is local: `scripts/release.sh --unsigned`.
