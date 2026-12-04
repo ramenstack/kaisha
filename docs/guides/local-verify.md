@@ -1,6 +1,6 @@
 # Merge on a local pass
 
-GitHub bills macOS runners at 10× on this private repo, so Kaisha's macOS checks don't run on GitHub. GitHub CI runs only the Linux lint. The macOS checks run on this Mac, and their pass is posted to the pull request as a `local/check` commit status. `ci-ok`, the one check a merge waits for, needs both:
+Kaisha's macOS checks don't run on GitHub. They moved to this Mac on 2026-11-30, when the repo was private and GitHub billed macOS runners at 10×; the repo is public since 2026-12-04, where standard runners are free, so moving them back is Ian's call. GitHub CI runs only the Linux lint. The macOS checks run on this Mac, and their pass is posted to the pull request as a `local/check` commit status. `ci-ok`, the one check a merge waits for, needs both:
 
 - lint passed on GitHub;
 - for a pull request that changes code, a successful `local/check` on its head commit, posted by `ramenstack`.
@@ -71,7 +71,7 @@ scripts/verify.sh               # both
 
 ## Limits
 
-- **A commit status is a claim** posted with Ian's GitHub token. `ci-ok` accepts only one posted by `ramenstack`, but GitHub's Free plan can't require checks on a private repo, so the guarantee comes from these scripts and the Merge rule, not from GitHub.
+- **A commit status is a claim** posted with Ian's GitHub token. `ci-ok` accepts only one posted by `ramenstack`, but `main` requires no check yet, so the guarantee comes from these scripts and the Merge rule, not from GitHub. Now that the repo is public, `ci-ok` can become a required check.
 - **The checks run on this Mac's macOS and Xcode** (snapshot references exist for `macos-27`). An older macOS isn't covered any more; GitHub's runner was macOS 26 and only rendered the snapshots.
-- **When GitHub Actions is blocked** (no minutes left, an outage), the lint never starts. `merge-when-green.sh --local-pass` lets a `local/check` pass stand in for checks whose jobs never started, but the local pass covers only the macOS checks: run `scripts/verify.sh --job lint` too. Using it is Ian's call.
+- **When GitHub Actions is blocked** (an outage), the lint never starts. `merge-when-green.sh --local-pass` lets a `local/check` pass stand in for checks whose jobs never started, but the local pass covers only the macOS checks: run `scripts/verify.sh --job lint` too. Using it is Ian's call.
 - **Releases** still build, sign and notarize on a GitHub macOS runner (`release.yml`), only for a version tag and only after Ian approves the `release` environment. The unsigned dry run is local: `scripts/release.sh --unsigned`.

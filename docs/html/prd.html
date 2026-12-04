@@ -473,7 +473,7 @@ body { min-height: 100vh; }
 <tr><td>Author</td><td>Ian Mapa</td></tr>
 <tr><td>Status</td><td>Draft — approved for v0 build</td></tr>
 <tr><td>Owners</td><td>Product / Engineering / Security: Ian Mapa</td></tr>
-<tr><td>Repo</td><td><code>github.com/ramenstack/kaisha</code> (private; goes public later, ADR-0006)</td></tr>
+<tr><td>Repo</td><td><code>github.com/ramenstack/kaisha</code> (public since 2026-12-04, ADR-0006)</td></tr>
 <tr><td>License</td><td>Free and open source: MIT for code, CC BY 4.0 for art, sounds and docs (ADR-0006)</td></tr>
 </tbody>
 </table></div>
@@ -836,7 +836,7 @@ While any notification is on, Settings → Alerts says when macOS won't show the
 <tr><td>SAST</td><td>Semgrep CE</td><td>1.185.0</td><td>Free on private repos (CodeQL needs paid GHAS on private repos)</td></tr>
 <tr><td>Packaging</td><td><code>xcodebuild archive</code> + <code>xcrun notarytool</code> + create-dmg</td><td>Xcode 27.2 / 1.3.0</td><td>Developer ID–signed, notarized, stapled DMG</td></tr>
 <tr><td>Release</td><td>release-please-action</td><td>v5.0.0</td><td>Changelog and semver from Conventional Commits</td></tr>
-<tr><td>CI</td><td>GitHub Actions (<code>ubuntu-latest</code> for lint) + the local gate on Ian's Mac for build/test (<code>scripts/verify.sh --job macos</code>, attested as <code>local/check</code>)</td><td>—</td><td>macOS minutes cost 10× on private repos, so no macOS runner except the signed release</td></tr>
+<tr><td>CI</td><td>GitHub Actions (<code>ubuntu-latest</code> for lint) + the local gate on Ian's Mac for build/test (<code>scripts/verify.sh --job macos</code>, attested as <code>local/check</code>)</td><td>—</td><td>Moved to the Mac while the repo was private (macOS minutes cost 10×); public repos get standard runners free, so moving them back is open. No macOS runner except the signed release</td></tr>
 <tr><td>Agent tooling</td><td>XcodeBuildMCP</td><td>2.7.1</td><td>Lets Claude Code build, test and run the macOS app</td></tr>
 <tr><td>Pixel font</td><td>DotGothic16 (OFL)</td><td>—</td><td>Commercial-OK, Japanese glyphs</td></tr>
 <tr><td>Storage</td><td>JSON files (no database)</td><td>—</td><td>Tiny data; easy to inspect; no migration tooling needed in v1</td></tr>
@@ -1365,7 +1365,7 @@ While any notification is on, Settings → Alerts says when macOS won't show the
 <li><code>CODEOWNERS</code>: <code>* @ramenstack</code>;</li>
 <li>self-merge allowed (solo).</li>
 </ul></li>
-<li><strong>Branch protection:</strong> GitHub Free does not enforce branch protection or rulesets on private repos. Until upgrading (Pro) or going public, the ship-it flow (tests green → PR → merge) is the control. When available, enable: required status checks, linear history, no force push, and dismissal of stale approvals.</li>
+<li><strong>Branch protection:</strong> available since the repo went public (2026-12-04), not on yet. Until Ian turns it on, the ship-it flow (tests green → PR → merge) is the control. Enable: required status checks (<code>ci-ok</code>), linear history, no force push, and dismissal of stale approvals.</li>
 <li><strong>Releases:</strong>
 <ul>
 <li>release-please opens a release PR from Conventional Commits; merging it tags <code>vX.Y.Z</code>.</li>
@@ -1395,9 +1395,9 @@ While any notification is on, Settings → Alerts says when macOS won't show the
 <ul>
 <li>release-please runs by hand; when its PR merges it dispatches <code>release.yml</code> on the new tag.</li>
 <li><code>scripts/release.sh</code> does the packaging; <code>scripts/release/appcast.py</code> signs the appcast with OpenSSL ed25519, so Sparkle's own tools aren't needed.</li>
-<li>The appcast and DMGs must be served from a public HTTPS host (the repository is private); see the progress log.</li>
+<li>The appcast and DMGs must be served from a public HTTPS host. The repository is public since 2026-12-04, so its GitHub Releases can be that host; see the progress log.</li>
 </ul></li>
-<li><strong>Cost control:</strong> macOS minutes cost 10× on private repos, so stages 4–6 run on Ian's Mac, not GitHub (since 2026-11-30):
+<li><strong>Cost control:</strong> stages 4–6 run on Ian's Mac, not GitHub (since 2026-11-30, when the repo was private and macOS minutes cost 10×; public repos get standard runners free, so moving them back is open):
 <ul>
 <li><code>scripts/verify.sh --job macos</code> runs them through lean-ci's <code>local-check.sh</code>, and <code>local-attest.sh</code> posts the pass as a <code>local/check</code> commit status;</li>
 <li><code>ci-ok</code> requires that status, from the repo owner, on the head commit of any pull request that changes code;</li>
@@ -1621,7 +1621,7 @@ jobs:
 <tr><td>6</td><td>Apple Developer Program enrollment timing ($99/yr)</td><td>Before v1.1 / at v2</td><td>2027-01-15</td></tr>
 <tr><td>7</td><td>Other coding agents in v2?</td><td>Claude Code only / adapters for Codex CLI, Gemini CLI</td><td>v2 kickoff</td></tr>
 <tr><td>8</td><td>Art timeline (Ian via Claude Design + image tools)</td><td>Art-complete before v1.1 / ship v1.1 with partial art</td><td>2027-01-05</td></tr>
-<tr><td>9</td><td>When to make the repository public</td><td>After the full-history secrets scan / at the first signed release</td><td>Ian</td></tr>
+<tr><td>9</td><td><del>When to make the repository public</del> <strong>Answered 2026-12-04:</strong> now, with its history as is (the full-history secrets scan was clean)</td><td>After the full-history secrets scan / at the first signed release</td><td>Done</td></tr>
 </tbody>
 </table></div>
 <h2 id="22-appendices">22. Appendices<a class="anchor" href="#22-appendices" aria-label="Link to this section">#</a></h2>

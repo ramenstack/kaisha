@@ -21,7 +21,7 @@ What's left is Ian's one-time setup below. Never publish a release or push a tag
    - signs the appcast (EdDSA);
    - attaches the DMG and `appcast.xml` to the GitHub Release.
 
-A run of `release.yml` from a branch does nothing. The unsigned dry run is step 1, on your Mac: GitHub bills macOS runners at 10× on this private repo, so the only macOS job left on GitHub is this signed one, after your approval.
+A run of `release.yml` from a branch does nothing. The unsigned dry run is step 1, on your Mac, like the other macOS checks, so the only macOS job on GitHub is this signed one, after your approval.
 
 ## One-time setup (Ian)
 

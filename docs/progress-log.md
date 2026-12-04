@@ -1103,3 +1103,18 @@
 
   `TimeCardTests` covers the footnote. Loosening the rule to 5 minutes makes the simulations fail. The six Time card snapshots are re-recorded with the button, `time-card-too-soon` is new, and `swift test --package-path Packages/KaishaCore` passes.
 - **Docs:** README, PRD FR-14, ADR-0007 (when checks run), the Enhanced Mode guide (what refresh does and the new card message), the settings guide and `CLAUDE.md`.
+
+## 2026-12-04 — The repository is public
+- **Asked (Ian):** make the repository public.
+- **Checked first:**
+  - gitleaks over all 47 commits: clean;
+  - commit authors use GitHub noreply addresses only;
+  - the workflows are safe for pull requests from forks: `ci.yml` runs on `pull_request` with a read-only token and no secrets, there is no `pull_request_target` and no self-hosted runner, and `release.yml` runs only from version tags.
+- **Done:** `ramenstack/kaisha` is public, with its history as is. The old commits and pull requests keep the wording the 2026-12-03 cleanup took out of the tracked files (PRD Open Question 9, answered).
+- **What it opens up:**
+  - standard GitHub runners are free on a public repo, macOS included;
+  - branch protection and required checks are available.
+
+  Neither is used yet. The macOS checks still run on this Mac, and `main` requires no check; both are Ian's call.
+- **Not yet:** private vulnerability reporting, which `CONTRIBUTING.md` already points to.
+- **Docs:** `CLAUDE.md`, the PRD (repo row, CI, branch protection, appcast host, cost control, Open Question 9), ADR-0006, `CONTRIBUTING.md`, the compliance roadmap, the plan, and the local-verify and releasing guides. The comments in `ci.yml`, `release.yml` and `scripts/verify.sh` still give the private-repo reason; they change with the decision on the macOS checks, which is a code change.

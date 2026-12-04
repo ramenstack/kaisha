@@ -7,7 +7,7 @@
 | Author | Ian Mapa |
 | Status | Draft — approved for v0 build |
 | Owners | Product / Engineering / Security: Ian Mapa |
-| Repo | `github.com/ramenstack/kaisha` (private; goes public later, ADR-0006) |
+| Repo | `github.com/ramenstack/kaisha` (public since 2026-12-04, ADR-0006) |
 | License | Free and open source: MIT for code, CC BY 4.0 for art, sounds and docs (ADR-0006) |
 
 > **One-liner:** Kaisha is a native macOS menu bar app and desktop widget that shows every running Claude Code session as a salaryman in an isometric Japanese office, so you can see at a glance who is coding, who needs your stamp (a decision), who is waiting on a PR, and how much of your plan you have used.
@@ -312,7 +312,7 @@ Power users of Claude Code now run 3–8 sessions in parallel across the CLI and
 | SAST | Semgrep CE | 1.185.0 | Free on private repos (CodeQL needs paid GHAS on private repos) |
 | Packaging | `xcodebuild archive` + `xcrun notarytool` + create-dmg | Xcode 27.2 / 1.3.0 | Developer ID–signed, notarized, stapled DMG |
 | Release | release-please-action | v5.0.0 | Changelog and semver from Conventional Commits |
-| CI | GitHub Actions (`ubuntu-latest` for lint) + the local gate on Ian's Mac for build/test (`scripts/verify.sh --job macos`, attested as `local/check`) | — | macOS minutes cost 10× on private repos, so no macOS runner except the signed release |
+| CI | GitHub Actions (`ubuntu-latest` for lint) + the local gate on Ian's Mac for build/test (`scripts/verify.sh --job macos`, attested as `local/check`) | — | Moved to the Mac while the repo was private (macOS minutes cost 10×); public repos get standard runners free, so moving them back is open. No macOS runner except the signed release |
 | Agent tooling | XcodeBuildMCP | 2.7.1 | Lets Claude Code build, test and run the macOS app |
 | Pixel font | DotGothic16 (OFL) | — | Commercial-OK, Japanese glyphs |
 | Storage | JSON files (no database) | — | Tiny data; easy to inspect; no migration tooling needed in v1 |
@@ -839,7 +839,7 @@ Deny-by-default capabilities:
   - required checks: `lint`, `core-tests`, `app-build`;
   - `CODEOWNERS`: `* @ramenstack`;
   - self-merge allowed (solo).
-- **Branch protection:** GitHub Free does not enforce branch protection or rulesets on private repos. Until upgrading (Pro) or going public, the ship-it flow (tests green → PR → merge) is the control. When available, enable: required status checks, linear history, no force push, and dismissal of stale approvals.
+- **Branch protection:** available since the repo went public (2026-12-04), not on yet. Until Ian turns it on, the ship-it flow (tests green → PR → merge) is the control. Enable: required status checks (`ci-ok`), linear history, no force push, and dismissal of stale approvals.
 - **Releases:**
   - release-please opens a release PR from Conventional Commits; merging it tags `vX.Y.Z`.
   - `release.yml` then archives, signs, notarizes, staples, builds the DMG, generates the Sparkle appcast, and publishes a GitHub Release.
@@ -864,8 +864,8 @@ Deny-by-default capabilities:
 - **As built (Phase 1.1):**
   - release-please runs by hand; when its PR merges it dispatches `release.yml` on the new tag.
   - `scripts/release.sh` does the packaging; `scripts/release/appcast.py` signs the appcast with OpenSSL ed25519, so Sparkle's own tools aren't needed.
-  - The appcast and DMGs must be served from a public HTTPS host (the repository is private); see the progress log.
-- **Cost control:** macOS minutes cost 10× on private repos, so stages 4–6 run on Ian's Mac, not GitHub (since 2026-11-30):
+  - The appcast and DMGs must be served from a public HTTPS host. The repository is public since 2026-12-04, so its GitHub Releases can be that host; see the progress log.
+- **Cost control:** stages 4–6 run on Ian's Mac, not GitHub (since 2026-11-30, when the repo was private and macOS minutes cost 10×; public repos get standard runners free, so moving them back is open):
   - `scripts/verify.sh --job macos` runs them through lean-ci's `local-check.sh`, and `local-attest.sh` posts the pass as a `local/check` commit status;
   - `ci-ok` requires that status, from the repo owner, on the head commit of any pull request that changes code;
   - CI runs only on pull requests to `main` (no re-run after a merge), with `concurrency: cancel-in-progress`;
@@ -1069,7 +1069,7 @@ All CLI tools are installed via `Brewfile` (`brew bundle`). SPM dependencies are
 | 6 | Apple Developer Program enrollment timing ($99/yr) | Before v1.1 / at v2 | 2027-01-15 |
 | 7 | Other coding agents in v2? | Claude Code only / adapters for Codex CLI, Gemini CLI | v2 kickoff |
 | 8 | Art timeline (Ian via Claude Design + image tools) | Art-complete before v1.1 / ship v1.1 with partial art | 2027-01-05 |
-| 9 | When to make the repository public | After the full-history secrets scan / at the first signed release | Ian |
+| 9 | ~~When to make the repository public~~ **Answered 2026-12-04:** now, with its history as is (the full-history secrets scan was clean) | After the full-history secrets scan / at the first signed release | Done |
 
 ## 22. Appendices
 
