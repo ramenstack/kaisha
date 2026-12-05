@@ -40,8 +40,8 @@
 | Control | Status | Implementation path |
 |---|---|---|
 | Change management via PRs | DONE | GitHub Flow + ship-it flow |
-| Dependency scanning | DONE | Dependabot (SPM + Actions) |
-| SAST + secrets scanning | DONE | Semgrep in CI; gitleaks in CI and pre-commit |
+| Dependency scanning | DONE | Dependabot: weekly version updates (KaishaCore SPM + Actions) and alerts on known vulnerabilities for every pin, Sparkle included (on since 2026-12-05) |
+| SAST + secrets scanning | DONE | Semgrep in CI; gitleaks in CI and pre-commit; GitHub secret scanning with push protection (on since 2026-12-05) |
 | Signed updates | READY | Sparkle EdDSA: `scripts/release.sh` signs and verifies the appcast (`scripts/release/appcast.py`), run by `release.yml`; needs Ian's Sparkle keys |
 | Vulnerability SLAs | READY | PRD §13.9; private reporting through the Security tab (on since 2026-12-04), described in `CONTRIBUTING.md` |
 | Incident response runbook | TODO (Phase 2) | Triage, patch release, user notice |

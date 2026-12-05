@@ -1177,4 +1177,7 @@
 - **Hardening in this change:**
   - `.gitignore` also ignores `*.p8`, `*.pem`, `*.key`, `*.pfx`, keychains, `.netrc`, `*.har` and cookie files. No tracked file matches the new rules.
   - `ci.yml`'s `lint` checkout no longer keeps the token in `.git/config`, where the third-party linter images could read it.
-- **Off on GitHub (Ian's call):** secret scanning, push protection and Dependabot alerts.
+- **GitHub settings (Ian's OK, 2026-12-05):** now on.
+  - Secret scanning, with push protection: GitHub refuses a push that contains a known secret format. 0 alerts.
+  - Dependabot alerts: 0 alerts. The dependency graph lists Sparkle 2.10.1, Swift Argument Parser 1.8.2 and the two pinned actions, so the alerts cover the app's pins that version updates can't read.
+  - Still off: non-provider patterns, validity checks and Dependabot security-update PRs.

@@ -509,8 +509,8 @@ body { min-height: 100vh; }
 <thead><tr><th>Control</th><th>Status</th><th>Implementation path</th></tr></thead>
 <tbody>
 <tr><td>Change management via PRs</td><td>DONE</td><td>GitHub Flow + ship-it flow</td></tr>
-<tr><td>Dependency scanning</td><td>DONE</td><td>Dependabot (SPM + Actions)</td></tr>
-<tr><td>SAST + secrets scanning</td><td>DONE</td><td>Semgrep in CI; gitleaks in CI and pre-commit</td></tr>
+<tr><td>Dependency scanning</td><td>DONE</td><td>Dependabot: weekly version updates (KaishaCore SPM + Actions) and alerts on known vulnerabilities for every pin, Sparkle included (on since 2026-12-05)</td></tr>
+<tr><td>SAST + secrets scanning</td><td>DONE</td><td>Semgrep in CI; gitleaks in CI and pre-commit; GitHub secret scanning with push protection (on since 2026-12-05)</td></tr>
 <tr><td>Signed updates</td><td>READY</td><td>Sparkle EdDSA: <code>scripts/release.sh</code> signs and verifies the appcast (<code>scripts/release/appcast.py</code>), run by <code>release.yml</code>; needs Ian's Sparkle keys</td></tr>
 <tr><td>Vulnerability SLAs</td><td>READY</td><td>PRD §13.9; private reporting through the Security tab (on since 2026-12-04), described in <code>CONTRIBUTING.md</code></td></tr>
 <tr><td>Incident response runbook</td><td>TODO (Phase 2)</td><td>Triage, patch release, user notice</td></tr>
