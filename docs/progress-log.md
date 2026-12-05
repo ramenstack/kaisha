@@ -1159,3 +1159,22 @@
 - **Fix:** `Snapshot.render` draws into an explicit 8-bit sRGB bitmap (`sRGBBitmap(size:)`), so the pixels are the theme's own sRGB values on any display. The 20 SwiftUI references were recorded again; the 3 SpriteKit ones came out byte-identical, as that path was already display-independent. Every reference is now tagged sRGB, and the Time card's warning bar is exactly `0xB07A12`.
 - **Verified:** `scripts/verify.sh --job macos` on Ian's Mac (built-in display): 27 of 27 app tests pass, none skipped; CI's `macos` job on `xcode-27` compares the same references.
 - **Docs:** the local-verify guide (Limits) and the agent guide's snapshot gotcha.
+
+## 2026-12-05 — Secrets and vulnerability check
+- **Asked (Ian):** run a security and vulnerability check, and make sure no secrets, env files or cookies holding keys, passkeys or passcodes are in the repository.
+- **Secrets — nothing found:**
+  - gitleaks 8.30.1 over all 51 commits on every ref: clean.
+  - gitleaks over the working folder, the git-ignored files included (`Config/Local.xcconfig`, `build/`, `.build/`): clean. `Config/Local.xcconfig` holds only the signing team and style, and stays ignored.
+  - No env, cookie, key, certificate, keychain, provisioning or `.netrc` file was ever committed. The one ignored-later file in history, `.mcp.json` (added in #23, removed in #45), held only the public tracker MCP URL.
+  - A wider search of every added line for passwords, passcodes, tokens, API keys and private keys finds only test fixtures with made-up values.
+  - Public GitHub text: every PR and issue body, comment and review comment is clean, and the logs of all 116 Actions runs are clean, with no personal paths or email in them.
+  - GitHub holds no Actions secrets, variables, environments, deploy keys, releases or artifacts yet.
+- **Code that could touch keys:** no Keychain, cookie or credential reads in the app, bridge, widget or scripts. The limit check strips `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` from its child's environment. `release.yml` signs in a temporary keychain that it deletes, only on version tags.
+- **Vulnerabilities — nothing found:**
+  - osv-scanner 2.7.1 over `Config/Package.resolved` (Sparkle 2.10.1, swift-argument-parser 1.8.2): no known vulnerabilities.
+  - Semgrep 1.166.0 with the default, GitHub Actions and secrets rule packs: 0 results over 447 files.
+  - Workflows: every action pinned to a commit SHA, read-only default token, no `pull_request_target`, no untrusted event text in `run:` steps, and first-time contributors need approval.
+- **Hardening in this change:**
+  - `.gitignore` also ignores `*.p8`, `*.pem`, `*.key`, `*.pfx`, keychains, `.netrc`, `*.har` and cookie files. No tracked file matches the new rules.
+  - `ci.yml`'s `lint` checkout no longer keeps the token in `.git/config`, where the third-party linter images could read it.
+- **Off on GitHub (Ian's call):** secret scanning, push protection and Dependabot alerts.
