@@ -1342,8 +1342,8 @@ While any notification is on, Settings → Alerts says when macOS won't show the
 </ul>
 <h3 id="139-vulnerability-management">13.9 Vulnerability management<a class="anchor" href="#139-vulnerability-management" aria-label="Link to this section">#</a></h3>
 <ul>
-<li>Dependabot for SPM and GitHub Actions, weekly.</li>
-<li>Semgrep on every PR; gitleaks on commit and PR.</li>
+<li>Dependabot version updates for KaishaCore's SPM pins and GitHub Actions, weekly. Dependabot alerts (on since 2026-12-05) cover every pin through GitHub's dependency graph, the app's Sparkle and Swift Argument Parser in <code>Config/Package.resolved</code> included.</li>
+<li>Semgrep on every PR; gitleaks on commit and PR. GitHub secret scanning with push protection (on since 2026-12-05) refuses a push that contains a known secret format.</li>
 <li>Fix SLAs: critical 48 h, high 7 d, medium 30 d, low next release.</li>
 <li>Security fixes ship as patch releases via Sparkle.</li>
 </ul>

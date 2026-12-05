@@ -820,8 +820,8 @@ Deny-by-default capabilities:
 - **v2 (going public):** see `docs/compliance-roadmap.md`. Kaisha is free and open source, so there's no EULA, store, sales tax or buyer data (ADR-0006). It covers the licenses (MIT, CC BY 4.0, third-party notices), a privacy statement ("Kaisha collects nothing"), Apple notarization requirements, and trademark guidance (nominative "for Claude Code" only, no Anthropic marks; Kaisha's own name and icon in `TRADEMARKS.md`).
 
 ### 13.9 Vulnerability management
-- Dependabot for SPM and GitHub Actions, weekly.
-- Semgrep on every PR; gitleaks on commit and PR.
+- Dependabot version updates for KaishaCore's SPM pins and GitHub Actions, weekly. Dependabot alerts (on since 2026-12-05) cover every pin through GitHub's dependency graph, the app's Sparkle and Swift Argument Parser in `Config/Package.resolved` included.
+- Semgrep on every PR; gitleaks on commit and PR. GitHub secret scanning with push protection (on since 2026-12-05) refuses a push that contains a known secret format.
 - Fix SLAs: critical 48 h, high 7 d, medium 30 d, low next release.
 - Security fixes ship as patch releases via Sparkle.
 

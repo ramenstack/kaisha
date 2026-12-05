@@ -2107,7 +2107,12 @@ The click landed on the panel. The other onboarding test already hides that pane
 <li><code>.gitignore</code> also ignores <code>*.p8</code>, <code>*.pem</code>, <code>*.key</code>, <code>*.pfx</code>, keychains, <code>.netrc</code>, <code>*.har</code> and cookie files. No tracked file matches the new rules.</li>
 <li><code>ci.yml</code>'s <code>lint</code> checkout no longer keeps the token in <code>.git/config</code>, where the third-party linter images could read it.</li>
 </ul></li>
-<li><strong>Off on GitHub (Ian's call):</strong> secret scanning, push protection and Dependabot alerts.</li>
+<li><strong>GitHub settings (Ian's OK, 2026-12-05):</strong> now on.
+<ul>
+<li>Secret scanning, with push protection: GitHub refuses a push that contains a known secret format. 0 alerts.</li>
+<li>Dependabot alerts: 0 alerts. The dependency graph lists Sparkle 2.10.1, Swift Argument Parser 1.8.2 and the two pinned actions, so the alerts cover the app's pins that version updates can't read.</li>
+<li>Still off: non-provider patterns, validity checks and Dependabot security-update PRs.</li>
+</ul></li>
 </ul>
 </article>
 </main>
