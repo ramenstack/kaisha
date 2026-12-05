@@ -21,12 +21,23 @@ build/
 *.mobileprovision
 *.provisionprofile
 AuthKey_*.p8
+*.p8
+*.pem
+*.key
+*.pfx
+*.keychain
+*.keychain-db
 sparkle_private_key*
 
 # Secrets / local config
 .env
 .env.*
 !.env.example
+.netrc
+*.har
+cookies.txt
+cookies.json
+*.cookies
 config.json
 !config.example.json
 
